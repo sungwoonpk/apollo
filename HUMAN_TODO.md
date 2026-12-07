@@ -95,9 +95,9 @@ What genuinely needs a human + a real Google account:
   event in two places) → the conflict card, disconnect keep-vs-remove, and offline queue flush.
 - **Editor cross-boundary move**: wired on 2026-11-11 (BACKLOG I7). The editor's calendar picker hands a
   move between a local and a synced calendar to the engine's `moveEvent`, and refuses a read-only target.
-  It is tested against the mocked client only, so include it in the end-to-end pass above. Known gap
-  (DECISIONS, 2026-11-11): undoing a move restores the old `calendar_id` locally but does not queue the
-  matching sync operations.
+  It is tested against the mocked client only, so include it in the end-to-end pass above.
+- **Two-way push** (2026-12-07): creates, edits, deletes and undo on a two-way calendar now queue a
+  push. Include each in the end-to-end pass, plus an all-day event and clearing an event's location.
 - Egress note: I7 added `www.googleapis.com` (Calendar API) to the allowlist — a first-party Google host,
   no wildcard. Confirm this is acceptable (see DECISIONS).
 

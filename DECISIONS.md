@@ -501,3 +501,22 @@ The owner asked to finish the open backlog.
   demo mode, and the demo assistant makes no requests.
 - The demo GIF is re-recorded: it starts on Home, and the events it creates are always
   later than the time of recording so no "start time is in the past" warning shows.
+
+## 2026-12-07 Google Calendar push path
+
+The editor's calendar move and conflict resolution were the only writes that queued a
+push, so I7.3 was not met. This replaces the two 2026-11-11 notes on `moveEvent` and
+the undo gap.
+
+- **One place fills the outbox.** `gcal/outbox.ts` wraps the events repo that the UI,
+  the tools and undo share, and queues from the before and after row. The sync engine
+  and disconnect take the plain repo. `moveEvent` is gone: a move is an update that
+  changes the calendar.
+- **Both sides changed:** an update raises the conflict card on pull as well as on a
+  refused push. If Google deleted an event with an unsent edit, the edit stays as a
+  local event. If an event changed on Google after it was deleted here, the delete is
+  dropped and the event comes back. Each choice keeps data over discarding it.
+- **Read-only calendars reject every local change**, including create.
+- **Known gap:** a request Google rejects for good (a 400, say) stays at the head of
+  its queue and holds back the ones behind it. Not seen yet, since there is no live
+  account to learn Google's real refusals from.
