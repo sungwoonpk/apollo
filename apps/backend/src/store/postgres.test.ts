@@ -1,0 +1,75 @@
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildServer } from '../server';
+import { createPostgresStore } from './postgres';
+import { type Store } from './store';
+
+/**
+ * Concurrency tests against a real PostgreSQL. The memory store runs on one
+ * thread, so races between database connections only show up here. Skipped
+ * unless APOLLO_TEST_DATABASE_URL points at a disposable database.
+ */
+const url = process.env.APOLLO_TEST_DATABASE_URL;
+
+describe.skipIf(!url)('postgres store under concurrent requests', () => {
+  let store: Store;
+  let db: pg.Pool;
+  let app: ReturnType<typeof buildServer>;
+
+  const address = () => `user-${randomUUID()}@example.com`;
+  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'correct horse battery staple' } });
+  const refresh = (refreshToken: string) => app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken } });
+
+  beforeAll(async () => {
+    db = new pg.Pool({ connectionString: url });
+    store = await createPostgresStore(url!);
+    app = buildServer({
+      store,
+      identity: { exchangeCode: async () => Promise.reject(new Error('unused')) },
+      // The inference side is never reached by these requests.
+      llm: {} as never,
+      stt: {} as never,
+      search: {} as never,
+      sessionSecret: new TextEncoder().encode('test-secret-test-secret-test-secret!'),
+    });
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await db?.end();
+  });
+
+  it('accepts one refresh token once, however many requests carry it', async () => {
+    for (let round = 0; round < 10; round++) {
+      const { refreshToken } = (await signup(address())).json<{ refreshToken: string }>();
+      const replies = await Promise.all(Array.from({ length: 5 }, () => refresh(refreshToken)));
+      const accepted = replies.filter((r) => r.statusCode === 200);
+      expect(accepted).toHaveLength(1);
+      // The extra copies count as reuse, so the winner's new token dies too.
+      expect((await refresh(accepted[0]!.json<{ refreshToken: string }>().refreshToken)).statusCode).toBe(401);
+    }
+  });
+
+  it('creates password users side by side', async () => {
+    for (let round = 0; round < 5; round++) {
+      const users = await Promise.all(Array.from({ length: 10 }, () => store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' })));
+      for (const u of users) expect(u.subject).toBe(`local:${u.id}`);
+    }
+  });
+
+  it('answers simultaneous signups for one address with one account and 409s', async () => {
+    const email = address();
+    const replies = await Promise.all(Array.from({ length: 5 }, () => signup(email)));
+    expect(replies.map((r) => r.statusCode).sort()).toEqual([200, 409, 409, 409, 409]);
+  });
+
+  it('repairs a half-created account left by an interrupted signup', async () => {
+    const id = `usr_${randomUUID()}`;
+    await db.query("INSERT INTO users(id, subject, name, email) VALUES ($1, 'local:pending', 'n', $2)", [id, address()]);
+    await createPostgresStore(url!); // what the next boot does
+    const { rows } = await db.query<{ subject: string }>('SELECT subject FROM users WHERE id=$1', [id]);
+    expect(rows[0]?.subject).toBe(`local:${id}`);
+    expect((await signup(address())).statusCode).toBe(200);
+  });
+});

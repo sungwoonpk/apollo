@@ -1,11 +1,13 @@
+import { randomBytes } from 'node:crypto';
 import pg from 'pg';
-import { periodResetIso, type RefreshRecord, type Store, type User, type UsageWindow, type WebEvent, type WebNote } from './store';
+import { EmailTakenError, periodResetIso, type RefreshRecord, type Store, type User, type UsageWindow, type WebEvent, type WebNote } from './store';
 
 /**
  * Postgres store (production). Schema is created on boot so a fresh deploy
  * works without a migration tool; the surface is tiny (users, refresh tokens,
  * usage counters) because the backend stores no user content.
- * Exercised in deployment, not CI — the suite uses createMemoryStore.
+ * Most tests use createMemoryStore; postgres.test.ts runs this store against a
+ * real server for what only separate connections can show.
  */
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -19,6 +21,9 @@ CREATE TABLE IF NOT EXISTS users (
 );
 -- L1.4: added after the first deploy, so guard it for existing databases.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+-- Signup once took two statements; one that stopped between them left this
+-- placeholder, which the UNIQUE constraint then held against every later signup.
+UPDATE users SET subject = 'local:' || id WHERE subject = 'local:pending';
 -- One account per address, case-insensitive, across both sign-in paths.
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users(lower(email));
 CREATE TABLE IF NOT EXISTS refresh_tokens (
@@ -65,6 +70,37 @@ function periodKey(now: number): string {
 export async function createPostgresStore(connectionString: string): Promise<Store> {
   const pool = new pg.Pool({ connectionString });
   await pool.query(SCHEMA);
+
+  /**
+   * Runs `fn` in a transaction that holds the user's row, so rotation and
+   * revocation for one account happen one at a time. Without it a revocation
+   * could miss a token that a concurrent rotation was still writing.
+   */
+  async function withUserLock<T>(userId: string, fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+    const client = await pool.connect();
+    try {
+      // READ COMMITTED: statements after the lock see what the last holder wrote.
+      await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+      await client.query('SELECT 1 FROM users WHERE id=$1 FOR NO KEY UPDATE', [userId]);
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (e) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function insertRefresh(db: pg.Pool | pg.PoolClient, rec: RefreshRecord): Promise<void> {
+    await db.query('INSERT INTO refresh_tokens(token_hash, user_id, expires_at, rotated_at) VALUES ($1,$2,$3,$4)', [
+      rec.tokenHash,
+      rec.userId,
+      rec.expiresAt,
+      rec.rotatedAt,
+    ]);
+  }
 
   return {
     async upsertUserBySubject({ subject, name, email }) {
@@ -130,25 +166,24 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
       return r ? { id: r.id, name: r.name, email: r.email, plan: r.plan, subject: r.subject, passwordHash: r.password_hash } : null;
     },
     async createPasswordUser({ name, email, passwordHash }) {
-      const { rows } = await pool.query<User>(
-        `INSERT INTO users(id, subject, name, email, password_hash)
-         VALUES ('usr_' || substr(md5(random()::text), 1, 16), 'local:pending', $1, $2, $3)
-         RETURNING id, name, email, plan, subject`,
-        [name, email, passwordHash],
-      );
-      const u = rows[0]!;
-      // subject is derived from the id, which Postgres generates, so settle it
-      // in a second statement rather than guessing the id client-side.
-      await pool.query('UPDATE users SET subject = $1 WHERE id = $2', [`local:${u.id}`, u.id]);
-      return { ...u, subject: `local:${u.id}`, passwordHash };
+      // The subject is derived from the id, so the id is made here and the row
+      // is written complete in one statement.
+      const id = `usr_${randomBytes(8).toString('hex')}`;
+      try {
+        const { rows } = await pool.query<User>(
+          `INSERT INTO users(id, subject, name, email, password_hash) VALUES ($1,$2,$3,$4,$5)
+           RETURNING id, name, email, plan, subject`,
+          [id, `local:${id}`, name, email, passwordHash],
+        );
+        return { ...rows[0]!, passwordHash };
+      } catch (e) {
+        const { code, constraint } = e as { code?: string; constraint?: string };
+        if (code === '23505' && constraint === 'idx_users_email_lower') throw new EmailTakenError();
+        throw e;
+      }
     },
     async putRefresh(rec) {
-      await pool.query('INSERT INTO refresh_tokens(token_hash, user_id, expires_at, rotated_at) VALUES ($1,$2,$3,$4)', [
-        rec.tokenHash,
-        rec.userId,
-        rec.expiresAt,
-        rec.rotatedAt,
-      ]);
+      await insertRefresh(pool, rec);
     },
     async getRefresh(tokenHash) {
       const { rows } = await pool.query<{ token_hash: string; user_id: string; expires_at: string; rotated_at: string | null }>(
@@ -165,11 +200,24 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
       };
       return out;
     },
-    async markRefreshRotated(tokenHash, at) {
-      await pool.query('UPDATE refresh_tokens SET rotated_at=$2 WHERE token_hash=$1', [tokenHash, at]);
+    async rotateRefresh(tokenHash, next, at) {
+      return withUserLock(next.userId, async (client) => {
+        const { rows } = await client.query<{ rotated_at: string | null }>(
+          'SELECT rotated_at FROM refresh_tokens WHERE token_hash=$1 AND user_id=$2',
+          [tokenHash, next.userId],
+        );
+        if (!rows[0]) return false;
+        if (rows[0].rotated_at !== null) {
+          await client.query('DELETE FROM refresh_tokens WHERE user_id=$1', [next.userId]);
+          return false;
+        }
+        await client.query('UPDATE refresh_tokens SET rotated_at=$2 WHERE token_hash=$1', [tokenHash, at]);
+        await insertRefresh(client, next);
+        return true;
+      });
     },
     async revokeUserRefresh(userId) {
-      await pool.query('DELETE FROM refresh_tokens WHERE user_id=$1', [userId]);
+      await withUserLock(userId, (client) => client.query('DELETE FROM refresh_tokens WHERE user_id=$1', [userId]));
     },
     async recordTurn(userId, limit, now): Promise<UsageWindow> {
       const { rows } = await pool.query<{ turns: number }>(
