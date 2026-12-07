@@ -1,8 +1,9 @@
 import { type CalendarCollection, type Settings } from '@apollo/shared';
 import { type Repos } from '../db/repos/index';
-import { createSyncEngine, type ConflictInfo } from './syncEngine';
+import { createSyncEngine, type ConflictInfo, type ConflictStore } from './syncEngine';
 import { gCalendarToCollection, remoteCalendarId } from './mapping';
 import { type GoogleCalendarClient } from './types';
+import { isReadOnlyCalendar } from './access';
 
 /**
  * I7 Google Calendar module. Entirely inert unless googleCalendar.enabled: no
@@ -17,6 +18,10 @@ export interface GCalModuleDeps {
   setSettings: (s: Settings) => void;
   /** Build an authed client, or null when not connected. Real impl uses net.fetch + the calendar token. */
   makeClient: () => GoogleCalendarClient | null;
+  /** I7.1: runs the consent flow for the calendar scope; false when refused or unavailable. */
+  authorize?: () => Promise<boolean>;
+  /** H3: true once Google stops honouring the grant. */
+  needsReauth?: () => boolean;
   pushState: (s: { status: GCalStatus; lastSyncTs: number | null; message?: string }) => void;
   /** I7.4: surface a conflict to the user (rendered as a syncConflict card). */
   onConflict?: (c: ConflictInfo) => void;
@@ -32,11 +37,12 @@ export function createGCalModule(deps: GCalModuleDeps) {
   const now = deps.now ?? Date.now;
   let timer: ReturnType<typeof setInterval> | null = null;
   const conflicts: ConflictInfo[] = [];
+  const openConflicts: ConflictStore = new Map(); // outlives the per-call engines
 
   const enabled = (): boolean => deps.getSettings().googleCalendar.enabled;
 
-  function directionOf(): 'read-only' | 'two-way' {
-    return deps.getSettings().googleCalendar.direction;
+  function directionOf(calendarId: string): 'read-only' | 'two-way' {
+    return isReadOnlyCalendar(deps.getSettings(), calendarId) ? 'read-only' : 'two-way';
   }
 
   function engineFor(client: GoogleCalendarClient) {
@@ -47,6 +53,7 @@ export function createGCalModule(deps: GCalModuleDeps) {
       syncedCalendars: () => deps.getSettings().googleCalendar.syncedCalendarIds,
       directionOf,
       now,
+      conflicts: openConflicts,
       onConflict: (c) => {
         conflicts.push(c);
         deps.onConflict?.(c);
@@ -70,7 +77,8 @@ export function createGCalModule(deps: GCalModuleDeps) {
     } catch (e) {
       // Degrade silently to the last local state; surface an unobtrusive indicator.
       deps.log?.(`gcal sync failed: ${e instanceof Error ? e.message : String(e)}`);
-      deps.pushState({ status: 'error', lastSyncTs: deps.getSettings().googleCalendar.lastSyncTs, message: 'sync failed' });
+      const message = deps.needsReauth?.() ? 'reauth' : 'sync failed';
+      deps.pushState({ status: 'error', lastSyncTs: deps.getSettings().googleCalendar.lastSyncTs, message });
       return { ok: false, changed: 0 };
     }
   }
@@ -84,12 +92,18 @@ export function createGCalModule(deps: GCalModuleDeps) {
     enabled,
     pendingConflicts: (): ConflictInfo[] => [...conflicts],
 
-    /** Opt-in: list the user's Google calendars for selection (requests the scope in the real flow). */
+    /** Opt-in: ask for the scope, then list the user's Google calendars for selection. */
     async connect(): Promise<{ ok: boolean; calendars?: CalendarCollection[] }> {
+      if (deps.authorize && !(await deps.authorize())) return { ok: false };
       const client = deps.makeClient();
       if (!client) return { ok: false };
-      const list = await client.listCalendars();
-      return { ok: true, calendars: list.map(gCalendarToCollection) };
+      try {
+        const list = await client.listCalendars();
+        return { ok: true, calendars: list.map(gCalendarToCollection) };
+      } catch (e) {
+        deps.log?.(`gcal calendar list failed: ${e instanceof Error ? e.message : String(e)}`);
+        return { ok: false };
+      }
     },
 
     /** Enable sync for the chosen calendars; adds them to calendars.active. */
@@ -119,15 +133,6 @@ export function createGCalModule(deps: GCalModuleDeps) {
     stop(): void {
       if (timer) clearInterval(timer);
       timer = null;
-    },
-
-    /** I7: cross-boundary move from the event editor. False when sync is not usable, so the caller does a plain update. */
-    moveEvent(eventId: string, toCalendarId: string): boolean {
-      if (!enabled()) return false;
-      const client = deps.makeClient();
-      if (!client) return false;
-      engineFor(client).moveEvent(eventId, toCalendarId);
-      return true;
     },
 
     resolveConflict(eventId: string, choice: 'mine' | 'theirs' | 'both'): void {

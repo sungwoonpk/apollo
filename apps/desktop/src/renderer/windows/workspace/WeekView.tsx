@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
 import { calendarColor, fmtDate, fmtHour, fmtTime, STRINGS, type OccurrenceDTO } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
+import { ipcErrorText } from '../../lib/ipcError';
 import { layoutOverlaps, snap15 } from '../../lib/calendarLayout';
 import { EventEditorModal, type EditorInitial } from './EventEditorModal';
 import { ScopeDialog } from './ScopeDialog';
@@ -31,6 +32,12 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
   }, []);
 
   const [editor, setEditor] = useState<{ initial: EditorInitial } | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const refused = (err: unknown): void => setSaveError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed));
+  const closeEditor = (): void => {
+    setEditor(null);
+    setSaveError(null);
+  };
   const [scopePrompt, setScopePrompt] = useState<{ o: OccurrenceDTO; startTs: number; endTs: number } | null>(null);
 
   const allDayByDay = useMemo(() => bucketAllDay(occ ?? [], days), [occ, days]);
@@ -51,7 +58,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
         },
         scope: 'all',
       })
-      .then(reload);
+      .then(reload)
+      .catch(reload); // refused (read-only): redraw at the old time
   };
 
   return (
@@ -92,7 +100,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
                     endIso: DateTime.fromMillis(endTs, { zone: localTz }).toISO({ includeOffset: false }) ?? '',
                     tz: localTz,
                   })
-                  .then(reload);
+                  .then(reload)
+                  .catch(reload);
               }}
               onMove={persistMove}
               onOpen={(o) => openEditor(o, setEditor)}
@@ -104,7 +113,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
       {editor ? (
         <EventEditorModal
           initial={editor.initial}
-          onClose={() => setEditor(null)}
+          onClose={closeEditor}
+          saveError={saveError}
           onSave={(r) => {
             const doSave = (scope: 'single' | 'all' | null): void => {
               void window.apollo
@@ -114,14 +124,16 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
                   scope: scope ?? 'all',
                   ...(editor.initial.occStartTs !== undefined ? { occStartTs: editor.initial.occStartTs } : {}),
                 })
-                .then(() => { setEditor(null); reload(); });
+                .then(() => { closeEditor(); reload(); })
+                .catch(refused);
             };
             doSave(editor.initial.isRecurring ? 'single' : null);
           }}
           onDelete={() => {
             void window.apollo
               .call('events.delete', { id: editor.initial.id as string, scope: editor.initial.isRecurring ? 'single' : 'all', ...(editor.initial.occStartTs !== undefined ? { occStartTs: editor.initial.occStartTs } : {}) })
-              .then(() => { setEditor(null); reload(); });
+              .then(() => { closeEditor(); reload(); })
+              .catch(refused);
           }}
         />
       ) : null}
@@ -141,7 +153,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
                 scope,
                 occStartTs: o.occStartTs,
               })
-              .then(() => { setScopePrompt(null); reload(); });
+              .then(() => { setScopePrompt(null); reload(); })
+              .catch(() => { setScopePrompt(null); reload(); });
           }}
         />
       ) : null}

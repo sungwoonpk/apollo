@@ -330,6 +330,12 @@ function EventEditorFlow({
   const [pending, setPending] = useState<{ result: EditorResult; kind: 'save' | 'delete' } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  // Stay open with the reason (for example a read-only calendar) instead of failing silently.
+  const refused = (err: unknown): void => {
+    setPending(null);
+    setSaveError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed));
+  };
+
   const commit = (result: EditorResult, scope: 'single' | 'all' | null): void => {
     if (state.mode === 'create') {
       void window.apollo
@@ -340,7 +346,8 @@ function EventEditorFlow({
           ...(result.notes ? { notes: result.notes } : {}),
           ...(result.reminderMin !== null ? { reminderMin: result.reminderMin } : {}),
         })
-        .then(onDone);
+        .then(onDone)
+        .catch(refused);
       return;
     }
     void window.apollo
@@ -355,11 +362,7 @@ function EventEditorFlow({
         ...(state.initial.occStartTs !== undefined ? { occStartTs: state.initial.occStartTs } : {}),
       })
       .then(onDone)
-      .catch((err: unknown) => {
-        // Stay open with the reason (for example a read-only calendar) instead of failing silently.
-        setPending(null);
-        setSaveError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed));
-      });
+      .catch(refused);
   };
 
   const remove = (scope: 'single' | 'all' | null): void => {
@@ -369,7 +372,8 @@ function EventEditorFlow({
         scope: scope ?? 'all',
         ...(state.initial.occStartTs !== undefined ? { occStartTs: state.initial.occStartTs } : {}),
       })
-      .then(onDone);
+      .then(onDone)
+      .catch(refused);
   };
 
   if (pending) {
@@ -478,6 +482,7 @@ function QuickCreatePopover({
   const [time, setTime] = useState('09:00');
   const [durMin, setDurMin] = useState(60);
   const [allDay, setAllDay] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const create = (): void => {
     if (!title.trim()) return;
@@ -491,7 +496,8 @@ function QuickCreatePopover({
         tz: localTz,
         allDay,
       })
-      .then(onCreated);
+      .then(onCreated)
+      .catch((err: unknown) => setError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed)));
   };
 
   const openFull = (): void => {
@@ -533,6 +539,7 @@ function QuickCreatePopover({
             </div>
           </div>
         ) : null}
+        {error ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)' }}>{error}</div> : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--sp-2)' }}>
           <button onClick={openFull} style={linkBtn}>{c.newEvent}…</button>
           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>

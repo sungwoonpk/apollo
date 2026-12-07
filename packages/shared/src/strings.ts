@@ -101,7 +101,8 @@ export const STRINGS = {
     title: 'Google Calendar',
     connect: 'Connect Google Calendar',
     connecting: 'Connecting…',
-    connectError: "Couldn't connect. Live Google sign-in isn't set up yet on this build.",
+    connectError: "Couldn't connect to Google. Check that this build has a Google client set up, then try again.",
+    reauthNeeded: 'Google signed Apollo out of your calendar. Reconnect to keep syncing.',
     chooseCalendars: 'Choose calendars to sync',
     direction: 'Sync direction',
     readOnly: 'Read-only',
@@ -742,6 +743,7 @@ export const STRINGS = {
       invalidRrule: 'That recurrence rule is not valid.',
       invalidTime: 'Please enter a valid start and end time.',
       saveFailed: "Couldn't save the event.",
+      readOnlyCalendar: 'That calendar is read-only, so its events cannot be added, changed, or moved here.',
     },
     notes: {
       editorPlaceholder: 'Start writing, or press / for blocks…',

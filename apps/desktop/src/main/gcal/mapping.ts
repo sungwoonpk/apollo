@@ -66,14 +66,11 @@ export function gEventToInput(g: GEvent, calendarId: string): (EventInput & { ex
 
 /** Apollo event row → Google event body for insert/patch. */
 export function rowToGEvent(row: EventRow): Partial<GEvent> {
-  const body: Partial<GEvent> = {
-    summary: row.title,
-    ...(row.location ? { location: row.location } : {}),
-    ...(row.notes ? { description: row.notes } : {}),
-  };
+  // Empty values are sent on purpose: a PATCH keeps whatever it does not mention.
+  const body: Partial<GEvent> = { summary: row.title, location: row.location ?? '', description: row.notes ?? '' };
   if (row.allDay) {
     body.start = { date: icsDateIsoDay(row.startTs, row.tz) };
-    body.end = { date: icsDateIsoDay(row.endTs ?? row.startTs, row.tz) };
+    body.end = { date: allDayEndDate(row) };
   } else {
     body.start = { dateTime: DateTime.fromMillis(row.startTs, { zone: row.tz }).toISO() ?? undefined, timeZone: row.tz };
     body.end = { dateTime: DateTime.fromMillis(row.endTs ?? row.startTs + 3_600_000, { zone: row.tz }).toISO() ?? undefined, timeZone: row.tz };
@@ -81,8 +78,14 @@ export function rowToGEvent(row: EventRow): Partial<GEvent> {
   const recurrence: string[] = [];
   if (row.rrule) recurrence.push(row.rrule.startsWith('RRULE:') ? row.rrule : `RRULE:${row.rrule}`);
   if (row.exdates.length > 0) recurrence.push(`EXDATE;VALUE=DATE:${row.exdates.map((d) => d.replace(/-/g, '')).join(',')}`);
-  if (recurrence.length > 0) body.recurrence = recurrence;
+  body.recurrence = recurrence;
   return body;
+}
+
+/** Google's all-day end is exclusive: the day after the last day the event touches. */
+function allDayEndDate(row: EventRow): string {
+  const dayAfter = (ms: number): number => DateTime.fromMillis(ms, { zone: row.tz }).startOf('day').plus({ days: 1 }).toMillis();
+  return icsDateIsoDay(Math.max(dayAfter(row.startTs), dayAfter((row.endTs ?? row.startTs) - 1)), row.tz);
 }
 
 /** YYYY-MM-DD in the event's zone (Google all-day date form). */

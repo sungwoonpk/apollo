@@ -84,20 +84,23 @@ Give these a human pass on a running app:
 The sync engine, mapping, conflict handling, disconnect, offline queue, and opt-in-inert behavior are
 fully implemented and unit-tested against a **mocked** Google client (no account needed to reach green).
 What genuinely needs a human + a real Google account:
-- **Live incremental auth.** `getCalendarToken()` in index.ts returns null (so the module stays inert and
-  safe). Wire the calendar-scope PKCE grant: reuse the installed-app flow, request
-  `https://www.googleapis.com/auth/calendar` at connect time (incremental — Gmail scopes untouched),
-  store the token via safeStorage in a separate account row, and implement `revoke()` against
-  oauth2.googleapis.com/revoke. Until then "Connect Google Calendar" in Settings > Accounts shows a
-  "not set up on this build" message.
+- **Google client and consent.** Sign-in is wired (2026-12-07) but has only met a fake Google. In
+  https://console.cloud.google.com/apis/credentials enable the Google Calendar API, add the
+  `https://www.googleapis.com/auth/calendar` scope to the consent screen, create a **Desktop app** OAuth
+  client, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, then press Settings > Accounts >
+  Connect Google Calendar. Check that unticking the calendar permission on Google's screen reports a
+  failed connect.
+- **Disconnect and Gmail.** Connect both, disconnect Calendar, then run an email request. Google may
+  revoke every grant of one OAuth client together; if Gmail then asks you to reconnect, use a separate
+  client for Calendar.
 - **End-to-end verification** against a real calendar: connect, pick calendars + direction, confirm pull
   (incremental token, recurrence, timezones), two-way push with etag, a real conflict (edit the same
   event in two places) → the conflict card, disconnect keep-vs-remove, and offline queue flush.
 - **Editor cross-boundary move**: wired on 2026-11-11 (BACKLOG I7). The editor's calendar picker hands a
   move between a local and a synced calendar to the engine's `moveEvent`, and refuses a read-only target.
-  It is tested against the mocked client only, so include it in the end-to-end pass above. Known gap
-  (DECISIONS, 2026-11-11): undoing a move restores the old `calendar_id` locally but does not queue the
-  matching sync operations.
+  It is tested against the mocked client only, so include it in the end-to-end pass above.
+- **Two-way push** (2026-12-07): creates, edits, deletes and undo on a two-way calendar now queue a
+  push. Include each in the end-to-end pass, plus an all-day event and clearing an event's location.
 - Egress note: I7 added `www.googleapis.com` (Calendar API) to the allowlist — a first-party Google host,
   no wildcard. Confirm this is acceptable (see DECISIONS).
 

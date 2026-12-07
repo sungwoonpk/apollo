@@ -75,7 +75,7 @@ managed mode this tab does not exist.
 | Deepgram | `DEEPGRAM_API_KEY` | speech-to-text | for voice input |
 | Picovoice | `PICOVOICE_ACCESS_KEY` | "Hey Apollo" wake word | optional (PTT works without it) |
 | Brave | `BRAVE_API_KEY` | web search | optional |
-| Google OAuth | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Gmail | optional |
+| Google OAuth | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Gmail, Google Calendar sync | optional |
 
 Google Calendar and Gmail are per-user connections in both modes, so those stay
 here regardless.

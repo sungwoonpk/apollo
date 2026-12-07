@@ -10,7 +10,11 @@ export interface CalendarToolDeps {
   undo: UndoRepo;
   /** J1.2: new events land on the user's configured default calendar, not a literal. */
   defaultCalendarId?: () => string;
+  /** I7: true for a calendar that rejects local changes. */
+  isReadOnlyCalendar?: (calendarId: string) => boolean;
 }
+
+const READ_ONLY = 'ERROR that calendar is read-only, so nothing was changed';
 
 export function toDTO(ev: EventRow): EventDTO {
   return {
@@ -107,12 +111,14 @@ export function createCalendarTools(deps: CalendarToolDeps): ToolDef[] {
       const end = a.endIso ? DateTime.fromISO(a.endIso, { zone: tz }) : start.plus({ hours: 1 });
       if (!end.isValid || end <= start) return { llmText: 'ERROR invalid end time' };
       if (a.rrule && !isValidRrule(a.rrule)) return { llmText: 'ERROR invalid recurrence rule' }; // J4: reject malformed RRULE before persist
+      const calendarId = deps.defaultCalendarId?.();
+      if (calendarId && deps.isReadOnlyCalendar?.(calendarId)) return { llmText: READ_ONLY };
       const overlaps = deps.events.findOverlapping(start.toMillis(), end.toMillis());
       const ev = deps.events.create({
         title: a.title, startTs: start.toMillis(), endTs: end.toMillis(), tz,
         allDay: a.allDay, rrule: a.rrule ?? null, location: a.location ?? null,
         notes: a.notes ?? null, reminderMin: a.reminderMin ?? null,
-        calendarId: deps.defaultCalendarId?.(),
+        calendarId,
       });
       const undoToken = deps.undo.push({ turnId: ctx.turnId, convId: ctx.convId, tool: 'calendar.create', data: { id: ev.id } });
       return {
@@ -136,6 +142,7 @@ export function createCalendarTools(deps: CalendarToolDeps): ToolDef[] {
     async execute(a, ctx) {
       const cur = deps.events.get(a.id);
       if (!cur || cur.deletedAt) return { llmText: 'ERROR no event with that id' };
+      if (deps.isReadOnlyCalendar?.(cur.calendarId)) return { llmText: READ_ONLY };
       const tz = a.tz ?? cur.tz;
 
       if (a.scope === 'single' && cur.rrule) {
@@ -156,6 +163,7 @@ export function createCalendarTools(deps: CalendarToolDeps): ToolDef[] {
           title: a.title ?? cur.title, startTs: newStart.toMillis(), endTs: newEnd.toMillis(), tz,
           allDay: cur.allDay, rrule: null, location: a.location ?? cur.location,
           notes: a.notes ?? cur.notes, reminderMin: a.reminderMin ?? cur.reminderMin,
+          calendarId: cur.calendarId,
         });
         const undoToken = deps.undo.push({
           turnId: ctx.turnId, convId: ctx.convId, tool: 'calendar.update.single',
@@ -212,6 +220,7 @@ export function createCalendarTools(deps: CalendarToolDeps): ToolDef[] {
     async execute(a, ctx) {
       const cur = deps.events.get(a.id);
       if (!cur || cur.deletedAt) return { llmText: 'ERROR no event with that id' };
+      if (deps.isReadOnlyCalendar?.(cur.calendarId)) return { llmText: READ_ONLY };
       if (a.scope === 'single' && cur.rrule) {
         if (!a.occurrenceDateIso) return { llmText: 'ERROR scope "single" needs occurrenceDateIso (YYYY-MM-DD)' };
         deps.events.addExdate(cur.id, a.occurrenceDateIso);
