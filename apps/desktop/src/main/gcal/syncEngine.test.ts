@@ -210,26 +210,3 @@ describe('I7 sync engine — push', () => {
     expect(google.inserted).toHaveLength(1);
   });
 });
-
-describe('I7 sync engine — cross-boundary move', () => {
-  it('moving off a synced calendar queues a remote delete and drops remote identity', async () => {
-    google.pages = [{ items: [timed('a', '2026-07-15T09:00:00-07:00')], nextSyncToken: 't' }];
-    const eng = engine();
-    await eng.pull(CAL);
-    const row = repos.events.getByRemoteId('a')!;
-    eng.moveEvent(row.id, 'default');
-    const moved = repos.events.get(row.id)!;
-    expect(moved.calendarId).toBe('default');
-    expect(moved.remoteId).toBeNull();
-    const del = repos.sync.pending(CAL).find((o) => o.op === 'delete');
-    expect(del?.payload).toMatchObject({ remoteId: 'a' });
-  });
-
-  it('moving onto a synced two-way calendar queues a remote create', async () => {
-    const local = repos.events.create({ title: 'Local', startTs: Date.UTC(2026, 6, 15, 16, 0), endTs: null, tz: 'UTC', calendarId: 'default' });
-    const eng = engine();
-    eng.moveEvent(local.id, CAL);
-    expect(repos.events.get(local.id)?.calendarId).toBe(CAL);
-    expect(repos.sync.pending(CAL).find((o) => o.op === 'create')).toBeDefined();
-  });
-});

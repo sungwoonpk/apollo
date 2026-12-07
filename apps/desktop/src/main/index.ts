@@ -45,6 +45,8 @@ import { createLinkTools } from './tools/link';
 import { createLinkReader } from './net/linkReader';
 import { createGCalModule } from './gcal/module';
 import { createGoogleClient } from './gcal/googleClient';
+import { isPushable, isReadOnlyCalendar } from './gcal/access';
+import { trackLocalEdits } from './gcal/outbox';
 import { isVoiceBusy, canDrainIndex } from './voice/fsmPriority';
 import { createEmailTools } from './tools/email';
 import { createBriefTool } from './tools/brief';
@@ -165,7 +167,17 @@ function boot(): void {
     }
   };
 
-  const repos = createRepos(db);
+  const storedRepos = createRepos(db);
+  // I7.3: every local surface writes events through the outbox, so edits on a two-way
+  // Google calendar queue a push. The sync module takes storedRepos instead.
+  const repos = {
+    ...storedRepos,
+    events: trackLocalEdits({
+      events: storedRepos.events,
+      sync: storedRepos.sync,
+      isPushable: (id) => isPushable(settings.get(), id),
+    }),
+  };
   // Forward reference: the proactive controller is created later but settings.onChange
   // (which can fire during boot) must not touch it before it exists.
   let proactiveRef: ProactiveController | null = null;
@@ -719,7 +731,7 @@ function boot(): void {
   };
   const getCalendarToken = async (): Promise<string | null> => null; // HUMAN_TODO: incremental calendar-scope grant
   const gcal = createGCalModule({
-    repos,
+    repos: storedRepos,
     getSettings: () => settings.get(),
     setSettings: (s) => settings.set(s),
     makeClient: () =>
@@ -951,14 +963,7 @@ function boot(): void {
     googleDisconnect: (keepLocal) => gcal.disconnect(keepLocal),
     googleSync: () => gcal.sync(),
     googleResolveConflict: (req) => gcal.resolveConflict(req.eventId, req.choice),
-    moveEvent: (eventId, toCalendarId) => gcal.moveEvent(eventId, toCalendarId),
-    // A Google calendar the account can only read, or any synced calendar while sync is read-only,
-    // cannot take events created here: they would sit unsynced forever.
-    isReadOnlyCalendar: (calendarId) => {
-      const s = settings.get();
-      const cal = s.calendars.active.find((c) => c.id === calendarId);
-      return cal?.readOnly === true || (calendarId.startsWith('google:') && s.googleCalendar.direction === 'read-only');
-    },
+    isReadOnlyCalendar: (calendarId) => isReadOnlyCalendar(settings.get(), calendarId),
     // K2 "Speak this": a typed conversation can be listened to on demand.
     speakText: (text) => {
       ttsPipeline.beginTurn();

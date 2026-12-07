@@ -6,8 +6,8 @@ import { GEtagError, type GoogleCalendarClient } from './types';
 
 /**
  * I7 sync engine: incremental pull (Google syncToken; full resync on 410),
- * two-way push with etag preconditions, conflict capture, cross-boundary move,
- * and disconnect. All Google access goes through the injected client, so the
+ * two-way push with etag preconditions and conflict capture. Local writes reach
+ * the push queue through outbox.ts. All Google access goes through the injected client, so the
  * whole engine is unit-testable with a mock (no real account, no network).
  */
 export interface ConflictInfo {
@@ -157,27 +157,6 @@ export function createSyncEngine(deps: SyncEngineDeps) {
         });
       }
       conflicts.delete(eventId);
-    },
-
-    /**
-     * Move an event across the local/synced boundary atomically: delete-here +
-     * create-there. Moving onto a two-way synced calendar queues a remote create;
-     * moving off one queues a remote delete of the old remote copy.
-     */
-    moveEvent(eventId: string, toCalendarId: string): void {
-      const row = deps.events.get(eventId);
-      if (!row || row.deletedAt) return;
-      const from = row.calendarId;
-      if (from === toCalendarId) return;
-      // Queue removal of the old remote copy if it lived on a two-way synced calendar.
-      if (row.remoteId && row.etag && deps.directionOf(from) === 'two-way') {
-        deps.sync.enqueue({ opId: newId(), calendarId: from, eventId, op: 'delete', payload: { remoteId: row.remoteId, etag: row.etag }, createdAt: deps.now() });
-      }
-      // Land the event on the new calendar, dropping remote identity.
-      deps.events.update(eventId, { calendarId: toCalendarId, remoteId: null, etag: null, syncStatus: toCalendarId.startsWith('google:') ? 'local-dirty' : null });
-      if (toCalendarId.startsWith('google:') && deps.directionOf(toCalendarId) === 'two-way') {
-        deps.sync.enqueue({ opId: newId(), calendarId: toCalendarId, eventId, op: 'create', payload: null, createdAt: deps.now() });
-      }
     },
   };
 }

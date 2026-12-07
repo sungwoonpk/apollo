@@ -3,6 +3,7 @@ import { type Repos } from '../db/repos/index';
 import { createSyncEngine, type ConflictInfo } from './syncEngine';
 import { gCalendarToCollection, remoteCalendarId } from './mapping';
 import { type GoogleCalendarClient } from './types';
+import { isReadOnlyCalendar } from './access';
 
 /**
  * I7 Google Calendar module. Entirely inert unless googleCalendar.enabled: no
@@ -35,8 +36,8 @@ export function createGCalModule(deps: GCalModuleDeps) {
 
   const enabled = (): boolean => deps.getSettings().googleCalendar.enabled;
 
-  function directionOf(): 'read-only' | 'two-way' {
-    return deps.getSettings().googleCalendar.direction;
+  function directionOf(calendarId: string): 'read-only' | 'two-way' {
+    return isReadOnlyCalendar(deps.getSettings(), calendarId) ? 'read-only' : 'two-way';
   }
 
   function engineFor(client: GoogleCalendarClient) {
@@ -119,15 +120,6 @@ export function createGCalModule(deps: GCalModuleDeps) {
     stop(): void {
       if (timer) clearInterval(timer);
       timer = null;
-    },
-
-    /** I7: cross-boundary move from the event editor. False when sync is not usable, so the caller does a plain update. */
-    moveEvent(eventId: string, toCalendarId: string): boolean {
-      if (!enabled()) return false;
-      const client = deps.makeClient();
-      if (!client) return false;
-      engineFor(client).moveEvent(eventId, toCalendarId);
-      return true;
     },
 
     resolveConflict(eventId: string, choice: 'mine' | 'theirs' | 'both'): void {
