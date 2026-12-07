@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 636 (553 literal, 83 templated)
+Total user-facing strings: 637 (554 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -56,7 +56,8 @@ Total user-facing strings: 636 (553 literal, 83 templated)
 | `gcal.title` | "Google Calendar" |
 | `gcal.connect` | "Connect Google Calendar" |
 | `gcal.connecting` | "Connecting…" |
-| `gcal.connectError` | "Couldn't connect. Live Google sign-in isn't set up yet on this build." |
+| `gcal.connectError` | "Couldn't connect to Google. Check that this build has a Google client set up, then try again." |
+| `gcal.reauthNeeded` | "Google signed Apollo out of your calendar. Reconnect to keep syncing." |
 | `gcal.chooseCalendars` | "Choose calendars to sync" |
 | `gcal.direction` | "Sync direction" |
 | `gcal.readOnly` | "Read-only" |

@@ -125,3 +125,39 @@ describe('I7 module — disconnect', () => {
     expect(revoke).toHaveBeenCalled();
   });
 });
+
+describe('I7.1 module — connect asks for the grant first', () => {
+  const build = (authorize: () => Promise<boolean>) =>
+    createGCalModule({
+      repos, getSettings: () => settings, setSettings: (s) => { settings = s; },
+      makeClient: () => google, authorize, pushState: vi.fn(),
+    });
+
+  it('lists calendars only after the grant', async () => {
+    const authorize = vi.fn(async () => true);
+    expect((await build(authorize).connect()).ok).toBe(true);
+    expect(authorize).toHaveBeenCalled();
+  });
+
+  it('does not touch Google when the grant is refused', async () => {
+    expect(await build(async () => false).connect()).toEqual({ ok: false });
+    expect(google.calls.listCalendars).toBe(0);
+  });
+
+  it('reports a failed calendar list instead of throwing', async () => {
+    google.listCalendars = async () => { throw new Error('403'); };
+    expect(await build(async () => true).connect()).toEqual({ ok: false });
+  });
+
+  it('says re-auth is needed when a sync fails on a dead grant', async () => {
+    const pushState = vi.fn();
+    google.listEvents = async () => { throw new Error('no calendar token'); };
+    const m = createGCalModule({
+      repos, getSettings: () => settings, setSettings: (s) => { settings = s; },
+      makeClient: () => google, needsReauth: () => true, pushState,
+    });
+    m.applySelection([{ id: 'google:primary', name: 'Me', color: '#4C8BF5', kind: 'google', readOnly: false }], 'read-only');
+    await m.sync();
+    expect(pushState).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'error', message: 'reauth' }));
+  });
+});

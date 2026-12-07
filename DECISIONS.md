@@ -520,3 +520,11 @@ the undo gap.
 - **Known gap:** a request Google rejects for good (a 400, say) stays at the head of
   its queue and holds back the ones behind it. Not seen yet, since there is no live
   account to learn Google's real refusals from.
+
+## 2026-12-07 Google Calendar sign-in
+
+- The calendar grant has its own account row (`google-calendar`) and ciphertext, apart
+  from Gmail, as I7.1 asks. It reuses the Gmail loopback PKCE flow with its own scope.
+- No new IPC channel for re-auth: `google.state` carries `reauth`, and the Accounts tab
+  syncs when it opens so that it hears it.
+- Without a stored grant there is no client, so the module stays inert as before.

@@ -77,9 +77,8 @@ preconditions; an etag conflict never overwrites silently — it surfaces a
 **Keep mine / theirs / both** card. Disconnecting asks whether to keep synced
 events as local copies or remove them, then revokes the scope. It reuses the
 existing Google hosts and safeStorage — no new secret store. The sync engine is
-tested against a mocked Google client only. The live sign-in for the calendar
-scope is not wired yet: **Connect Google Calendar** answers that live Google
-sign-in isn't set up on this build. See HUMAN_TODO.
+and the sign-in tested against a fake Google only; neither has run against a real
+account. Connecting needs your own Google OAuth client (see HUMAN_TODO).
 
 ## Links & lightweight web reading
 

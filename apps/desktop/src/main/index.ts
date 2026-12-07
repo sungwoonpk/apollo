@@ -47,6 +47,7 @@ import { createGCalModule } from './gcal/module';
 import { createGoogleClient } from './gcal/googleClient';
 import { isPushable, isReadOnlyCalendar } from './gcal/access';
 import { trackLocalEdits } from './gcal/outbox';
+import { createCalendarAuth } from './security/calendarAuth';
 import { isVoiceBusy, canDrainIndex } from './voice/fsmPriority';
 import { createEmailTools } from './tools/email';
 import { createBriefTool } from './tools/brief';
@@ -728,29 +729,35 @@ function boot(): void {
     app.exit(0);
   }
 
-  // I7 Google Calendar sync module. Inert unless googleCalendar.enabled; the
-  // calendar-scope token is not yet wired (see HUMAN_TODO for live auth), so
-  // makeClient returns null and the module stays fully inert until connected.
+  // I7 Google Calendar sync module. Inert until the user connects: without a
+  // stored calendar grant makeClient returns null and nothing runs.
   const pushGoogleState = (s: { status: 'idle' | 'syncing' | 'error'; lastSyncTs: number | null; message?: string }): void => {
     for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) pushTo(win.webContents, 'google.state', s);
   };
-  const getCalendarToken = async (): Promise<string | null> => null; // HUMAN_TODO: incremental calendar-scope grant
+  // Egress-guarded: calendar and OAuth requests may only reach allowlisted Google hosts.
+  const googleFetch = ((url: string, init?: RequestInit) => {
+    if (!egress.isAllowedUrl(url)) throw new Error(`egress blocked: ${url}`);
+    return net.fetch(url, init);
+  }) as unknown as typeof fetch;
+  const calendarAuth = createCalendarAuth({
+    repos,
+    codec: safeStorageCodec(safeStorage),
+    clientId: () => config.env['GOOGLE_CLIENT_ID'] ?? null,
+    clientSecret: () => config.env['GOOGLE_CLIENT_SECRET'] ?? null,
+    fetchFn: googleFetch,
+    openExternal: (url) => void shell.openExternal(url),
+    log,
+  });
   const gcal = createGCalModule({
     repos: storedRepos,
     getSettings: () => settings.get(),
     setSettings: (s) => settings.set(s),
     makeClient: () =>
-      settings.get().googleCalendar.enabled
-        ? createGoogleClient({
-            http,
-            getAccessToken: getCalendarToken,
-            // Egress-guarded: the Calendar client may only reach allowlisted Google hosts.
-            fetchFn: (url, init) => {
-              if (!egress.isAllowedUrl(url as string)) throw new Error(`egress blocked: ${url as string}`);
-              return net.fetch(url as string, init) as unknown as Promise<Response>;
-            },
-          })
+      calendarAuth.isConnected()
+        ? createGoogleClient({ http, getAccessToken: () => calendarAuth.getAccessToken(), fetchFn: googleFetch })
         : null,
+    authorize: () => calendarAuth.connect(),
+    needsReauth: () => calendarAuth.needsReauth(),
     pushState: pushGoogleState,
     // I7.4: surface conflicts as a card on the orb with Keep mine / theirs / both.
     onConflict: (c) =>
@@ -758,9 +765,7 @@ function boot(): void {
         type: 'card',
         card: { kind: 'syncConflict', eventId: c.eventId, localTitle: c.local.title, localStart: c.local.startTs, remoteTitle: c.remote.title, remoteStart: c.remote.startTs },
       }),
-    revoke: async () => {
-      /* HUMAN_TODO: revoke the calendar scope via oauth2.googleapis.com/revoke */
-    },
+    revoke: () => calendarAuth.revoke(),
     log,
   });
 

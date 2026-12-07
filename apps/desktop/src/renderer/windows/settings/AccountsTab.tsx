@@ -80,13 +80,30 @@ function GoogleCalendarSection(): React.JSX.Element {
   const [direction, setDirection] = useState<'read-only' | 'two-way'>('read-only');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const [state, setState] = useState<{ status: 'idle' | 'syncing' | 'error'; lastSyncTs: number | null } | null>(null);
+  const [state, setState] = useState<{ status: 'idle' | 'syncing' | 'error'; lastSyncTs: number | null; message?: string } | null>(null);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   useEffect(() => window.apollo.on('google.state', (s) => setState(s)), []);
 
   const gc = settings?.googleCalendar;
   const connected = !!gc?.enabled;
+  const needsReauth = connected && state?.message === 'reauth';
+
+  // State is only pushed while syncing, so sync on open to learn how it stands.
+  useEffect(() => {
+    if (connected) void window.apollo.call('google.sync', {});
+  }, [connected]);
+
+  // H3: sign in again in place; the chosen calendars and direction stay as they are.
+  const reconnect = (): void => {
+    setBusy(true);
+    setError(null);
+    void window.apollo.call('google.connect', {}).then((r) => {
+      setBusy(false);
+      if (r.ok) void window.apollo.call('google.sync', {});
+      else setError(g.connectError);
+    });
+  };
 
   const connect = (): void => {
     setBusy(true);
@@ -146,12 +163,17 @@ function GoogleCalendarSection(): React.JSX.Element {
       {connected ? (
         <div>
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-2)' }}>
-            {state?.status === 'syncing' ? g.syncing : state?.status === 'error' ? g.syncError : gc?.lastSyncTs ? g.lastSync(fmtRelative(gc.lastSyncTs)) : g.neverSynced}
+            {state?.status === 'syncing' ? g.syncing : needsReauth ? g.reauthNeeded : state?.status === 'error' ? g.syncError : gc?.lastSyncTs ? g.lastSync(fmtRelative(gc.lastSyncTs)) : g.neverSynced}
           </div>
           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-            <button onClick={syncNow} style={buttonStyle}>{g.syncNow}</button>
+            {needsReauth ? (
+              <button onClick={reconnect} disabled={busy} style={buttonStyle}>{busy ? g.connecting : STRINGS.settings.accounts.reconnect}</button>
+            ) : (
+              <button onClick={syncNow} style={buttonStyle}>{g.syncNow}</button>
+            )}
             <button onClick={() => setConfirmDisconnect(true)} style={{ ...buttonStyle, color: 'var(--danger)' }}>{g.disconnect}</button>
           </div>
+          {error ? <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{error}</div> : null}
           {confirmDisconnect ? (
             <div style={{ marginTop: 'var(--sp-3)', padding: 'var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)' }}>
               <div style={{ marginBottom: 'var(--sp-2)' }}>{g.disconnectPrompt}</div>
