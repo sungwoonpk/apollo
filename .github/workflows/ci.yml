@@ -50,6 +50,32 @@ jobs:
       - run: pnpm -r test
       - run: pnpm --filter @apollo/desktop exec electron-vite build
 
+  # The Postgres store's concurrency tests need a real server, which GitHub offers
+  # as a service container on Linux runners only.
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: apollo
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      # The backend needs neither Electron nor a native module.
+      - run: pnpm i --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @apollo/backend test
+        env:
+          APOLLO_TEST_DATABASE_URL: postgres://postgres:apollo@localhost:5432/postgres
+
   # Security + eval gates run once (macOS); they are platform-independent.
   gates:
     runs-on: macos-latest
