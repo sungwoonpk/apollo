@@ -1,6 +1,6 @@
 import { type CalendarCollection, type Settings } from '@apollo/shared';
 import { type Repos } from '../db/repos/index';
-import { createSyncEngine, type ConflictInfo } from './syncEngine';
+import { createSyncEngine, type ConflictInfo, type ConflictStore } from './syncEngine';
 import { gCalendarToCollection, remoteCalendarId } from './mapping';
 import { type GoogleCalendarClient } from './types';
 import { isReadOnlyCalendar } from './access';
@@ -33,6 +33,7 @@ export function createGCalModule(deps: GCalModuleDeps) {
   const now = deps.now ?? Date.now;
   let timer: ReturnType<typeof setInterval> | null = null;
   const conflicts: ConflictInfo[] = [];
+  const openConflicts: ConflictStore = new Map(); // outlives the per-call engines
 
   const enabled = (): boolean => deps.getSettings().googleCalendar.enabled;
 
@@ -48,6 +49,7 @@ export function createGCalModule(deps: GCalModuleDeps) {
       syncedCalendars: () => deps.getSettings().googleCalendar.syncedCalendarIds,
       directionOf,
       now,
+      conflicts: openConflicts,
       onConflict: (c) => {
         conflicts.push(c);
         deps.onConflict?.(c);

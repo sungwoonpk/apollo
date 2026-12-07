@@ -161,7 +161,7 @@ describe('I7 sync engine — push', () => {
     repos.events.update(row.id, { title: 'Mine' });
     google.etagFailFor.add('a'); // remote changed underneath us
     // the re-pull returns the remote's version
-    google.pages = [{ items: [timed('a', '2026-07-15T10:00:00-07:00', { summary: 'Theirs' })], nextSyncToken: 't2' }];
+    google.pages = [{ items: [timed('a', '2026-07-15T10:00:00-07:00', { summary: 'Theirs', etag: 'etag-b' })], nextSyncToken: 't2' }];
     repos.sync.enqueue({ opId: 'op1', calendarId: CAL, eventId: row.id, op: 'update', payload: null, createdAt: 1 });
     await eng.push(CAL);
     expect(conflicts).toHaveLength(1);
@@ -182,7 +182,7 @@ describe('I7 sync engine — push', () => {
     const row = repos.events.getByRemoteId('a')!;
     repos.events.update(row.id, { title: 'Mine' });
     google.etagFailFor.add('a');
-    google.pages = [{ items: [timed('a', '2026-07-15T09:00:00-07:00', { summary: 'Theirs' })], nextSyncToken: 't2' }];
+    google.pages = [{ items: [timed('a', '2026-07-15T09:00:00-07:00', { summary: 'Theirs', etag: 'etag-b' })], nextSyncToken: 't2' }];
     repos.sync.enqueue({ opId: 'op1', calendarId: CAL, eventId: row.id, op: 'update', payload: null, createdAt: 1 });
     await eng.push(CAL);
     eng.resolveConflict(row.id, 'both');
