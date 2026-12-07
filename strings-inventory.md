@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 635 (552 literal, 83 templated)
+Total user-facing strings: 636 (553 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -608,6 +608,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `workspace.editor.invalidRrule` | "That recurrence rule is not valid." |
 | `workspace.editor.invalidTime` | "Please enter a valid start and end time." |
 | `workspace.editor.saveFailed` | "Couldn't save the event." |
+| `workspace.editor.readOnlyCalendar` | "That calendar is read-only, so its events cannot be added, changed, or moved here." |
 | `workspace.notes.editorPlaceholder` | "Start writing, or press / for blocks…" |
 | `workspace.notes.blockMenu` | "Insert a block" |
 | `workspace.notes.blockMenuEmpty` | "No matching block" |

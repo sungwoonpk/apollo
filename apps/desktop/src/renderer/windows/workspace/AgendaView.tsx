@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
 import { calendarColor, fmtDateIso, fmtTime, STRINGS, type OccurrenceDTO } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
+import { ipcErrorText } from '../../lib/ipcError';
 import { EventEditorModal, type EditorInitial } from './EventEditorModal';
 import { ScopeDialog } from './ScopeDialog';
 
@@ -29,6 +30,12 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
 
   const [editor, setEditor] = useState<{ initial: EditorInitial } | null>(null);
   const [pendingDelete, setPendingDelete] = useState<EditorInitial | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const refused = (err: unknown): void => setSaveError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed));
+  const closeEditor = (): void => {
+    setEditor(null);
+    setSaveError(null);
+  };
 
   const openEditor = (o: OccurrenceDTO): void => {
     void window.apollo.call('events.get', { id: o.eventId }).then((full) => {
@@ -71,7 +78,8 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
       {editor ? (
         <EventEditorModal
           initial={editor.initial}
-          onClose={() => setEditor(null)}
+          onClose={closeEditor}
+          saveError={saveError}
           onSave={(r) => {
             void window.apollo
               .call('events.update', {
@@ -80,11 +88,12 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
                 scope: editor.initial.isRecurring ? 'single' : 'all',
                 ...(editor.initial.occStartTs !== undefined ? { occStartTs: editor.initial.occStartTs } : {}),
               })
-              .then(() => { setEditor(null); reload(); });
+              .then(() => { closeEditor(); reload(); })
+              .catch(refused);
           }}
           onDelete={() => {
             if (editor.initial.isRecurring) { setPendingDelete(editor.initial); setEditor(null); }
-            else void window.apollo.call('events.delete', { id: editor.initial.id as string, scope: 'all' }).then(() => { setEditor(null); reload(); });
+            else void window.apollo.call('events.delete', { id: editor.initial.id as string, scope: 'all' }).then(() => { closeEditor(); reload(); }).catch(refused);
           }}
         />
       ) : null}
@@ -95,7 +104,13 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
           onChoose={(scope) => {
             void window.apollo
               .call('events.delete', { id: pendingDelete.id as string, scope, ...(pendingDelete.occStartTs !== undefined ? { occStartTs: pendingDelete.occStartTs } : {}) })
-              .then(() => { setPendingDelete(null); reload(); });
+              .then(() => { setPendingDelete(null); reload(); })
+              .catch((err: unknown) => {
+                // Back to the editor, which shows why.
+                setEditor({ initial: pendingDelete });
+                setPendingDelete(null);
+                refused(err);
+              });
           }}
         />
       ) : null}

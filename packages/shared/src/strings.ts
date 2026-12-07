@@ -742,6 +742,7 @@ export const STRINGS = {
       invalidRrule: 'That recurrence rule is not valid.',
       invalidTime: 'Please enter a valid start and end time.',
       saveFailed: "Couldn't save the event.",
+      readOnlyCalendar: 'That calendar is read-only, so its events cannot be added, changed, or moved here.',
     },
     notes: {
       editorPlaceholder: 'Start writing, or press / for blocks…',

@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { calendarColor, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
+import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
@@ -15,7 +15,7 @@ export interface WorkspaceHandlerDeps {
   openWorkspace: (target: InvokeReq<'workspace.open'>) => void;
   /** J1.2: events created without an explicit calendar land on the configured default. */
   defaultCalendarId?: () => string;
-  /** I7: true for a calendar that cannot take local events (a read-only Google calendar). */
+  /** I7: true for a calendar that rejects local changes (see gcal/access.ts). */
   isReadOnlyCalendar?: (calendarId: string) => boolean;
   log: (msg: string) => void;
 }
@@ -54,10 +54,9 @@ type PatchReq = InvokeReq<'events.update'>['patch'];
 export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
   const { repos } = deps;
 
-  function rejectReadOnlyTarget(cur: EventRow, patch: PatchReq): void {
-    const to = patch.calendarId;
-    if (to !== undefined && to !== cur.calendarId && deps.isReadOnlyCalendar?.(to)) {
-      throw new Error('That calendar is read-only, so events cannot be moved onto it.');
+  function rejectReadOnly(...calendarIds: Array<string | undefined>): void {
+    if (calendarIds.some((id) => id !== undefined && deps.isReadOnlyCalendar?.(id))) {
+      throw new Error(STRINGS.workspace.editor.readOnlyCalendar);
     }
   }
 
@@ -117,10 +116,12 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       if (!end.isValid) throw new Error('invalid end time');
       if (!(req.allDay ?? false) && end <= start) throw new Error('end must be after start'); // J4 degenerate: reject end≤start
       if (req.rrule && !isValidRrule(req.rrule)) throw new Error('invalid recurrence rule'); // J4: reject malformed RRULE before persist
+      const calendarId = req.calendarId ?? deps.defaultCalendarId?.();
+      rejectReadOnly(calendarId);
       const ev = repos.events.create({
         title: req.title, startTs: start.toMillis(), endTs: end.toMillis(), tz,
         allDay: req.allDay ?? false, rrule: req.rrule ?? null, location: req.location ?? null,
-        notes: req.notes ?? null, reminderMin: req.reminderMin ?? null, calendarId: req.calendarId ?? deps.defaultCalendarId?.(),
+        notes: req.notes ?? null, reminderMin: req.reminderMin ?? null, calendarId,
       });
       repos.undo.push({ turnId: UI_CONV, convId: UI_CONV, tool: 'calendar.create', data: { id: ev.id } });
       return evToDTO(ev);
@@ -129,13 +130,13 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
     'events.update': (req: InvokeReq<'events.update'>): InvokeRes<'events.update'> => {
       const cur = repos.events.get(req.id);
       if (!cur || cur.deletedAt) throw new Error('event not found');
+      rejectReadOnly(cur.calendarId, req.patch.calendarId);
 
       if (req.scope === 'single' && cur.rrule) {
         // C7 semantics: exdate the occurrence date, create a detached event
         if (req.occStartTs === undefined) throw new Error('occStartTs required for scope single');
         const dateIso = DateTime.fromMillis(req.occStartTs, { zone: cur.tz }).toISODate();
         if (!dateIso) throw new Error('invalid occurrence');
-        rejectReadOnlyTarget(cur, req.patch);
         const resolved = resolvePatch(cur, req.patch);
         const dur = (cur.endTs ?? cur.startTs + 3_600_000) - cur.startTs;
         const startTs = resolved.startTs ?? req.occStartTs;
@@ -163,7 +164,6 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
         title: cur.title, startTs: cur.startTs, endTs: cur.endTs, tz: cur.tz, allDay: cur.allDay,
         rrule: cur.rrule, location: cur.location, notes: cur.notes, reminderMin: cur.reminderMin, calendarId: cur.calendarId,
       };
-      rejectReadOnlyTarget(cur, req.patch);
       const next = repos.events.update(req.id, resolvePatch(cur, req.patch));
       if (!next) throw new Error('event not found');
       repos.undo.push({ turnId: UI_CONV, convId: UI_CONV, tool: 'workspace.event.update', data: { id: cur.id, prev } });
@@ -173,6 +173,7 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
     'events.delete': (req: InvokeReq<'events.delete'>): InvokeRes<'events.delete'> => {
       const cur = repos.events.get(req.id);
       if (!cur || cur.deletedAt) throw new Error('event not found');
+      rejectReadOnly(cur.calendarId);
       if (req.scope === 'single' && cur.rrule) {
         if (req.occStartTs === undefined) throw new Error('occStartTs required for scope single');
         const dateIso = DateTime.fromMillis(req.occStartTs, { zone: cur.tz }).toISODate();
