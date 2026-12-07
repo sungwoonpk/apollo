@@ -1,5 +1,9 @@
 # PROGRESS
 
+## Fixes after Phase 13
+
+### [x] Google Calendar two-way sync and sign-in (2026-12-07) — local create, edit, delete and undo on a two-way calendar now queue a push (only the editor's move did); pull no longer overwrites unsent changes; "Keep mine" works; read-only calendars reject changes; the calendar-scope grant, re-auth and revoke are wired. Tested against a fake Google only, live pass in HUMAN_TODO.
+
 ## Phase 13 (Web + Extension + Multi-provider + Skills)
 
 ### [x] 13.3 Chrome extension v1 — MV3 launcher in apps/chrome-extension: context-menu "Ask Apollo about this page/selection" + toolbar button, opening the web client with a ?q= prefill. Zero page access by construction (no host_permissions, no content scripts, no scripting permission; only tab title/URL and the user's own selection via Chrome's APIs); the web client never auto-sends a prefill, so no page can spend quota by being clicked from. Manifest posture pinned by tests in apps/web so adding a permission later means deleting a test that documents its absence. Store submission + real icon → HUMAN_TODO.
