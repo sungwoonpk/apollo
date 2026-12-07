@@ -2,6 +2,8 @@
 
 ## Fixes after Phase 13
 
+### [x] Accounts under concurrent requests (2026-12-07) — a refresh token is accepted once however many requests carry it; signups no longer collide or leave a half-made account that blocks later ones (existing ones are repaired at boot); a lost race for an address answers 409, not 500; web and desktop never send one refresh token twice. Tested against PostgreSQL 17.
+
 ### [x] Google Calendar two-way sync and sign-in (2026-12-07) — local create, edit, delete and undo on a two-way calendar now queue a push (only the editor's move did); pull no longer overwrites unsent changes; "Keep mine" works; read-only calendars reject changes; the calendar-scope grant, re-auth and revoke are wired. Tested against a fake Google only, live pass in HUMAN_TODO.
 
 ## Phase 13 (Web + Extension + Multi-provider + Skills)

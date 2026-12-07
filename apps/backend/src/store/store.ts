@@ -61,6 +61,14 @@ export interface WebEvent {
   updatedAt: number;
 }
 
+/** createPasswordUser found the address already registered. */
+export class EmailTakenError extends Error {
+  constructor() {
+    super('email already registered');
+    this.name = 'EmailTakenError';
+  }
+}
+
 export interface Store {
   listNotes(userId: string): Promise<WebNote[]>;
   upsertNote(userId: string, note: Omit<WebNote, 'userId'>): Promise<WebNote>;
@@ -75,11 +83,17 @@ export interface Store {
 
   // L1.4 in-app password accounts.
   getUserByEmail(email: string): Promise<User | null>;
+  /** Throws EmailTakenError when the address is already registered. */
   createPasswordUser(input: { name: string; email: string; passwordHash: string }): Promise<User>;
 
   putRefresh(rec: RefreshRecord): Promise<void>;
   getRefresh(tokenHash: string): Promise<RefreshRecord | null>;
-  markRefreshRotated(tokenHash: string, at: number): Promise<void>;
+  /**
+   * Spends `tokenHash` and stores `next` for the same user, as one step: of any
+   * number of concurrent calls at most one returns true. A call that finds the
+   * token already spent revokes all of the user's tokens and returns false.
+   */
+  rotateRefresh(tokenHash: string, next: RefreshRecord, at: number): Promise<boolean>;
   /** Revoke every refresh token for a user (logout, or reuse-detection). */
   revokeUserRefresh(userId: string): Promise<void>;
 
@@ -107,6 +121,10 @@ export function createMemoryStore(): Store {
   const byEmail = new Map<string, string>();
   const refresh = new Map<string, RefreshRecord>();
   const usage = new Map<string, number>(); // `${userId}:${period}` → turns
+
+  function revoke(userId: string): void {
+    for (const [hash, rec] of refresh) if (rec.userId === userId) refresh.delete(hash);
+  }
 
   let seq = 0;
   return {
@@ -169,6 +187,7 @@ export function createMemoryStore(): Store {
       return id ? (users.get(id) ?? null) : null;
     },
     async createPasswordUser({ name, email, passwordHash }) {
+      if (byEmail.has(email.toLowerCase())) throw new EmailTakenError();
       seq += 1;
       // subject is synthesized so password and IdP accounts share one table.
       const user: User = { id: `usr_${seq}`, name, email, plan: 'free', subject: `local:usr_${seq}`, passwordHash };
@@ -183,12 +202,20 @@ export function createMemoryStore(): Store {
     async getRefresh(tokenHash) {
       return refresh.get(tokenHash) ?? null;
     },
-    async markRefreshRotated(tokenHash, at) {
+    async rotateRefresh(tokenHash, next, at) {
+      // No await between the check and the writes, so this cannot interleave.
       const r = refresh.get(tokenHash);
-      if (r) refresh.set(tokenHash, { ...r, rotatedAt: at });
+      if (!r || r.userId !== next.userId) return false;
+      if (r.rotatedAt !== null) {
+        revoke(r.userId);
+        return false;
+      }
+      refresh.set(tokenHash, { ...r, rotatedAt: at });
+      refresh.set(next.tokenHash, next);
+      return true;
     },
     async revokeUserRefresh(userId) {
-      for (const [hash, rec] of refresh) if (rec.userId === userId) refresh.delete(hash);
+      revoke(userId);
     },
     async recordTurn(userId, limit, now) {
       const key = `${userId}:${periodKey(now)}`;

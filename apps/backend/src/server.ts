@@ -14,7 +14,7 @@ import {
 } from '@apollo/shared';
 import { createAuth, ACCESS_TTL_SEC, type Auth } from './lib/auth';
 import { type LlmProvider, type SearchProvider, type SttProvider } from './lib/providers';
-import { periodResetIso, type Store, type User } from './store/store';
+import { EmailTakenError, periodResetIso, type Store, type User } from './store/store';
 
 /**
  * L0.1 Apollo backend: auth, inference proxying, and metering. No business
@@ -227,11 +227,18 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       return reply.code(409).send({ error: 'signup_failed' });
     }
     const passwordHash = await hashPassword(parsed.data.password);
-    const user = await deps.store.createPasswordUser({
-      name: parsed.data.name?.trim() || email.split('@')[0] || 'there',
-      email,
-      passwordHash,
-    });
+    let user: User;
+    try {
+      user = await deps.store.createPasswordUser({
+        name: parsed.data.name?.trim() || email.split('@')[0] || 'there',
+        email,
+        passwordHash,
+      });
+    } catch (e) {
+      // Another signup for the same address finished while this one was hashing.
+      if (e instanceof EmailTakenError) return reply.code(409).send({ error: 'signup_failed' });
+      throw e;
+    }
     return reply.send(await issueSession(user));
   });
 

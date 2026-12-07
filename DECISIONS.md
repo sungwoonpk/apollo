@@ -528,3 +528,17 @@ the undo gap.
 - No new IPC channel for re-auth: `google.state` carries `reauth`, and the Accounts tab
   syncs when it opens so that it hears it.
 - Without a stored grant there is no client, so the module stays inert as before.
+
+## 2026-12-07 Accounts under concurrent requests
+
+- **A refresh token is accepted once, concurrent use included.** The extra requests
+  count as reuse and revoke the account's tokens. No grace window: it would reopen
+  the replay that reuse detection exists to catch. The cost is that clients must
+  send one refresh at a time, so the web client now shares one request per tab and
+  takes a Web Lock across tabs.
+- **Rotation and revocation lock the user row** in Postgres, so a revocation cannot
+  miss a token that a concurrent rotation is still writing.
+- **The memory store cannot show races between connections**, so
+  `store/postgres.test.ts` runs against a real server. It skips without
+  `APOLLO_TEST_DATABASE_URL`; CI runs it in its own Linux job.
+

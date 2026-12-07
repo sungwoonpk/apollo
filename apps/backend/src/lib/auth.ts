@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
-import { type Store, type User } from '../store/store';
+import { type RefreshRecord, type Store, type User } from '../store/store';
 
 /**
  * L1 session lifecycle, server side. Short-lived HS256 session JWT (15 min) +
@@ -26,6 +26,12 @@ export function hashToken(raw: string): string {
 }
 
 export function createAuth(secret: Uint8Array, now: () => number = Date.now) {
+  /** An opaque refresh token, with the record that stores only its hash. */
+  function mintRefresh(userId: string): { raw: string; record: RefreshRecord } {
+    const raw = randomBytes(32).toString('base64url');
+    return { raw, record: { tokenHash: hashToken(raw), userId, expiresAt: now() + REFRESH_TTL_MS, rotatedAt: null } };
+  }
+
   return {
     async signAccessToken(user: User): Promise<string> {
       const iat = Math.floor(now() / 1000);
@@ -52,29 +58,27 @@ export function createAuth(secret: Uint8Array, now: () => number = Date.now) {
 
     /** Mints an opaque refresh token and records only its hash. */
     async issueRefreshToken(store: Store, userId: string): Promise<string> {
-      const raw = randomBytes(32).toString('base64url');
-      await store.putRefresh({ tokenHash: hashToken(raw), userId, expiresAt: now() + REFRESH_TTL_MS, rotatedAt: null });
+      const { raw, record } = mintRefresh(userId);
+      await store.putRefresh(record);
       return raw;
     },
 
     /**
      * Rotates a refresh token. Returns the user + a fresh refresh token, or
      * null when the token is unknown/expired. Reuse of a rotated token is
-     * treated as compromise: the user's whole refresh family is revoked.
+     * treated as compromise: the user's whole refresh family is revoked. That
+     * includes concurrent use, so clients must send one refresh at a time.
      */
     async rotateRefreshToken(store: Store, raw: string): Promise<{ user: User; refreshToken: string } | null> {
       const rec = await store.getRefresh(hashToken(raw));
       if (!rec) return null;
-      if (rec.rotatedAt !== null) {
-        await store.revokeUserRefresh(rec.userId); // reuse detected → revoke family
-        return null;
-      }
-      if (rec.expiresAt <= now()) return null;
-      await store.markRefreshRotated(rec.tokenHash, now());
+      // A spent token goes on to the store even when expired: reuse still counts.
+      if (rec.rotatedAt === null && rec.expiresAt <= now()) return null;
       const user = await store.getUser(rec.userId);
       if (!user) return null;
-      const refreshToken = await this.issueRefreshToken(store, user.id);
-      return { user, refreshToken };
+      const next = mintRefresh(user.id);
+      if (!(await store.rotateRefresh(rec.tokenHash, next.record, now()))) return null;
+      return { user, refreshToken: next.raw };
     },
   };
 }

@@ -88,9 +88,25 @@ export async function logout(): Promise<void> {
   }
 }
 
+let refreshing: Promise<string | null> | null = null;
+
 /** Valid access token, silently rotating the refresh token when near expiry. */
 export async function getAccessToken(): Promise<string | null> {
   if (accessToken && Date.now() < accessExpiresAt - 30_000) return accessToken;
+  // The backend takes a refresh token once and signs the account out on a second
+  // use, so callers share one request and tabs, which share storage, take turns.
+  refreshing ??= refreshInTurn().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+async function refreshInTurn(): Promise<string | null> {
+  if (!navigator.locks) return refreshSession();
+  return await navigator.locks.request('apollo.web.refresh', refreshSession);
+}
+
+async function refreshSession(): Promise<string | null> {
   const stored = loadSession();
   if (!stored) return null;
   let res: Response;

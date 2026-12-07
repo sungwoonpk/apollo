@@ -127,6 +127,16 @@ describe('L7 refresh rotation', () => {
     expect(after.statusCode).toBe(401);
   });
 
+  it('accepts one refresh token once when several requests carry it', async () => {
+    const app = server();
+    const { refreshToken } = await signIn(app);
+    const refresh = (token: string) => app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: token } });
+    const replies = await Promise.all(Array.from({ length: 5 }, () => refresh(refreshToken)));
+    const accepted = replies.filter((r) => r.statusCode === 200);
+    expect(accepted).toHaveLength(1);
+    expect((await refresh(accepted[0]!.json().refreshToken)).statusCode).toBe(401);
+  });
+
   it('logout revokes refresh tokens', async () => {
     const app = server();
     const { accessToken, refreshToken } = await signIn(app);
@@ -342,6 +352,12 @@ describe('L1.4 in-app password sign-in', () => {
     expect(body).toMatchObject({ expiresIn: 900, user: { name: 'Sam', plan: 'free' } });
     // Email is normalized, so a later login with different casing still matches.
     expect(body.user.email).toBe('new.user@example.com');
+  });
+
+  it('answers simultaneous signups for one address with one account and 409s', async () => {
+    const app = server();
+    const replies = await Promise.all([signup(app), signup(app), signup(app)]);
+    expect(replies.map((r) => r.statusCode).sort()).toEqual([200, 409, 409]);
   });
 
   it('logs in with the right password and rejects the wrong one', async () => {

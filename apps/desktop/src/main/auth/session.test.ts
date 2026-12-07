@@ -70,6 +70,15 @@ describe('L7 sign-in', () => {
 });
 
 describe('L7 silent refresh', () => {
+  it('sends one refresh when a token is asked for while the boot restore is running', async () => {
+    stored = 'refresh-1';
+    const fetchFn = vi.fn(async () => jsonResponse(session2));
+    const s = harness({ fetchFn: fetchFn as unknown as typeof fetch });
+    const [, token] = await Promise.all([s.restore(), s.getAccessToken()]);
+    expect(token).toBe('access-2');
+    expect(fetchFn).toHaveBeenCalledTimes(1); // a refresh token works only once
+  });
+
   it('refreshes when the access token is near expiry and rotates the stored token', async () => {
     const fetchFn = vi.fn(async () => jsonResponse(session2)) as unknown as typeof fetch;
     const s = harness({ fetchFn });
