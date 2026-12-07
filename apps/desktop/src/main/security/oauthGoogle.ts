@@ -3,8 +3,9 @@ import { createServer } from 'node:http';
 import { type AddressInfo } from 'node:net';
 
 /**
- * C13 Gmail OAuth: installed-app, Authorization Code + PKCE, loopback redirect
- * http://127.0.0.1:{ephemeral}, scopes exactly gmail.readonly gmail.send.
+ * C13 Google OAuth: installed-app, Authorization Code + PKCE, loopback redirect
+ * http://127.0.0.1:{ephemeral}. Gmail asks for exactly gmail.readonly and
+ * gmail.send (the default); Calendar passes its own scope.
  * Tokens are handed back to the caller which stores them via safeStorage.
  */
 export const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.googleapis.com/auth/gmail.send'];
@@ -24,6 +25,8 @@ export interface OAuthConfig {
   clientSecret: string;
   openExternal?: (url: string) => void;
   fetchFn?: typeof fetch;
+  /** Defaults to the Gmail scopes. */
+  scopes?: string[];
 }
 
 function base64url(buf: Buffer): string {
@@ -86,7 +89,7 @@ export async function runOAuthFlow(cfg: OAuthConfig, timeoutMs = 180_000): Promi
         `${AUTH_ENDPOINT}?response_type=code&access_type=offline&prompt=consent` +
         `&client_id=${encodeURIComponent(cfg.clientId)}` +
         `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-        `&scope=${encodeURIComponent(GMAIL_SCOPES.join(' '))}` +
+        `&scope=${encodeURIComponent((cfg.scopes ?? GMAIL_SCOPES).join(' '))}` +
         `&code_challenge=${challenge}&code_challenge_method=S256&state=${state}`;
       openExternal(authUrl);
     });
@@ -144,7 +147,11 @@ export async function refreshAccessToken(
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: body.toString(),
   });
-  if (!res.ok) throw new Error(`token refresh failed: ${res.status}`);
+  if (!res.ok) {
+    // A dead grant is a 400 whose body says invalid_grant; callers need to see that.
+    const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(`token refresh failed: ${res.status}${error ? ` ${error}` : ''}`);
+  }
   const json = (await res.json()) as { access_token: string; expires_in: number };
   return { accessToken: json.access_token, expiresAt: Date.now() + json.expires_in * 1000 };
 }
