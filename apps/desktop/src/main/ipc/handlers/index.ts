@@ -4,7 +4,7 @@ import { type Repos } from '../../db/repos/index';
 import { buildWorkspaceHandlers } from './workspace';
 import { createChatActions } from '../../agent/chatActions';
 import { applyCalendarCrud } from '../../calendars/service';
-import { newId, shortcutList, type InvokeReq, type InvokeRes } from '@apollo/shared';
+import { newId, shortcutList, STRINGS, type InvokeReq, type InvokeRes } from '@apollo/shared';
 import { type SettingsService } from '../../settingsService';
 import { type Secrets } from '../../security/secrets';
 import { type KeyProvider } from '@apollo/shared';
@@ -280,9 +280,12 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
         case 'cancelTimer':
           deps.repos.timers.cancel(req.id);
           break;
-        case 'deleteEvent':
+        case 'deleteEvent': {
+          const ev = deps.repos.events.get(req.id);
+          if (ev && deps.isReadOnlyCalendar?.(ev.calendarId)) throw new Error(STRINGS.workspace.editor.readOnlyCalendar);
           deps.repos.events.softDelete(req.id);
           break;
+        }
       }
       return { ok: true as const };
     },

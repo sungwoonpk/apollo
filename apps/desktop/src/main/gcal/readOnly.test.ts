@@ -3,6 +3,7 @@ import { defaultSettings, type ToolCtx } from '@apollo/shared';
 import { openDb } from '../db/connection';
 import { migrate } from '../db/migrate';
 import { createRepos, type Repos } from '../db/repos/index';
+import { buildHandlers } from '../ipc/handlers/index';
 import { buildWorkspaceHandlers } from '../ipc/handlers/workspace';
 import { createCalendarTools } from '../tools/calendar';
 import { isPushable, isReadOnlyCalendar } from './access';
@@ -44,6 +45,15 @@ describe('Workspace edits', () => {
     expect(() => handlers()['events.create']({ ...req, calendarId: RO })).toThrow(/read-only/i);
     expect(() => handlers(RO)['events.create'](req)).toThrow(/read-only/i);
     expect(repos.events.allActive()).toHaveLength(0);
+  });
+});
+
+describe("a card's delete button", () => {
+  it('is refused for an event on a read-only calendar', async () => {
+    const ev = event(RO);
+    const all = buildHandlers({ repos, isReadOnlyCalendar: isReadOnly } as unknown as Parameters<typeof buildHandlers>[0]);
+    await expect(async () => all['data.mutate']!({ op: 'deleteEvent', id: ev.id }, undefined as never)).rejects.toThrow(/read-only/i);
+    expect(repos.events.get(ev.id)?.deletedAt).toBeNull();
   });
 });
 
