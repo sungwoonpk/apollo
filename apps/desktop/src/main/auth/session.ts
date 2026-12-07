@@ -115,6 +115,14 @@ export function createSession(deps: SessionDeps) {
     }
   }
 
+  /** A refresh token works once, so everyone waiting for one shares the request. */
+  function refreshOnce(): Promise<string | null> {
+    inflightRefresh ??= refresh().finally(() => {
+      inflightRefresh = null;
+    });
+    return inflightRefresh;
+  }
+
   return {
     state(): AuthState {
       return { status, ...(user ? { user } : {}) };
@@ -129,7 +137,7 @@ export function createSession(deps: SessionDeps) {
       }
       status = 'signingIn';
       emit();
-      const token = await refresh();
+      const token = await refreshOnce();
       // refresh() already signed us out on invalid_grant. A null result with the
       // token still present means a network failure at boot: present as signed
       // out, but keep the token so a later retry can restore the session.
@@ -217,12 +225,7 @@ export function createSession(deps: SessionDeps) {
      */
     async getAccessToken(): Promise<string | null> {
       if (accessToken && now() < accessExpiresAt - REFRESH_SKEW_MS) return accessToken;
-      if (!inflightRefresh) {
-        inflightRefresh = refresh().finally(() => {
-          inflightRefresh = null;
-        });
-      }
-      return inflightRefresh;
+      return refreshOnce();
     },
   };
 }
