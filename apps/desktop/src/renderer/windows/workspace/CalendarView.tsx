@@ -406,12 +406,12 @@ const emptyResult: EditorResult = {
 
 /** I7 subtle sync indicator in the Calendar header (spinner / last synced / error+Retry). */
 function GcalIndicator({ enabled }: { enabled: boolean }): React.JSX.Element | null {
-  const [st, setSt] = useState<{ status: 'idle' | 'syncing' | 'error'; lastSyncTs: number | null } | null>(null);
+  const [st, setSt] = useState<{ status: 'idle' | 'syncing' | 'error'; lastSyncTs: number | null; message?: string } | null>(null);
   useEffect(() => window.apollo.on('google.state', (s) => setSt(s)), []);
   if (!enabled) return null;
   const g = STRINGS.gcal;
   const label =
-    st?.status === 'syncing' ? g.syncing : st?.status === 'error' ? g.syncError : st?.lastSyncTs ? g.lastSync(fmtRelative(st.lastSyncTs)) : g.neverSynced;
+    st?.status === 'syncing' ? g.syncing : st?.message === 'rejected' ? g.syncRejected : st?.status === 'error' ? g.syncError : st?.lastSyncTs ? g.lastSync(fmtRelative(st.lastSyncTs)) : g.neverSynced;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: st?.status === 'error' ? 'var(--danger)' : 'var(--text-3)' }}>
       <span aria-hidden>{st?.status === 'syncing' ? '↻' : st?.status === 'error' ? '⚠' : '✓'}</span>

@@ -1,5 +1,5 @@
 import { type HttpClient } from '../net/httpClient';
-import { GEtagError, type GCalListEntry, type GEvent, type GEventsPage, type GoogleCalendarClient } from './types';
+import { GEtagError, GRejectedError, type GCalListEntry, type GEvent, type GEventsPage, type GoogleCalendarClient } from './types';
 
 /**
  * I7 real Google Calendar client over the shared http client (net.fetch +
@@ -14,6 +14,18 @@ export interface GoogleClientDeps {
   http: HttpClient;
   getAccessToken: () => Promise<string | null>;
   fetchFn: typeof fetch; // net.fetch (egress is enforced by host allowlist: googleapis.com is listed)
+}
+
+/**
+ * The error for a failed write. A 4xx will be answered the same way next time,
+ * except for sign-in, timeouts and rate limits (which Google also sends as 403).
+ */
+async function writeError(what: string, res: Response): Promise<Error> {
+  const { status } = res;
+  const passing =
+    status === 401 || status === 408 || status === 429 || status >= 500 ||
+    (status === 403 && /rateLimitExceeded|quotaExceeded/i.test(await res.text().catch(() => '')));
+  return passing ? new Error(`${what} ${status}`) : new GRejectedError(what, status);
 }
 
 export function createGoogleClient(deps: GoogleClientDeps): GoogleCalendarClient {
@@ -42,7 +54,7 @@ export function createGoogleClient(deps: GoogleClientDeps): GoogleCalendarClient
       const res = await deps.fetchFn(`${BASE}/calendars/${encodeURIComponent(calendarId)}/events`, {
         method: 'POST', headers: await auth(), body: JSON.stringify(event),
       });
-      if (!res.ok) throw new Error(`insertEvent ${res.status}`);
+      if (!res.ok) throw await writeError('insertEvent', res);
       return (await res.json()) as GEvent;
     },
     async patchEvent(calendarId, remoteId, event, etag): Promise<GEvent> {
@@ -50,7 +62,7 @@ export function createGoogleClient(deps: GoogleClientDeps): GoogleCalendarClient
         method: 'PATCH', headers: { ...(await auth()), 'if-match': etag }, body: JSON.stringify(event),
       });
       if (res.status === 412) throw new GEtagError(remoteId);
-      if (!res.ok) throw new Error(`patchEvent ${res.status}`);
+      if (!res.ok) throw await writeError('patchEvent', res);
       return (await res.json()) as GEvent;
     },
     async deleteEvent(calendarId, remoteId, etag): Promise<void> {
@@ -58,7 +70,7 @@ export function createGoogleClient(deps: GoogleClientDeps): GoogleCalendarClient
         method: 'DELETE', headers: { ...(await auth()), 'if-match': etag },
       });
       if (res.status === 412) throw new GEtagError(remoteId);
-      if (!res.ok && res.status !== 410 && res.status !== 404) throw new Error(`deleteEvent ${res.status}`);
+      if (!res.ok && res.status !== 410 && res.status !== 404) throw await writeError('deleteEvent', res);
     },
   };
 }
