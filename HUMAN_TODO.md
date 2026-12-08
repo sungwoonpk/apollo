@@ -51,14 +51,14 @@ build (electron-builder), which this environment can't produce (and Windows need
 - Egress in the packaged app: observe that only the C14.9 allowlist hosts (+ www.googleapis.com) are ever contacted.
 
 ## Phase 10 / J6.4 copy & tone review (subjective)
-`strings-inventory.md` (generated, 477 strings) is the full inventory of user-facing copy. Give it a
+`strings-inventory.md` (generated, 638 strings) is the full inventory of user-facing copy. Give it a
 C10/C18 tone pass: sentence case, no corporate filler, present tense, warm-but-brief. Flag any stragglers
 that read as robotic or inconsistent. The centralization itself is enforced (all copy lives in strings.ts).
 
 ## Phase 10 / J6.5 accessibility checklist (keyboard + screen reader)
 Structural a11y is in place (aria-labels centralized, focus-visible, voice-state announced). Do a manual
 pass on each interactive surface:
-- **Keyboard-only traversal** of every window/overlay: Palette, Orb nudge/ring cards, Workspace (Today/
+- **Keyboard-only traversal** of every window/overlay: Orb nudge/ring cards, Workspace (Today/
   Calendar/Week/Agenda/Notes/Chats/Omnisearch), Settings (all tabs incl. Calendars/Accounts), Onboarding,
   Quick Capture, the shortcuts help sheet, batch-confirm & sync-conflict cards. Tab order sane, no traps,
   Esc closes overlays.
@@ -96,11 +96,13 @@ What genuinely needs a human + a real Google account:
 - **End-to-end verification** against a real calendar: connect, pick calendars + direction, confirm pull
   (incremental token, recurrence, timezones), two-way push with etag, a real conflict (edit the same
   event in two places) → the conflict card, disconnect keep-vs-remove, and offline queue flush.
-- **Editor cross-boundary move**: wired on 2026-11-11 (BACKLOG I7). The editor's calendar picker hands a
-  move between a local and a synced calendar to the engine's `moveEvent`, and refuses a read-only target.
-  It is tested against the mocked client only, so include it in the end-to-end pass above.
+- **Editor cross-boundary move**: moving an event between a local and a synced calendar queues the
+  remote create or delete, and a read-only target is refused. It is tested against the mocked client
+  only, so include it in the end-to-end pass above.
 - **Two-way push** (2026-12-07): creates, edits, deletes and undo on a two-way calendar now queue a
   push. Include each in the end-to-end pass, plus an all-day event and clearing an event's location.
+- **Refused changes**: Apollo takes a 4xx on a write (other than sign-in, timeout and rate limits) to
+  be a refusal, keeps the change queued and says so under Sync. Note what Google really answers.
 - Egress note: I7 added `www.googleapis.com` (Calendar API) to the allowlist — a first-party Google host,
   no wildcard. Confirm this is acceptable (see DECISIONS).
 
@@ -172,7 +174,7 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Settings > Voice: pick a non-default microphone and speaker; confirm capture/playback follow the choice; unplug the device and confirm Apollo falls back to system default with a one-time notice.
 - [ ] Speech rate slider changes TTS speed; Sound volume slider changes earcon loudness (0 mutes).
 - [ ] Bind the hotkey to a combo already in use → inline conflict error names the conflict and suggests an alternative; app keeps working.
-- [ ] Launch a second instance → the existing Workspace/palette focuses and the second process exits.
+- [ ] Launch a second instance → the existing Workspace focuses and the second process exits.
 - [ ] Enable "Pause wake word on battery", unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
 - [ ] (Packaged only) When an update finishes downloading, About + tray show "Restart to update {version}"; it never auto-restarts.
 
@@ -181,7 +183,7 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## Windows platform QA (Phase 8 / H9 — CI builds Windows but can't drive the UI)
 - [ ] Hotkey: default Alt+Space vs the system window menu — confirm the conflict advice appears and pick Ctrl+Alt+Space.
-- [ ] Acrylic: palette + Quick Capture windows show the acrylic backdrop.
+- [ ] Acrylic: the Quick Capture window shows the acrylic backdrop.
 - [ ] Notifications: timer/alarm/reminder fire native Windows notifications; clicking routes correctly.
 - [ ] Ringing overlay appears above fullscreen apps; sound plays; snooze/dismiss work.
 - [ ] Single instance: launching a second copy focuses the existing window and exits.

@@ -519,7 +519,7 @@ the undo gap.
 - **Read-only calendars reject every local change**, including create.
 - **Known gap:** a request Google rejects for good (a 400, say) stays at the head of
   its queue and holds back the ones behind it. Not seen yet, since there is no live
-  account to learn Google's real refusals from.
+  account to learn Google's real refusals from. (Closed the same day, see below.)
 
 ## 2026-12-07 Google Calendar sign-in
 
@@ -541,4 +541,17 @@ the undo gap.
 - **The memory store cannot show races between connections**, so
   `store/postgres.test.ts` runs against a real server. It skips without
   `APOLLO_TEST_DATABASE_URL`; CI runs it in its own Linux job.
+
+## 2026-12-07 Requests Google refuses, and answers that never arrive
+
+- **A refused write is skipped, not dropped.** It stays queued and is tried again at
+  each sync, so no local change is lost; the others go on, and Sync says a change was
+  refused. Editing or deleting the event changes or clears the queued request.
+- **Anything that may pass stops the flush as before:** network errors, 5xx, 401, 408,
+  429, and the rate-limit form of 403.
+- **A lost insert answer is recognised by the event id Apollo chose.** The next pull
+  links the local event instead of adding a second one. If the copies differ, it is a
+  conflict (I7.5), since either side may have changed.
+- **Known gap:** if the answer is lost and the event is deleted here before the next
+  sync, it comes back from Google, and has to be deleted once more.
 
