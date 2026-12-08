@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 637 (554 literal, 83 templated)
+Total user-facing strings: 638 (555 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -67,6 +67,7 @@ Total user-facing strings: 637 (554 literal, 83 templated)
 | `gcal.neverSynced` | "Not synced yet" |
 | `gcal.syncing` | "Syncing…" |
 | `gcal.syncError` | "Sync error — showing your last local copy" |
+| `gcal.syncRejected` | "Google refused a change. It is saved here, and Apollo will try it again." |
 | `gcal.disconnect` | "Disconnect" |
 | `gcal.disconnectPrompt` | "Keep a local copy of synced events?" |
 | `gcal.keepLocal` | "Keep as local" |

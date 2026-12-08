@@ -163,7 +163,7 @@ function GoogleCalendarSection(): React.JSX.Element {
       {connected ? (
         <div>
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-2)' }}>
-            {state?.status === 'syncing' ? g.syncing : needsReauth ? g.reauthNeeded : state?.status === 'error' ? g.syncError : gc?.lastSyncTs ? g.lastSync(fmtRelative(gc.lastSyncTs)) : g.neverSynced}
+            {state?.status === 'syncing' ? g.syncing : needsReauth ? g.reauthNeeded : state?.message === 'rejected' ? g.syncRejected : state?.status === 'error' ? g.syncError : gc?.lastSyncTs ? g.lastSync(fmtRelative(gc.lastSyncTs)) : g.neverSynced}
           </div>
           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
             {needsReauth ? (

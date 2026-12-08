@@ -45,7 +45,7 @@ export function createGCalModule(deps: GCalModuleDeps) {
     return isReadOnlyCalendar(deps.getSettings(), calendarId) ? 'read-only' : 'two-way';
   }
 
-  function engineFor(client: GoogleCalendarClient) {
+  function engineFor(client: GoogleCalendarClient, onRejected?: () => void) {
     return createSyncEngine({
       client,
       events: deps.repos.events,
@@ -54,6 +54,7 @@ export function createGCalModule(deps: GCalModuleDeps) {
       directionOf,
       now,
       conflicts: openConflicts,
+      onRejected,
       onConflict: (c) => {
         conflicts.push(c);
         deps.onConflict?.(c);
@@ -69,10 +70,11 @@ export function createGCalModule(deps: GCalModuleDeps) {
     if (!client) return { ok: false, changed: 0 };
     deps.pushState({ status: 'syncing', lastSyncTs: deps.getSettings().googleCalendar.lastSyncTs });
     try {
-      const changed = await engineFor(client).runAll();
+      let refused = false;
+      const changed = await engineFor(client, () => { refused = true; }).runAll();
       const ts = now();
       patchGoogle({ lastSyncTs: ts });
-      deps.pushState({ status: 'idle', lastSyncTs: ts });
+      deps.pushState(refused ? { status: 'error', lastSyncTs: ts, message: 'rejected' } : { status: 'idle', lastSyncTs: ts });
       return { ok: true, changed };
     } catch (e) {
       // Degrade silently to the last local state; surface an unobtrusive indicator.

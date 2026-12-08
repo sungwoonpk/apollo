@@ -50,3 +50,11 @@ export class GEtagError extends Error {
     this.name = 'GEtagError';
   }
 }
+
+/** Google answered that this request will not succeed as it stands. */
+export class GRejectedError extends Error {
+  constructor(what: string, public readonly status: number) {
+    super(`${what} ${status}`);
+    this.name = 'GRejectedError';
+  }
+}

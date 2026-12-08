@@ -1,8 +1,8 @@
 import { newId } from '@apollo/shared';
 import { type EventsRepo, type EventRow } from '../db/repos/events';
-import { type SyncRepo } from '../db/repos/sync';
+import { type SyncQueueOp, type SyncRepo } from '../db/repos/sync';
 import { gEventToInput, remoteCalendarId, rowToGEvent } from './mapping';
-import { GEtagError, type GDateTime, type GEvent, type GoogleCalendarClient } from './types';
+import { GEtagError, GRejectedError, type GDateTime, type GEvent, type GoogleCalendarClient } from './types';
 
 /**
  * I7 sync engine: incremental pull (Google syncToken; full resync on 410),
@@ -27,6 +27,8 @@ export interface SyncEngineDeps {
   directionOf: (collectionId: string) => 'read-only' | 'two-way';
   now: () => number;
   onConflict?: (c: ConflictInfo) => void;
+  /** A queued change that Google refused. It stays queued. */
+  onRejected?: () => void;
   /** Open conflicts. Pass one store to every engine, so a later engine can resolve them. */
   conflicts?: ConflictStore;
   log?: (m: string) => void;
@@ -71,6 +73,31 @@ export function createSyncEngine(deps: SyncEngineDeps) {
     if (edited) queueAgain('update', null);
   }
 
+  /**
+   * An insert reached Google but its answer never reached us, so the create is
+   * still queued. Links the local event to the remote one. True when the two
+   * copies need nothing more.
+   */
+  function adopt(collectionId: string, create: SyncQueueOp, g: GEvent): boolean {
+    deps.sync.dequeue(create.opId);
+    const row = deps.events.get(create.eventId);
+    if (!row) return false;
+    if (g.status === 'cancelled') {
+      // Deleted on Google since: keep ours as a local event.
+      deps.events.update(row.id, { calendarId: 'default', remoteId: null, etag: null, syncStatus: null });
+      return true;
+    }
+    const input = gEventToInput(g, collectionId);
+    if (input && JSON.stringify(rowToGEvent(row)) === JSON.stringify(rowToGEvent({ ...row, ...input } as EventRow))) {
+      deps.events.update(row.id, { remoteId: g.id, etag: g.etag, syncStatus: 'synced' });
+      return true;
+    }
+    // They differ: an unsent update with no etag makes the pull see both sides changed.
+    deps.events.update(row.id, { remoteId: g.id, etag: null, syncStatus: 'local-dirty' });
+    deps.sync.enqueue({ opId: newId(), calendarId: collectionId, eventId: row.id, op: 'update', payload: null, createdAt: deps.now() });
+    return false;
+  }
+
   async function pull(collectionId: string): Promise<number> {
     const remoteId = remoteCalendarId(collectionId);
     const token = deps.sync.getToken(collectionId);
@@ -81,6 +108,11 @@ export function createSyncEngine(deps: SyncEngineDeps) {
     }
     let changed = 0;
     for (const g of page.items) {
+      const lost = deps.sync.pending(collectionId).find((o) => o.op === 'create' && idempotentId(o.opId) === g.id);
+      if (lost && adopt(collectionId, lost, g)) {
+        changed++;
+        continue;
+      }
       const queued = deps.sync.pending(collectionId);
       const unsentDelete = queued.find((o) => o.op === 'delete' && o.payload?.['remoteId'] === g.id);
       if (unsentDelete) {
@@ -164,6 +196,10 @@ export function createSyncEngine(deps: SyncEngineDeps) {
           if (op.op === 'delete') deps.sync.dequeue(op.opId);
           // A refused update stays queued, so the pull sees both sides changed and raises the conflict.
           await pull(collectionId);
+        } else if (e instanceof GRejectedError) {
+          // Kept for the next sync. Queued changes do not depend on each other, so go on.
+          deps.log?.(`push refused for ${op.eventId}: ${e.message}`);
+          deps.onRejected?.();
         } else {
           // Network/transient: leave the op queued so it flushes on reconnect.
           deps.log?.(`push deferred for ${op.eventId}: ${e instanceof Error ? e.message : String(e)}`);

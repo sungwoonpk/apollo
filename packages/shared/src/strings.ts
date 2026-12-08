@@ -112,6 +112,7 @@ export const STRINGS = {
     neverSynced: 'Not synced yet',
     syncing: 'Syncing…',
     syncError: 'Sync error — showing your last local copy',
+    syncRejected: 'Google refused a change. It is saved here, and Apollo will try it again.',
     disconnect: 'Disconnect',
     disconnectPrompt: 'Keep a local copy of synced events?',
     keepLocal: 'Keep as local',
