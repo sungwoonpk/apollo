@@ -14,7 +14,7 @@ export interface ProactiveControllerDeps {
   tz: () => string;
   gmailConnected: () => boolean;
   voiceBusy: () => boolean;
-  isFullscreen: () => boolean;
+  isFullscreen: () => boolean | Promise<boolean>;
   push: (payload: { suggestion?: SuggestionDTO; group?: SuggestionDTO[]; silent: boolean }) => void;
   notify: (title: string, body: string) => void;
   speak?: (line: string) => void;         // TTS one-liner (voiceOnNudges)

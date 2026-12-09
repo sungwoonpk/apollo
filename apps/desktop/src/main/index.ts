@@ -40,6 +40,7 @@ import { createReminderTools } from './tools/reminder';
 import { createNewsTool, createLlmSummarizer, DEFAULT_FEEDS, fetchHeadlines } from './tools/news';
 import { createFilesTool } from './tools/files';
 import { createSystemTools, spawnRunner } from './tools/system';
+import { createFullscreenDetector } from './proactive/fullscreen';
 import { createWeatherTools } from './tools/weather';
 import { createSearchWebTool } from './tools/searchWeb';
 import { createLinkTools } from './tools/link';
@@ -1155,9 +1156,9 @@ function boot(): void {
     tz: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     gmailConnected: () => emailService.isConnected(),
     voiceBusy: () => isVoiceBusy(voiceController.state()), // J2: followup/waking defer nudges too
-    // Cross-app fullscreen detection isn't exposed by Electron; conservatively false
-    // (never suppress a nudge for a fullscreen we can't observe). See HUMAN_TODO.
-    isFullscreen: () => false,
+    // Electron cannot see another app's fullscreen, so the OS is asked. Any failure
+    // answers false: a nudge over a presentation beats one that never comes.
+    isFullscreen: createFullscreenDetector({ platform: process.platform, run: spawnRunner(), log }),
     push: (payload) => {
       // I6: the very first proactive nudge ever is preceded by a one-time explainer.
       const firstNudge = !settings.get().firstNudgeSeen;
