@@ -1,20 +1,17 @@
 # Apollo
 
-Apollo is a small AI assistant for your desktop. It shows up as a little orb at the edge of your screen. Say "Hey Apollo", hold a key and talk, or open the Workspace and type. Voice and typing share the same conversation, so you can start one way and finish the other.
+A desktop assistant for macOS and Windows. A small orb at the edge of the screen takes voice commands (wake word or push-to-talk), and a Workspace window offers the same conversation as text, alongside a calendar, notes and a daily overview.
 
 ![Apollo demo](docs/images/demo.gif?v=2)
 
-## What you can do with it
+## Features
 
-- **Ask for things out loud or in text.** "Remind me to call mom at 6", "what's on my calendar tomorrow?", "start a 10 minute timer".
-- **Plan your day.** A calendar with month, week and agenda views, repeating events, reminders, timers and alarms. It can sync with Google Calendar if you want.
-- **Take notes.** Search them, let them save as you type, or jot something down from anywhere in two seconds.
-- **See your day at a glance.** The Today view shows your schedule, the weather and the headlines.
-- **Have it remember.** Apollo can find things in your old notes and chats by meaning, not just exact words. This happens on your computer, and nothing is uploaded to make it work.
-
-## Your data stays yours
-
-Everything is stored in a file on your own machine. Apollo asks before it does anything that matters, like sending an email or deleting something. It only connects to the websites listed in Settings, under Privacy, and you can read that list.
+- Voice and text share one conversation thread.
+- Calendar with month, week and agenda views, recurring events, reminders, timers and alarms. Optional two-way Google Calendar sync.
+- Notes with full-text search, autosave and a quick-capture shortcut.
+- Today view with the day's schedule, weather and news headlines.
+- On-device semantic memory over notes and chats. Embeddings are computed locally.
+- Actions with side effects, such as sending an email or deleting data, require explicit confirmation. Outgoing requests are limited to an allowlist that is visible in Settings, Privacy.
 
 ## Screenshots
 
@@ -24,38 +21,55 @@ Everything is stored in a file on your own machine. Apollo asks before it does a
 | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
 | ![Calendar](docs/images/calendar.png) | ![Notes](docs/images/notes.png) |
 
-## Try it
+## Getting started
 
-There is no installer to download yet, so for now you run it from the source. You need Node 20 or newer, pnpm 10 or newer, and a Mac or a Windows PC.
+Requirements: Node.js 20 or later, pnpm 10 or later, macOS or Windows. No installer is published yet, so the app runs from source.
 
 ```bash
 pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
 
-That starts Apollo in demo mode. It needs no account, no keys and no internet, and it only uses made-up data, so you can click around safely. The assistant in demo mode understands a handful of everyday requests, such as adding an event, setting a reminder, saving a note or asking about tomorrow's calendar.
+Demo mode runs on sample data and a scripted assistant. It needs no account and no API keys, and it is available in development builds only. Example requests:
 
-To run the real app, use `pnpm dev` instead. Without any keys it still works for timers, notes, the calendar and reminders, using simple built-in logic in place of an AI model. If the app does not open and your terminal sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
+- "Schedule design review today at 2pm"
+- "Remind me to call the dentist tomorrow at 9am"
+- "Note: plan the launch"
+- "What's on my calendar tomorrow?"
+- "Set a timer for 5 minutes"
 
-## Where things stand
+Run `pnpm dev` without `APOLLO_DEMO` to start the regular app. Without provider keys it uses local adapters, so timers, notes, the calendar and reminders still work. If your shell sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`. Account setup, API keys and permissions are described in [docs/setup.md](docs/setup.md).
 
-Apollo is a work in progress. The app itself is built and tested, but a few things need a person and are not done yet: accounts, code-signing certificates, a test on real microphones and on Windows hardware. The hosted account service is not deployed, so signing in with an account does not work yet. The full list is in [HUMAN_TODO.md](HUMAN_TODO.md).
+## Technology
 
-## Learn more
-
-| | |
+| Area | Stack |
 |---|---|
-| [Setup](docs/setup.md) | Accounts, API keys, permissions |
-| [Features](docs/features.md) | Voice, the Workspace, nudges, quick capture, calendars, memory |
-| [How it works](docs/architecture.md) | Code layout, how a request flows, security |
-| [Development](docs/development.md) | Scripts, tests and the native module setup |
-| [Decisions](DECISIONS.md) | Why things were built the way they were |
-| [Progress](PROGRESS.md), [Backlog](BACKLOG.md), [Spec](SPEC.md) | What is done, what is left, what the plan was |
+| Desktop | Electron, React, TypeScript, electron-vite |
+| Storage | SQLite (better-sqlite3) with sqlite-vec for vector search |
+| Voice | Deepgram (speech to text), Edge TTS, Picovoice Porcupine (wake word), Silero VAD |
+| Memory | MiniLM sentence embeddings, run locally with ONNX Runtime |
+| Backend | Fastify and PostgreSQL, for accounts and managed inference |
+| Web client | React and Vite |
+| Testing | Vitest, with an agent eval set and a prompt-injection suite |
 
-## For contributors
+The repository is a pnpm monorepo: `apps/desktop`, `apps/backend`, `apps/web`, `apps/chrome-extension` and `packages/shared`.
+
+## Development
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-CI runs the same checks, plus a dependency audit, on macOS and Windows.
+CI runs these checks and a dependency audit on macOS and Windows. Scripts and native-module notes are in [docs/development.md](docs/development.md).
+
+## Status
+
+The desktop app and its tests are complete for the planned scope. The hosted backend is not deployed, so account sign-in is unavailable for now. Remaining work that depends on external accounts or hardware (code signing, real API keys, testing on Windows and with physical microphones) is tracked in [HUMAN_TODO.md](HUMAN_TODO.md).
+
+## Documentation
+
+- [Setup](docs/setup.md): modes, accounts, keys, permissions
+- [Features](docs/features.md): voice, Workspace, nudges, quick capture, calendars, memory
+- [Architecture](docs/architecture.md): code layout, request flow, security
+- [Development](docs/development.md): scripts and native module setup
+- [Decisions](DECISIONS.md), [Progress](PROGRESS.md), [Backlog](BACKLOG.md), [Spec](SPEC.md)
