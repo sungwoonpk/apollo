@@ -3,6 +3,15 @@ import * as sqliteVec from 'sqlite-vec';
 
 export type Db = Database.Database;
 
+/**
+ * A native library cannot be opened from inside app.asar, since the OS sees the
+ * archive as one file. electron-builder unpacks it beside the archive, so a path
+ * that require.resolve gave inside app.asar is pointed at app.asar.unpacked.
+ */
+export function unpackedPath(path: string): string {
+  return path.replace(/([\\/])app\.asar([\\/])/, '$1app.asar.unpacked$2');
+}
+
 /** Opens the SQLite database (':memory:' for tests) with the C6 pragmas and the
  *  sqlite-vec extension loaded into the same connection (G2). */
 export function openDb(path: string): Db {
@@ -11,9 +20,9 @@ export function openDb(path: string): Db {
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 3000');
   try {
-    sqliteVec.load(db);
+    db.loadExtension(unpackedPath(sqliteVec.getLoadablePath()));
   } catch (e) {
-    // Recall degrades to keyword-only if the extension can't load; never blocks boot.
+    // Logged here; the memory migration needs the extension, so boot stops at it without one.
     console.error(`sqlite-vec load failed: ${e instanceof Error ? e.message : String(e)}`);
   }
   return db;
