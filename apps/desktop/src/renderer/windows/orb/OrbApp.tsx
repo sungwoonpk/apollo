@@ -5,7 +5,8 @@ import { Icon } from '../../components/Icon';
 import { StageCard } from '../../components/StageCard';
 import { NudgeCard, NudgeGroupCard } from '../../components/NudgeCard';
 import { RingingCard, type RingingAlert } from '../../components/RingingCard';
-import { isStageCard } from '../../lib/stage';
+import { CopyButton } from '../../components/CopyButton';
+import { cardCopyText, isStageCard } from '../../lib/stage';
 import { fireControl } from '../../lib/controlDispatch';
 import { CancelWindowBar } from '../../components/ConfirmBar';
 import { enqueueTtsChunk, playbackProgress, playEarcon, replayFromStart, setEarconVolume, skipSentence, stopPlayback } from '../../lib/audioPlayer';
@@ -406,6 +407,7 @@ export function OrbApp(): React.JSX.Element {
                     <Icon name="pin" size={14} filled={c.pinned} />
                   </button>
                   <OpenInChatButton convId={convId} right={30} />
+                  <CopyButton text={cardCopyText(c.card)} style={{ position: 'absolute', top: 'var(--sp-2)', right: 52, zIndex: 2 }} />
                   <CardView card={c.card} convId={convId} />
                 </CardShell>
               )}
