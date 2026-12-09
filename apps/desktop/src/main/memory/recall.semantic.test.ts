@@ -68,9 +68,8 @@ async function topOnes(embedder: Embedder): Promise<string[]> {
 describe.skipIf(!haveModel)('recall with the real embedding model', () => {
   it('puts the note that means the same first, though no words are shared', async () => {
     const found = await topOnes(createRealEmbedder({ modelDir }));
-    const wrong = QUESTIONS.filter(([, want], i) => found[i] !== want).map(([q], i) => `${q} -> ${found[QUESTIONS.findIndex(([x]) => x === q)]}`);
-    expect(wrong, `missed: ${wrong.join('; ')}`).toEqual([]);
-    expect(found).toEqual(QUESTIONS.map(([, want]) => want));
+    const missed = QUESTIONS.flatMap(([question, want], i) => (found[i] === want ? [] : [`${question} -> ${found[i]}`]));
+    expect(missed).toEqual([]);
   }, 120_000);
 
   it('is what separates the real model from the stand-in', async () => {
