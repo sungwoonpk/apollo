@@ -58,6 +58,7 @@ rotting:
 | --- | --- | --- |
 | Open in chat | `card.openInChat` | `workspace.open` `{ view: 'chat', convId }` |
 | Pin / unpin | `card.pin` | local: holds the card against auto-dismiss for this panel session (C18) |
+| Copy | `card.copy` | local: `navigator.clipboard.writeText` with `cardCopyText(card)` (compact cards) or `nudgeCopyText(suggestion)` (nudges); no IPC, nothing leaves the device; absent when there is no text |
 | Cancel timer | `timer.cancel` | `data.mutate` `{ op: 'cancelTimer' }` |
 | Delete event | `event.delete` | `data.mutate` `{ op: 'deleteEvent' }` |
 | Open recalled note | `recall.openNote` | `workspace.open` `{ view: 'notes', noteId }` |

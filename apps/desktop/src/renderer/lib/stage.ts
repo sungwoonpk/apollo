@@ -1,4 +1,4 @@
-import { fmtDate, fmtDateIso, fmtTime, STRINGS, type CardPayload, type FormatContext } from '@apollo/shared';
+import { fmtDate, fmtDateIso, fmtTime, STRINGS, type CardPayload, type FormatContext, type SuggestionDTO } from '@apollo/shared';
 
 /**
  * E4 Response Stage helpers. Triggering, sentence→row mapping (best-effort, must
@@ -114,4 +114,15 @@ function copyBody(card: CardPayload, ctx: Partial<FormatContext> | undefined): s
     default:
       return '';
   }
+}
+
+/** Plain text for the Copy action on a compact orb card; empty when the card has no text to copy. */
+export function cardCopyText(card: CardPayload, ctx?: Partial<FormatContext>): string {
+  return stageCopyText(card, '', ctx);
+}
+
+/** Plain text for a nudge's Copy action: what it says, then any card it carries. */
+export function nudgeCopyText(suggestion: SuggestionDTO, ctx?: Partial<FormatContext>): string {
+  const card = suggestion.card ? cardCopyText(suggestion.card, ctx) : '';
+  return [suggestion.title, suggestion.body, card].filter((part) => part.length > 0).join('\n');
 }

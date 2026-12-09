@@ -1,4 +1,5 @@
 import { STRINGS } from '@apollo/shared';
+import type * as ElectronUpdater from 'electron-updater';
 
 /**
  * C14.8 / C22: electron-updater over HTTPS with signature verification. The
@@ -27,7 +28,9 @@ export async function initUpdater(deps: UpdaterDeps): Promise<UpdaterHandle> {
 
   if (!deps.isPackaged) return { install: () => undefined, state: () => ({ status, version }) };
   try {
-    const { autoUpdater } = await import('electron-updater');
+    // electron-updater is CommonJS, and once bundled its autoUpdater sits on the default export.
+    const mod: typeof ElectronUpdater | { default: typeof ElectronUpdater } = await import('electron-updater');
+    const autoUpdater = 'autoUpdater' in mod ? mod.autoUpdater : mod.default.autoUpdater;
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = false; // never auto-restart (H7)
     quitAndInstall = () => autoUpdater.quitAndInstall();

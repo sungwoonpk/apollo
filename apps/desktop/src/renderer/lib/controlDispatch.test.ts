@@ -92,6 +92,11 @@ describe('L3.2 cards', () => {
     expect(await fireControl('stage.copy')).toBe(false);
   });
 
+  it('Card Copy is renderer-local, so it can never send a message to main', async () => {
+    expect(controlDispatch('card.copy')?.kind).toBe('local');
+    expect(await fireControl('card.copy')).toBe(false);
+  });
+
   it('timer cancel and event delete hit data.mutate with their op', () => {
     expect(ipcOf(controlDispatch('timer.cancel', { id: 'tm1' }))).toEqual({
       channel: 'data.mutate',

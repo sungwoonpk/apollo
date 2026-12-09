@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isStageCard, sentenceToRow, stageCopyText, stageDeepLink, stageRowCount, stageTitle } from './stage';
-import type { CardPayload } from '@apollo/shared';
+import { cardCopyText, isStageCard, nudgeCopyText, sentenceToRow, stageCopyText, stageDeepLink, stageRowCount, stageTitle } from './stage';
+import type { CardPayload, SuggestionDTO } from '@apollo/shared';
 
 const news: CardPayload = { kind: 'newsList', items: [
   { title: 'A', source: 's', url: 'https://x/a', summary: '' },
@@ -114,3 +114,28 @@ describe('stageCopyText (I5.4 copy action)', () => {
     expect(stageCopyText({ kind: 'timer', id: 't', label: null, endsAt: 0 }, '', ctx)).toBe('');
   });
 });
+
+describe('cardCopyText and nudgeCopyText (I5.4 on compact cards)', () => {
+  it('a text card copies its body, with no title line', () => {
+    expect(cardCopyText(textCard)).toBe('hi');
+  });
+
+  it('a card with nothing to copy yields an empty string, so no button shows', () => {
+    expect(cardCopyText({ kind: 'timer', id: 't1', label: 'Tea', endsAt: 1 })).toBe('');
+  });
+
+  const nudge: SuggestionDTO = {
+    id: 's1', ruleId: 'meeting_lead', urgency: 'normal', title: 'Standup in 10 minutes', body: 'Room 4',
+    actions: [{ id: 'dismiss', label: 'Dismiss', kind: 'dismiss' }], createdAt: 1,
+  };
+
+  it('a nudge copies its title and body', () => {
+    expect(nudgeCopyText(nudge)).toBe('Standup in 10 minutes\nRoom 4');
+    expect(nudgeCopyText({ ...nudge, body: '' })).toBe('Standup in 10 minutes');
+  });
+
+  it('a nudge copies the text of the card it carries', () => {
+    expect(nudgeCopyText({ ...nudge, card: news })).toBe(['Standup in 10 minutes', 'Room 4', 'A (s)\nhttps://x/a\nB (s)\nhttps://x/b\nC (s)\nhttps://x/c'].join('\n'));
+  });
+});
+

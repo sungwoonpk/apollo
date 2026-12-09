@@ -555,6 +555,37 @@ the undo gap.
 - **Known gap:** if the answer is lost and the event is deleted here before the next
   sync, it comes back from Google, and has to be deleted once more.
 
+## 2026-12-09 Embedding model checked, app icon
+
+- **The real model was fetched and checked.** All four files match the recorded hashes.
+  With it, 12 of 12 questions that share no words with their notes return the right note
+  first; the stand-in embedder gets 3 of 12. The test (`recall.semantic.test.ts`) skips
+  where the gitignored model files are absent, so CI is unchanged.
+- **The app icon is drawn by `gen-assets.mjs`**, like the tray icons and earcons, so no
+  binary is hand-made. One 1024 px PNG in `resources/`; electron-builder derives the
+  `.icns` and `.ico` from it.
+
+## 2026-12-09 Packaged build checked
+
+- **A real build found three defects that tests could not.** The fuse check compared
+  `FuseState` numbers with booleans (#23); native libraries and model files cannot be
+  opened from inside `app.asar` (#24, #25); `electron-updater` is CommonJS, so under the
+  bundle `autoUpdater` sits on the default export (#25).
+- **One helper, `unpackedPath()`, maps a path inside `app.asar` to `app.asar.unpacked`.**
+  `electron-builder.yml` unpacks `*.node`, the voice model and the embedding model.
+- **Fuse verification is a pure function (`verifyFuses`)** with its own test, and the
+  build stops if any fuse differs from the wanted state.
+- **Builds are per platform.** Optional native packages such as `sqlite-vec-windows-x64`
+  are installed only for the host platform, so a Windows or Intel build needs its own
+  runner.
+- **Build outside iCloud Drive.** `~/Documents` is a file-provider folder here, and
+  reads time out (`ETIMEDOUT`) during packaging. A clone elsewhere builds cleanly.
+- **Not verified at runtime:** the packaged app was not launched again after #25. It asks
+  for Keychain access on first start (safeStorage), and the user chose not to grant it.
+  Instead the unpacked model files were loaded by path in plain Node (embedding gives
+  384 dimensions, related text scores far above unrelated; the voice model opens).
+- **Left as is:** `GrantFileProtocolExtraPrivileges` stays at its default.
+
 ## 2026-12-09 Fullscreen detection
 
 - **Asked the OS, once per batch, and only for nudges that can wait.** Electron cannot

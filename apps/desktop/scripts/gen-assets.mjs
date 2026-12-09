@@ -60,6 +60,75 @@ for (const [name, size] of [
   if (!existsSync(p)) writeFileSync(p, circleIcon(size));
 }
 
+// ---- app icon: a teal orb on a dark rounded square, in macOS proportions ----
+// electron-builder turns this one PNG into the .icns and .ico, so it only has to be large.
+function appIcon(size) {
+  const buf = Buffer.alloc(size * size * 4);
+  const mid = size / 2;
+  const half = size * (824 / 1024) / 2; // the shape fills 824 of 1024, leaving room for the shadow
+  const radius = size * (185 / 1024);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  // Signed distance to a rounded square centred at (cx, cy); negative inside.
+  const box = (x, y, cx, cy) => {
+    const qx = Math.abs(x - cx) - (half - radius);
+    const qy = Math.abs(y - cy) - (half - radius);
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
+  };
+  const orbR = size * 0.215;
+  const orbY = mid + size * 0.005;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      let r = 0, g = 0, b = 0, a = 0;
+      const over = (cr, cg, cb, ca) => {
+        const oa = ca + a * (1 - ca);
+        if (oa === 0) return;
+        r = (cr * ca + r * a * (1 - ca)) / oa;
+        g = (cg * ca + g * a * (1 - ca)) / oa;
+        b = (cb * ca + b * a * (1 - ca)) / oa;
+        a = oa;
+      };
+      // Soft shadow under the square.
+      const shadow = clamp01(1 - box(px, py, mid, mid + size * 0.012) / (size * 0.03));
+      over(0, 0, 0, 0.34 * shadow * shadow);
+      // The square: a dark vertical gradient with a faint lit top edge.
+      const inside = clamp01(0.5 - box(px, py, mid, mid));
+      if (inside > 0) {
+        const t = clamp01((py - (mid - half)) / (2 * half));
+        let br = mix(34, 15, t), bg = mix(38, 17, t), bb = mix(48, 21, t);
+        const rim = clamp01(1 - (-box(px, py, mid, mid)) / (size * 0.004)) * (1 - t);
+        br += 40 * rim; bg += 40 * rim; bb += 40 * rim;
+        // The glow of the orb spills onto the square.
+        const d = Math.hypot(px - mid, py - orbY);
+        const glow = Math.exp(-Math.pow(d / (orbR * 1.7), 2)) * 0.5;
+        br = mix(br, 13, glow); bg = mix(bg, 148, glow); bb = mix(bb, 136, glow);
+        over(br, bg, bb, inside);
+      }
+      // The orb: lit from the upper left, deepening to the accent teal.
+      const d = Math.hypot(px - mid, py - orbY);
+      const orb = clamp01(orbR - d + 0.5);
+      if (orb > 0) {
+        const lx = (px - (mid - orbR * 0.32)) / orbR;
+        const ly = (py - (orbY - orbR * 0.38)) / orbR;
+        const t = clamp01(Math.hypot(lx, ly) / 1.45);
+        over(mix(167, 13, Math.pow(t, 0.8)), mix(243, 118, Math.pow(t, 0.8)), mix(232, 110, Math.pow(t, 0.8)), orb * inside);
+        // A small specular highlight.
+        const hx = (px - (mid - orbR * 0.36)) / (orbR * 0.34);
+        const hy = (py - (orbY - orbR * 0.46)) / (orbR * 0.2);
+        over(255, 255, 255, 0.55 * clamp01(1 - Math.hypot(hx, hy)) * orb);
+      }
+      const i = (y * size + x) * 4;
+      buf[i] = Math.round(r); buf[i + 1] = Math.round(g); buf[i + 2] = Math.round(b); buf[i + 3] = Math.round(a * 255);
+    }
+  }
+  return png(size, size, buf);
+}
+
+const iconPath = join(resources, 'icon.png');
+if (!existsSync(iconPath)) writeFileSync(iconPath, appIcon(1024));
+
 // ---- earcons (C12.7): short tones ~-14 LUFS, written to resources/ and renderer public/ ----
 const SR = 16000;
 const AMP = 0.35;

@@ -2,6 +2,10 @@
 
 ## Fixes after Phase 13
 
+### [x] Packaged macOS build checked and fixed (2026-12-09) — a real `package --mac dir --arm64` build surfaced three defects, all fixed: fuse verification compared the wrong types (#23), sqlite-vec could not load from inside app.asar so the packaged app did not boot (#24), and the embedding model, voice model and updater failed in the bundle (#25). Fuses read back correct, the boot smoke test passes, both models load from the packaged copy; the app icon is in the bundle.
+
+### [x] Copy on compact cards and nudges (2026-12-09) — SPEC I5.4: a Copy icon on the small orb cards (text, news, schedule, brief, weather) and on nudges; renderer-local, listed in AUDIT-controls.md.
+
 ### [x] Fullscreen detection (2026-12-09) — nudges that can wait now defer 10 minutes while another app is fullscreen (macOS checked against a real fullscreen window, Windows via CI only); time-sensitive nudges are unaffected.
 
 ### [x] Calendar sync: refused and unanswered requests (2026-12-07) — one write Google refuses no longer holds back the rest; an insert whose answer was lost no longer duplicates the event; the sync indicator reports a refused change. Tested against a fake Google. HUMAN_TODO palette and move notes brought up to date.

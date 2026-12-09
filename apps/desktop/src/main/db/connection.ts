@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import * as sqliteVec from 'sqlite-vec';
+import { unpackedPath } from '../unpackedPath';
 
 export type Db = Database.Database;
 
@@ -11,9 +12,9 @@ export function openDb(path: string): Db {
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 3000');
   try {
-    sqliteVec.load(db);
+    db.loadExtension(unpackedPath(sqliteVec.getLoadablePath()));
   } catch (e) {
-    // Recall degrades to keyword-only if the extension can't load; never blocks boot.
+    // Logged here; the memory migration needs the extension, so boot stops at it without one.
     console.error(`sqlite-vec load failed: ${e instanceof Error ? e.message : String(e)}`);
   }
   return db;

@@ -54,6 +54,7 @@ export const ORB_CONTROLS: readonly ControlSpec[] = [
   { id: 'orb.tts.replay', surface: 'orbTts', label: 'Replay' },
   { id: 'card.openInChat', surface: 'card', label: 'Open in chat' },
   { id: 'card.pin', surface: 'card', label: 'Pin / unpin card' },
+  { id: 'card.copy', surface: 'card', label: 'Copy card text' },
   { id: 'stage.openInApollo', surface: 'stage', label: 'Open in Apollo' },
   { id: 'stage.newsRow', surface: 'stage', label: 'News headline link' },
   { id: 'stage.copy', surface: 'stage', label: 'Copy card text' },
@@ -124,6 +125,8 @@ export function controlDispatch(id: string, ctx: ControlContext = {}): Dispatch 
       return ctx.convId ? ipc('workspace.open', { view: 'chat', convId: ctx.convId }) : null;
     case 'card.pin':
       return local('holds the card against auto-dismiss for this panel session only (C18)');
+    case 'card.copy':
+      return local('writes the card text to the clipboard from the renderer; nothing is sent to main and nothing leaves the device');
 
     case 'stage.openInApollo':
       return ctx.deepLink ? ipc('workspace.open', ctx.deepLink) : null;

@@ -1,6 +1,8 @@
 import React from 'react';
 import { type SuggestionDTO } from '@apollo/shared';
 import { CardView } from './cards/CardView';
+import { CopyButton } from './CopyButton';
+import { nudgeCopyText } from '../lib/stage';
 
 /**
  * F3 nudge presentation in the orb panel. A single suggestion or a grouped
@@ -27,6 +29,7 @@ export function NudgeCard({ suggestion, onAction }: { suggestion: SuggestionDTO;
             {a.label}
           </button>
         ))}
+        <CopyButton text={nudgeCopyText(suggestion)} style={{ marginLeft: 'auto' }} />
       </div>
     </div>
   );
