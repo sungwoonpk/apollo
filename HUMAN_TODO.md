@@ -39,13 +39,15 @@ run a few turns):
   nudges have a small Copy icon too: check that it sits clear of the pin and the open-in-chat mark.
 Confirm these read well.
 
-## Phase 10 / J5.5 packaged-build security re-verification (needs CI packaging)
-The fuse config and permission-lockdown logic are unit-tested and green. What needs a real packaged
-build (electron-builder), which this environment can't produce (and Windows needs Windows CI):
-- Run `pnpm --filter @apollo/desktop package` on macOS and Windows; confirm it emits installable
-  artifacts (.dmg/.zip, .exe/.nsis).
-- Fuse **readback** on the packaged binary: verify EnableNodeCliInspectArguments=off,
-  OnlyLoadAppFromAsar=on, RunAsNode=off, EnableNodeOptionsEnvironmentVariable=off, cookie encryption on.
+## Phase 10 / J5.5 packaged-build security re-verification (partly done)
+Done on macOS arm64 (2026-12-09, see DECISIONS): the build emits an app bundle, the fuses are
+verified at build time and read back correct (EnableNodeCliInspectArguments off, OnlyLoadAppFromAsar
+on, RunAsNode off, EnableNodeOptionsEnvironmentVariable off, cookie encryption on), and the packaged
+app boots (`SMOKE_OK`). Still needs you or a Windows runner:
+- Run `pnpm --filter @apollo/desktop package` on Windows and on an Intel Mac; confirm the .exe/.nsis
+  and .dmg/.zip are emitted. Build from a folder outside iCloud Drive.
+- Launch the packaged app once and allow the Keychain prompt (macOS asks on first start). Confirm
+  the embedding model, voice model and update check log no errors; this was not run after #25.
 - Permission-denial on the built app: mic/accessibility prompts behave; the default session denies
   geolocation/notifications/openExternal except where explicitly allowed; the audio session allows only media.
 - Egress in the packaged app: observe that only the C14.9 allowlist hosts (+ www.googleapis.com) are ever contacted.
@@ -145,11 +147,11 @@ automated tests + the boot smoke (wsRendered=true). What needs a human looking a
 - [ ] Reduced motion: enable "Reduce motion" and confirm Stage collapses to a plain fade and the waveform/scale transitions are disabled.
 
 ## Packaging & updates (code-signing / distribution — real accounts required)
-The build itself is verified: `pnpm --filter @apollo/desktop package` produced `release/Apollo-0.1.0-arm64.dmg` (182 MB, unsigned). To ship signed/auto-updating builds:
+The build itself is verified: `pnpm --filter @apollo/desktop package` produced an unsigned macOS bundle (the earlier 182 MB `.dmg` predates fixes #23 to #25). To ship signed/auto-updating builds:
 - [ ] Apple Developer account + Developer ID Application certificate; set `CSC_LINK`/`CSC_KEY_PASSWORD`, flip `notarize: true` in electron-builder.yml, and provide `APPLE_ID`/`APPLE_APP_SPECIFIC_PASSWORD`/`APPLE_TEAM_ID` for notarization.
 - [ ] Windows code-signing certificate for the nsis target (set `CSC_LINK`/`CSC_KEY_PASSWORD` on a Windows/CI runner).
 - [ ] Update feed: replace `publish.url` in electron-builder.yml with your real HTTPS bucket and publish `latest*.yml` + artifacts there so electron-updater can find them.
-- [ ] App icons: add `resources/icon.icns` (mac) and `resources/icon.ico` (win); currently the default Electron icon is used.
+- [x] App icon: drawn by `gen-assets.mjs` into `resources/icon.png`; electron-builder derives the `.icns` and `.ico`.
 
 ## Semantic memory model (Phase 7 / Part G — on-device embeddings)
 Recall works on a Fake embedder out of the box; for real semantic search, fetch the
