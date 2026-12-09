@@ -35,8 +35,8 @@ run a few turns):
   check is in the orb checklist below).
 - Copy/share: Chat reply copy, Notes "Copy" (text), event card "Copy as ICS", and a **Copy** button
   in the Stage header (weather, headlines, schedule, brief): paste it somewhere and check the text
-  reads well (headlines keep their links; events carry day and time). The small compact orb cards
-  (text, nudge) still have no copy button.
+  reads well (headlines keep their links; events carry day and time). The compact orb cards and
+  nudges have a small Copy icon too: check that it sits clear of the pin and the open-in-chat mark.
 Confirm these read well.
 
 ## Phase 10 / J5.5 packaged-build security re-verification (needs CI packaging)
