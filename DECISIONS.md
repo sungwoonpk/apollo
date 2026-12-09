@@ -555,8 +555,6 @@ the undo gap.
 - **Known gap:** if the answer is lost and the event is deleted here before the next
   sync, it comes back from Google, and has to be deleted once more.
 
-
-
 ## 2026-12-09 Embedding model checked, app icon
 
 - **The real model was fetched and checked.** All four files match the recorded hashes.
@@ -566,4 +564,3 @@ the undo gap.
 - **The app icon is drawn by `gen-assets.mjs`**, like the tray icons and earcons, so no
   binary is hand-made. One 1024 px PNG in `resources/`; electron-builder derives the
   `.icns` and `.ico` from it.
-\n
