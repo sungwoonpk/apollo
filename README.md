@@ -1,25 +1,20 @@
 # Apollo
 
-A desktop AI assistant that stays out of your way. A small orb sits at the edge of your screen. Say "Hey Apollo", or hold a key and talk. Or open the Workspace and type. Voice and text share one conversation.
-
-Local-first: your data lives in a SQLite file on your machine, and the app only talks to the hosts listed in Settings, Privacy.
+Apollo is a small AI assistant for your desktop. It shows up as a little orb at the edge of your screen. Say "Hey Apollo", hold a key and talk, or open the Workspace and type. Voice and typing share the same conversation, so you can start one way and finish the other.
 
 ![Apollo demo](docs/images/demo.gif?v=2)
 
-## Why
+## What you can do with it
 
-Most assistants live in a browser tab. Apollo lives where you work, answers in a sentence, and keeps its hands to itself: anything risky waits for your confirmation, and nothing leaves the computer unless you can see where it goes.
+- **Ask for things out loud or in text.** "Remind me to call mom at 6", "what's on my calendar tomorrow?", "start a 10 minute timer".
+- **Plan your day.** A calendar with month, week and agenda views, repeating events, reminders, timers and alarms. It can sync with Google Calendar if you want.
+- **Take notes.** Search them, let them save as you type, or jot something down from anywhere in two seconds.
+- **See your day at a glance.** The Today view shows your schedule, the weather and the headlines.
+- **Have it remember.** Apollo can find things in your old notes and chats by meaning, not just exact words. This happens on your computer, and nothing is uploaded to make it work.
 
-## What it does
+## Your data stays yours
 
-| | |
-|---|---|
-| **Talk or type** | Wake word, push-to-talk, or the Chat tab. A spoken exchange shows up live in the open thread. |
-| **Plan your day** | Calendar with month, week and agenda views, recurring events, optional Google Calendar sync. Reminders, timers and alarms. |
-| **Keep notes** | Notes with search and autosave, quick capture from anywhere in two seconds, no model involved. |
-| **Stay informed** | Today view with your schedule, weather and headlines. Voice answers for news and briefs. |
-| **Remember** | On-device semantic memory over your notes and chats. Nothing is uploaded to build it. |
-| **Stay safe** | Risky actions need your confirmation in code, untrusted text cannot trigger them, and every outside request is checked against an allowlist. |
+Everything is stored in a file on your own machine. Apollo asks before it does anything that matters, like sending an email or deleting something. It only connects to the websites listed in Settings, under Privacy, and you can read that list.
 
 ## Screenshots
 
@@ -31,37 +26,36 @@ Most assistants live in a browser tab. Apollo lives where you work, answers in a
 
 ## Try it
 
-Needs Node 20+ (developed on 22), pnpm 10+, and macOS or Windows.
+There is no installer to download yet, so for now you run it from the source. You need Node 20 or newer, pnpm 10 or newer, and a Mac or a Windows PC.
 
 ```bash
 pnpm install
-APOLLO_DEMO=1 pnpm dev      # no accounts, no keys, no network
+APOLLO_DEMO=1 pnpm dev
 ```
 
-Demo mode runs entirely on made-up data. A scripted assistant answers a few everyday requests (events, reminders, notes, list items, "what's on my calendar tomorrow?") and the weather and headlines are built in. It only exists in development builds and never reads real keys.
+That starts Apollo in demo mode. It needs no account, no keys and no internet, and it only uses made-up data, so you can click around safely. The assistant in demo mode understands a handful of everyday requests, such as adding an event, setting a reminder, saving a note or asking about tomorrow's calendar.
 
-Plain `pnpm dev` starts the real app. Without keys it falls back to local adapters, so timers, notes, calendar and reminders still work. If your shell sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
+To run the real app, use `pnpm dev` instead. Without any keys it still works for timers, notes, the calendar and reminders, using simple built-in logic in place of an AI model. If the app does not open and your terminal sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
 
-## Checks
+## Where things stand
+
+Apollo is a work in progress. The app itself is built and tested, but a few things need a person and are not done yet: accounts, code-signing certificates, a test on real microphones and on Windows hardware. The hosted account service is not deployed, so signing in with an account does not work yet. The full list is in [HUMAN_TODO.md](HUMAN_TODO.md).
+
+## Learn more
+
+| | |
+|---|---|
+| [Setup](docs/setup.md) | Accounts, API keys, permissions |
+| [Features](docs/features.md) | Voice, the Workspace, nudges, quick capture, calendars, memory |
+| [How it works](docs/architecture.md) | Code layout, how a request flows, security |
+| [Development](docs/development.md) | Scripts, tests and the native module setup |
+| [Decisions](DECISIONS.md) | Why things were built the way they were |
+| [Progress](PROGRESS.md), [Backlog](BACKLOG.md), [Spec](SPEC.md) | What is done, what is left, what the plan was |
+
+## For contributors
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-CI runs the same gates plus a dependency audit on macOS and Windows.
-
-## Docs
-
-| | |
-|---|---|
-| [Setup](docs/setup.md) | Modes, accounts, keys, permissions |
-| [Features](docs/features.md) | Voice, Workspace, nudges, quick capture, calendars, memory |
-| [Architecture](docs/architecture.md) | Code layout, how a turn flows, security, data safety |
-| [Development](docs/development.md) | Scripts and the native module ABI |
-| [Decisions](DECISIONS.md) | Why things are the way they are |
-| [Spec](SPEC.md), [Progress](PROGRESS.md), [Backlog](BACKLOG.md) | Scope, status, what is left |
-| [Human to-do](HUMAN_TODO.md) | The steps that need a person, such as accounts and signing |
-
-## Status
-
-Built phase by phase and committed with tests. The remaining items need a person: accounts, certificates, a physical microphone, Windows hardware. They are listed in [HUMAN_TODO.md](HUMAN_TODO.md). The managed backend is not deployed yet, so account sign-in cannot succeed until it is.
+CI runs the same checks, plus a dependency audit, on macOS and Windows.
