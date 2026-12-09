@@ -133,7 +133,7 @@ is fully covered by the fake-clock governor suite. What benefits from a human lo
 - [ ] A meeting nudge appears ~10 min before an event with the nudge chime (quieter than wake), an accent dot on the idle orb, and an OS notification; Snooze/Dismiss work.
 - [ ] Grouped digest: several nudges arriving together render as one card with per-item actions.
 - [ ] Auto-tune: after dismissing a rule's nudges 5 times, the next one becomes "Want me to stop … ?" with Yes/Keep.
-- [ ] **Cross-app fullscreen detection is a stub** (`isFullscreen: () => false`): Electron exposes no reliable way to detect that *another* app is fullscreen, so non-time-sensitive nudges are NOT currently deferred during someone else's fullscreen presentation. To honor F3.2 step 6 fully, wire a native check (macOS: `CGDisplayIsActive`/private Spaces API or a helper; Windows: `SHQueryUserNotificationState`) into that callback. The governor already defers correctly once the callback returns true (proven by the governor suite).
+- [ ] **Cross-app fullscreen detection** asks the OS (2026-12-09): macOS reads window bounds through a fixed `osascript` call (no permission prompt), Windows asks `SHQueryUserNotificationState`. On macOS it was checked against a real native-fullscreen window; Windows only through CI, which cannot drive a window fullscreen. On Windows, play a video or slideshow fullscreen and confirm a non-urgent nudge waits (10 minutes) while a meeting nudge still arrives. A check that fails or takes over 5 seconds counts as not fullscreen.
 
 ## Workspace visual QA (Phase 5 / Part E — human eyes; logic is unit-tested)
 The Workspace data flow, calendar math, and one-brain live sync are all covered by

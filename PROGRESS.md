@@ -2,6 +2,8 @@
 
 ## Fixes after Phase 13
 
+### [x] Fullscreen detection (2026-12-09) — nudges that can wait now defer 10 minutes while another app is fullscreen (macOS checked against a real fullscreen window, Windows via CI only); time-sensitive nudges are unaffected.
+
 ### [x] Calendar sync: refused and unanswered requests (2026-12-07) — one write Google refuses no longer holds back the rest; an insert whose answer was lost no longer duplicates the event; the sync indicator reports a refused change. Tested against a fake Google. HUMAN_TODO palette and move notes brought up to date.
 
 ### [x] Accounts under concurrent requests (2026-12-07) — a refresh token is accepted once however many requests carry it; signups no longer collide or leave a half-made account that blocks later ones (existing ones are repaired at boot); a lost race for an address answers 409, not 500; web and desktop never send one refresh token twice. Tested against PostgreSQL 17.
