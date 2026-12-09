@@ -20,6 +20,7 @@ import { AppError, AUDIO_PORT_CHANNEL, type VoiceState } from '@apollo/shared';
 import { createLogger, readLogTail } from './logger';
 import { loadConfig } from './config';
 import { openDb } from './db/connection';
+import { unpackedPath } from './unpackedPath';
 import { migrate } from './db/migrate';
 import { createRepos } from './db/repos/index';
 import { createSettingsService } from './settingsService';
@@ -405,7 +406,7 @@ function boot(): void {
   // G1/G3 semantic memory: on-device embedder + background indexer.
   const { embedder, adapterState: embedderState } = createEmbedder({
     settings: () => settings.get(),
-    modelDir: join(__dirname, '../../resources/models'),
+    modelDir: unpackedPath(join(__dirname, '../../resources/models')),
     log,
   });
   let activeTurns = 0; // gate the indexer: drain only when no turn is running and voice is idle
@@ -591,7 +592,7 @@ function boot(): void {
   const workerHost = createWorkerHost({
     modulePath: join(__dirname, 'audioWorker.js'),
     env: {
-      APOLLO_VAD_MODEL: join(__dirname, '../../resources/silero_vad.onnx'),
+      APOLLO_VAD_MODEL: unpackedPath(join(__dirname, '../../resources/silero_vad.onnx')),
       APOLLO_WAKE: useRealWake ? 'porcupine' : 'fake',
       ...(picovoiceKey ? { APOLLO_PICOVOICE_KEY: picovoiceKey } : {}),
       APOLLO_WAKE_KEYWORD_PATH: join(__dirname, '../../resources/hey_apollo.ppn'),

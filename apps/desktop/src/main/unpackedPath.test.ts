@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { unpackedPath } from './connection';
+import { unpackedPath } from './unpackedPath';
 
-/** A packaged app resolves sqlite-vec inside app.asar, which the OS cannot dlopen. */
+/** A packaged app builds paths inside app.asar, which the OS cannot open (sqlite-vec, the voice and embedding models). */
 describe('unpackedPath', () => {
   it('points a macOS path inside app.asar at app.asar.unpacked', () => {
     expect(unpackedPath('/Applications/Apollo.app/Contents/Resources/app.asar/node_modules/sqlite-vec-darwin-arm64/vec0.dylib')).toBe(

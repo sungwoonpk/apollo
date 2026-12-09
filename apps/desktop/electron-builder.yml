@@ -13,6 +13,7 @@ files:
 asarUnpack:
   - '**/*.node'
   - resources/silero_vad.onnx
+  - resources/models/**
 
 # macOS: hardened runtime + notarization config present (certificates are HUMAN_TODO).
 mac:

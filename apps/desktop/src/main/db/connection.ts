@@ -1,16 +1,8 @@
 import Database from 'better-sqlite3';
 import * as sqliteVec from 'sqlite-vec';
+import { unpackedPath } from '../unpackedPath';
 
 export type Db = Database.Database;
-
-/**
- * A native library cannot be opened from inside app.asar, since the OS sees the
- * archive as one file. electron-builder unpacks it beside the archive, so a path
- * that require.resolve gave inside app.asar is pointed at app.asar.unpacked.
- */
-export function unpackedPath(path: string): string {
-  return path.replace(/([\\/])app\.asar([\\/])/, '$1app.asar.unpacked$2');
-}
 
 /** Opens the SQLite database (':memory:' for tests) with the C6 pragmas and the
  *  sqlite-vec extension loaded into the same connection (G2). */
