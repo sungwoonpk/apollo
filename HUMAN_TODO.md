@@ -154,12 +154,14 @@ The build itself is verified: `pnpm --filter @apollo/desktop package` produced `
 ## Semantic memory model (Phase 7 / Part G — on-device embeddings)
 Recall works on a Fake embedder out of the box; for real semantic search, fetch the
 model **once at build time** (it is never downloaded at runtime):
-- [ ] Run `pnpm --filter @apollo/desktop fetch-models` (needs network). It saves
+- [x] Fetched on the development machine on 2026-12-09; all four SHA-256 hashes matched DECISIONS.md.
+  Each new machine (and any build that should ship semantic search) still needs it. Run `pnpm --filter @apollo/desktop fetch-models` (needs network). It saves
   `apps/desktop/resources/models/minilm/{config.json, tokenizer.json, tokenizer_config.json, onnx/model_quantized.onnx}`
   from https://huggingface.co/Xenova/all-MiniLM-L6-v2 and prints SHA-256 hashes (recorded in DECISIONS.md).
   If the machine is offline, download those four files manually from that repo into that exact folder.
-- [ ] Semantic-quality eyeball (real model): seed ~10 notes, run the 10 scripted recall queries in
-  eval/recall_queries.txt, and confirm the top-1 result is sensible. (Machine ranking tests already pass on FakeEmbedder.)
+- [x] Semantic quality with the real model: `recall.semantic.test.ts` seeds 12 notes and asks 12 questions that
+  share no words with them; the real model finds all 12 (the stand-in finds 3, which is chance). It runs
+  whenever the model files exist and skips otherwise.
 - [ ] Omnisearch keyboard nav (Cmd/Ctrl+K in the Workspace): type a query, confirm Notes/Events/Facts groups
   populate, arrow keys move the highlight across groups, Enter opens the selected item (note → Notes view,
   event → Calendar at its date, fact → Settings > Privacy), and Esc closes. (IPC round-trips are unit-tested.)
