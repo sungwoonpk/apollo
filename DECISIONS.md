@@ -555,3 +555,14 @@ the undo gap.
 - **Known gap:** if the answer is lost and the event is deleted here before the next
   sync, it comes back from Google, and has to be deleted once more.
 
+## 2026-12-09 Fullscreen detection
+
+- **Asked the OS, once per batch, and only for nudges that can wait.** Electron cannot
+  see another app's window. macOS reads window bounds with a fixed `osascript` call, which
+  needs no Accessibility or Screen Recording permission; Windows reads the shell's
+  notification state. Both use `spawn` with an argument array (C14.4).
+- **Fullscreen on macOS means the frontmost app's windows cover the screen from below the
+  notch to its bottom edge.** A maximized window stops at the Dock or the menu bar.
+- **Any failure, or no answer within 5 seconds, counts as not fullscreen.** A nudge over a
+  presentation is better than one that never arrives.
+

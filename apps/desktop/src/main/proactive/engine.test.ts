@@ -18,7 +18,7 @@ beforeEach(() => {
   repos = createRepos(db);
 });
 
-function setup(opts: { rules: ProactiveRule[]; startIso: string; settings?: Settings; voiceBusy?: () => boolean; fullscreen?: () => boolean }) {
+function setup(opts: { rules: ProactiveRule[]; startIso: string; settings?: Settings; voiceBusy?: () => boolean; fullscreen?: () => boolean | Promise<boolean> }) {
   const clock = createFakeClock(DateTime.fromISO(opts.startIso, { zone: TZ }).toMillis());
   const delivered: Array<{ group: SuggestionDTO[]; silent: boolean }> = [];
   const settings = opts.settings ?? defaultSettings();
@@ -62,6 +62,45 @@ describe('engine (F3)', () => {
     await tick();
     expect(delivered).toHaveLength(1);
     expect(delivered[0]!.group[0]!.ruleId).toBe('good');
+    engine.stop();
+  });
+
+  it('asks the OS about fullscreen before delivering a non-time-sensitive nudge', async () => {
+    let fullscreen = true;
+    const asked: number[] = [];
+    const quiet: ProactiveRule = { ...fixedRule('q', 'k'), evaluate: async (ctx) => [{ ...(await fixedRule('q', 'k').evaluate(ctx))[0]!, urgency: 'normal' }] };
+    const { engine, clock, delivered } = setup({
+      rules: [quiet],
+      startIso: '2026-07-13T12:00:00',
+      fullscreen: async () => { asked.push(clock.now()); return fullscreen; },
+    });
+    engine.start();
+    await tick();
+    expect(delivered).toHaveLength(0); // deferred while someone presents
+    fullscreen = false;
+    clock.advance(10 * 60_000);
+    await tick();
+    expect(delivered).toHaveLength(1);
+    expect(asked).toHaveLength(2);
+    engine.stop();
+  });
+
+  it('does not ask for a time-sensitive nudge, and delivers it over a fullscreen app', async () => {
+    let asked = 0;
+    const { engine, delivered } = setup({ rules: [fixedRule('r', 'k')], startIso: '2026-07-13T12:00:00', fullscreen: async () => { asked++; return true; } });
+    engine.start();
+    await tick();
+    expect(delivered).toHaveLength(1);
+    expect(asked).toBe(0);
+    engine.stop();
+  });
+
+  it('treats a failing fullscreen check as not fullscreen', async () => {
+    const quiet: ProactiveRule = { ...fixedRule('q', 'k'), evaluate: async (ctx) => [{ ...(await fixedRule('q', 'k').evaluate(ctx))[0]!, urgency: 'normal' }] };
+    const { engine, delivered } = setup({ rules: [quiet], startIso: '2026-07-13T12:00:00', fullscreen: async () => { throw new Error('probe broke'); } });
+    engine.start();
+    await tick();
+    expect(delivered).toHaveLength(1);
     engine.stop();
   });
 

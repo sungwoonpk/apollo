@@ -12,7 +12,8 @@ export interface EngineDeps {
   tz: () => string;
   gmailConnected: () => boolean;
   voiceBusy: () => boolean;
-  isFullscreen: () => boolean;
+  /** Asked the OS, so it may take a moment; a failure should answer false. */
+  isFullscreen: () => boolean | Promise<boolean>;
   deliver: (group: SuggestionDTO[], opts: { silent: boolean }) => void;
   emailNeedingReply?: (staleHours: number) => Promise<Array<{ from: string; subject: string }>>;
   weatherPrecipNext12h?: () => Promise<number | null>;
@@ -42,12 +43,14 @@ export function createEngine(deps: EngineDeps) {
     repo: deps.repos.suggestions,
     settings: deps.settings,
     voiceBusy: deps.voiceBusy,
-    isFullscreen: deps.isFullscreen,
+    isFullscreen: () => fullscreen,
     deliver: deps.deliver,
     ruleDisplayName: ruleName,
     log: deps.log,
   };
   const governor = createGovernor(governorDeps);
+  // The governor decides synchronously, so runBatch asks the OS first and leaves the answer here.
+  let fullscreen = false;
 
   // Pending deferrals keyed by ruleId+dedupeKey so a rule that keeps re-emitting
   // the same candidate doesn't pile up timers.
@@ -90,6 +93,11 @@ export function createEngine(deps: EngineDeps) {
 
   async function runBatch(candidates: CandidateSuggestion[]): Promise<void> {
     if (stopped || candidates.length === 0) return;
+    // Time-sensitive nudges ignore fullscreen, so they never need the question asked.
+    if (candidates.some((c) => c.urgency !== 'time-sensitive')) {
+      fullscreen = await Promise.resolve(deps.isFullscreen()).catch(() => false);
+      if (stopped) return;
+    }
     const { deferrals } = governor.process(candidates);
     scheduleDeferrals(deferrals);
   }
