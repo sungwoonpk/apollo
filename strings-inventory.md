@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 655 (568 literal, 87 templated)
+Total user-facing strings: 660 (573 literal, 87 templated)
 
 | key | copy |
 |-----|------|
@@ -172,6 +172,8 @@ Total user-facing strings: 655 (568 literal, 87 templated)
 | `onboarding.byokKeysAction` | "Set up" |
 | `onboarding.dismiss` | "Dismiss" |
 | `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note — edit it or delete it whenever you like." |
+| `settings.customShortcut` | "Custom…" |
+| `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
 | `settings.tabs.account` | "Account" |
 | `settings.tabs.capabilities` | "Capabilities" |
@@ -341,6 +343,9 @@ Total user-facing strings: 655 (568 literal, 87 templated)
 | `settings.about.licenses` | "Open-source licenses" |
 | `settings.about.openLogs` | "Open logs folder" |
 | `settings.about.advanced` | "Advanced & diagnostics" |
+| `settings.voice.wakeInfo` | "Say \"Hey Apollo\" to start talking, without touching the keyboard." |
+| `settings.voice.sensitivityInfo` | "How easily Apollo hears its name. Higher catches more, but can wake it by mistake." |
+| `settings.voice.pttInfo` | "Press a keyboard shortcut and speak, without saying \"Hey Apollo\" first." |
 | `settings.voice.wake` | "Wake word" |
 | `settings.voice.sensitivity` | "Sensitivity" |
 | `settings.voice.ptt` | "Push to talk" |

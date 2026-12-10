@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Choice } from '../../components/Choice';
-import { PTT_SHORTCUTS, shortcutLabel, shortcutOptions, VOICES } from '../../lib/choices';
+import { InfoTip } from '../../components/InfoTip';
+import { ShortcutChoice } from '../../components/ShortcutChoice';
+import { PTT_SHORTCUTS, VOICES } from '../../lib/choices';
 import { STRINGS, type Settings } from '@apollo/shared';
 
 interface Dev { deviceId: string; label: string }
-
-const MAC = navigator.platform.toUpperCase().includes('MAC');
 
 export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -29,11 +29,11 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
     <div>
       {embedded ? null : <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{STRINGS.settings.capabilities.voiceSection}</h2>}
 
-      <Row label={STRINGS.settings.voice.wake}>
+      <Row label={STRINGS.settings.voice.wake} info={STRINGS.settings.voice.wakeInfo}>
         <Toggle checked={settings.wake.enabled} onChange={(v: boolean) => patch({ ...settings, wake: { ...settings.wake, enabled: v } })} />
       </Row>
 
-      <Row label={STRINGS.settings.voice.sensitivity}>
+      <Row label={STRINGS.settings.voice.sensitivity} info={STRINGS.settings.voice.sensitivityInfo}>
         <Slider
           min={0}
           max={1}
@@ -46,15 +46,14 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
         />
       </Row>
 
-      <Row label={STRINGS.settings.voice.ptt}>
+      <Row label={STRINGS.settings.voice.ptt} info={STRINGS.settings.voice.pttInfo}>
         <Toggle checked={settings.ptt.enabled} onChange={(v: boolean) => patch({ ...settings, ptt: { enabled: v } })} />
       </Row>
 
       <Row label={STRINGS.settings.voice.pttHotkey}>
-        <Choice
+        <ShortcutChoice
           value={settings.voice.pttHotkey}
-          options={shortcutOptions(PTT_SHORTCUTS, MAC)}
-          currentLabel={(v) => shortcutLabel(v, MAC)}
+          presets={PTT_SHORTCUTS}
           onChange={(pttHotkey) => patch({ ...settings, voice: { ...settings.voice, pttHotkey } })}
           ariaLabel={STRINGS.settings.voice.pttHotkey}
         />
@@ -102,10 +101,13 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', color: 'var(--text-1)', width: 220,
 };
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+function Row({ label, info, children }: { label: string; info?: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--sp-3) 0', borderBottom: '1px solid var(--border)' }}>
-      <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>
+        {label}
+        {info ? <InfoTip text={info} align="start" /> : null}
+      </span>
       <span style={{ display: 'flex', alignItems: 'center' }}>{children}</span>
     </div>
   );

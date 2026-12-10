@@ -14,6 +14,7 @@ export const CAPTURE_SHORTCUTS = ['CommandOrControl+Shift+N', 'CommandOrControl+
 export function shortcutLabel(accelerator: string, mac: boolean): string {
   const names: Record<string, string> = {
     CommandOrControl: mac ? 'Command' : 'Ctrl',
+    Super: 'Windows',
     Control: mac ? 'Control' : 'Ctrl',
     Alt: mac ? 'Option' : 'Alt',
   };
@@ -25,6 +26,33 @@ export function shortcutLabel(accelerator: string, mac: boolean): string {
 
 export function shortcutOptions(accelerators: string[], mac: boolean): Option[] {
   return accelerators.map((value) => ({ value, label: shortcutLabel(value, mac) }));
+}
+
+export interface PressedKey {
+  code: string; // physical key, so Option+N on macOS is still N
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+}
+
+/**
+ * The shortcut for a key press, or null when it would not make a usable one:
+ * a modifier on its own, or an ordinary key without Command, Ctrl or Alt, which
+ * would swallow that key in every other app.
+ */
+export function acceleratorFromKey(e: PressedKey, mac: boolean): string | null {
+  const fn = /^F([1-9]|1[0-9]|2[0-4])$/.test(e.code);
+  const key =
+    /^Key[A-Z]$/.test(e.code) ? e.code.slice(3)
+    : /^Digit[0-9]$/.test(e.code) ? e.code.slice(5)
+    : /^Arrow(Up|Down|Left|Right)$/.test(e.code) ? e.code.slice(5)
+    : e.code === 'Space' || fn ? e.code
+    : null;
+  if (!key) return null;
+  if (!fn && !e.metaKey && !e.ctrlKey && !e.altKey) return null;
+  const modifiers = [e.metaKey ? (mac ? 'Command' : 'Super') : '', e.ctrlKey ? 'Control' : '', e.altKey ? 'Alt' : '', e.shiftKey ? 'Shift' : ''];
+  return [...modifiers.filter(Boolean), key].join('+');
 }
 
 /** Edge neural voices. */

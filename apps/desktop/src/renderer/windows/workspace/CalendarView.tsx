@@ -19,7 +19,7 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
   const [creating, setCreating] = useState<EditorInitial | null>(null);
   const [anchor, setAnchor] = useState<DateTime<boolean>>(() => DateTime.fromISO(initialDateIso ?? DateTime.now().toISODate() ?? ''));
   const c = STRINGS.workspace.calendar;
-  const weekStart = settings?.profile.weekStart ?? 'sunday';
+  const weekStart = settings?.profile.weekStart ?? 'monday';
   const localTz = DateTime.now().zoneName ?? 'local';
 
   const step = (delta: number): void => {

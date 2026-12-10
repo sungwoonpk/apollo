@@ -161,7 +161,7 @@ export function EventEditorModal({
       {preset === 'custom' ? (
         // A rule that is not just days (every other week, say) shows no day picked and is kept unless one is.
         <div style={{ marginBottom: 'var(--sp-3)' }}>
-          <DayPicker value={weeklyDays(customRrule) ?? []} sundayFirst={settings?.profile.weekStart !== 'monday'} onChange={(days) => setCustomRrule(weeklyRule(days))} />
+          <DayPicker value={weeklyDays(customRrule) ?? []} sundayFirst={settings?.profile.weekStart === 'sunday'} onChange={(days) => setCustomRrule(weeklyRule(days))} />
           {!customValid ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{e.invalidRrule}</div> : null}
         </div>
       ) : null}

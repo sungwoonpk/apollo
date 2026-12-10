@@ -252,6 +252,8 @@ export const STRINGS = {
   },
 
   settings: {
+    customShortcut: 'Custom…',
+    pressShortcut: 'Press your shortcut',
     // L5: 'account' (Apollo sign-in) is managed-only and first; 'keys' is
     // BYOK-only; 'assistant' replaces the old 'proactive' grab-bag;
     // 'diagnostics' is no longer a top-level tab (it lives under About).
@@ -447,6 +449,9 @@ export const STRINGS = {
       advanced: 'Advanced & diagnostics', // L5: Diagnostics moved under About
     },
     voice: {
+      wakeInfo: 'Say "Hey Apollo" to start talking, without touching the keyboard.',
+      sensitivityInfo: 'How easily Apollo hears its name. Higher catches more, but can wake it by mistake.',
+      pttInfo: 'Press a keyboard shortcut and speak, without saying "Hey Apollo" first.',
       wake: 'Wake word', sensitivity: 'Sensitivity', ptt: 'Push to talk', pttHotkey: 'Push-to-talk hotkey', voice: 'Voice', preview: 'Preview', dnd: 'Do not disturb',
       inputDevice: 'Microphone', outputDevice: 'Speaker', systemDefault: 'System default',
       ttsRate: 'Speech rate', earconVolume: 'Sound volume', followup: 'Follow-up window', off: 'Off', pauseWakeOnBattery: 'Pause wake word on battery',

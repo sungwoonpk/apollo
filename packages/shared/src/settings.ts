@@ -139,7 +139,7 @@ export const SettingsSchema = z.object({
         .default(null),
       units: z.enum(['imperial', 'metric']).default('imperial'),
       timeFormat: z.enum(['12h', '24h']).default('12h'),
-      weekStart: z.enum(['monday', 'sunday']).default('sunday'),
+      weekStart: z.enum(['monday', 'sunday']).default('monday'),
     })
     .prefault({}),
   // F1 proactive engine + quick capture

@@ -56,7 +56,7 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
 
       <Field label={p.weekStart}>
         <Segmented
-          options={[{ v: 'sunday', label: p.sunday }, { v: 'monday', label: p.monday }]}
+          options={[{ v: 'monday', label: p.monday }, { v: 'sunday', label: p.sunday }]}
           value={prof.weekStart}
           onChange={(v) => patch({ weekStart: v as 'monday' | 'sunday' })}
         />

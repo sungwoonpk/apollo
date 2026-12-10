@@ -20,7 +20,7 @@ export interface FormatContext {
   weekStart: 'monday' | 'sunday';
 }
 
-let current: FormatContext = { locale: 'en-US', timeFormat: '12h', weekStart: 'sunday' };
+let current: FormatContext = { locale: 'en-US', timeFormat: '12h', weekStart: 'monday' };
 
 /** Update the process-wide default context (boot + settings.changed). */
 export function configureFormat(ctx: Partial<FormatContext>): void {
