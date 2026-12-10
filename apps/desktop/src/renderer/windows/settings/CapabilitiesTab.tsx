@@ -23,7 +23,7 @@ export function CapabilitiesTab(): React.JSX.Element {
         <VoiceTab embedded />
       </Section>
 
-      <Section title={c.proactiveSection}>
+      <Section title={c.proactiveSection} info={STRINGS.settings.proactive.what}>
         <ProactiveTab embedded />
       </Section>
 

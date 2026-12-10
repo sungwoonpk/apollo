@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 638 (554 literal, 84 templated)
+Total user-facing strings: 647 (561 literal, 86 templated)
 
 | key | copy |
 |-----|------|
@@ -279,13 +279,16 @@ Total user-facing strings: 638 (554 literal, 84 templated)
 | `settings.calendars.notFound` | "That calendar no longer exists." |
 | `settings.calendars.invalidReassign` | "Pick a different calendar to move those events to." |
 | `settings.proactive.title` | "Proactive nudges" |
+| `settings.proactive.what` | "Short reminders Apollo shows on its own, like a meeting about to start or a task that is overdue." |
 | `settings.proactive.master` | "Let Apollo nudge me" |
 | `settings.proactive.maxPerDay` | "Maximum nudges per day" |
 | `settings.proactive.voiceOnNudges` | "Speak time-sensitive nudges" |
-| `settings.proactive.leadMinutes` | "Lead time (minutes)" |
+| `settings.proactive.leadMinutes` | "Remind me" |
+| `settings.proactive.minutesBefore` | _(template, 1 arg)_ |
 | `settings.proactive.digestTime` | "Time" |
-| `settings.proactive.staleHours` | "Stale after (hours)" |
-| `settings.proactive.recent` | "Recent nudges" |
+| `settings.proactive.staleHours` | "Waiting longer than" |
+| `settings.proactive.days` | _(template, 1 arg)_ |
+| `settings.proactive.recent` | "Recent Nudges" |
 | `settings.proactive.noRecent` | "No nudges yet." |
 | `settings.proactive.outcomeLabels.acted` | "acted" |
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
@@ -376,6 +379,7 @@ Total user-facing strings: 638 (554 literal, 84 templated)
 | `settings.privacy.memoryFacts` | "Remembered facts" |
 | `settings.privacy.egress` | "Apollo only ever talks to these hosts:" |
 | `settings.privacy.approvedDirs` | "Folders Apollo may search" |
+| `settings.privacy.addFolder` | "Add folder…" |
 | `settings.privacy.wipe` | "Wipe all data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
@@ -431,6 +435,11 @@ Total user-facing strings: 638 (554 literal, 84 templated)
 | `nudges.ruleNames.overdue_todos` | "overdue to-do nudges" |
 | `nudges.ruleNames.needs_reply` | "reply reminders" |
 | `nudges.ruleNames.weather_heads_up` | "weather heads-ups" |
+| `nudges.ruleTitles.meeting_lead` | "Meeting Reminders" |
+| `nudges.ruleTitles.tomorrow_preview` | "Tomorrow's Preview" |
+| `nudges.ruleTitles.overdue_todos` | "Overdue Tasks" |
+| `nudges.ruleTitles.needs_reply` | "Reply Reminders" |
+| `nudges.ruleTitles.weather_heads_up` | "Weather Alerts" |
 | `nudges.ruleDescriptions.meeting_lead` | "A quiet heads-up a few minutes before a meeting starts." |
 | `nudges.ruleDescriptions.tomorrow_preview` | "An evening summary when tomorrow is busy or starts early." |
 | `nudges.ruleDescriptions.overdue_todos` | "A once-a-day nudge when to-dos are more than a day overdue." |
@@ -445,9 +454,9 @@ Total user-facing strings: 638 (554 literal, 84 templated)
 | `nudges.allDisabled` | "I've turned off all proactive nudges." |
 | `nudges.allEnabled` | "I've turned all proactive nudges back on." |
 | `nudges.status` | _(template, 2 args)_ |
-| `nudges.quietHeading` | "How Quiet works" |
+| `nudges.quietHeading` | "How Quiet Works" |
 | `nudges.quietExplanation` | "Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart." |
-| `nudges.recentNudges` | "Recent nudges" |
+| `nudges.recentNudges` | "Recent Nudges" |
 | `quickCapture.placeholder` | "Capture a thought…" |
 | `quickCapture.chipNote` | "Note" |
 | `quickCapture.chipTodo` | "To-do" |

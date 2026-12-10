@@ -1,9 +1,13 @@
+import { Choice } from '../../components/Choice';
+import { CAPTURE_SHORTCUTS, shortcutLabel, shortcutOptions } from '../../lib/choices';
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { ProfileTab } from './ProfileTab';
 import { STRINGS, orbEdgeSchema, type Settings } from '@apollo/shared';
 
 const EDGES = orbEdgeSchema.options;
+
+const MAC = navigator.platform.toUpperCase().includes('MAC');
 
 export function GeneralTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -71,11 +75,13 @@ export function GeneralTab(): React.JSX.Element {
         <Toggle checked={settings.chat.autoScroll} onChange={(v: boolean) => patch({ ...settings, chat: { ...settings.chat, autoScroll: v } })} />
       </Row>
       <Row label={STRINGS.settings.general.quickCaptureHotkey}>
-        <input
+        <Choice
           value={settings.quickCapture.hotkey}
-          onChange={(e) => patch({ ...settings, quickCapture: { ...settings.quickCapture, hotkey: e.target.value } })}
-          style={{ ...inputStyle, width: 200 }}
-          aria-label={STRINGS.settings.general.quickCaptureHotkey}
+          options={shortcutOptions(CAPTURE_SHORTCUTS, MAC)}
+          currentLabel={(v) => shortcutLabel(v, MAC)}
+          onChange={(hotkey) => patch({ ...settings, quickCapture: { ...settings.quickCapture, hotkey } })}
+          ariaLabel={STRINGS.settings.general.quickCaptureHotkey}
+          width={200}
         />
       </Row>
       <Row label={STRINGS.settings.general.quickCaptureType}>

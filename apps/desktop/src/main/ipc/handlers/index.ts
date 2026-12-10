@@ -23,6 +23,7 @@ export interface HandlerDeps {
   logTail: (lines: number) => string[];
   egressHosts: () => string[];
   wipeAllData: () => void;
+  pickFolder?: () => Promise<string | null>;
   finishOnboarding?: (opts: { seedWelcomeNote?: boolean }) => void;
   requestPermission?: (kind: 'mic' | 'accessibility') => Promise<boolean>;
   oauthConnect?: () => Promise<{ ok: boolean; address?: string }>;
@@ -217,6 +218,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       await deps.authSignIn?.();
       return { ok: true as const };
     },
+    'dialog.pickFolder': async () => ({ path: deps.pickFolder ? await deps.pickFolder() : null }),
     'auth.signOut': async () => {
       await deps.authSignOut?.();
       return { ok: true as const };

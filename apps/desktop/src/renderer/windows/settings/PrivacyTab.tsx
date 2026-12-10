@@ -17,7 +17,6 @@ export function PrivacyTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [stats, setStats] = useState<IndexStats | null>(null);
   const [wipeText, setWipeText] = useState('');
-  const [newDir, setNewDir] = useState('');
 
   const refresh = (): void => {
     void window.apollo.call('privacy.get', {}).then(setPrivacy);
@@ -29,6 +28,13 @@ export function PrivacyTab(): React.JSX.Element {
   const patch = (next: Settings): void => {
     setSettings(next);
     void window.apollo.call('settings.set', next);
+  };
+
+  const addFolder = (): void => {
+    void window.apollo.call('dialog.pickFolder', {}).then(({ path }) => {
+      if (!path || !settings || settings.approvedDirs.includes(path)) return;
+      patch({ ...settings, approvedDirs: [...settings.approvedDirs, path] });
+    });
   };
 
   const deleteFact = (id: string): void => {
@@ -112,23 +118,9 @@ export function PrivacyTab(): React.JSX.Element {
             </button>
           </div>
         ))}
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-          <input
-            value={newDir}
-            onChange={(e) => setNewDir(e.target.value)}
-            placeholder="/Users/you/Documents"
-            style={inputStyle}
-          />
-          <button
-            onClick={() => {
-              if (newDir.trim()) patch({ ...settings, approvedDirs: [...settings.approvedDirs, newDir.trim()] });
-              setNewDir('');
-            }}
-            style={buttonStyle}
-          >
-            Add
-          </button>
-        </div>
+        <button onClick={addFolder} style={{ ...buttonStyle, marginTop: 'var(--sp-2)' }}>
+          {STRINGS.settings.privacy.addFolder}
+        </button>
       </section>
 
       <section style={{ margin: 'var(--sp-4) 0' }}>

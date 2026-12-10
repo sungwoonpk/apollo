@@ -28,6 +28,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   },
   'privacy.deleteMemory': { req: { id: 'm1' }, res: { ok: true } },
   'privacy.wipe': { req: { confirm: 'ERASE' }, res: { ok: true } },
+  'dialog.pickFolder': { req: {}, res: { path: '/Users/me/Documents' } },
   'diagnostics.get': {
     req: {},
     res: {

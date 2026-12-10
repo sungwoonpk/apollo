@@ -73,6 +73,8 @@ export const invokeChannels = {
   },
   'privacy.deleteMemory': { req: z.object({ id: z.string() }), res: ackSchema },
   'privacy.wipe': { req: z.object({ confirm: z.literal('ERASE') }), res: ackSchema },
+  /** The system's folder chooser. path is null when the user cancels. */
+  'dialog.pickFolder': { req: z.object({}), res: z.object({ path: z.string().nullable() }) },
   'diagnostics.get': {
     req: z.object({}),
     res: z.object({

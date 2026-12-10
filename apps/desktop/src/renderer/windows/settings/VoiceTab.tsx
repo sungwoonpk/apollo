@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
+import { Choice } from '../../components/Choice';
+import { PTT_SHORTCUTS, shortcutLabel, shortcutOptions, VOICES } from '../../lib/choices';
 import { STRINGS, type Settings } from '@apollo/shared';
 
 interface Dev { deviceId: string; label: string }
+
+const MAC = navigator.platform.toUpperCase().includes('MAC');
 
 export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -47,21 +51,17 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
       </Row>
 
       <Row label={STRINGS.settings.voice.pttHotkey}>
-        <input
+        <Choice
           value={settings.voice.pttHotkey}
-          onChange={(e) => patch({ ...settings, voice: { ...settings.voice, pttHotkey: e.target.value } })}
-          style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) var(--sp-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', color: 'var(--text-1)', width: 160 }}
-          aria-label={STRINGS.settings.voice.pttHotkey}
+          options={shortcutOptions(PTT_SHORTCUTS, MAC)}
+          currentLabel={(v) => shortcutLabel(v, MAC)}
+          onChange={(pttHotkey) => patch({ ...settings, voice: { ...settings.voice, pttHotkey } })}
+          ariaLabel={STRINGS.settings.voice.pttHotkey}
         />
       </Row>
 
       <Row label={STRINGS.settings.voice.voice}>
-        <input
-          type="text"
-          value={settings.tts.voice}
-          onChange={(e) => patch({ ...settings, tts: { voice: e.target.value } })}
-          style={inputStyle}
-        />
+        <Choice value={settings.tts.voice} options={VOICES} onChange={(voice) => patch({ ...settings, tts: { voice } })} ariaLabel={STRINGS.settings.voice.voice} />
       </Row>
 
       <Row label={STRINGS.settings.voice.inputDevice}>

@@ -380,13 +380,16 @@ export const STRINGS = {
     },
     proactive: {
       title: 'Proactive nudges',
+      what: 'Short reminders Apollo shows on its own, like a meeting about to start or a task that is overdue.',
       master: 'Let Apollo nudge me',
       maxPerDay: 'Maximum nudges per day',
       voiceOnNudges: 'Speak time-sensitive nudges',
-      leadMinutes: 'Lead time (minutes)',
+      leadMinutes: 'Remind me',
+      minutesBefore: (n: number) => `${n} minutes before`,
       digestTime: 'Time',
-      staleHours: 'Stale after (hours)',
-      recent: 'Recent nudges',
+      staleHours: 'Waiting longer than',
+      days: (hours: number) => (hours === 24 ? '1 day' : hours % 24 === 0 ? `${hours / 24} days` : `${hours} hours`),
+      recent: 'Recent Nudges',
       noRecent: 'No nudges yet.',
       outcomeLabels: { acted: 'acted', dismissed: 'dismissed', snoozed: 'snoozed', expired: 'expired' } as Record<string, string>,
     },
@@ -466,6 +469,7 @@ export const STRINGS = {
       memoryFacts: 'Remembered facts',
       egress: 'Apollo only ever talks to these hosts:',
       approvedDirs: 'Folders Apollo may search',
+      addFolder: 'Add folder…',
       wipe: 'Wipe all data',
       wipeConfirmPrompt: 'Type ERASE to delete everything.',
       wipeConfirmWord: 'ERASE',
@@ -532,6 +536,14 @@ export const STRINGS = {
       needs_reply: 'reply reminders',
       weather_heads_up: 'weather heads-ups',
     } as Record<string, string>,
+    /** The same rules as headings in Settings; ruleNames are for use inside a sentence. */
+    ruleTitles: {
+      meeting_lead: 'Meeting Reminders',
+      tomorrow_preview: "Tomorrow's Preview",
+      overdue_todos: 'Overdue Tasks',
+      needs_reply: 'Reply Reminders',
+      weather_heads_up: 'Weather Alerts',
+    } as Record<string, string>,
     ruleDescriptions: {
       meeting_lead: 'A quiet heads-up a few minutes before a meeting starts.',
       tomorrow_preview: "An evening summary when tomorrow is busy or starts early.",
@@ -552,10 +564,10 @@ export const STRINGS = {
       rules.length === 0
         ? `Proactive nudges are off. Budget: ${remaining} left today.`
         : `Active nudges: ${rules.join(', ')}. Budget: ${remaining} left today.`,
-    quietHeading: 'How Quiet works',
+    quietHeading: 'How Quiet Works',
     quietExplanation:
       'Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart.',
-    recentNudges: 'Recent nudges',
+    recentNudges: 'Recent Nudges',
   },
 
   quickCapture: {

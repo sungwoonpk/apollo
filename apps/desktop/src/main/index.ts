@@ -920,6 +920,10 @@ function boot(): void {
     logTail: (lines) => readLogTail(join(userData, 'logs', 'apollo.log'), lines),
     egressHosts: () => egress.allowedHosts(),
     wipeAllData: () => wipeAllData(),
+    pickFolder: async () => {
+      const { canceled, filePaths } = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+      return canceled ? null : (filePaths[0] ?? null);
+    },
     finishOnboarding: (opts) => {
       settings.patch({ onboarded: true });
       // The I6 welcome note is gone: a first-run Notes tab full of example

@@ -1,0 +1,43 @@
+import React from 'react';
+import { type Option, withCurrent } from '../lib/choices';
+
+/** A dropdown over a fixed list. A stored value outside the list is shown, not replaced. */
+export function Choice<T extends string | number>({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  currentLabel,
+  width = 220,
+}: {
+  value: T;
+  options: Option<T>[];
+  onChange: (value: T) => void;
+  ariaLabel: string;
+  currentLabel?: (value: T) => string;
+  width?: number;
+}): React.JSX.Element {
+  const shown = withCurrent(options, value, currentLabel);
+  return (
+    <select
+      className="apollo-select"
+      value={value}
+      aria-label={ariaLabel}
+      // The DOM hands back a string, so the typed value is looked up again.
+      onChange={(e) => {
+        const picked = shown.find((o) => String(o.value) === e.target.value);
+        if (picked) onChange(picked.value);
+      }}
+      style={{
+        fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) var(--sp-2)', width,
+        border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', color: 'var(--text-1)',
+      }}
+    >
+      {shown.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}

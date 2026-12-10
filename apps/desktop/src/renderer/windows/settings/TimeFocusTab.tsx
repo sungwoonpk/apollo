@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { ToggleRow } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
+import { InfoTip } from '../../components/InfoTip';
 
 /**
  * When Apollo may interrupt, and when it must stay quiet.
@@ -153,10 +154,13 @@ function hourLabel(h: number): string {
   return `${twelve}:00 ${suffix}`;
 }
 
-export function Section({ title, body, children }: { title: string; body?: string; children: React.ReactNode }): React.JSX.Element {
+export function Section({ title, body, info, children }: { title: string; body?: string; info?: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <section style={{ marginBottom: 'var(--sp-5)' }}>
-      <h3 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-1)' }}>{title}</h3>
+      <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-1)' }}>
+        {title}
+        {info ? <InfoTip text={info} align="start" /> : null}
+      </h3>
       {body ? <p style={{ ...subtitle, marginBottom: 'var(--sp-2)' }}>{body}</p> : null}
       {children}
     </section>
