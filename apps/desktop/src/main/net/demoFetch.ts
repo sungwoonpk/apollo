@@ -11,7 +11,7 @@ export function createDemoFetch(now: () => Date = () => new Date()): typeof fetc
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     if (url.hostname === 'api.open-meteo.com') return json(forecast(now()));
     if (url.hostname === 'geocoding-api.open-meteo.com') return json({ results: demoCities(url.searchParams.get('name') ?? '') });
-    // "Use my location" with no network: the city this computer's time zone is named after.
+    // "Use my location" with no network: a made-up city, in this computer's own time zone.
     if (url.hostname === 'get.geojs.io') return json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
     const feed = FEEDS[url.hostname];
     if (feed) return new Response(rss(feed.title, feed.items, now()), { status: 200, headers: { 'content-type': 'application/rss+xml' } });
@@ -26,8 +26,8 @@ function demoCities(query: string): unknown[] {
 }
 
 function demoIpLocation(tz: string): unknown {
-  const city = (tz.split('/').pop() ?? 'UTC').replace(/_/g, ' ');
-  return { city, latitude: '40', longitude: '-74', timezone: tz };
+  // Naming a real city here reads as a wrong guess about where the user is.
+  return { city: 'Demo City', latitude: '40', longitude: '-74', timezone: tz };
 }
 
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });

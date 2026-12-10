@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 643 (560 literal, 83 templated)
+Total user-facing strings: 638 (555 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -155,10 +155,9 @@ Total user-facing strings: 643 (560 literal, 83 templated)
 | `onboarding.done` | "Finish" |
 | `onboarding.test` | "Test" |
 | `onboarding.profileTitle` | "A little about you" |
-| `onboarding.profileBody` | "Your name is required. Location is optional, and everything is editable later in Settings — it powers weather and the daily brief." |
-| `onboarding.profileName` | "Name (required)" |
+| `onboarding.profileName` | "Name *" |
 | `onboarding.profileNamePlaceholder` | "What should Apollo call you?" |
-| `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHome` | "Location" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Hands-free" |
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
@@ -305,14 +304,10 @@ Total user-facing strings: 643 (560 literal, 83 templated)
 | `settings.general.quickCaptureType` | "Quick Capture default" |
 | `settings.profile.title` | "Your profile" |
 | `settings.profile.name` | "Name" |
-| `settings.profile.nameRequired` | "Name (required)" |
+| `settings.profile.nameRequired` | "Name *" |
 | `settings.profile.namePlaceholder` | "What should Apollo call you?" |
 | `settings.profile.location` | "Location" |
-| `settings.profile.locationOptional` | "Location (optional)" |
 | `settings.profile.useMyLocation` | "Use my location" |
-| `settings.profile.locationConsent` | "Your internet address is sent to geojs.io to find your city." |
-| `settings.profile.allow` | "Allow" |
-| `settings.profile.notNow` | "Not now" |
 | `settings.profile.locating` | "Finding your location…" |
 | `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |
 | `settings.profile.orChooseCity` | "Or choose a city" |

@@ -34,7 +34,7 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
         />
       </Field>
 
-      <Field label={p.locationOptional}>
+      <Field label={p.location}>
         <HomeLocation value={prof.homePlace} onChange={(homePlace) => patch({ homePlace })} />
       </Field>
 

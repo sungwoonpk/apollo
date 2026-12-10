@@ -26,6 +26,7 @@ export function OnboardingApp(): React.JSX.Element {
   const [profileName, setProfileName] = useState('');
   const [mode, setMode] = useState<'managed' | 'byok'>('managed');
   const [showKeys, setShowKeys] = useState(false);
+  const [triedWithoutName, setTriedWithoutName] = useState(false);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then((s) => setProfileName(s.profile.name));
@@ -43,7 +44,7 @@ export function OnboardingApp(): React.JSX.Element {
     mode === 'byok'
       ? [
           <Welcome key="w" />,
-          <Profile key="pr" onNameChange={setProfileName} />,
+          <Profile key="pr" onNameChange={setProfileName} showNameError={triedWithoutName && !profileName.trim()} />,
           <Permissions key="p" />,
           // The credentials step is developer setup, not onboarding: keys come
           // from the environment, and a first-run screen listing vendor names
@@ -62,7 +63,13 @@ export function OnboardingApp(): React.JSX.Element {
         ];
 
   // H/E6 override: BYOK still requires a name before leaving its Profile step.
-  const nameMissing = mode === 'byok' && step === 1 && !profileName.trim();
+  const next = (): void => {
+    if (mode === 'byok' && step === 1 && !profileName.trim()) {
+      setTriedWithoutName(true);
+      return;
+    }
+    setStep(step + 1);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
@@ -83,12 +90,9 @@ export function OnboardingApp(): React.JSX.Element {
             </button>
           ) : null}
           {step < steps.length - 1 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-              <button onClick={() => setStep(step + 1)} disabled={nameMissing} style={{ ...primaryButton, ...(nameMissing ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }}>
-                {STRINGS.onboarding.next}
-              </button>
-              {nameMissing ? <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{STRINGS.onboarding.profileNameMissing}</span> : null}
-            </div>
+            <button onClick={next} style={primaryButton}>
+              {STRINGS.onboarding.next}
+            </button>
           ) : (
             <button onClick={finish} style={primaryButton}>
               {STRINGS.onboarding.done}
@@ -185,7 +189,7 @@ function Keys(): React.JSX.Element {
       {KEY_PROVIDERS.map(({ id, required }) => (
         <div key={id} style={{ marginTop: 'var(--sp-3)' }}>
           <label style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-            {STRINGS.settings.keys.providers[id]} {required ? '(required)' : '(optional)'}
+            {STRINGS.settings.keys.providers[id]}{required ? ' *' : ''}
           </label>
           <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-1)' }}>
             <input
@@ -209,7 +213,7 @@ function Keys(): React.JSX.Element {
   );
 }
 
-function Profile({ onNameChange }: { onNameChange: (name: string) => void }): React.JSX.Element {
+function Profile({ onNameChange, showNameError }: { onNameChange: (name: string) => void; showNameError: boolean }): React.JSX.Element {
   const [name, setName] = useState('');
   const [home, setHome] = useState<HomePlace | null>(null);
 
@@ -231,20 +235,23 @@ function Profile({ onNameChange }: { onNameChange: (name: string) => void }): Re
   const onNameEdit = (v: string): void => {
     const next = v.slice(0, 60);
     setName(next);
-    onNameChange(next); // live-gates the Next button
+    onNameChange(next); // clears the error as soon as there is a name
   };
 
   return (
     <Panel title={STRINGS.onboarding.profileTitle}>
-      <p style={body}>{STRINGS.onboarding.profileBody}</p>
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileName}</label>
       <input
         value={name}
         onChange={(e) => onNameEdit(e.target.value)}
         onBlur={() => persist({ name })}
         placeholder={STRINGS.onboarding.profileNamePlaceholder}
-        style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(name.trim() ? {} : { borderColor: 'var(--danger)' }) }}
+        aria-invalid={showNameError}
+        style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(showNameError ? { borderColor: 'var(--danger)' } : {}) }}
       />
+      {showNameError ? (
+        <div role="alert" style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)', marginTop: 'var(--sp-1)' }}>{STRINGS.onboarding.profileNameMissing}</div>
+      ) : null}
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</label>
       <HomeLocation value={home} onChange={(hp) => { setHome(hp); persist({ homePlace: hp }); }} />
     </Panel>
