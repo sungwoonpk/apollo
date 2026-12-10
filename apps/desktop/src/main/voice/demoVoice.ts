@@ -13,6 +13,8 @@ export const DEMO_PHRASES: readonly string[] = [
   'schedule design review tomorrow at 10am',
   'note: plan the launch',
   'add oat milk to my shopping list',
+  "what's 15% of 240",
+  'what time is it in Tokyo',
   'good morning',
 ];
 
