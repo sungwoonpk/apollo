@@ -28,6 +28,9 @@ async function save(win: BrowserWindow, outDir: string, name: string): Promise<v
 const pressButton = (text: string): string =>
   `Array.from(document.querySelectorAll('button')).find((b) => b.textContent === ${JSON.stringify(text)})?.click()`;
 
+const pressLabel = (label: string): string =>
+  `document.querySelector('button[aria-label=' + ${JSON.stringify(JSON.stringify(label))} + ']')?.click()`;
+
 /** Types into the input with this placeholder the way React notices. */
 const typeInto = (placeholder: string, value: string): string => `(() => {
   const input = Array.from(document.querySelectorAll('input')).find((e) => e.placeholder === ${JSON.stringify(placeholder)});
@@ -73,6 +76,9 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
   await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'a long demo password'));
   await sleep(300);
   await step(member, '8-signed-up', pressButton(a.createAccount));
+  // The city list only shows when no location is set yet.
+  await member.webContents.executeJavaScript(pressButton(p.clearHome));
+  await sleep(300);
   await member.webContents.executeJavaScript(typeInto(p.countryPlaceholder, 'United States'));
   await sleep(300);
   await member.webContents.executeJavaScript(
@@ -103,7 +109,12 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
   const seed = `(async () => {
     // Demo mode has no location of its own; weather needs one to be on screen.
     const s = await window.apollo.call('settings.get', {});
-    await window.apollo.call('settings.set', { ...s, onboarded: true, profile: { ...s.profile, homePlace: { label: 'Columbus, Ohio', lat: 39.96, lon: -83, tz: 'America/New_York' } } });
+    const quickPrompts = [
+      { id: 'day', name: 'My day', prompt: "What's on my calendar today?" },
+      { id: 'weather', name: 'Weather', prompt: "what's the weather" },
+      { id: 'tea', name: 'Tea timer', prompt: 'set a timer for 4 minutes' },
+    ];
+    await window.apollo.call('settings.set', { ...s, onboarded: true, chat: { ...s.chat, quickPrompts }, profile: { ...s.profile, homePlace: { label: 'Columbus, Ohio', lat: 39.96, lon: -83, tz: 'America/New_York' } } });
     const a = await window.apollo.call('conversations.active', {});
     for (const text of ['Schedule design review today at 2pm', 'Note: plan the launch', 'Add oat milk to my shopping list', 'set a timer for 10 minutes']) {
       await window.apollo.call('chat.send', { text, convId: a.id });
@@ -177,6 +188,23 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       await sleep(1800);
       await save(win, deps.outDir, `${view}-${theme}`);
     }
+
+    // A new chat, adding a quick question to it, and the account menu.
+    const fresh = deps.openWorkspace('chat');
+    await sleep(500);
+    await fresh.webContents.executeJavaScript(pressButton(`+ ${STRINGS.workspace.chat.newChat}`));
+    await sleep(1200);
+    await save(fresh, deps.outDir, `chat-new-${theme}`);
+    await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.chat.quick.add));
+    await fresh.webContents.executeJavaScript(`new Promise((r) => setTimeout(r, 200))`);
+    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.chat.quick.save));
+    await sleep(600);
+    await save(fresh, deps.outDir, `chat-quick-add-${theme}`);
+    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.chat.quick.cancel));
+    await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.accountMenu.trigger));
+    await sleep(600);
+    await save(fresh, deps.outDir, `account-menu-${theme}`);
+    await fresh.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
     // The smallest Workspace size must not break.
     const ws = deps.openWorkspace('chat');

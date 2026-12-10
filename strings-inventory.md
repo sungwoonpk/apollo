@@ -144,7 +144,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
-| `onboarding.skipAccount` | "Continue without an account" |
+| `onboarding.skipAccount` | "Continue as a guest" |
 | `onboarding.signedInAs` | _(template, 1 arg)_ |
 | `onboarding.keysTitle` | "Set up the assistant" |
 | `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |

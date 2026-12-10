@@ -62,7 +62,7 @@ export function ChatThread({ thread, showToolActivity, autoScroll, renderMessage
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       <div ref={scrollRef} onScroll={onScroll} style={{ flex: 1, overflowY: 'auto', padding: 'var(--sp-4)' }}>
-        <div style={{ maxWidth: CONTENT_MAX_W, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
+        <div style={{ maxWidth: CONTENT_MAX_W, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
           {hidden > 0 ? (
             <button onClick={() => setPages((p) => p + 1)} style={showEarlierStyle}>
               {STRINGS.workspace.chat.showEarlier(hidden)}
@@ -108,7 +108,7 @@ function ThreadRow({ item, convId, renderMessageActions, renderMessage }: {
   const [hover, setHover] = useState(false);
   if (item.kind === 'card') {
     return (
-      <div style={{ paddingLeft: MARK_INDENT }}>
+      <div style={{ paddingLeft: MARK_INDENT, marginBottom: 'var(--sp-2)' }}>
         <CardShell>
           <CardView card={item.card} convId={convId} />
         </CardShell>
@@ -122,7 +122,7 @@ function ThreadRow({ item, convId, renderMessageActions, renderMessage }: {
   if (override) return <>{override}</>;
   const isUser = item.role === 'user';
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ display: 'flex', flexDirection: 'column', alignItems: isUser ? 'flex-end' : 'stretch' }}>
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-2)', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
         {isUser ? null : <span aria-hidden className="apollo-mark" />}
         <div style={isUser ? userBubble : apolloBubble}>
@@ -132,7 +132,7 @@ function ThreadRow({ item, convId, renderMessageActions, renderMessage }: {
       </div>
       {renderMessageActions ? (
         // The row keeps its height while hidden, so hovering never shifts the thread.
-        <div style={{ height: 26, display: 'flex', gap: 'var(--sp-2)', justifyContent: isUser ? 'flex-end' : 'flex-start', paddingLeft: isUser ? 0 : MARK_INDENT }}>
+        <div style={{ height: 24, display: 'flex', gap: 'var(--sp-2)', justifyContent: isUser ? 'flex-end' : 'flex-start', paddingLeft: isUser ? 0 : MARK_INDENT }}>
           {hover && !item.streaming ? renderMessageActions(item) : null}
         </div>
       ) : null}
