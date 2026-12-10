@@ -84,6 +84,8 @@ import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
+import { createAccountSync, type AccountSync } from './auth/accountSync';
+import { createDemoAccountFetch } from './auth/demoAccounts';
 import { runSignInFlow } from './auth/signInFlow';
 import { createBackendSearch, createBackendSttToken } from './auth/transports';
 import { createScheduler } from './scheduler/scheduler';
@@ -211,6 +213,7 @@ function boot(): void {
     configureCalendars(s.calendars.active);
   };
   let breakSchedulerRef: { reset(): void } | null = null;
+  let accountSyncRef: AccountSync | null = null;
   const applyLoginItem = (open: boolean): void => {
     if (!app.isPackaged) return; // dev binary must never become a login item
     app.setLoginItemSettings({ openAtLogin: open });
@@ -219,6 +222,7 @@ function boot(): void {
   const settings = createSettingsService(repos.settings, {
     onChange: (next, prev) => {
       applyFormat(next);
+      accountSyncRef?.changed();
       if (next.launchAtLogin !== prev.launchAtLogin) applyLoginItem(next.launchAtLogin);
       if (next.voice.pttHotkey !== prev.voice.pttHotkey || next.quickCapture.hotkey !== prev.quickCapture.hotkey) reRegisterHotkeys?.();
       if (next.wake.sensitivity !== prev.wake.sensitivity) workerHost.send({ t: 'setSensitivity', v: next.wake.sensitivity });
@@ -247,15 +251,16 @@ function boot(): void {
   }
   // Converge the OS login item with the setting at every boot.
   applyLoginItem(settings.get().launchAtLogin);
-  // Demo mode starts with a made-up name. It has no location until the user gives one.
-  if (demo && !settings.get().profile.name) {
+  // Screenshots need a name to greet. Otherwise demo mode asks, like a real first run.
+  if (demo && process.env['APOLLO_SHOTS'] && !settings.get().profile.name) {
     settings.patch({ profile: { ...settings.get().profile, name: 'Park' } });
   }
   // Demo mode never reads real keys. The placeholder only makes the app report the
   // assistant as configured; it is never sent anywhere (see createDemoLlm).
   const secrets = createSecrets({
     settings: repos.settings,
-    codec: safeStorageCodec(safeStorage),
+    // Demo secrets are fake and live in an in-memory database, so they never touch the keychain.
+    codec: demo ? { available: () => true, encrypt: (v) => v, decrypt: (v) => v } : safeStorageCodec(safeStorage),
     // Both markers only make the app report the assistant and voice as set up, so no "add a key" banner
     // shows. Neither is ever sent anywhere: the demo assistant makes no requests and STT stays fake.
     env: demo ? { ANTHROPIC_API_KEY: 'demo-no-network', DEEPGRAM_API_KEY: 'demo-no-network' } : config.env,
@@ -282,9 +287,15 @@ function boot(): void {
   // offline (A2/C17): it verifies the app's own wiring, not the backend's. Left
   // in managed mode it would fail on AUTH_REQUIRED at the first turn.
   const smoke = process.env['APOLLO_SMOKE'] === '1';
-  const appMode = smoke || demo
+  // Demo pointed at a backend (APOLLO_BACKEND_URL) uses its accounts; otherwise demo brings its own.
+  const demoAccounts = demo && !config.env['APOLLO_BACKEND_URL'];
+  const appMode = smoke || demoAccounts
     ? ('byok' as const)
-    : resolveMode({ allowByok: byokAllowed, hasProviderKey: secrets.has('anthropic') });
+    : demo
+      ? ('managed' as const)
+      : resolveMode({ allowByok: byokAllowed, hasProviderKey: secrets.has('anthropic') });
+  /** Whether there is somewhere to sign in to. A bring-your-own-key build has not. */
+  const accounts = appMode === 'managed' || demoAccounts;
   log(`operating mode: ${appMode}`);
 
   // L6: the allowlist follows the mode. A managed build must not retain the
@@ -293,6 +304,7 @@ function boot(): void {
   const egress = createEgressPolicy(() => repos.feeds.list().map((f) => new URL(f.url).hostname), {
     mode: () => appMode,
     hosts: { backendBaseUrl: config.backendBaseUrl, oidcAuthorizeUrl: config.oidcAuthorizeUrl },
+    ...(app.isPackaged ? {} : { localBackendUrl: config.backendBaseUrl }),
   });
   // H4: use Electron's net.fetch transport (system proxy, PAC, OS cert store) while
   // preserving the httpClient interface, breaker, and egress allowlist.
@@ -348,10 +360,12 @@ function boot(): void {
     return fetch(input, init);
   }) as typeof fetch;
 
+  const accountFetch = demoAccounts ? createDemoAccountFetch() : egressCheckedFetch;
+
   // L1 session: refresh token in safeStorage, access token in memory only.
   const authSession = createSession({
     baseUrl: config.backendBaseUrl,
-    fetchFn: egressCheckedFetch,
+    fetchFn: accountFetch,
     loadRefreshToken: () => secrets.getSessionToken(),
     saveRefreshToken: (t) => secrets.setSessionToken(t),
     runSignInFlow: () =>
@@ -368,10 +382,32 @@ function boot(): void {
       if (state.status === 'signedIn' && state.user?.name && !settings.get().profile.name.trim()) {
         settings.patch({ profile: { ...settings.get().profile, name: state.user.name } });
       }
+      if (state.status === 'signedIn' && state.user) void accountSync.signedIn(state.user.id);
+      else if (state.status === 'signedOut') accountSync.signedOut();
       for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) pushTo(win.webContents, 'auth.state', state);
     },
     log,
   });
+
+  // Setup is done once: it is saved to the account and comes back on any computer.
+  const accountSync = createAccountSync({
+    baseUrl: config.backendBaseUrl,
+    fetchFn: accountFetch,
+    getAccessToken: () => authSession.getAccessToken(),
+    settings,
+    unsent: {
+      get: () => repos.settings.get('accountSetupUnsent'),
+      set: (id) => (id ? repos.settings.set('accountSetupUnsent', id) : repos.settings.delete('accountSetupUnsent')),
+    },
+    // Signing in on a new computer skips the rest of the first run.
+    onRestored: (wasOnboarded) => {
+      if (wasOnboarded) return;
+      closeOnboardingWindow();
+      openWorkspace({ view: 'today' });
+    },
+    log,
+  });
+  accountSyncRef = accountSync;
 
   // Sign in once, stay signed in: restore the session from the safeStorage
   // refresh token at every boot. This call was MISSING, the token was saved
@@ -1022,10 +1058,23 @@ function boot(): void {
     // L1 accounts: main owns the tokens; the renderer only ever sees state.
     authState: () => authSession.state(),
     authSignIn: () => authSession.signIn(),
-    authSignOut: () => authSession.signOut(),
-    authPasswordSignIn: (email, password) => authSession.signInWithPassword(email, password),
-    authPasswordSignUp: (email, password, name) =>
-      authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) }),
+    authSignOut: async () => {
+      await accountSync.flush();
+      await authSession.signOut();
+    },
+    authPasswordSignIn: async (email, password) => {
+      const result = await authSession.signInWithPassword(email, password);
+      const userId = authSession.state().user?.id;
+      if (!result.ok || !userId) return result;
+      // Waits for the saved setup, so the screen knows whether there is anything left to ask.
+      return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
+    },
+    authPasswordSignUp: async (email, password, name) => {
+      const result = await authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) });
+      // The name just typed is the one to use.
+      if (result.ok && name) settings.patch({ profile: { ...settings.get().profile, name: name.slice(0, 60) } });
+      return result;
+    },
     authUsage: async () => {
       const token = await authSession.getAccessToken();
       if (!token) return { used: 0, limit: 0, resetIso: '' };
@@ -1039,6 +1088,7 @@ function boot(): void {
       }
     },
     appMode: () => appMode,
+    accountsAvailable: () => accounts,
     // Credentials normally come from the environment; the screen stays hidden
     // unless explicitly asked for, so no vendor names reach the product UI.
     showKeys: () => config.env['APOLLO_SHOW_KEYS'] === '1' || config.env['APOLLO_SHOW_KEYS'] === 'true',

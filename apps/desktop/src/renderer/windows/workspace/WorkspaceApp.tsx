@@ -33,6 +33,7 @@ export function WorkspaceApp(): React.JSX.Element {
   const [undoToast, setUndoToast] = useState<string | null>(null);
   const [mode, setMode] = useState<'managed' | 'byok'>('managed');
   const [showKeys, setShowKeys] = useState(false);
+  const [accounts, setAccounts] = useState(false);
   const [readiness, setReadiness] = useState<ReadinessState>({ kind: 'ready' });
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [appliedDefault, setAppliedDefault] = useState(false);
@@ -53,9 +54,10 @@ export function WorkspaceApp(): React.JSX.Element {
   useEffect(() => {
     let alive = true;
     const recompute = async (authStatus: AuthStatus): Promise<void> => {
-      const { mode, showKeys } = await window.apollo.call('app.mode', {});
+      const { mode, showKeys, accounts } = await window.apollo.call('app.mode', {});
       setMode(mode);
       setShowKeys(showKeys);
+      setAccounts(accounts);
       const info = mode === 'byok' ? await window.apollo.call('keys.info', {}) : [];
       const has = (p: string): boolean => info.some((k) => k.provider === p && k.configured);
       if (!alive) return;
@@ -154,7 +156,7 @@ export function WorkspaceApp(): React.JSX.Element {
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
             buried at the bottom of a Settings tab. */}
-        <AccountMenu mode={mode} onHelp={() => setHelpOpen(true)} />
+        <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} />
       </nav>
       <main style={{ flex: 1, overflow: view === 'chat' ? 'hidden' : 'auto', display: view === 'chat' ? 'flex' : undefined }}>
         {view === 'chat' ? (

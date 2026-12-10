@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 660 (573 literal, 87 templated)
+Total user-facing strings: 661 (573 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -144,9 +144,8 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
-| `onboarding.accountTitle` | "Sign in to Apollo" |
-| `onboarding.accountBody` | "Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way." |
-| `onboarding.accountSignedIn` | "You're signed in." |
+| `onboarding.skipAccount` | "Continue without an account" |
+| `onboarding.signedInAs` | _(template, 1 arg)_ |
 | `onboarding.keysTitle` | "Set up the assistant" |
 | `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
 | `onboarding.next` | "Next" |
@@ -230,13 +229,13 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `settings.account.signedInAs` | _(template, 1 arg)_ |
 | `settings.account.plan` | _(template, 1 arg)_ |
 | `settings.account.signIn` | "Sign in" |
-| `settings.account.signInBody` | "Sign in to use the assistant. Your notes, calendar, and reminders stay on this device." |
+| `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
-| `settings.account.emailLabel` | "Email" |
+| `settings.account.emailLabel` | "Email *" |
 | `settings.account.emailPlaceholder` | "you@example.com" |
-| `settings.account.passwordLabel` | "Password" |
+| `settings.account.passwordLabel` | "Password *" |
 | `settings.account.passwordPlaceholder` | "Your password" |
-| `settings.account.nameLabel` | "Name" |
+| `settings.account.nameLabel` | "Name *" |
 | `settings.account.namePlaceholder` | "What should Apollo call you?" |
 | `settings.account.createAccount` | "Create account" |
 | `settings.account.creatingAccount` | "Creating your account…" |
@@ -244,8 +243,9 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `settings.account.needAccount` | "New here? Create an account" |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
-| `settings.account.signUpBody` | "Create an account to use the assistant. Your notes, calendar, and reminders stay on this device." |
-| `settings.account.passwordHint` | "At least 10 characters. A few plain words beat one clever word." |
+| `settings.account.signUpBody` | "Set up once and your settings follow you. Notes and calendar stay on this device." |
+| `settings.account.passwordHint` | "At least 10 characters." |
+| `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
 | `settings.account.errPasswordShort` | "Use at least 10 characters." |
@@ -512,6 +512,7 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `workspace.accountMenu.signIn` | "Sign in" |
 | `workspace.accountMenu.signedOut` | "Not signed in" |
 | `workspace.accountMenu.signInPrompt` | "Sign in to use the assistant" |
+| `workspace.accountMenu.syncPrompt` | "Sign in to keep your settings" |
 | `workspace.accountMenu.localProfile` | "This device" |
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
 | `workspace.accountMenu.plan` | _(template, 1 arg)_ |

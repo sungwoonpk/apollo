@@ -10,11 +10,11 @@ interface AuthUser {
 }
 
 /**
- * L5 Account tab (managed mode only, first in the list): who is signed in,
- * usage this period with its reset date, plan management, and sign out.
+ * L5 Account tab: who is signed in, usage this period with its reset date,
+ * plan management, and sign out.
  * Tokens never reach the renderer, this reads status/profile/usage only.
  */
-export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.Element {
+export function AccountTab({ accounts }: { accounts: boolean }): React.JSX.Element {
   const a = STRINGS.settings.account;
   const [status, setStatus] = useState<AuthStatus>('signedOut');
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -44,7 +44,7 @@ export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.El
     void window.apollo.call('auth.usage', {}).then(setUsage);
   }, [status]);
 
-  if (mode === 'byok') {
+  if (!accounts) {
     return (
       <div>
         <h2 style={heading}>{a.title}</h2>

@@ -17,6 +17,7 @@ export interface FormValues {
 }
 
 export interface FieldErrors {
+  name?: string;
   email?: string;
   password?: string;
 }
@@ -29,6 +30,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const errors: FieldErrors = {};
   const a = STRINGS.settings.account;
+  if (mode === 'signUp' && !values.name.trim()) errors.name = a.errNameRequired;
   if (!EMAIL_RE.test(values.email.trim())) errors.email = a.errEmailInvalid;
   if (values.password.length === 0) errors.password = a.errPasswordRequired;
   // The length floor is only enforced when creating an account. Applying it at

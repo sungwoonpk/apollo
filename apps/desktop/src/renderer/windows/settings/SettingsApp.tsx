@@ -26,14 +26,16 @@ export function SettingsApp(): React.JSX.Element {
   useFormatInit();
   const [mode, setMode] = useState<'managed' | 'byok'>('managed');
   const [showKeys, setShowKeys] = useState(false);
+  const [accounts, setAccounts] = useState(false);
   const [tab, setTab] = useState<TabId>('general');
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void window.apollo.call('app.mode', {}).then(({ mode: m, showKeys: sk }) => {
+    void window.apollo.call('app.mode', {}).then(({ mode: m, showKeys: sk, accounts: a }) => {
       setMode(m);
       setShowKeys(sk);
+      setAccounts(a);
     });
   }, []);
 
@@ -48,7 +50,7 @@ export function SettingsApp(): React.JSX.Element {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const tabs = settingsTabsFor(mode, { showKeys }) as TabId[];
+  const tabs = settingsTabsFor(mode, { showKeys, accounts }) as TabId[];
   const results = useMemo(() => searchSettings(query).filter((r) => tabs.includes(r.tab)), [query, tabs]);
   const searching = query.trim().length > 0;
 
@@ -122,7 +124,7 @@ export function SettingsApp(): React.JSX.Element {
         {tab === 'general' ? (
           <GeneralTab />
         ) : tab === 'account' ? (
-          <AccountTab mode={mode} />
+          <AccountTab accounts={accounts} />
         ) : tab === 'capabilities' ? (
           <CapabilitiesTab />
         ) : tab === 'timeFocus' ? (

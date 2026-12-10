@@ -13,25 +13,25 @@ const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
 ];
 
 /**
- * L1.4: in managed mode sign-in comes first and there is no separate Profile
- * step, the name is part of creating an account, and an existing account
- * already has one, so asking again was redundant data entry before the user had
- * seen anything work. Location is optional and lives in Settings.
- *
- * BYOK has no account, so it keeps the Profile step to collect a name.
+ * First run. Where there are accounts, the first screen is sign-up or sign-in:
+ * signing up leads through setup once, and signing in to an account that has
+ * been set up closes this window straight into the app (main does that).
+ * Continuing without an account asks for a name instead, as does a build with
+ * no account service.
  */
 
 export function OnboardingApp(): React.JSX.Element {
   const [step, setStep] = useState(0);
   const [profileName, setProfileName] = useState('');
-  const [mode, setMode] = useState<'managed' | 'byok'>('managed');
+  const [accounts, setAccounts] = useState<boolean | null>(null);
   const [showKeys, setShowKeys] = useState(false);
+  const [guest, setGuest] = useState(false);
   const [triedWithoutName, setTriedWithoutName] = useState(false);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then((s) => setProfileName(s.profile.name));
     void window.apollo.call('app.mode', {}).then((m) => {
-      setMode(m.mode);
+      setAccounts(m.accounts);
       setShowKeys(m.showKeys);
     });
   }, []);
@@ -40,31 +40,32 @@ export function OnboardingApp(): React.JSX.Element {
     void window.apollo.call('onboarding.finish', {}).then(() => window.close());
   };
 
-  const steps =
-    mode === 'byok'
-      ? [
-          <Welcome key="w" />,
-          <Profile key="pr" onNameChange={setProfileName} showNameError={triedWithoutName && !profileName.trim()} />,
-          <Permissions key="p" />,
-          // The credentials step is developer setup, not onboarding: keys come
-          // from the environment, and a first-run screen listing vendor names
-          // and "API key" fields is plumbing shown to a user. Revealed only
-          // with APOLLO_SHOW_KEYS.
-          ...(showKeys ? [<Keys key="k" />] : []),
-          <WakeWord key="wa" />,
-          <AllSet key="t" />,
-        ]
-      : [
-          <Welcome key="w" />,
-          <AccountStep key="a" />,
-          <Permissions key="p" askLocation />,
-          <WakeWord key="wa" />,
-          <AllSet key="t" />,
-        ];
+  // Nothing is drawn until the first screen is known, so it never swaps under the user.
+  if (accounts === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
 
-  // H/E6 override: BYOK still requires a name before leaving its Profile step.
+  const askName = !accounts || guest;
+  const steps = [
+    accounts ? (
+      <AccountStep key="a" onSignedUp={() => { setGuest(false); setStep(1); }} onSkip={() => { setGuest(true); setStep(1); }} />
+    ) : (
+      <Welcome key="w" />
+    ),
+    ...(askName ? [<Profile key="pr" onNameChange={setProfileName} showNameError={triedWithoutName && !profileName.trim()} />] : []),
+    // With an account there is no profile page, so the location is asked here.
+    <Permissions key="p" askLocation={!askName} />,
+    // The credentials step is developer setup, not onboarding: keys come from the
+    // environment, and a first-run screen listing vendor names is plumbing shown
+    // to a user. Revealed only with APOLLO_SHOW_KEYS.
+    ...(!accounts && showKeys ? [<Keys key="k" />] : []),
+    <WakeWord key="wa" />,
+    <AllSet key="t" />,
+  ];
+  /** The account screen has its own buttons. */
+  const ownButtons = accounts && step === 0;
+
+  // The profile page cannot be left without a name.
   const next = (): void => {
-    if (mode === 'byok' && step === 1 && !profileName.trim()) {
+    if (askName && step === 1 && !profileName.trim()) {
       setTriedWithoutName(true);
       return;
     }
@@ -74,7 +75,7 @@ export function OnboardingApp(): React.JSX.Element {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
       <div style={{ flex: 1 }}>{steps[step]}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)' }}>
+      <div style={{ display: ownButtons ? 'none' : 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
           <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
             {steps.map((_, i) => (
@@ -114,7 +115,7 @@ function Welcome(): React.JSX.Element {
   );
 }
 
-/** Managed sign-in has no profile step, so the location is asked here. */
+/** For a signed-in user, who has no profile page. */
 function LocationAsk(): React.JSX.Element {
   const [home, setHome] = useState<HomePlace | null>(null);
   useEffect(() => {
@@ -151,25 +152,47 @@ function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): R
 }
 
 /**
- * L1.4 onboarding sign-in. Reuses the Settings form so there is one sign-in
- * implementation, and stays skippable, every local feature (notes, calendar,
- * timers, reminders) works signed out.
+ * The first screen where there are accounts: create one, or sign in to one.
+ * The form is the same one Settings uses, so there is one sign-in implementation.
+ * It can be skipped: notes, calendar and timers all work without an account.
  */
-function AccountStep(): React.JSX.Element {
+function AccountStep({ onSignedUp, onSkip }: { onSignedUp: () => void; onSkip: () => void }): React.JSX.Element {
   const [status, setStatus] = useState<AuthStatus>('signedOut');
+  const [email, setEmail] = useState('');
   useEffect(() => {
-    void window.apollo.call('auth.status', {}).then((s) => setStatus(s.status));
-    return window.apollo.on('auth.state', (s) => setStatus(s.status));
+    void window.apollo.call('auth.status', {}).then((s) => {
+      setStatus(s.status);
+      setEmail(s.user?.email ?? '');
+    });
+    return window.apollo.on('auth.state', (s) => {
+      setStatus(s.status);
+      setEmail(s.user?.email ?? '');
+    });
   }, []);
   return (
-    <Panel title={STRINGS.onboarding.accountTitle}>
-      <p style={body}>{STRINGS.onboarding.accountBody}</p>
+    <div style={{ maxWidth: 340, margin: '0 auto' }}>
+      <div style={{ textAlign: 'center' }}>
+        <div className="apollo-hero-orb" aria-hidden="true" style={{ width: 52, height: 52, margin: '0 auto' }} />
+        <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.welcomeTitle}</h1>
+        <p style={{ ...body, margin: '0 0 var(--sp-4)' }}>{STRINGS.onboarding.welcomeBody}</p>
+      </div>
       {status === 'signedIn' ? (
-        <p style={{ ...body, color: 'var(--accent)' }}>{STRINGS.onboarding.accountSignedIn}</p>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-3)' }}>
+          <p style={body}>{STRINGS.onboarding.signedInAs(email)}</p>
+          <button onClick={onSignedUp} style={primaryButton}>{STRINGS.onboarding.next}</button>
+        </div>
       ) : (
-        <SignInForm busy={status === 'signingIn'} />
+        <>
+          {/* A restored account closes this window from main; anything else carries on with setup. */}
+          <SignInForm busy={status === 'signingIn'} initialMode="signUp" welcome onDone={({ restored }) => { if (!restored) onSignedUp(); }} />
+          <div style={{ textAlign: 'center', marginTop: 'var(--sp-3)' }}>
+            <button onClick={onSkip} style={{ border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)' }}>
+              {STRINGS.onboarding.skipAccount}
+            </button>
+          </div>
+        </>
       )}
-    </Panel>
+    </div>
   );
 }
 

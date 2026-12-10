@@ -105,7 +105,7 @@ export function createOnboardingWindow(): BrowserWindow {
   }
   onboardingWin = new BrowserWindow({
     width: 520,
-    height: 560,
+    height: 640,
     resizable: false,
     fullscreenable: false,
     title: 'Welcome to Apollo',

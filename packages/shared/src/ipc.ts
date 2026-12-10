@@ -142,7 +142,8 @@ export const invokeChannels = {
    */
   'auth.signInWithPassword': {
     req: z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) }),
-    res: z.object({ ok: z.boolean(), error: z.string().optional() }),
+    // restored: the account's saved setup is now applied here, so first-run setup is over.
+    res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
   'auth.signUpWithPassword': {
     req: z.object({
@@ -160,7 +161,8 @@ export const invokeChannels = {
   'app.mode': {
     req: z.object({}),
     // showKeys: whether the credentials screen is revealed (APOLLO_SHOW_KEYS).
-    res: z.object({ mode: z.enum(['managed', 'byok']), showKeys: z.boolean().default(false) }),
+    // accounts: whether there is an account service to sign in to.
+    res: z.object({ mode: z.enum(['managed', 'byok']), showKeys: z.boolean().default(false), accounts: z.boolean().default(false) }),
   },
   /** Providers/models this install can use: the backend's catalog in managed
    *  mode, Anthropic-only in BYOK (see DECISIONS on egress). */

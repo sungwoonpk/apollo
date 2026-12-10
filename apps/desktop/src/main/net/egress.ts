@@ -66,6 +66,8 @@ export interface EgressPolicyOpts {
   /** Read live: signing out or a mode change must take effect without a restart. */
   mode?: () => AppMode;
   hosts?: EgressModeHosts;
+  /** Development only: a backend on this computer may be reached over plain http. */
+  localBackendUrl?: string;
 }
 
 /** extraHosts: hosts of user-added feeds plus the update feed host. */
@@ -84,10 +86,17 @@ export function createEgressPolicy(extraHosts: () => string[], opts: EgressPolic
       } catch {
         return false;
       }
-      if (u.protocol !== 'https:') return false;
+      if (u.protocol !== 'https:') return isLocalBackend(u, opts.localBackendUrl);
       return this.allowedHosts().includes(u.hostname);
     },
   };
+}
+
+/** The exact origin of the configured backend, and only when that is this computer. */
+function isLocalBackend(u: URL, backendUrl: string | undefined): boolean {
+  if (u.protocol !== 'http:' || !backendUrl) return false;
+  const backend = new URL(backendUrl);
+  return ['127.0.0.1', 'localhost'].includes(backend.hostname) && u.origin === backend.origin;
 }
 
 export function hostOf(url: string): string | null {
