@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { fmtRelative, STRINGS, type InvokeRes, type Settings } from '@apollo/shared';
+import { InfoTip } from '../../components/InfoTip';
+import { EmptyState } from '../../components/EmptyState';
 
 // Presentation config: which rules exist and which inline params they expose.
 const RULE_META: Array<{ id: string; params: Array<{ key: string; label: string; kind: 'minutes' | 'hour' | 'hours'; def: number }> }> = [
@@ -68,8 +70,9 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
         </label>
       </Row>
 
-      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-3) 0', lineHeight: 1.5 }}>
-        {STRINGS.nudges.quietExplanation}
+      <div style={{ margin: 'var(--sp-2) 0', display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
+        {STRINGS.nudges.quietHeading}
+        <InfoTip text={STRINGS.nudges.quietExplanation} align="start" />
       </div>
 
       {RULE_META.map((r) => (
@@ -77,10 +80,8 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
           <label style={{ ...toggleLabel, fontWeight: 500 }}>
             <Toggle checked={ruleEnabled(r.id) && pro.enabled} onChange={(v: boolean) => setRule(r.id, v)} disabled={!pro.enabled} />
             {STRINGS.nudges.ruleNames[r.id] ?? r.id}
+            {STRINGS.nudges.ruleDescriptions[r.id] ? <InfoTip text={STRINGS.nudges.ruleDescriptions[r.id] ?? ''} align="start" /> : null}
           </label>
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-2) 24px' }}>
-            {STRINGS.nudges.ruleDescriptions[r.id] ?? ''}
-          </div>
           {r.params.map((param) => (
             <div key={param.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: '0 0 var(--sp-1) 24px' }}>
               <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{param.label}</span>
@@ -99,7 +100,7 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
 
       <h3 style={{ fontSize: 'var(--fs-title)', margin: 'var(--sp-5) 0 var(--sp-2)' }}>{p.recent}</h3>
       {recent.length === 0 ? (
-        <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>{p.noRecent}</div>
+        <EmptyState small text={p.noRecent} />
       ) : (
         recent.map((s) => (
           <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-caption)' }}>

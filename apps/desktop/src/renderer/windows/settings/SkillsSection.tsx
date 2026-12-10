@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { newId, STRINGS, type Settings } from '@apollo/shared';
 import { Toggle } from '../../components/Toggle';
 import { Icon } from '../../components/Icon';
+import { EmptyState } from '../../components/EmptyState';
 
 /**
  * Skills v1: named instruction packs the user writes themselves, toggleable,
@@ -54,7 +55,7 @@ export function SkillsSection(): React.JSX.Element {
   return (
     <div>
       {skills.length === 0 && editing === null ? (
-        <p style={{ fontSize: 'var(--fs-body)', color: 'var(--text-3)', margin: '0 0 var(--sp-2)' }}>{t.skillsEmpty}</p>
+        <EmptyState text={t.skillsEmpty} />
       ) : null}
 
       {skills.map((s) =>

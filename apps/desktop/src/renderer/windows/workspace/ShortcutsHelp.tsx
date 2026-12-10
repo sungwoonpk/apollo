@@ -38,7 +38,7 @@ export function ShortcutsHelp({ onClose }: { onClose: () => void }): React.JSX.E
             {g.rows.map((r, i) => (
               <div key={`${r.keys}-${i}`} style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--sp-1) 0' }}>
                 <span style={{ color: 'var(--text-2)' }}>{r.description}</span>
-                <kbd style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', color: 'var(--text-1)', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 4, padding: '0 6px' }}>{r.keys}</kbd>
+                <kbd style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', color: 'var(--text-1)', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, padding: '0 6px' }}>{r.keys}</kbd>
               </div>
             ))}
           </div>

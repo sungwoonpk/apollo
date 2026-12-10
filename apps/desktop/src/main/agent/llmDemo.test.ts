@@ -40,6 +40,12 @@ describe('demo assistant', () => {
     expect(r.toolUses[0]?.name).toBe('calendar.list');
   });
 
+  it('routes math, conversions and world clocks to the utility tools', async () => {
+    expect((await run("What's 15% of 240?")).toolUses[0]).toMatchObject({ name: 'math.calculate', input: { expression: '15% of 240' } });
+    expect((await run('Convert 5 miles to km')).toolUses[0]).toMatchObject({ name: 'convert.units', input: { value: 5, from: 'miles', to: 'km' } });
+    expect((await run('What time is it in Tokyo?')).toolUses[0]).toMatchObject({ name: 'time.world', input: { place: 'Tokyo' } });
+  });
+
   it('says it is a demo for anything else', async () => {
     const r = await run('Write me a poem');
     expect(r.toolUses).toHaveLength(0);

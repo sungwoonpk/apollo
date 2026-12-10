@@ -15,6 +15,11 @@ import { type AgentEvent, type VoiceState } from '@apollo/shared';
  * Click-through (C18): while visible and idle the window forwards mouse events
  * so it never eats clicks; it becomes interactive during a turn and for the
  * linger window afterwards so cards can be clicked.
+ *
+ * Hit testing (opt in): the window is a fixed transparent rectangle, much of it
+ * empty. With `hitTest` on, an interactive window still passes clicks through
+ * until the renderer reports the pointer is over a card or the orb, so the
+ * empty area never blocks the app underneath.
  */
 const LINGER_MS = 8_000;
 
@@ -33,6 +38,8 @@ export interface OrbControllerOpts {
   lingerMs?: number;
   /** Read live so a settings change takes effect without a restart. */
   idleMode?: () => OrbIdleMode;
+  /** Pass clicks through the transparent parts of an interactive window. */
+  hitTest?: boolean;
 }
 
 /** Voice states in which the orb must be on screen. */
@@ -41,7 +48,10 @@ const ACTIVE_VOICE: ReadonlySet<VoiceState> = new Set<VoiceState>(['listening', 
 export function createOrbController(win: OrbWindowLike, opts: OrbControllerOpts = {}) {
   const linger = opts.lingerMs ?? LINGER_MS;
   const idleMode = opts.idleMode ?? ((): OrbIdleMode => 'hidden');
+  const hitTest = opts.hitTest ?? false;
   let clickThrough = true;
+  /** The pointer is over interactive content (reported by the renderer). */
+  let pointerOver = false;
   let idleTimer: ReturnType<typeof setTimeout> | null = null;
   /** Something is holding the orb open: a live turn, active voice, or an alert. */
   let turnActive = false;
@@ -51,7 +61,13 @@ export function createOrbController(win: OrbWindowLike, opts: OrbControllerOpts 
   function setClickThrough(on: boolean): void {
     if (win.isDestroyed()) return;
     clickThrough = on;
-    win.setIgnoreMouseEvents(on, { forward: true });
+    applyMouse();
+  }
+
+  function applyMouse(): void {
+    if (win.isDestroyed()) return;
+    const ignore = clickThrough || (hitTest && !pointerOver);
+    win.setIgnoreMouseEvents(ignore, { forward: true });
   }
 
   function shouldBeVisible(): boolean {
@@ -124,6 +140,12 @@ export function createOrbController(win: OrbWindowLike, opts: OrbControllerOpts 
       } else {
         startLinger();
       }
+    },
+
+    /** The renderer reports the pointer entering or leaving a card, nudge or the orb. */
+    setPointerOver(over: boolean): void {
+      pointerOver = over;
+      applyMouse();
     },
 
     /** Re-evaluate after a settings change (orbIdleMode hidden ↔ dot). */

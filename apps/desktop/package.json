@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Apollo — an always-available desktop AI assistant.",
+  "description": "Apollo: a quiet assistant at the edge of your screen. Talk to it, or type.",
   "author": "Apollo",
   "main": "out/main/index.js",
   "scripts": {

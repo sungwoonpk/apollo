@@ -16,6 +16,7 @@ import { createReminderTools } from '../apps/desktop/src/main/tools/reminder';
 import { createNewsTool } from '../apps/desktop/src/main/tools/news';
 import { createFilesTool } from '../apps/desktop/src/main/tools/files';
 import { createSystemTools } from '../apps/desktop/src/main/tools/system';
+import { createUtilityTools } from '../apps/desktop/src/main/tools/utility';
 
 export interface RecordedCall {
   name: string;
@@ -190,6 +191,7 @@ export function buildEvalTools(calls: RecordedCall[]): ToolDef[] {
     ...createReminderTools({ reminders: repos.reminders, undo: repos.undo }),
     createNewsTool({ http: noHttp, feeds: repos.feeds }),
     createFilesTool({ getApprovedDirs: () => [] }),
+    ...createUtilityTools({ clipboard: { read: () => '', write: () => undefined } }),
     ...createSystemTools({
       platform: 'darwin',
       run: async () => ({ code: 0, stdout: '' }),

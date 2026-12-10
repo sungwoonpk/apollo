@@ -31,8 +31,11 @@ export function Modal({ children, onClose, width = 460 }: { children: React.Reac
         aria-modal="true"
         style={{
           width,
+          maxWidth: 'calc(100vw - 32px)',
           maxHeight: '86vh',
           overflowY: 'auto',
+          overflowX: 'hidden',
+          boxSizing: 'border-box',
           background: 'var(--surface)',
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-card)',

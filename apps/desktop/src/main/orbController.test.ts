@@ -186,3 +186,32 @@ describe('L3.1 robustness', () => {
     expect(orb.isVisible()).toBe(false);
   });
 });
+
+describe('hit testing', () => {
+  it('passes clicks through an interactive window until the pointer is over content', () => {
+    const win = new FakeOrbWindow();
+    const orb = createOrbController(win, { hitTest: true });
+    orb.onAgentEvent({ type: 'turnStart', turnId: 't1', convId: 'c1' });
+    expect(orb.isClickThrough()).toBe(false); // the window is interactive...
+    expect(win.ignoreMouse).toBe(true); // ...but the empty area still lets clicks through
+    orb.setPointerOver(true);
+    expect(win.ignoreMouse).toBe(false); // over a card: it takes the click
+    orb.setPointerOver(false);
+    expect(win.ignoreMouse).toBe(true);
+  });
+
+  it('stays click-through when idle even if the pointer is reported over content', () => {
+    const win = new FakeOrbWindow();
+    const orb = createOrbController(win, { hitTest: true });
+    orb.setPointerOver(true);
+    expect(win.ignoreMouse).toBe(true);
+  });
+
+  it('keeps the old behaviour when hit testing is off', () => {
+    const win = new FakeOrbWindow();
+    const orb = createOrbController(win);
+    orb.onAgentEvent({ type: 'turnStart', turnId: 't1', convId: 'c1' });
+    expect(win.ignoreMouse).toBe(false);
+  });
+});
+

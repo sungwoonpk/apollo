@@ -88,11 +88,10 @@ describe('L5 settings surface (12.3)', () => {
     expect(src).not.toMatch(/TAB_ORDER\s*[:=]/); // no hand-maintained duplicate list
   });
 
-  it('the calendars UI has no color picker (L5 removes user-chosen colors)', () => {
+  it('the calendars UI lets the user pick a color (L5 was reversed on 2026-12-10)', () => {
     const src = readFileSync(join(REPO, 'apps/desktop/src/renderer/windows/settings/CalendarsTab.tsx'), 'utf8');
-    expect(src).not.toContain('ColorSwatch');
-    expect(src).not.toContain('CALENDAR_PALETTE');
-    expect(src).toContain('SourceDot');
+    expect(src).toContain('CalendarSwatches');
+    expect(src).toContain("op: 'recolor'");
   });
 
   it('Diagnostics is rendered inside About, not as a top-level tab', () => {

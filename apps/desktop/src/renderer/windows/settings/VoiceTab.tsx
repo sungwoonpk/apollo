@@ -40,9 +40,6 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
           valueLabel={settings.wake.sensitivity.toFixed(2)}
           width={200}
         />
-        <span style={{ marginLeft: 'var(--sp-2)', color: 'var(--text-2)', fontSize: 'var(--fs-caption)' }}>
-          {settings.wake.sensitivity.toFixed(2)}
-        </span>
       </Row>
 
       <Row label={STRINGS.settings.voice.ptt}>

@@ -46,6 +46,7 @@ export interface ControlSpec {
  * adding it here fails `controlDispatch.test.ts`.
  */
 export const ORB_CONTROLS: readonly ControlSpec[] = [
+  { id: 'orb.activate', surface: 'orbMenu', label: 'Talk to Apollo (click the orb)' },
   { id: 'orb.menu.openChat', surface: 'orbMenu', label: 'Open chat' },
   { id: 'orb.menu.openApollo', surface: 'orbMenu', label: 'Open Apollo' },
   { id: 'orb.thinking.cancel', surface: 'orbThinking', label: 'Cancel' },
@@ -103,6 +104,8 @@ export interface ControlContext {
  */
 export function controlDispatch(id: string, ctx: ControlContext = {}): Dispatch | null {
   switch (id) {
+    case 'orb.activate':
+      return ipc('orb.activate', {});
     case 'orb.menu.openChat':
       return ipc('workspace.open', { view: 'chat', ...(ctx.convId ? { convId: ctx.convId } : {}) });
     case 'orb.menu.openApollo':

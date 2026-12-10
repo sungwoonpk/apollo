@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { fireControl } from '../../lib/controlDispatch';
 import { STRINGS, type ConfirmAction } from '@apollo/shared';
 import { buttonStyle } from './TimerCard';
+import { RoundCheck } from '../RoundCheck';
 
 /**
  * I3 batch confirmation: one card for a Tier-3 action-set. Each row has its own
@@ -39,7 +40,7 @@ export function BatchConfirmCard({
         return (
           <div key={i} style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--border)', opacity: checked[i] ? 1 : 0.5 }}>
             {!resolved ? (
-              <input type="checkbox" checked={checked[i]} onChange={() => toggle(i)} aria-label={action.summary} style={{ marginTop: 3 }} />
+              <RoundCheck checked={checked[i] ?? false} onChange={() => toggle(i)} ariaLabel={action.summary} />
             ) : null}
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{action.toolName}</div>

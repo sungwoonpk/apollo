@@ -28,6 +28,10 @@ export interface HandlerDeps {
   oauthConnect?: () => Promise<{ ok: boolean; address?: string }>;
   oauthRevoke?: () => void;
   oauthStatus?: () => InvokeRes<'oauth.google.status'>;
+  /** The pointer entered or left interactive orb content (click-through elsewhere). */
+  orbHit?: (over: boolean) => void;
+  /** The resting orb was clicked: start listening, as the hotkey does. */
+  orbActivate?: () => void;
   debugWake?: () => void;
   debugInjectAudio?: (wavPath: string) => Promise<void>;
   /** E1: opens/focuses the Workspace window at a target view (wired in 5.2). */
@@ -240,6 +244,14 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
     },
     'voice.setMuted': (req) => {
       deps.setMuted(req.muted);
+      return { ok: true as const };
+    },
+    'orb.activate': () => {
+      deps.orbActivate?.();
+      return { ok: true as const };
+    },
+    'orb.hit': (req) => {
+      deps.orbHit?.(req.over);
       return { ok: true as const };
     },
     'tts.drained': () => {

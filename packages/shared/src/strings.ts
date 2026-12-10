@@ -30,6 +30,11 @@ export const STRINGS = {
       'system.volume': 'Adjusting the volume…',
       'system.lock': 'Locking your screen…',
       'system.screenshot': 'Taking a screenshot…',
+      'math.calculate': 'Working it out…',
+      'convert.units': 'Converting that…',
+      'time.world': 'Checking the time there…',
+      'clipboard.read': 'Reading your clipboard…',
+      'clipboard.write': 'Copying that…',
     };
     if (exact[name]) return exact[name];
     const family: Record<string, string> = {
@@ -147,6 +152,7 @@ export const STRINGS = {
   },
 
   cards: {
+    dismiss: 'Dismiss',
     pin: 'Pin',
     unpin: 'Unpin',
     open: 'Open',
@@ -199,7 +205,7 @@ export const STRINGS = {
 
   onboarding: {
     welcomeTitle: 'Meet Apollo',
-    welcomeBody: 'A quiet assistant that lives at the edge of your screen. Talk to it, or type.',
+    welcomeBody: 'A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo.',
     permissionsTitle: 'Two permissions',
     permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac.',
     accountTitle: 'Sign in to Apollo',
@@ -225,7 +231,6 @@ export const STRINGS = {
     tryTitle: 'Try it',
     // PART K: two surfaces — say it, or type it in the Chat tab.
     tryBody: 'Say "Hey Apollo", or type in the Chat tab. Try "set a timer for 5 minutes" or "what\'s the weather".',
-    tryFinish: 'Open chat',
     stepIndicator: (i: number, n: number) => `Step ${i} of ${n}`,
     sampleNote: 'Add a welcome note with example prompts',
     // L5: the keys banner is deleted. Managed readiness is a sign-in prompt.
@@ -299,7 +304,7 @@ export const STRINGS = {
       subtitle: 'Connect other services and tailor what Apollo can reach.',
       skills: 'Skills',
       skillsBody: "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply.",
-      skillsEmpty: 'No skills yet. Try one like "Keep replies under two sentences."',
+      skillsEmpty: 'No skills yet.',
       skillAdd: 'Add a skill',
       skillName: 'Skill name',
       skillNamePlaceholder: 'Name (e.g. Terse mode)',
@@ -545,6 +550,7 @@ export const STRINGS = {
       rules.length === 0
         ? `Proactive nudges are off. Budget: ${remaining} left today.`
         : `Active nudges: ${rules.join(', ')}. Budget: ${remaining} left today.`,
+    quietHeading: 'How Quiet works',
     quietExplanation:
       'Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart.',
     recentNudges: 'Recent nudges',
@@ -625,14 +631,14 @@ export const STRINGS = {
     // K2: the Chat sidebar (the H5.5 read-only Chats view is superseded by PART K)
     chats: {
       filter: 'Filter conversations…',
-      empty: 'No conversations yet. Ask Apollo something by voice or in the box below and it shows up here.',
+      empty: 'No conversations yet.',
       delete: 'Delete',
       deleteConfirm: 'Delete this conversation and its indexed messages?',
     },
     // PART K Chat tab (K2)
     chat: {
       modelPicker: 'Model',
-      composerPlaceholder: 'Message Apollo…',
+      composerPlaceholder: 'Ask Apollo…',
       composerPlaceholderHero: 'Tell Apollo what you need',
       send: 'Send',
       stop: 'Stop',
@@ -681,10 +687,10 @@ export const STRINGS = {
       weather: 'Weather',
       news: "Today's news",
       refresh: 'Refresh',
-      emptyEvents: 'Nothing scheduled today. Enjoy the open time.',
+      emptyEvents: 'Nothing scheduled today.',
       emptyWeather: 'Add your location to see the weather.',
       setLocation: 'Set your location',
-      emptyNews: 'No headlines right now. Try Refresh in a moment.',
+      emptyNews: 'No headlines right now.',
       newEvent: 'New event',
     },
     calendar: {
@@ -702,14 +708,6 @@ export const STRINGS = {
       moreEvents: (n: number) => `+${n} more`,
       newEvent: 'New event',
       allDay: 'All day',
-      quickCreateTitle: 'New event',
-      titlePlaceholder: 'Title',
-      duration: 'Duration',
-      dur30: '30m',
-      dur60: '1h',
-      dur120: '2h',
-      durAllDay: 'All day',
-      create: 'Create',
       tzDiffers: (tz: string) => `in ${tz}`,
     },
     scopeDialog: {
@@ -726,6 +724,10 @@ export const STRINGS = {
       start: 'Start',
       end: 'End',
       calendar: 'Calendar',
+      colorLabel: 'Color',
+      newCalendar: 'New calendar',
+      calendarName: 'Calendar name',
+      addCalendar: 'Add',
       readOnly: 'read-only',
       timezone: 'Time zone',
       recurrence: 'Repeat',
@@ -765,8 +767,8 @@ export const STRINGS = {
       delete: 'Delete',
       deletedToast: 'Note deleted.',
       undo: 'Undo',
-      empty: 'No notes yet. Press New note, or tell Apollo "Note: call the dentist".',
-      emptyEditor: 'Select a note, or press New note to start writing.',
+      empty: 'No notes yet.',
+      emptyEditor: 'No note selected.',
       placeholder: 'Start writing…',
       previewFailed: "Couldn't load a preview for that link.",
     },

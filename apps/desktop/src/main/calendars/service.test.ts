@@ -3,7 +3,7 @@ import { applyCalendarCrud, type CalendarsState } from './service';
 
 function base(): CalendarsState {
   return {
-    active: [{ id: 'default', name: 'Personal', color: '#0F766E', kind: 'local', readOnly: false }],
+    active: [{ id: 'default', name: 'Personal', color: '#007AFF', kind: 'local', readOnly: false }],
     defaultCalendarId: 'default',
   };
 }
@@ -24,9 +24,24 @@ describe('calendars CRUD reducer', () => {
     expect(s.active.find((c) => c.id === 'cal-1')).toMatchObject({ name: 'Job' });
   });
 
-  it('L5: creating without a color stores a neutral one (no user-chosen colors)', () => {
-    const { state } = applyCalendarCrud(base(), { op: 'create', name: 'Work' }, noEvents);
-    expect(state.active[1]!.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  it('creating without a color picks the first unused palette color', () => {
+    let s = base();
+    ({ state: s } = applyCalendarCrud(s, { op: 'create', name: 'Work' }, noEvents));
+    expect(s.active[1]!.color).toBe('#34C759');
+    ({ state: s } = applyCalendarCrud(s, { op: 'create', name: 'Gym' }, { ...noEvents, newId: () => 'cal-2' }));
+    expect(s.active[2]!.color).toBe('#AF52DE');
+  });
+
+  it('create reports the new id', () => {
+    expect(applyCalendarCrud(base(), { op: 'create', name: 'Work' }, noEvents).result.id).toBe('cal-1');
+  });
+
+  it('recolors a calendar and refuses an unknown one', () => {
+    let s = base();
+    ({ state: s } = applyCalendarCrud(s, { op: 'create', name: 'Work' }, noEvents));
+    ({ state: s } = applyCalendarCrud(s, { op: 'recolor', id: 'cal-1', color: '#FF3B30' }, noEvents));
+    expect(s.active.find((c) => c.id === 'cal-1')!.color).toBe('#FF3B30');
+    expect(applyCalendarCrud(s, { op: 'recolor', id: 'ghost', color: '#FF3B30' }, noEvents).result.error).toBe('notFound');
   });
 
   it('blocks delete of a calendar that has events without reassign', () => {

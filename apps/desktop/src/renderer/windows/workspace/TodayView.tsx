@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { calendarColor, fmtDate, fmtHour, fmtTime, STRINGS, type InvokeRes, type OccurrenceDTO, type Settings } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
+import { EmptyState } from '../../components/EmptyState';
 
 type Today = InvokeRes<'workspace.today'>;
 
@@ -161,7 +162,7 @@ function Row({ children, onClick }: { children: React.ReactNode; onClick?: () =>
 }
 
 function Empty({ text }: { text: string }): React.JSX.Element {
-  return <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>{text}</div>;
+  return <EmptyState text={text} />;
 }
 
 const linkButton: React.CSSProperties = {

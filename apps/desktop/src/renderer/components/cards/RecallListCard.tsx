@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { fireControl } from '../../lib/controlDispatch';
 import { fmtDate, STRINGS, type RecallItem } from '@apollo/shared';
+import { EmptyState } from '../EmptyState';
 
 const KIND_ICON: Record<RecallItem['kind'], string> = { note: '📝', message: '💬', fact: '🧠' };
 
 /** G4 recall results: kind icon + title + snippet + date. Note rows deep-link to
  *  the Workspace notes view; message/fact rows expand inline. */
 export function RecallListCard({ items }: { items: RecallItem[] }): React.JSX.Element {
-  if (items.length === 0) return <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-body)' }}>{STRINGS.recall.empty}</div>;
+  if (items.length === 0) return <EmptyState text={STRINGS.recall.empty} />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)' }}>
       <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>

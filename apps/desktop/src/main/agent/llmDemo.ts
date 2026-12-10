@@ -22,7 +22,7 @@ export function createDemoLlm(now: () => DateTime = () => DateTime.local()): Llm
 }
 
 const DEMO_REPLY =
-  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes and list items. Nothing leaves this computer.';
+  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes, list items, quick math, unit conversions and world clocks. Nothing leaves this computer.';
 
 const EVENT_WORD = /\b(meeting|lunch|dinner|breakfast|standup|call|appointment|dentist|review|event|coffee|sync|interview|class|session)\b/i;
 const CREATE_VERB = /\b(schedule|book|add|create|set up|put)\b/i;
@@ -81,6 +81,7 @@ function closing(results: Array<{ content: string; isError: boolean }>): FakeSte
   const line = first.content.split('\n')[0]?.trim() ?? '';
   // A list result ("1 event:" or "No events.") is shown as a card; do not echo its header.
   if (line.endsWith(':')) return { text: 'Here is your day.' };
+  if (/^it's\b/i.test(line)) return { text: line };
   if (/^no\b/i.test(line)) return { text: 'Nothing on the calendar for that day.' };
   return { text: line ? `Done. ${line}` : 'Done.' };
 }
@@ -109,6 +110,19 @@ function stepFor(req: LlmStreamRequest, now: DateTime): FakeStep {
     return {
       toolUses: [{ name: 'reminder.create', input: { text: capitalize(what), dueIso: iso(whenFrom(text, now, 9, true)), tz: 'LOCAL' } }],
     };
+  }
+
+  const world = /^\s*(?:what(?:'s| is)?\s+(?:the\s+)?time|what time is it)\s+(?:is it\s+)?in\s+(.+?)[?.!]*\s*$/i.exec(text);
+  if (world?.[1]) return { toolUses: [{ name: 'time.world', input: { place: world[1].trim() } }] };
+
+  const conv = /^\s*(?:convert\s+|how (?:many|much) is\s+|what(?:'s| is)\s+)?(-?\d+(?:\.\d+)?)\s*([a-z°/ ]+?)\s+(?:to|in|into)\s+([a-z°/ ]+?)[?.!]*\s*$/i.exec(text);
+  if (conv?.[1] && conv[2] && conv[3]) {
+    return { toolUses: [{ name: 'convert.units', input: { value: Number(conv[1]), from: conv[2].trim(), to: conv[3].trim() } }] };
+  }
+
+  const calc = /^\s*(?:what(?:'s| is)|calculate|compute|how much is)\s+(.+?)[?.!]*\s*$/i.exec(text);
+  if (calc?.[1] && /\d/.test(calc[1]) && /^[\d\s.,+\-*/x×÷%^()]+$|%\s*of\s|\bplus\b|\bminus\b|\btimes\b|\bdivided by\b|square root/i.test(calc[1])) {
+    return { toolUses: [{ name: 'math.calculate', input: { expression: calc[1].trim() } }] };
   }
 
   if (QUESTION.test(text) && /\b(calendar|schedule|agenda|today|tomorrow|on my)\b/i.test(text)) {

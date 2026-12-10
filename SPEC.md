@@ -1132,3 +1132,29 @@ Milestones (Phase 12, strict order):
 12.7 Security/egress mode-awareness + RFC 8252 test + doc sweep (README, onboarding, help, strings) + full regression + live-pass checklist to HUMAN_TODO. Verify: Phase 12 gate.
 
 Phase 12 gate: all client and backend suites green; managed and BYOK modes both fully functional with the same orchestrator; orb invisible when idle (test-proven) and every orb-surface control has a passing dispatch test; To-dos removed and migrated losslessly; notes rich editor round-trips and preserves search/recall/export; no keys UI or keys banner in managed mode; egress canary passes in both modes; full Phase 0 through 11 regression clean; pnpm build produces installable artifacts on both platforms; DECISIONS records the managed-backend supersession of the local-only anti-goals and the rail-order change; the live-pass HUMAN_TODO checklist is populated. Business/hosting items (identity provider choice, backend deployment, billing) are documented in HUMAN_TODO, not blockers for the gate.
+
+---
+
+## PART M — Voice-first assistant, Apple-style surface (added 2026-12-10 at the owner's direction; extends Parts K and L)
+
+Direction: Apollo is a voice-first desktop helper that stays out of the way. The user says its name or holds the talk key, sees the answer in small floating boxes over whatever they are doing, and the boxes disappear when they are done. Typing and notes remain, but voice is the primary path.
+
+M1 Orb surface
+- The orb window is transparent in every state. Only the sphere and the content boxes are drawn; there is no panel behind them and no blur layer.
+- The window never takes focus and passes clicks through everywhere except on the sphere and the boxes (renderer-reported hit testing, `orb.hit`).
+- The sphere is a small WebGL glass sphere with flowing color, a highlight that follows the pointer, a ripple on click, and motion tied to state and microphone level. Clicking it starts a turn when idle (`orb.activate`). A CSS version is used when WebGL is unavailable.
+- Secondary explanatory text is hidden behind an "i" icon with a small tooltip on hover or focus.
+
+M2 Voice
+- Speech output uses the system voice when no cloud voice is configured or when the cloud voice does not answer within 6 seconds. Demo mode uses the system voice only and loops a fixed set of spoken phrases, so the whole voice path can be shown with no key and no network.
+- Real keys (speech to text, cloud voice, wake word) are listed in HUMAN_TODO. Until then the fake adapters answer.
+
+M3 Capability tools
+- `math.calculate`, `convert.units`, `time.world` (tier 1), `clipboard.read` (tier 1, result marked untrusted), `clipboard.write` (tier 2, confirmed).
+- Each has a tool-activity label in `strings.ts`, an entry in the eval tool catalog and unit tests. The demo assistant routes matching phrases to them.
+
+M4 Design
+- Apple-style tokens: system font stack, system blue accent, hairline borders, tight shadows, nearly opaque card material. Light and dark.
+- A development screenshot harness (`APOLLO_DEMO=1 APOLLO_SHOTS=<dir>`) captures every surface through `webContents.capturePage`, which needs no screen-recording permission.
+
+Out of scope for Part M: anything that needs a real key, signing, deployment, or a new paid service.

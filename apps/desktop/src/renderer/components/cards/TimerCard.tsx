@@ -48,10 +48,11 @@ export function TimerCard({ id, label, endsAt }: { id: string; label: string | n
 export const buttonStyle: React.CSSProperties = {
   fontFamily: 'var(--font-sans)',
   fontSize: 'var(--fs-caption)',
-  color: 'var(--text-2)',
-  background: 'transparent',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-ctl)',
-  padding: 'var(--sp-1) var(--sp-3)',
+  fontWeight: 600,
+  color: 'var(--accent)',
+  background: 'var(--accent-soft)',
+  border: 'none',
+  borderRadius: 999,
+  padding: '5px var(--sp-4)',
   cursor: 'pointer',
 };

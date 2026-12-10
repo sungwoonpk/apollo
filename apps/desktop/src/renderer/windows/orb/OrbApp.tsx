@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { newId, STRINGS, type AgentEvent, type CardPayload, type SuggestionDTO, type VoiceState } from '@apollo/shared';
+import { OrbSphere } from '../../components/OrbSphere';
 import { CardShell, CardView } from '../../components/cards/CardView';
 import { Icon } from '../../components/Icon';
 import { StageCard } from '../../components/StageCard';
@@ -28,21 +29,6 @@ interface NudgePanel {
 
 const AUTO_DISMISS_MS = 8_000;       // compact cards
 const STAGE_DISMISS_MS = 12_000;     // E4 Stage cards linger longer
-
-/** C18: live 24-bar waveform (2px bars, 3px gap, 32px tall) driven by rms. */
-function Waveform({ rms }: { rms: number }): React.JSX.Element {
-  const bars = Array.from({ length: 24 }, (_, i) => {
-    const jitter = 0.5 + 0.5 * Math.abs(Math.sin(i * 2.399));
-    return Math.max(2, Math.min(32, rms * 300 * jitter));
-  });
-  return (
-    <div aria-label="Apollo is listening" style={{ display: 'flex', alignItems: 'center', gap: 3, height: 64, marginTop: 4 }}>
-      {bars.map((h, i) => (
-        <div key={i} style={{ width: 2, height: h, background: 'var(--accent)', borderRadius: 1, transition: 'height 80ms linear' }} />
-      ))}
-    </div>
-  );
-}
 
 export function OrbApp(): React.JSX.Element {
   useFormatInit();
@@ -125,6 +111,8 @@ export function OrbApp(): React.JSX.Element {
     const offVoice = window.apollo.on('voice.state', ({ state: vs }) => {
       setState(vs as OrbState);
       if (vs === 'listening' || vs === 'thinking' || vs === 'speaking') voiceTurnRef.current = true;
+      // A new question starts clean: results from the last one make way, pinned cards stay.
+      if (vs === 'listening') setCards((cs) => cs.filter((c) => c.pinned));
       if (vs === 'listening') void playEarcon('wake');
       else if (vs === 'error') void playEarcon('error');
       if (vs !== 'listening') setCaption('');
@@ -188,7 +176,19 @@ export function OrbApp(): React.JSX.Element {
   };
 
   const active = state !== 'idle' || cards.length > 0 || nudges.length > 0;
-  const orbSize = active ? 64 : 14;
+  const orbSize = active ? 36 : 11;
+
+  // The window is a fixed transparent rectangle. Only the orb and the panels take
+  // clicks; the empty area around them passes clicks to whatever is underneath.
+  const hitProps = {
+    onMouseEnter: () => void window.apollo.call('orb.hit', { over: true }),
+    onMouseLeave: () => void window.apollo.call('orb.hit', { over: false }),
+  };
+  const showing = state !== 'idle' || cards.length > 0 || nudges.length > 0 || ringing.length > 0;
+  useEffect(() => {
+    // A panel that disappears under the pointer never sends mouseleave.
+    if (!showing) void window.apollo.call('orb.hit', { over: false });
+  }, [showing]);
 
   // H9 a11y: announce state transitions + ringing to screen readers.
   const announcement =
@@ -210,9 +210,9 @@ export function OrbApp(): React.JSX.Element {
         {announcement}
       </div>
       {/* orb, docked toward the screen edge (right) */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
+      <div {...hitProps} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 40 }}>
         {orbMenu ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 'var(--sp-1)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
+          <div className="apollo-glass" style={{ position: 'absolute', bottom: '100%', right: 0, zIndex: 5, width: 'max-content', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 'var(--sp-1)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
             <button
               onClick={() => { setOrbMenu(false); void fireControl('orb.menu.openChat', { convId }); }}
               style={{ border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', padding: 'var(--sp-1) var(--sp-3)', textAlign: 'left' }}
@@ -227,86 +227,130 @@ export function OrbApp(): React.JSX.Element {
             </button>
           </div>
         ) : null}
-        {state === 'listening' ? (
-          <Waveform rms={rms} />
-        ) : (
-          <div style={{ position: 'relative', marginTop: 4 }} onContextMenu={(e) => { e.preventDefault(); setOrbMenu((v) => !v); }}>
-            <div
-              aria-label={`Apollo is ${state}`}
-              style={{
-                width: orbSize,
-                height: orbSize,
-                borderRadius: '50%',
-                background: state === 'error' ? 'var(--danger)' : 'var(--accent)',
-                opacity: active ? 1 : hovering ? 0.9 : 0.55,
-                transition: 'all var(--dur) var(--ease)',
-                animation:
-                  state === 'thinking'
-                    ? 'apollo-pulse 1.2s ease-in-out infinite'
-                    : state === 'speaking'
-                      ? 'apollo-spin 2.4s linear infinite'
-                      : state === 'followup'
-                        ? 'apollo-pulse 2.2s ease-in-out infinite' // H5 thin breathing ring
-                        : nudgeDot && state === 'idle' && nudges.length === 0
-                          ? 'apollo-pulse 1.6s ease-in-out infinite'
-                          : 'none',
-                border: state === 'speaking' ? '3px solid var(--accent-soft)' : state === 'followup' ? '2px solid var(--accent-soft)' : 'none',
-                borderTopColor: state === 'speaking' ? 'var(--surface)' : undefined,
-              }}
+        <div style={{ position: 'relative', marginTop: 4, opacity: active ? 1 : hovering ? 0.95 : 0.7, transition: 'opacity var(--dur) var(--ease)' }}>
+          {state === 'listening' ? (
+            <>
+              <span className="apollo-ring apollo-ring-1" />
+              <span className="apollo-ring apollo-ring-2" />
+            </>
+          ) : null}
+          <OrbSphere
+            size={orbSize}
+            state={state}
+            level={Math.min(1, rms * 8)}
+            ariaLabel={`Apollo is ${state}`}
+            onActivate={() => {
+              // A click on the resting orb starts listening, like the hotkey.
+              if (state === 'idle') void fireControl('orb.activate');
+            }}
+            onContextMenu={(e) => { e.preventDefault(); setOrbMenu((v) => !v); }}
+          />
+          {nudgeDot ? (
+            <span
+              aria-label={STRINGS.a11y.nudge}
+              style={{ position: 'absolute', top: -1, right: -1, width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 0 2px var(--surface)' }}
             />
-            {nudgeDot ? (
-              <span
-                aria-label={STRINGS.a11y.nudge}
-                style={{ position: 'absolute', top: -1, right: -1, width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 0 2px var(--bg)' }}
-              />
-            ) : null}
+          ) : null}
+        </div>
+        {state === 'thinking' && activity && cards.length === 0 ? (
+          <div className="apollo-glass" style={{ position: 'absolute', right: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
+            {activity}
           </div>
-        )}
+        ) : null}
+        <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 4, paddingTop: 'var(--sp-3)', width: 'max-content', maxWidth: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
         {state === 'listening' && caption ? (
           <div
             style={{
-              marginTop: 'var(--sp-2)',
-              maxWidth: 200,
-              fontSize: 'var(--fs-caption)',
-              color: 'var(--text-2)',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-ctl)',
-              padding: 'var(--sp-1) var(--sp-2)',
+              maxWidth: 260,
+              fontSize: 'var(--fs-body)',
+              fontWeight: 500,
+              color: 'var(--text-1)',
+              borderRadius: 18,
+              padding: 'var(--sp-2) var(--sp-3)',
               textAlign: 'right',
             }}
+            className="apollo-glass"
           >
             {caption}
           </div>
         ) : null}
-        {/* I5 tool-activity + interruptible thinking */}
+        {/* I5 tool-activity + interruptible thinking. The controls are small round
+            icon buttons under the orb, so they never reach over the cards. */}
         {state === 'thinking' ? (
-          <div style={pillBar}>
-            <span style={{ color: 'var(--text-2)' }}>{activity ?? STRINGS.a11y.voiceState.thinking}</span>
-            <button onClick={() => { void fireControl('orb.thinking.cancel', { turnId }); setState('idle'); }} style={pillBtn}>
-              {STRINGS.orbControls.cancel}
-            </button>
-          </div>
+          <button
+            aria-label={STRINGS.orbControls.cancel}
+            title={STRINGS.orbControls.cancel}
+            onClick={() => { void fireControl('orb.thinking.cancel', { turnId }); setState('idle'); }}
+            style={roundBtn}
+            className="apollo-glass"
+          >
+            <Icon name="close" size={13} />
+          </button>
         ) : null}
         {/* I5 streaming TTS controls: Stop, Skip sentence, Replay from start.
             Skip and Replay act on the local playback queue, so neither costs an
             LLM turn or a re-synthesis. */}
         {state === 'speaking' ? (
-          <div style={pillBar}>
-            <button onClick={() => { stopPlayback(); void fireControl('orb.tts.stop'); }} style={pillBtn}>{STRINGS.orbControls.stop}</button>
-            <button onClick={() => { skipSentence(); setProgress(playbackProgress()); }} style={pillBtn}>{STRINGS.orbControls.skip}</button>
-            <button onClick={() => { replayFromStart(); setProgress(playbackProgress()); }} style={pillBtn}>{STRINGS.orbControls.replay}</button>
-            {progress.total > 6 ? (
-              <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>
-                {STRINGS.orbControls.progress(progress.index, progress.total)}
-              </span>
-            ) : null}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', alignItems: 'center' }}>
+            <button aria-label={STRINGS.orbControls.stop} title={STRINGS.orbControls.stop} onClick={() => { stopPlayback(); void fireControl('orb.tts.stop'); }} style={roundBtn} className="apollo-glass">
+              <Icon name="stop" size={12} />
+            </button>
+            <button
+              aria-label={STRINGS.orbControls.skip}
+              title={progress.total > 6 ? `${STRINGS.orbControls.skip} (${STRINGS.orbControls.progress(progress.index, progress.total)})` : STRINGS.orbControls.skip}
+              onClick={() => { skipSentence(); setProgress(playbackProgress()); }}
+              style={roundBtn}
+              className="apollo-glass"
+            >
+              <Icon name="skip" size={13} />
+            </button>
+            <button aria-label={STRINGS.orbControls.replay} title={STRINGS.orbControls.replay} onClick={() => { replayFromStart(); setProgress(playbackProgress()); }} style={roundBtn} className="apollo-glass">
+              <Icon name="retry" size={13} />
+            </button>
           </div>
         ) : null}
+        </div>
       </div>
       <style>{`
-        @keyframes apollo-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
-        @keyframes apollo-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes apollo-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        @keyframes apollo-turn { to { transform: rotate(360deg); } }
+        @keyframes apollo-ripple { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.9); opacity: 0; } }
+        .apollo-orb {
+          border-radius: 50%;
+          background: radial-gradient(circle at 30% 26%, #bfe0ff 0%, #5ea2ff 34%, #6a5cff 72%, #4136c8 100%);
+          box-shadow: 0 0 0 0.5px rgba(255,255,255,0.35) inset, 0 6px 22px rgba(52, 96, 255, 0.45), 0 1px 3px rgba(0,0,0,0.25);
+          position: relative;
+        }
+        .apollo-orb-idle { box-shadow: 0 0 10px rgba(52, 96, 255, 0.35); }
+        .apollo-orb-error { background: radial-gradient(circle at 30% 26%, #ffd1cc 0%, #ff6961 45%, #c4302b 100%); box-shadow: 0 6px 22px rgba(255, 69, 58, 0.4); }
+        .apollo-orb-thinking::before {
+          content: ''; position: absolute; inset: -5px; border-radius: 50%;
+          background: conic-gradient(from 0deg, rgba(94,162,255,0) 0deg, rgba(94,162,255,0.9) 120deg, rgba(122,92,255,0) 300deg);
+          -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          animation: apollo-turn 1.1s linear infinite;
+        }
+        .apollo-orb-speaking { animation: apollo-breathe 1.6s ease-in-out infinite; }
+        .apollo-orb-speaking::after {
+          content: ''; position: absolute; inset: 0; border-radius: 50%;
+          border: 1.5px solid rgba(94,162,255,0.7); animation: apollo-ripple 1.6s ease-out infinite;
+        }
+        .apollo-orb-followup { animation: apollo-breathe 2.4s ease-in-out infinite; }
+        .apollo-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(94,162,255,0.55); pointer-events: none; }
+        .apollo-ring-1 { animation: apollo-ripple 1.8s ease-out infinite; }
+        .apollo-ring-2 { animation: apollo-ripple 1.8s ease-out 0.9s infinite; }
+        .apollo-card-tools {
+          position: absolute; top: -12px; right: 14px; z-index: 3; display: flex; gap: 2px; padding: 3px 6px;
+          border-radius: 999px; opacity: 0; transform: translateY(3px); pointer-events: none;
+          transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+        }
+        .apollo-card:hover .apollo-card-tools, .apollo-card:focus-within .apollo-card-tools, .apollo-card-tools[data-on='true'] {
+          opacity: 1; transform: none; pointer-events: auto;
+        }
+        .apollo-glass {
+          background: var(--material);
+          box-shadow: var(--shadow-float);
+        }
         @keyframes apollo-stage-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes apollo-row-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
         .apollo-stage { animation: apollo-stage-in 160ms var(--ease) both; }
@@ -321,7 +365,7 @@ export function OrbApp(): React.JSX.Element {
 
       {/* H6 ringing overlays (Stage width): timers + alarms, above everything else */}
       {ringing.length > 0 ? (
-        <div style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
+        <div {...hitProps} style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
           {ringing.map((a) => (
             <CardShell key={a.id}>
               <RingingCard
@@ -340,7 +384,7 @@ export function OrbApp(): React.JSX.Element {
 
       {/* proactive nudge panels (F3): quiet, dismissible, above the reply cards */}
       {nudges.length > 0 ? (
-        <div style={{ width: 380, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
+        <div {...hitProps} style={{ width: 380, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
           {firstNudgeNote ? (
             <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: 'var(--sp-3)', display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-start' }}>
               <span style={{ flex: 1 }}>{STRINGS.nudges.firstNudgeExplainer}</span>
@@ -362,14 +406,18 @@ export function OrbApp(): React.JSX.Element {
       {/* card panel opens toward screen center (left of the orb); widens in Stage mode */}
       {cards.length > 0 || cancelWindow ? (
         <div
+          {...hitProps}
           style={{
+            // Padding keeps the cards' shadows from being clipped by the scroll area.
+            boxSizing: 'content-box',
             width: cards.some((c) => c.stage) ? 480 : 380,
             maxHeight: cards.some((c) => c.stage) ? '70vh' : '60vh',
             overflowY: 'auto',
+            padding: '12px 24px 28px 24px',
+            margin: '-12px -12px -28px -24px',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--sp-3)',
-            marginRight: 'var(--sp-3)',
           }}
         >
           {cancelWindow ? (
@@ -382,32 +430,30 @@ export function OrbApp(): React.JSX.Element {
             />
           ) : null}
           {cards.map((c) => (
-            <div key={c.id} style={{ position: 'relative' }}>
-              {c.stage ? (
-                <div style={{ position: 'relative' }}>
-                  <StageCard card={c.card} spokenIndex={spokenIndex} />
-                  <OpenInChatButton convId={convId} right={30} />
-                </div>
-              ) : (
-                <CardShell>
+            <div key={c.id} className="apollo-card" style={{ position: 'relative' }}>
+              <div className="apollo-card-tools apollo-glass" data-on={c.pinned}>
+                {c.stage ? null : <CopyButton text={cardCopyText(c.card)} style={{ padding: 3, borderRadius: 8 }} />}
+                <OpenInChatButton convId={convId} />
+                {c.stage ? null : (
                   <button
                     aria-label={c.pinned ? STRINGS.cards.unpin : STRINGS.cards.pin}
                     onClick={() => setCards((cs) => cs.map((x) => (x.id === c.id ? { ...x, pinned: !x.pinned } : x)))}
-                    style={{
-                      position: 'absolute',
-                      top: 'var(--sp-2)',
-                      right: 'var(--sp-2)',
-                      border: 'none',
-                      background: 'transparent',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      color: c.pinned ? 'var(--accent)' : 'var(--text-3)',
-                    }}
+                    style={toolBtn(c.pinned)}
                   >
                     <Icon name="pin" size={14} filled={c.pinned} />
                   </button>
-                  <OpenInChatButton convId={convId} right={30} />
-                  <CopyButton text={cardCopyText(c.card)} style={{ position: 'absolute', top: 'var(--sp-2)', right: 52, zIndex: 2 }} />
+                )}
+                <button
+                  aria-label={STRINGS.cards.dismiss}
+                  title={STRINGS.cards.dismiss}
+                  onClick={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
+                  style={toolBtn(false)}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              </div>
+              {c.stage ? <StageCard card={c.card} spokenIndex={spokenIndex} /> : (
+                <CardShell>
                   <CardView card={c.card} convId={convId} />
                 </CardShell>
               )}
@@ -419,50 +465,41 @@ export function OrbApp(): React.JSX.Element {
   );
 }
 
-/** K3: continue a voice answer by typing — deep-links to the turn's conversation. */
-function OpenInChatButton({ convId, right }: { convId: string | null; right: number }): React.JSX.Element | null {
+/** K3: continue a voice answer by typing. Deep-links to the turn's conversation. */
+function OpenInChatButton({ convId }: { convId: string | null }): React.JSX.Element | null {
   if (!convId) return null;
   return (
     <button
       aria-label={STRINGS.orbControls.openInChat}
       title={STRINGS.orbControls.openInChat}
       onClick={() => void fireControl('card.openInChat', { convId })}
-      style={{
-        position: 'absolute',
-        top: 'var(--sp-2)',
-        right,
-        border: 'none',
-        background: 'transparent',
-        cursor: 'pointer',
-        fontSize: 'var(--fs-caption)',
-        color: 'var(--text-3)',
-        zIndex: 2,
-      }}
+      style={toolBtn(false)}
     >
-      ✻
+      <Icon name="chat" size={14} />
     </button>
   );
 }
 
-const pillBar: React.CSSProperties = {
-  marginTop: 'var(--sp-2)',
+const toolBtn = (on: boolean): React.CSSProperties => ({
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
-  gap: 'var(--sp-2)',
-  maxWidth: 220,
-  fontSize: 'var(--fs-caption)',
-  background: 'var(--surface)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-ctl)',
-  padding: 'var(--sp-1) var(--sp-2)',
-};
-const pillBtn: React.CSSProperties = {
-  border: '1px solid var(--border)',
-  background: 'var(--bg)',
-  color: 'var(--text-1)',
-  borderRadius: 'var(--radius-ctl)',
-  padding: '1px var(--sp-2)',
+  padding: 3,
+  borderRadius: 8,
+  color: on ? 'var(--accent)' : 'var(--text-2)',
+});
+
+const roundBtn: React.CSSProperties = {
+  width: 30,
+  height: 30,
+  borderRadius: '50%',
+  border: 'none',
   cursor: 'pointer',
-  fontSize: 'var(--fs-caption)',
-  fontFamily: 'var(--font-sans)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: 'var(--text-1)',
+  padding: 0,
 };

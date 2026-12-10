@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SignInForm } from '../../components/auth/SignInForm';
 import { Slider } from '../../components/Slider';
+import { Toggle } from '../../components/Toggle';
 import { STRINGS, type KeyProvider, type AuthStatus } from '@apollo/shared';
 import { LocationPicker } from '../../components/LocationPicker';
 
@@ -50,14 +51,14 @@ export function OnboardingApp(): React.JSX.Element {
           // with APOLLO_SHOW_KEYS.
           ...(showKeys ? [<Keys key="k" />] : []),
           <WakeWord key="wa" />,
-          <TryIt key="t" onDone={finish} />,
+          <TryIt key="t" />,
         ]
       : [
           <Welcome key="w" />,
           <AccountStep key="a" />,
           <Permissions key="p" />,
           <WakeWord key="wa" />,
-          <TryIt key="t" onDone={finish} />,
+          <TryIt key="t" />,
         ];
 
   // H/E6 override: BYOK still requires a name before leaving its Profile step.
@@ -101,9 +102,11 @@ export function OnboardingApp(): React.JSX.Element {
 
 function Welcome(): React.JSX.Element {
   return (
-    <Panel title={STRINGS.onboarding.welcomeTitle}>
-      <p style={body}>{STRINGS.onboarding.welcomeBody}</p>
-    </Panel>
+    <div style={{ textAlign: 'center', paddingTop: 'var(--sp-5)' }}>
+      <div className="apollo-hero-orb" aria-hidden="true" />
+      <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.4, margin: 'var(--sp-5) 0 var(--sp-3)' }}>{STRINGS.onboarding.welcomeTitle}</h1>
+      <p style={{ ...body, maxWidth: 340, margin: '0 auto' }}>{STRINGS.onboarding.welcomeBody}</p>
+    </div>
   );
 }
 
@@ -259,9 +262,9 @@ function WakeWord(): React.JSX.Element {
   return (
     <Panel title={STRINGS.onboarding.wakeTitle}>
       <p style={body}>{STRINGS.onboarding.wakeBody}</p>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
-        <input type="checkbox" checked={enabled} onChange={(e) => { setEnabled(e.target.checked); persist({ enabled: e.target.checked }); }} />
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
         {STRINGS.onboarding.wakeToggle}
+        <Toggle checked={enabled} onChange={(v) => { setEnabled(v); persist({ enabled: v }); }} ariaLabel={STRINGS.onboarding.wakeToggle} />
       </label>
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.wakeSensitivity}</label>
       <Slider
@@ -284,13 +287,10 @@ function WakeWord(): React.JSX.Element {
   );
 }
 
-function TryIt({ onDone }: { onDone: () => void }): React.JSX.Element {
+function TryIt(): React.JSX.Element {
   return (
     <Panel title={STRINGS.onboarding.tryTitle}>
       <p style={body}>{STRINGS.onboarding.tryBody}</p>
-      <button onClick={onDone} style={{ ...primaryButton, marginTop: 'var(--sp-4)' }}>
-        {STRINGS.onboarding.tryFinish}
-      </button>
     </Panel>
   );
 }

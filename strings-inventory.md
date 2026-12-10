@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 638 (555 literal, 83 templated)
+Total user-facing strings: 635 (552 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -94,6 +94,7 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `orbControls.openChat` | "Open chat" |
 | `orbControls.openApollo` | "Open Apollo" |
 | `orbControls.openInChat` | "Open in chat" |
+| `cards.dismiss` | "Dismiss" |
 | `cards.pin` | "Pin" |
 | `cards.unpin` | "Unpin" |
 | `cards.open` | "Open" |
@@ -138,7 +139,7 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `spoken.weatherForecast` | _(template, 5 args)_ |
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
-| `onboarding.welcomeBody` | "A quiet assistant that lives at the edge of your screen. Talk to it, or type." |
+| `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
 | `onboarding.permissionsTitle` | "Two permissions" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac." |
 | `onboarding.accountTitle` | "Sign in to Apollo" |
@@ -163,7 +164,6 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `onboarding.wakeSensitivity` | "Sensitivity" |
 | `onboarding.tryTitle` | "Try it" |
 | `onboarding.tryBody` | "Say \"Hey Apollo\", or type in the Chat tab. Try \"set a timer for 5 minutes\" or \"what's the weather\"." |
-| `onboarding.tryFinish` | "Open chat" |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |
@@ -211,7 +211,7 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `settings.customize.subtitle` | "Connect other services and tailor what Apollo can reach." |
 | `settings.customize.skills` | "Skills" |
 | `settings.customize.skillsBody` | "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply." |
-| `settings.customize.skillsEmpty` | "No skills yet. Try one like \"Keep replies under two sentences.\"" |
+| `settings.customize.skillsEmpty` | "No skills yet." |
 | `settings.customize.skillAdd` | "Add a skill" |
 | `settings.customize.skillName` | "Skill name" |
 | `settings.customize.skillNamePlaceholder` | "Name (e.g. Terse mode)" |
@@ -442,6 +442,7 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `nudges.allDisabled` | "I've turned off all proactive nudges." |
 | `nudges.allEnabled` | "I've turned all proactive nudges back on." |
 | `nudges.status` | _(template, 2 args)_ |
+| `nudges.quietHeading` | "How Quiet works" |
 | `nudges.quietExplanation` | "Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart." |
 | `nudges.recentNudges` | "Recent nudges" |
 | `quickCapture.placeholder` | "Capture a thought…" |
@@ -500,11 +501,11 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
 | `workspace.chats.filter` | "Filter conversations…" |
-| `workspace.chats.empty` | "No conversations yet. Ask Apollo something by voice or in the box below and it shows up here." |
+| `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
 | `workspace.chat.modelPicker` | "Model" |
-| `workspace.chat.composerPlaceholder` | "Message Apollo…" |
+| `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
 | `workspace.chat.composerPlaceholderHero` | "Tell Apollo what you need" |
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |
@@ -553,10 +554,10 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `workspace.today.weather` | "Weather" |
 | `workspace.today.news` | "Today's news" |
 | `workspace.today.refresh` | "Refresh" |
-| `workspace.today.emptyEvents` | "Nothing scheduled today. Enjoy the open time." |
+| `workspace.today.emptyEvents` | "Nothing scheduled today." |
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |
 | `workspace.today.setLocation` | "Set your location" |
-| `workspace.today.emptyNews` | "No headlines right now. Try Refresh in a moment." |
+| `workspace.today.emptyNews` | "No headlines right now." |
 | `workspace.today.newEvent` | "New event" |
 | `workspace.calendar.month` | "Month" |
 | `workspace.calendar.week` | "Week" |
@@ -572,14 +573,6 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `workspace.calendar.moreEvents` | _(template, 1 arg)_ |
 | `workspace.calendar.newEvent` | "New event" |
 | `workspace.calendar.allDay` | "All day" |
-| `workspace.calendar.quickCreateTitle` | "New event" |
-| `workspace.calendar.titlePlaceholder` | "Title" |
-| `workspace.calendar.duration` | "Duration" |
-| `workspace.calendar.dur30` | "30m" |
-| `workspace.calendar.dur60` | "1h" |
-| `workspace.calendar.dur120` | "2h" |
-| `workspace.calendar.durAllDay` | "All day" |
-| `workspace.calendar.create` | "Create" |
 | `workspace.calendar.tzDiffers` | _(template, 1 arg)_ |
 | `workspace.scopeDialog.title` | "This is a repeating event" |
 | `workspace.scopeDialog.body` | "Apply your change to just this one, or all of them?" |
@@ -592,6 +585,10 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `workspace.editor.start` | "Start" |
 | `workspace.editor.end` | "End" |
 | `workspace.editor.calendar` | "Calendar" |
+| `workspace.editor.colorLabel` | "Color" |
+| `workspace.editor.newCalendar` | "New calendar" |
+| `workspace.editor.calendarName` | "Calendar name" |
+| `workspace.editor.addCalendar` | "Add" |
 | `workspace.editor.readOnly` | "read-only" |
 | `workspace.editor.timezone` | "Time zone" |
 | `workspace.editor.recurrence` | "Repeat" |
@@ -629,8 +626,8 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `workspace.notes.delete` | "Delete" |
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.undo` | "Undo" |
-| `workspace.notes.empty` | "No notes yet. Press New note, or tell Apollo \"Note: call the dentist\"." |
-| `workspace.notes.emptyEditor` | "Select a note, or press New note to start writing." |
+| `workspace.notes.empty` | "No notes yet." |
+| `workspace.notes.emptyEditor` | "No note selected." |
 | `workspace.notes.placeholder` | "Start writing…" |
 | `workspace.notes.previewFailed` | "Couldn't load a preview for that link." |
 | `workspace.omni.placeholder` | "Search notes, events, and memory…" |

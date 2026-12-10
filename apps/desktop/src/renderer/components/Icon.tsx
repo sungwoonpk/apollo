@@ -10,15 +10,43 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info';
 
 const PATHS: Record<IconName, React.ReactNode> = {
-  // A pushpin reading clearly at 14-16px: head, shaft, point.
+  mic: (
+    <>
+      <rect x="6" y="1.8" width="4" height="7.2" rx="2" />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0" />
+      <path d="M8 12v2.2" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M8 13V3.5" />
+      <path d="M4 7.2 8 3.2l4 4" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="8" cy="8" r="6.2" />
+      <path d="M8 7.2v3.6" />
+      <circle cx="8" cy="5" r="0.6" fill="currentColor" />
+    </>
+  ),
+  skip: (
+    <>
+      <path d="M3.5 4l4 4-4 4" />
+      <path d="M8.5 4l4 4-4 4" />
+    </>
+  ),
+  stop: <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" fill="currentColor" />,
+  // An upright pushpin: cap, tapered body, flange, needle. Closed body so the
+  // filled "on" state reads as a solid pin.
   pin: (
     <>
-      <path d="M9.5 2.5 13.5 6.5" />
-      <path d="M11.5 4.5 7.8 6.1a2 2 0 0 0-1 1l-.6 1.4 4.3 4.3 1.4-.6a2 2 0 0 0 1-1l1.6-3.7" />
-      <path d="M6.2 9.8 2.5 13.5" />
+      <path d="M6 2.2h4" />
+      <path d="M6.9 2.2v3.7L4.7 8.5a.8.8 0 0 0 .6 1.3h5.4a.8.8 0 0 0 .6-1.3L9.1 5.9V2.2" />
+      <path d="M8 9.8v4.2" />
     </>
   ),
   close: (

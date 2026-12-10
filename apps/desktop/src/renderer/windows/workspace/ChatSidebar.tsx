@@ -2,6 +2,7 @@ import { Icon } from '../../components/Icon';
 import React, { useEffect, useRef, useState } from 'react';
 import { fmtRelative, STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
+import { EmptyState } from '../../components/EmptyState';
 
 export type { ConversationSummary };
 
@@ -100,7 +101,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
           </div>
           <div style={{ flex: 1, overflowY: 'auto', padding: '0 var(--sp-2) var(--sp-3)' }}>
             {groups.length === 0 ? (
-              <div style={{ padding: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{STRINGS.workspace.chats.empty}</div>
+              <EmptyState text={STRINGS.workspace.chats.empty} />
             ) : null}
             {groups.map((g) => (
               <div key={g.label}>

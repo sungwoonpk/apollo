@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { STRINGS, type CalendarCollection } from '@apollo/shared';
 import { useSettings } from '../../lib/useLive';
+import { CalendarSwatches } from '../../components/CalendarSwatches';
 
 /**
- * I1 local calendar collections manager: create, rename, set default, delete
- * (with reassign). L5: user-chosen colors are removed — calendars are told
- * apart by name and a neutral source dot, so there are no color pickers here.
+ * I1 local calendar collections manager: create, rename, recolor, set default,
+ * delete (with reassign). Colors come from the fixed palette.
  */
 export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
   const c = STRINGS.settings.calendars;
@@ -14,6 +14,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   const [deleting, setDeleting] = useState<{ cal: CalendarCollection; count: number } | null>(null);
   const [reassignTo, setReassignTo] = useState<string>('default');
   const [error, setError] = useState<string | null>(null);
+  const [colorFor, setColorFor] = useState<string | null>(null);
 
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
   const calendars = settings.calendars.active;
@@ -41,23 +42,36 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
       <p style={{ color: 'var(--text-2)', fontSize: 'var(--fs-body)', margin: '0 0 var(--sp-4)' }}>{c.subtitle}</p>
 
       {calendars.map((cal) => (
-        <div key={cal.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', borderTop: '1px solid var(--border)' }}>
-          <SourceDot kind={cal.kind} />
-          <input
-            value={cal.name}
-            onChange={(e) => void crud({ op: 'rename', id: cal.id, name: e.target.value })}
-            style={{ ...input, flex: 1 }}
-            disabled={cal.kind === 'google' && cal.readOnly}
-          />
-          {cal.kind === 'google' ? <Badge text={c.googleBadge} /> : null}
-          {cal.readOnly ? <Badge text={c.readOnlyBadge} /> : null}
-          {cal.id === defaultId ? (
-            <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--accent)' }}>{c.isDefault}</span>
-          ) : (
-            <button onClick={() => void crud({ op: 'setDefault', id: cal.id })} style={linkBtn}>{c.makeDefault}</button>
-          )}
-          {cal.id !== 'default' ? (
-            <button onClick={() => void crud({ op: 'delete', id: cal.id })} style={{ ...linkBtn, color: 'var(--danger)' }}>{c.delete}</button>
+        <div key={cal.id} style={{ padding: 'var(--sp-2) 0', borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <button
+              type="button"
+              aria-label={STRINGS.workspace.editor.colorLabel}
+              aria-expanded={colorFor === cal.id}
+              onClick={() => setColorFor((cur) => (cur === cal.id ? null : cal.id))}
+              style={{ width: 20, height: 20, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, background: cal.color }}
+            />
+            <input
+              value={cal.name}
+              onChange={(e) => void crud({ op: 'rename', id: cal.id, name: e.target.value })}
+              style={{ ...input, flex: 1 }}
+              disabled={cal.kind === 'google' && cal.readOnly}
+            />
+            {cal.kind === 'google' ? <Badge text={c.googleBadge} /> : null}
+            {cal.readOnly ? <Badge text={c.readOnlyBadge} /> : null}
+            {cal.id === defaultId ? (
+              <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--accent)' }}>{c.isDefault}</span>
+            ) : (
+              <button onClick={() => void crud({ op: 'setDefault', id: cal.id })} style={linkBtn}>{c.makeDefault}</button>
+            )}
+            {cal.id !== 'default' ? (
+              <button onClick={() => void crud({ op: 'delete', id: cal.id })} style={{ ...linkBtn, color: 'var(--danger)' }}>{c.delete}</button>
+            ) : null}
+          </div>
+          {colorFor === cal.id ? (
+            <div style={{ margin: 'var(--sp-3) 0 var(--sp-1) 28px' }}>
+              <CalendarSwatches value={cal.color} onPick={(color) => void crud({ op: 'recolor', id: cal.id, color })} />
+            </div>
           ) : null}
         </div>
       ))}
@@ -107,25 +121,6 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
         </div>
       ) : null}
     </div>
-  );
-}
-
-/**
- * L5: a neutral, non-configurable dot marking where a calendar comes from
- * (local vs Google). It replaces the user-chosen color swatch.
- */
-function SourceDot({ kind }: { kind: 'local' | 'google' }): React.JSX.Element {
-  return (
-    <span
-      aria-hidden
-      style={{
-        width: 8,
-        height: 8,
-        borderRadius: '50%',
-        flexShrink: 0,
-        background: kind === 'google' ? 'var(--text-3)' : 'var(--text-2)',
-      }}
-    />
   );
 }
 

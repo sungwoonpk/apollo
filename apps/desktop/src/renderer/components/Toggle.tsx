@@ -1,4 +1,5 @@
 import React from 'react';
+import { InfoTip } from './InfoTip';
 
 /**
  * The themed on/off control. Settings used raw `<input type="checkbox">`, which
@@ -112,10 +113,10 @@ export function ToggleRow({
       }}
     >
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
-        {description ? (
-          <span style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginTop: 2 }}>{description}</span>
-        ) : null}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>
+          {label}
+          {description ? <InfoTip text={description} align="start" /> : null}
+        </span>
       </span>
       <Toggle checked={checked} onChange={onChange} disabled={disabled} />
     </label>
