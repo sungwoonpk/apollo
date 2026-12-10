@@ -30,6 +30,11 @@ export const STRINGS = {
       'system.volume': 'Adjusting the volume…',
       'system.lock': 'Locking your screen…',
       'system.screenshot': 'Taking a screenshot…',
+      'math.calculate': 'Working it out…',
+      'convert.units': 'Converting that…',
+      'time.world': 'Checking the time there…',
+      'clipboard.read': 'Reading your clipboard…',
+      'clipboard.write': 'Copying that…',
     };
     if (exact[name]) return exact[name];
     const family: Record<string, string> = {

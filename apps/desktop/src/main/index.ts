@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
 import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './security/permissions';
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, type AgentEvent, type Settings } from '@apollo/shared';
@@ -32,6 +32,7 @@ import { createBreaker } from './net/breaker';
 import { createHttpClient } from './net/httpClient';
 import { createRegistry } from './tools/registry';
 import { createTimerTools } from './tools/timer';
+import { createUtilityTools } from './tools/utility';
 import { createAlarmTools } from './tools/alarm';
 import { createNoteTools } from './tools/note';
 import { createContactTools } from './tools/contact';
@@ -427,6 +428,7 @@ function boot(): void {
   const registry = createRegistry(
     [
       ...createTimerTools({ timers: repos.timers, undo: repos.undo, onArm: () => scheduler.rearm() }),
+      ...createUtilityTools({ clipboard: { read: () => clipboard.readText(), write: (t) => clipboard.writeText(t) } }),
       ...createAlarmTools({ alarms: repos.alarms, undo: repos.undo, onArm: () => scheduler.rearm() }),
       ...createNoteTools({ notes: repos.notes, undo: repos.undo }),
       ...createContactTools({ contacts: repos.contacts, undo: repos.undo }),
