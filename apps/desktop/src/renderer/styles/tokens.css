@@ -24,6 +24,15 @@
   --material: rgba(44, 44, 46, 0.86);
 }}
 
+/* The Apollo orb as a large illustration (onboarding). */
+.apollo-hero-orb {
+  width: 112px; height: 112px; margin: 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #bfe0ff 0%, #5ea2ff 34%, #6a5cff 72%, #4136c8 100%);
+  box-shadow: 0 0 0 0.5px rgba(255,255,255,0.35) inset, 0 18px 50px rgba(52, 96, 255, 0.45), 0 2px 6px rgba(0,0,0,0.2);
+  animation: apollo-hero-float 4s ease-in-out infinite;
+}
+@keyframes apollo-hero-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 

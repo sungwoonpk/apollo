@@ -10,9 +10,29 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip';
 
 const PATHS: Record<IconName, React.ReactNode> = {
+  mic: (
+    <>
+      <rect x="6" y="1.8" width="4" height="7.2" rx="2" />
+      <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0" />
+      <path d="M8 12v2.2" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M8 13V3.5" />
+      <path d="M4 7.2 8 3.2l4 4" />
+    </>
+  ),
+  skip: (
+    <>
+      <path d="M3.5 4l4 4-4 4" />
+      <path d="M8.5 4l4 4-4 4" />
+    </>
+  ),
+  stop: <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" fill="currentColor" />,
   // A pushpin reading clearly at 14-16px: head, shaft, point.
   pin: (
     <>

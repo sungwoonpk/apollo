@@ -4,6 +4,7 @@ import { fmtRelative, STRINGS, type NoteListItem, type NoteDoc } from '@apollo/s
 import { useDataSync } from '../../lib/useLive';
 import { debounce, wordCount } from '../../lib/debounce';
 import { NoteEditor } from '../../components/notes/NoteEditor';
+import { plainSnippet } from '../../lib/snippet';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -306,7 +307,7 @@ function NoteRow({ note, active, onClick }: { note: NoteListItem; active: boolea
         </div>
       </div>
       <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {note.snippet || fmtRelative(note.updatedAt)}
+        {plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
       </div>
     </button>
   );

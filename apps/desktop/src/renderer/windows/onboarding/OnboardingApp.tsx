@@ -101,9 +101,11 @@ export function OnboardingApp(): React.JSX.Element {
 
 function Welcome(): React.JSX.Element {
   return (
-    <Panel title={STRINGS.onboarding.welcomeTitle}>
-      <p style={body}>{STRINGS.onboarding.welcomeBody}</p>
-    </Panel>
+    <div style={{ textAlign: 'center', paddingTop: 'var(--sp-5)' }}>
+      <div className="apollo-hero-orb" aria-hidden="true" />
+      <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.4, margin: 'var(--sp-5) 0 var(--sp-3)' }}>{STRINGS.onboarding.welcomeTitle}</h1>
+      <p style={{ ...body, maxWidth: 340, margin: '0 auto' }}>{STRINGS.onboarding.welcomeBody}</p>
+    </div>
   );
 }
 

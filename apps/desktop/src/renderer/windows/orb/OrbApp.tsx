@@ -122,6 +122,8 @@ export function OrbApp(): React.JSX.Element {
     const offVoice = window.apollo.on('voice.state', ({ state: vs }) => {
       setState(vs as OrbState);
       if (vs === 'listening' || vs === 'thinking' || vs === 'speaking') voiceTurnRef.current = true;
+      // A new question starts clean: results from the last one make way, pinned cards stay.
+      if (vs === 'listening') setCards((cs) => cs.filter((c) => c.pinned));
       if (vs === 'listening') void playEarcon('wake');
       else if (vs === 'error') void playEarcon('error');
       if (vs !== 'listening') setCaption('');
@@ -258,7 +260,12 @@ export function OrbApp(): React.JSX.Element {
             ) : null}
           </div>
         )}
-        <div style={{ position: 'absolute', top: '100%', right: 0, paddingTop: 'var(--sp-3)', width: 'max-content', maxWidth: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        {state === 'thinking' && activity && cards.length === 0 ? (
+          <div className="apollo-glass" style={{ position: 'absolute', right: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
+            {activity}
+          </div>
+        ) : null}
+        <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 4, paddingTop: 'var(--sp-3)', width: 'max-content', maxWidth: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
         {state === 'listening' && caption ? (
           <div
             style={{
@@ -275,28 +282,39 @@ export function OrbApp(): React.JSX.Element {
             {caption}
           </div>
         ) : null}
-        {/* I5 tool-activity + interruptible thinking */}
+        {/* I5 tool-activity + interruptible thinking. The controls are small round
+            icon buttons under the orb, so they never reach over the cards. */}
         {state === 'thinking' ? (
-          <div style={pillBar} className="apollo-glass">
-            <span style={{ color: 'var(--text-2)' }}>{activity ?? STRINGS.a11y.voiceState.thinking}</span>
-            <button onClick={() => { void fireControl('orb.thinking.cancel', { turnId }); setState('idle'); }} style={pillBtn}>
-              {STRINGS.orbControls.cancel}
-            </button>
-          </div>
+          <button
+            aria-label={STRINGS.orbControls.cancel}
+            title={STRINGS.orbControls.cancel}
+            onClick={() => { void fireControl('orb.thinking.cancel', { turnId }); setState('idle'); }}
+            style={roundBtn}
+            className="apollo-glass"
+          >
+            <Icon name="close" size={13} />
+          </button>
         ) : null}
         {/* I5 streaming TTS controls: Stop, Skip sentence, Replay from start.
             Skip and Replay act on the local playback queue, so neither costs an
             LLM turn or a re-synthesis. */}
         {state === 'speaking' ? (
-          <div style={pillBar} className="apollo-glass">
-            <button onClick={() => { stopPlayback(); void fireControl('orb.tts.stop'); }} style={pillBtn}>{STRINGS.orbControls.stop}</button>
-            <button onClick={() => { skipSentence(); setProgress(playbackProgress()); }} style={pillBtn}>{STRINGS.orbControls.skip}</button>
-            <button onClick={() => { replayFromStart(); setProgress(playbackProgress()); }} style={pillBtn}>{STRINGS.orbControls.replay}</button>
-            {progress.total > 6 ? (
-              <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>
-                {STRINGS.orbControls.progress(progress.index, progress.total)}
-              </span>
-            ) : null}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-2)', alignItems: 'center' }}>
+            <button aria-label={STRINGS.orbControls.stop} title={STRINGS.orbControls.stop} onClick={() => { stopPlayback(); void fireControl('orb.tts.stop'); }} style={roundBtn} className="apollo-glass">
+              <Icon name="stop" size={12} />
+            </button>
+            <button
+              aria-label={STRINGS.orbControls.skip}
+              title={progress.total > 6 ? `${STRINGS.orbControls.skip} (${STRINGS.orbControls.progress(progress.index, progress.total)})` : STRINGS.orbControls.skip}
+              onClick={() => { skipSentence(); setProgress(playbackProgress()); }}
+              style={roundBtn}
+              className="apollo-glass"
+            >
+              <Icon name="skip" size={13} />
+            </button>
+            <button aria-label={STRINGS.orbControls.replay} title={STRINGS.orbControls.replay} onClick={() => { replayFromStart(); setProgress(playbackProgress()); }} style={roundBtn} className="apollo-glass">
+              <Icon name="retry" size={13} />
+            </button>
           </div>
         ) : null}
         </div>
@@ -480,23 +498,15 @@ const toolBtn = (on: boolean): React.CSSProperties => ({
   color: on ? 'var(--accent)' : 'var(--text-2)',
 });
 
-const pillBar: React.CSSProperties = {
+const roundBtn: React.CSSProperties = {
+  width: 30,
+  height: 30,
+  borderRadius: '50%',
+  border: 'none',
+  cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
-  gap: 'var(--sp-2)',
-  maxWidth: 240,
-  fontSize: 'var(--fs-caption)',
-  borderRadius: 999,
-  padding: 'var(--sp-1) var(--sp-3)',
-};
-const pillBtn: React.CSSProperties = {
-  border: 'none',
-  background: 'var(--accent-soft)',
-  color: 'var(--accent)',
-  borderRadius: 999,
-  padding: '2px var(--sp-3)',
-  cursor: 'pointer',
-  fontSize: 'var(--fs-caption)',
-  fontWeight: 600,
-  fontFamily: 'var(--font-sans)',
+  justifyContent: 'center',
+  color: 'var(--text-1)',
+  padding: 0,
 };

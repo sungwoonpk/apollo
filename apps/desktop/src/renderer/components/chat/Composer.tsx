@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { composerKeyAction, composerRows, recallStep, type HistoryRecallState } from './composerModel';
+import { Icon } from '../Icon';
 
 export interface ComposerProps {
   sendOnEnter: boolean;
@@ -84,18 +85,18 @@ export function Composer(p: ComposerProps): React.JSX.Element {
                 aria-label={STRINGS.workspace.chat.dictate}
                 style={{ ...inlineBtn, color: p.mic.state === 'dictating' ? 'var(--accent)' : 'var(--text-2)', opacity: p.mic.state === 'unavailable' ? 0.4 : 1, cursor: p.mic.state === 'unavailable' ? 'not-allowed' : 'pointer' }}
               >
-                ●
+                <Icon name="mic" size={16} />
               </button>
             ) : null}
             <div style={{ flex: 1 }} />
             {p.footerLeft}
             {p.streaming ? (
               <button onClick={p.onStop} title={STRINGS.workspace.chat.stop} aria-label={STRINGS.workspace.chat.stop} style={{ ...sendStyle, background: 'var(--danger)' }}>
-                ■
+                <Icon name="stop" size={14} />
               </button>
             ) : (
               <button onClick={send} disabled={!p.text.trim()} title={STRINGS.workspace.chat.send} aria-label={STRINGS.workspace.chat.send} style={{ ...sendStyle, opacity: p.text.trim() ? 1 : 0.45, cursor: p.text.trim() ? 'pointer' : 'default' }}>
-                ↑
+                <Icon name="send" size={16} />
               </button>
             )}
           </div>
