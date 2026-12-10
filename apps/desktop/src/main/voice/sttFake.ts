@@ -12,12 +12,17 @@ export class FakeStt implements SttAdapter {
   public openCount = 0;
   private queue: FakeSttFixture[];
 
-  constructor(fixtures: FakeSttFixture[]) {
+  /** With `loop`, the fixtures start over when they run out (demo mode). */
+  constructor(
+    private readonly fixtures: FakeSttFixture[],
+    private readonly loop = false,
+  ) {
     this.queue = [...fixtures];
   }
 
   async open(cb: SttCallbacks): Promise<SttSession> {
     this.openCount += 1;
+    if (this.loop && this.queue.length === 0) this.queue = [...this.fixtures];
     const fixture = this.queue.shift();
     const timers: Array<ReturnType<typeof setTimeout>> = [];
     let closed = false;

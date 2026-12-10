@@ -12,6 +12,8 @@ import { createVoiceController } from './voice/voiceController';
 import { createTtsPipeline } from './voice/tts/pipeline';
 import { createEdgeTts } from './voice/tts/edge';
 import { FakeTts } from './voice/tts/fake';
+import { demoVoiceFixtures } from './voice/demoVoice';
+import { createSystemTts, systemTtsAvailable, withFallback } from './voice/tts/system';
 import { createDeepgramStt } from './voice/sttDeepgram';
 import { FakeStt, type FakeSttFixture } from './voice/sttFake';
 import { wavToFrames } from './voice/wav';
@@ -630,7 +632,9 @@ function boot(): void {
   const useRealStt = !demo && (sttMode === 'real' || (sttMode === 'auto' && (appMode === 'managed' || secrets.get('deepgram') !== null)));
   const sttAdapter = useRealStt
     ? createDeepgramStt({ apiKey: sttCredential, resolveProxy: (url) => session.defaultSession.resolveProxy(url), log })
-    : new FakeStt(loadVoiceFixtures());
+    : demo
+      ? new FakeStt(demoVoiceFixtures(), true) // each press of the talk key plays the next request
+      : new FakeStt(loadVoiceFixtures());
 
   function loadVoiceFixtures(): FakeSttFixture[] {
     try {
@@ -644,7 +648,18 @@ function boot(): void {
   }
 
   // TTS pipeline (C12.5): edge is keyless, so 'auto' means real unless forced fake
-  const ttsAdapter = settings.get().adapters.tts === 'fake' ? new FakeTts() : createEdgeTts({ voice: () => settings.get().tts.voice, rate: () => settings.get().voice.ttsRate, log });
+  // Spoken replies: Edge's neural voice when it answers in time, otherwise the
+  // operating system voice, so replies still work offline. Demo mode never
+  // touches the network and uses the system voice alone.
+  const systemTts = systemTtsAvailable(process.platform) ? createSystemTts({ platform: process.platform, rate: () => settings.get().voice.ttsRate }) : null;
+  const ttsAdapter =
+    settings.get().adapters.tts === 'fake'
+      ? new FakeTts()
+      : demo
+        ? (systemTts ?? new FakeTts())
+        : systemTts
+          ? withFallback(createEdgeTts({ voice: () => settings.get().tts.voice, rate: () => settings.get().voice.ttsRate, log }), systemTts, { firstChunkTimeoutMs: 6000, log })
+          : createEdgeTts({ voice: () => settings.get().tts.voice, rate: () => settings.get().voice.ttsRate, log });
   const ttsPipeline = createTtsPipeline({
     adapter: ttsAdapter,
     pushAudio: (p) => {
