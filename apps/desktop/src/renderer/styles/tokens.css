@@ -224,6 +224,17 @@ button:not(:disabled):active::after, summary:active::after,
 }
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
 .apollo-nowash::after { display: none; }
+/* A lone X is a circle, so its hover wash is round as well. */
+.apollo-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
 /* select is a replaced element and cannot render ::after, so it keeps a plain
  * background transition. */
 select {

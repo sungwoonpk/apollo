@@ -468,7 +468,7 @@ function DayPanel({
         <button onClick={onOpenWeek} style={{ ...linkBtn, fontWeight: 600, fontSize: 'var(--fs-body)' }}>
           {fmtDateIso(dateIso, 'weekday-full')}
         </button>
-        <button onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
+        <button className="apollo-x" onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
       {events.length === 0 ? (
         <EmptyState text={STRINGS.workspace.today.emptyEvents} />

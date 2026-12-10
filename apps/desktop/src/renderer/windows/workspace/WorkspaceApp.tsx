@@ -130,7 +130,7 @@ export function WorkspaceApp(): React.JSX.Element {
               {readiness.kind === 'signInRequired' ? STRINGS.onboarding.signInAction : STRINGS.onboarding.byokKeysAction}
             </button>
           ) : null}
-          <button onClick={() => setBannerDismissed(true)} aria-label={STRINGS.onboarding.dismiss} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)' }}><Icon name="close" size={14} /></button>
+          <button className="apollo-x" onClick={() => setBannerDismissed(true)} aria-label={STRINGS.onboarding.dismiss} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)' }}><Icon name="close" size={14} /></button>
         </div>
       ) : null}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
