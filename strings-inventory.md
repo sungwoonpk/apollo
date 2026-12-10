@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 636 (553 literal, 83 templated)
+Total user-facing strings: 635 (552 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -164,7 +164,6 @@ Total user-facing strings: 636 (553 literal, 83 templated)
 | `onboarding.wakeSensitivity` | "Sensitivity" |
 | `onboarding.tryTitle` | "Try it" |
 | `onboarding.tryBody` | "Say \"Hey Apollo\", or type in the Chat tab. Try \"set a timer for 5 minutes\" or \"what's the weather\"." |
-| `onboarding.tryFinish` | "Open chat" |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |

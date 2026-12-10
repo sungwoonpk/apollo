@@ -5,6 +5,7 @@ import { useDataSync } from '../../lib/useLive';
 import { debounce, wordCount } from '../../lib/debounce';
 import { NoteEditor } from '../../components/notes/NoteEditor';
 import { plainSnippet } from '../../lib/snippet';
+import { EmptyState } from '../../components/EmptyState';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -69,7 +70,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
           {(notes ?? []).length === 0 ? (
-            <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-body)', padding: 'var(--sp-3)' }}>{n.empty}</div>
+            <EmptyState text={n.empty} />
           ) : (
             <>
               {pinned.length > 0 ? (

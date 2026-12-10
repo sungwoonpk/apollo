@@ -51,14 +51,14 @@ export function OnboardingApp(): React.JSX.Element {
           // with APOLLO_SHOW_KEYS.
           ...(showKeys ? [<Keys key="k" />] : []),
           <WakeWord key="wa" />,
-          <TryIt key="t" onDone={finish} />,
+          <TryIt key="t" />,
         ]
       : [
           <Welcome key="w" />,
           <AccountStep key="a" />,
           <Permissions key="p" />,
           <WakeWord key="wa" />,
-          <TryIt key="t" onDone={finish} />,
+          <TryIt key="t" />,
         ];
 
   // H/E6 override: BYOK still requires a name before leaving its Profile step.
@@ -287,13 +287,10 @@ function WakeWord(): React.JSX.Element {
   );
 }
 
-function TryIt({ onDone }: { onDone: () => void }): React.JSX.Element {
+function TryIt(): React.JSX.Element {
   return (
     <Panel title={STRINGS.onboarding.tryTitle}>
       <p style={body}>{STRINGS.onboarding.tryBody}</p>
-      <button onClick={onDone} style={{ ...primaryButton, marginTop: 'var(--sp-4)' }}>
-        {STRINGS.onboarding.tryFinish}
-      </button>
     </Panel>
   );
 }

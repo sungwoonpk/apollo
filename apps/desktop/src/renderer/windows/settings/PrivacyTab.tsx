@@ -3,6 +3,7 @@ import { Toggle } from '../../components/Toggle';
 import { fmtDateTime, STRINGS, type Settings } from '@apollo/shared';
 import { buttonStyle } from '../../components/cards/TimerCard';
 import { InfoTip } from '../../components/InfoTip';
+import { EmptyState } from '../../components/EmptyState';
 
 interface Privacy {
   egressHosts: string[];
@@ -232,7 +233,7 @@ function ActionLogSection(): React.JSX.Element {
     <section style={{ margin: 'var(--sp-4) 0' }}>
       <h3 style={sectionTitle}>{STRINGS.settings.privacy.actionLog}</h3>
       {rows.length === 0 ? (
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{STRINGS.settings.privacy.actionLogEmpty}</div>
+        <EmptyState small text={STRINGS.settings.privacy.actionLogEmpty} />
       ) : (
         rows.map((r) => (
           <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--sp-3)', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-caption)' }}>

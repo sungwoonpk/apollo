@@ -5,6 +5,7 @@ import { useDataSync } from '../../lib/useLive';
 import { ipcErrorText } from '../../lib/ipcError';
 import { EventEditorModal, type EditorInitial } from './EventEditorModal';
 import { ScopeDialog } from './ScopeDialog';
+import { EmptyState } from '../../components/EmptyState';
 
 const AGENDA_DAYS = 60; // E3.2 next 60 days
 
@@ -55,7 +56,7 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5)' }}>
       {groups.length === 0 ? (
-        <div style={{ color: 'var(--text-3)' }}>{STRINGS.workspace.today.emptyEvents}</div>
+        <EmptyState text={STRINGS.workspace.today.emptyEvents} />
       ) : (
         groups.map(([dateIso, events]) => (
           <div key={dateIso} style={{ marginBottom: 'var(--sp-4)' }}>

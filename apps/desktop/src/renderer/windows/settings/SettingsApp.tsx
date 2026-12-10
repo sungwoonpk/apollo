@@ -11,6 +11,7 @@ import { CustomizeTab } from './CustomizeTab';
 import { Icon } from '../../components/Icon';
 import { searchSettings, type TabId } from './settingsIndex';
 import { useFormatInit } from '../../lib/useLive';
+import { EmptyState } from '../../components/EmptyState';
 
 /**
  * Settings, grouped by intent rather than by subsystem: General, Account,
@@ -87,9 +88,7 @@ export function SettingsApp(): React.JSX.Element {
         {searching ? (
           <div role="listbox" aria-label={STRINGS.settings.search.resultsLabel}>
             {results.length === 0 ? (
-              <div style={{ padding: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-                {STRINGS.settings.search.noResults(query.trim())}
-              </div>
+              <EmptyState small text={STRINGS.settings.search.noResults(query.trim())} />
             ) : (
               results.map((r) => (
                 <button

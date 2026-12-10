@@ -9,6 +9,7 @@ import { EventEditorModal, type EditorInitial, type EditorResult } from './Event
 import { ScopeDialog } from './ScopeDialog';
 import { WeekView } from './WeekView';
 import { AgendaView } from './AgendaView';
+import { EmptyState } from '../../components/EmptyState';
 
 type SubTab = 'month' | 'week' | 'agenda';
 
@@ -42,7 +43,6 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
             </button>
           ))}
         </div>
-        <button onClick={startNewEvent} style={{ ...primary, whiteSpace: 'nowrap' }}>{c.newEvent}</button>
         <div style={{ flex: 1 }} />
         <button onClick={() => setAnchor((a) => a.minus({ years: 1 }))} style={navBtn} aria-label={c.prevYear}>«</button>
         <button onClick={() => step(-1)} style={navBtn} aria-label={c.prev}>‹</button>
@@ -50,31 +50,35 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
         <button onClick={() => step(1)} style={navBtn} aria-label={c.next}>›</button>
         <button onClick={() => setAnchor((a) => a.plus({ years: 1 }))} style={navBtn} aria-label={c.nextYear}>»</button>
         <GcalIndicator enabled={!!settings?.googleCalendar.enabled} />
-        {/* The period label doubles as a jump control: stepping a month at a
-            time made a distant year unreachable in practice. */}
-        <div style={{ position: 'relative' }}>
-          <button
-            onClick={() => setJumpOpen((o) => !o)}
-            aria-expanded={jumpOpen}
-            aria-label={c.jumpTo}
-            style={{
-              minWidth: 140, textAlign: 'right', whiteSpace: 'nowrap', fontSize: 'var(--fs-title)', fontWeight: 600,
-              border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
-              fontFamily: 'var(--font-sans)', padding: 'var(--sp-1)',
-            }}
-          >
-            {fmtDate(anchor.toMillis(), 'month-year')}
-          </button>
-          {jumpOpen ? (
-            <JumpToPicker
-              anchor={anchor}
-              onPick={(next) => {
-                setAnchor(next);
-                setJumpOpen(false);
+        {/* The period label and the New event button stay together at the right edge. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', flexShrink: 0, marginLeft: 'auto' }}>
+          {/* The period label doubles as a jump control: stepping a month at a
+              time made a distant year unreachable in practice. */}
+          <div style={{ position: 'relative' }}>
+            <button
+              onClick={() => setJumpOpen((o) => !o)}
+              aria-expanded={jumpOpen}
+              aria-label={c.jumpTo}
+              style={{
+                minWidth: 140, textAlign: 'right', whiteSpace: 'nowrap', fontSize: 'var(--fs-title)', fontWeight: 600,
+                border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
+                fontFamily: 'var(--font-sans)', padding: 'var(--sp-1)',
               }}
-              onClose={() => setJumpOpen(false)}
-            />
-          ) : null}
+            >
+              {fmtDate(anchor.toMillis(), 'month-year')}
+            </button>
+            {jumpOpen ? (
+              <JumpToPicker
+                anchor={anchor}
+                onPick={(next) => {
+                  setAnchor(next);
+                  setJumpOpen(false);
+                }}
+                onClose={() => setJumpOpen(false)}
+              />
+            ) : null}
+          </div>
+          <button onClick={startNewEvent} style={{ ...primary, whiteSpace: 'nowrap' }}>{c.newEvent}</button>
         </div>
       </header>
 
@@ -467,7 +471,7 @@ function DayPanel({
         <button onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
       {events.length === 0 ? (
-        <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-body)' }}>{STRINGS.workspace.today.emptyEvents}</div>
+        <EmptyState text={STRINGS.workspace.today.emptyEvents} />
       ) : (
         events.map((o) => (
           <div key={`${o.eventId}-${o.occStartTs}`} onClick={() => onOpenEvent(o)} style={{ ...chip, whiteSpace: 'normal', padding: 'var(--sp-2)', marginBottom: 'var(--sp-2)', borderLeft: `3px solid ${calendarColor(o.calendarId)}` }}>

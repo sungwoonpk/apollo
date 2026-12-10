@@ -231,7 +231,6 @@ export const STRINGS = {
     tryTitle: 'Try it',
     // PART K: two surfaces — say it, or type it in the Chat tab.
     tryBody: 'Say "Hey Apollo", or type in the Chat tab. Try "set a timer for 5 minutes" or "what\'s the weather".',
-    tryFinish: 'Open chat',
     stepIndicator: (i: number, n: number) => `Step ${i} of ${n}`,
     sampleNote: 'Add a welcome note with example prompts',
     // L5: the keys banner is deleted. Managed readiness is a sign-in prompt.
