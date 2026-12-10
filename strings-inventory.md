@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 638 (555 literal, 83 templated)
+Total user-facing strings: 638 (554 literal, 84 templated)
 
 | key | copy |
 |-----|------|
@@ -162,8 +162,8 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `onboarding.wakeTitle` | "Voice activation" |
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
-| `onboarding.doneTitle` | "All set" |
-| `onboarding.doneBody` | "Welcome. Ask Apollo anything and everything." |
+| `onboarding.doneTitle` | _(template, 1 arg)_ |
+| `onboarding.doneBody` | "I'm ready when you are." |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |

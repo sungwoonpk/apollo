@@ -228,8 +228,8 @@ export const STRINGS = {
     wakeTitle: 'Voice activation',
     wakeBody: 'Say "Hey Apollo" to wake it, or hold the hotkey to talk without a wake word.',
     wakeToggle: 'Enable wake word',
-    doneTitle: 'All set',
-    doneBody: 'Welcome. Ask Apollo anything and everything.',
+    doneTitle: (name: string) => (name ? `Welcome, ${name}` : 'Welcome aboard'),
+    doneBody: "I'm ready when you are.",
     stepIndicator: (i: number, n: number) => `Step ${i} of ${n}`,
     sampleNote: 'Add a welcome note with example prompts',
     // L5: the keys banner is deleted. Managed readiness is a sign-in prompt.
