@@ -13,7 +13,7 @@ export interface CalendarsState {
 
 export type CrudReq = InvokeReq<'calendars.crud'>;
 /**
- * A stable code, never prose. The renderer maps it to copy in STRINGS — these
+ * A stable code, never prose. The renderer maps it to copy in STRINGS, these
  * strings used to be rendered verbatim, so users saw developer English like
  * "cannot delete the last calendar" while the written copy sat unused (C16).
  */

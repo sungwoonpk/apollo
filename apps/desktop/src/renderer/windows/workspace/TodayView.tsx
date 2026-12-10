@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 type Today = InvokeRes<'workspace.today'>;
 
 /**
- * L2 Today: exactly a header, today's schedule, weather, and today's news —
+ * L2 Today: exactly a header, today's schedule, weather, and today's news,
  * nothing else. The prior Up-next, Reminders, To-dos, and Latest-brief sections
  * are removed (reminders still fire; they surface via notifications and nudges).
  */

@@ -10,7 +10,7 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   mic: (
@@ -26,11 +26,25 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M4 7.2 8 3.2l4 4" />
     </>
   ),
+  eye: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" />
+      <circle cx="8" cy="8" r="2" />
+    </g>
+  ),
+  eyeOff: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" />
+      <circle cx="8" cy="8" r="2" />
+      <path d="M3 13 13 3" />
+    </g>
+  ),
   info: (
     <>
-      <circle cx="8" cy="8" r="6.2" />
-      <path d="M8 7.2v3.6" />
-      <circle cx="8" cy="5" r="0.6" fill="currentColor" />
+      <circle cx="8" cy="8" r="6.5" strokeWidth="1.2" />
+      {/* The letter stays well inside the ring: thin, short, with room above and below. */}
+      <path d="M8 7.7v3" strokeWidth="1.2" />
+      <circle cx="8" cy="5.4" r="0.75" fill="currentColor" stroke="none" />
     </>
   ),
   skip: (

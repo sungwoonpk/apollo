@@ -12,7 +12,7 @@ let generation = 0;
  * I5 skip/replay need sentence identity, so the queue holds decoded buffers in
  * arrival order rather than pre-scheduled nodes only. One chunk is one sentence
  * (the C12 chunker flushes per sentence), so "skip" means "advance one item"
- * and "replay" means "schedule from item 0" — no provider round-trip either way.
+ * and "replay" means "schedule from item 0", no provider round-trip either way.
  */
 interface QueueItem {
   buffer: AudioBuffer;
@@ -134,7 +134,7 @@ export function stopPlayback(): void {
 
 /**
  * I5 "Skip sentence": drop the sentence being spoken and start the next queued
- * one immediately. Purely local — the reply is already synthesized.
+ * one immediately. Purely local, the reply is already synthesized.
  */
 export function skipSentence(): void {
   if (playIndex >= items.length) return;

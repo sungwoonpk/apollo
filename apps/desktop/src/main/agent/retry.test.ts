@@ -75,7 +75,7 @@ describe('I5 retry-with-memory', () => {
   it('an affirmative ("yes") also retries a failed call', async () => {
     const { orch, calls } = setup([
       { toolUses: [{ name: 'weather.now', input: { place: 'Columbus' } }] },
-      { text: 'That failed — retry?' },
+      { text: 'That failed, retry?' },
       { text: 'Got it now.' },
     ]);
     await say(orch, 'weather please');

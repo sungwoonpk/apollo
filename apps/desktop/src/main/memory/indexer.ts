@@ -106,7 +106,7 @@ export function createIndexer(deps: IndexerDeps) {
       }
     } catch (e) {
       if (isDiskFullError(e)) {
-        // J3: a disk-full write is transient — the chunks stay pending; back off and retry
+        // J3: a disk-full write is transient, the chunks stay pending; back off and retry
         // later rather than hot-looping or crashing the drain loop.
         deps.log?.('indexer drain deferred: disk full, backing off');
         draining = false;

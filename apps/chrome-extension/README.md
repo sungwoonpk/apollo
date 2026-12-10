@@ -3,7 +3,7 @@
 Right-click any page or selection → "Ask Apollo" → the Apollo web client opens
 with the question prefilled. Nothing sends until you press Send there.
 
-## What it can access — by design, almost nothing
+## What it can access: by design, almost nothing
 
 - No host permissions, no content scripts, no `scripting` permission: the
   extension cannot read any page's content.

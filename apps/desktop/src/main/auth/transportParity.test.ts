@@ -16,7 +16,7 @@ import { type LlmClient, type LlmStreamRequest, type LlmTurnResult } from '../ag
  * L7 integration: a managed-mode turn against a MOCK BACKEND (SSE proxied) must
  * produce the same orchestrator behavior as direct mode against a mock
  * provider. One shared scenario set is run through BOTH transports and the tool
- * sequences must be identical — this is what proves the adapter swap leaves the
+ * sequences must be identical, this is what proves the adapter swap leaves the
  * orchestrator, tools, and voice code unchanged.
  */
 

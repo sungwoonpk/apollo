@@ -13,7 +13,18 @@ export type Feed = z.infer<typeof feedSchema>;
 
 export const orbEdgeSchema = z.enum(['left', 'right', 'top', 'bottom']);
 
+/** A question the person asks often. The chat shows the name; pressing it sends the prompt. */
+export const quickPromptSchema = z.object({
+  id: z.string().min(1).max(40),
+  name: z.string().trim().min(1).max(24),
+  prompt: z.string().trim().min(1).max(500),
+});
+export type QuickPrompt = z.infer<typeof quickPromptSchema>;
+export const MAX_QUICK_PROMPTS = 12;
+
 export const SettingsSchema = z.object({
+  /** Light, dark, or whatever the computer is set to. */
+  appearance: z.enum(['system', 'light', 'dark']).default('system'),
   // PART K: the palette hotkey is gone. Legacy stored `hotkey` values are
   // silently stripped by zod on parse and never re-registered (K1).
   orb: z
@@ -55,11 +66,12 @@ export const SettingsSchema = z.object({
       showToolActivity: z.boolean().default(true), // inline "Checking your calendar…" lines
       autoScroll: z.boolean().default(true),
       /** Which brain answers. Managed mode offers whatever the backend holds
-       *  keys for; BYOK stays Anthropic-only (see DECISIONS — widening BYOK
+       *  keys for; BYOK stays Anthropic-only (see DECISIONS, widening BYOK
        *  means widening the C14.9 egress allowlist per provider). */
       provider: llmProviderIdSchema.default('anthropic'),
       /** null = the provider's catalog default. */
       model: z.string().nullable().default(null),
+      quickPrompts: z.array(quickPromptSchema).max(MAX_QUICK_PROMPTS).default([]),
     })
     .prefault({}),
   // PART K: Workspace launch behavior (absorbs the legacy top-level openWorkspaceOnLaunch)
@@ -101,8 +113,8 @@ export const SettingsSchema = z.object({
   history: z.object({ enabled: z.boolean().default(true) }).prefault({}),
   /**
    * Skills: the user's own standing instructions, appended to the system
-   * prompt when enabled. Same trust tier as a typed message — the user
-   * instructing their own assistant — so this crosses no data/instruction
+   * prompt when enabled. Same trust tier as a typed message, the user
+   * instructing their own assistant, so this crosses no data/instruction
    * boundary; the C11 confirmation gates are code-enforced and no prompt text
    * can waive them. Caps keep a runaway skill from starving the context.
    */
@@ -139,7 +151,7 @@ export const SettingsSchema = z.object({
         .default(null),
       units: z.enum(['imperial', 'metric']).default('imperial'),
       timeFormat: z.enum(['12h', '24h']).default('12h'),
-      weekStart: z.enum(['monday', 'sunday']).default('sunday'),
+      weekStart: z.enum(['monday', 'sunday']).default('monday'),
     })
     .prefault({}),
   // F1 proactive engine + quick capture

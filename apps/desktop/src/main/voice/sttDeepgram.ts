@@ -13,7 +13,7 @@ export interface DeepgramDeps {
   /**
    * The credential to open the live session with. BYOK returns the user's key
    * synchronously; managed mode returns a promise that mints a short-lived
-   * scoped token from the Apollo backend (L0.1) — the server key never reaches
+   * scoped token from the Apollo backend (L0.1), the server key never reaches
    * the device either way.
    */
   apiKey: () => string | null | Promise<string | null>;

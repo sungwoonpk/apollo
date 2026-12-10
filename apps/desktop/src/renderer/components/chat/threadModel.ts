@@ -148,7 +148,7 @@ export function syncPersisted(s: ThreadState, messages: PersistedMessage[]): Thr
 
 /**
  * K2 regenerate/edit: optimistic local truncation mirroring the backend's
- * deleteFromMessage — drop the message and everything after it, so the thread
+ * deleteFromMessage, drop the message and everything after it, so the thread
  * is consistent before the re-dispatched turn's events arrive.
  */
 export function truncateFrom(s: ThreadState, messageId: string): ThreadState {

@@ -19,8 +19,8 @@ function runner(code: number, stdout: string): SpawnRunner {
 
 describe('screen.context (C7 Phase 4)', () => {
   it('parses app / window title / selected text from osascript output', async () => {
-    const res = await readScreenContext({ platform: 'darwin', run: runner(0, 'Safari\nApollo — spec\nhello world') });
-    expect(res).toEqual({ app: 'Safari', title: 'Apollo — spec', selectedText: 'hello world', permissionMissing: false });
+    const res = await readScreenContext({ platform: 'darwin', run: runner(0, 'Safari\nApollo - spec\nhello world') });
+    expect(res).toEqual({ app: 'Safari', title: 'Apollo - spec', selectedText: 'hello world', permissionMissing: false });
   });
 
   it('reports permission missing when osascript fails', async () => {

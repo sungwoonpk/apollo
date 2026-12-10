@@ -47,7 +47,7 @@ export function resolveResources(active: { userSpeaking: boolean; alarmRinging: 
 
 /**
  * Proactive deferral (J2 / F3.2 step 6): a nudge defers whenever the voice FSM
- * is engaged — treating `followup` (and `waking`) exactly like `listening`.
+ * is engaged, treating `followup` (and `waking`) exactly like `listening`.
  */
 export const VOICE_BUSY_STATES: readonly VoiceState[] = ['waking', 'listening', 'thinking', 'speaking', 'followup'];
 export function isVoiceBusy(state: VoiceState): boolean {
@@ -56,7 +56,7 @@ export function isVoiceBusy(state: VoiceState): boolean {
 
 /**
  * Indexer gating (J3): the background indexer drains ONLY when no turn is active
- * and the voice FSM is idle or muted — explicitly not while listening/thinking/
+ * and the voice FSM is idle or muted, explicitly not while listening/thinking/
  * speaking/followup, so indexing never competes with an in-flight interaction.
  */
 export const INDEXER_DRAIN_STATES: readonly VoiceState[] = ['idle', 'muted'];

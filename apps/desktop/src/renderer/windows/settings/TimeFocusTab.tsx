@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
-import { ToggleRow } from '../../components/Toggle';
+import { Toggle, ToggleRow } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
+import { InfoTip } from '../../components/InfoTip';
+import { PageTitle } from './PageTitle';
 
 /**
  * When Apollo may interrupt, and when it must stay quiet.
  *
  * Quiet hours already existed in the settings schema (`dnd`) and the FSM
- * honored it, but there was no screen anywhere to set it — the defaults were
+ * honored it, but there was no screen anywhere to set it, the defaults were
  * unreachable. Break reminders are new and deliberately default to off: an
  * assistant that interrupts on a timer nobody asked for is the behavior people
  * uninstall over.
@@ -32,15 +34,13 @@ export function TimeFocusTab(): React.JSX.Element {
 
   return (
     <div>
-      <h2 style={heading}>{t.title}</h2>
-      <p style={subtitle}>{t.subtitle}</p>
+      <PageTitle title={t.title} info={t.subtitle} />
 
-      <Section title={t.quietHours} body={t.quietHoursBody}>
-        <ToggleRow
-          label={t.quietHours}
-          checked={dnd.enabled}
-          onChange={(v) => patch({ ...settings, dnd: { ...dnd, enabled: v } })}
-        />
+      <Section
+        title={t.quietHours}
+        info={t.quietHoursBody}
+        control={<Toggle checked={dnd.enabled} ariaLabel={t.quietHours} onChange={(v) => patch({ ...settings, dnd: { ...dnd, enabled: v } })} />}
+      >
         <div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'center', opacity: dnd.enabled ? 1 : 0.5 }}>
           <HourField
             label={t.quietFrom}
@@ -57,12 +57,11 @@ export function TimeFocusTab(): React.JSX.Element {
         </div>
       </Section>
 
-      <Section title={t.breaks} body={t.breaksBody}>
-        <ToggleRow
-          label={t.breaks}
-          checked={breaks.enabled}
-          onChange={(v) => patch({ ...settings, breaks: { ...breaks, enabled: v } })}
-        />
+      <Section
+        title={t.breaks}
+        info={t.breaksBody}
+        control={<Toggle checked={breaks.enabled} ariaLabel={t.breaks} onChange={(v) => patch({ ...settings, breaks: { ...breaks, enabled: v } })} />}
+      >
         <div style={{ opacity: breaks.enabled ? 1 : 0.5 }}>
           <Row label={t.breakEvery}>
             <Slider
@@ -86,7 +85,7 @@ export function TimeFocusTab(): React.JSX.Element {
         </div>
       </Section>
 
-      <Section title={t.dailyBrief} body={t.dailyBriefBody}>
+      <Section title={t.dailyBrief} info={t.dailyBriefBody}>
         <Row label={t.briefTime}>
           <input
             type="time"
@@ -98,8 +97,10 @@ export function TimeFocusTab(): React.JSX.Element {
         </Row>
       </Section>
 
-      <Section title={t.followUp} body={t.followUpBody}>
-        <Row label={t.followUp}>
+      <Section
+        title={t.followUp}
+        info={t.followUpBody}
+        control={
           <Slider
             min={0}
             max={15}
@@ -109,8 +110,8 @@ export function TimeFocusTab(): React.JSX.Element {
             ariaLabel={t.followUp}
             valueLabel={settings.voice.followupWindowSec === 0 ? STRINGS.settings.voice.off : `${settings.voice.followupWindowSec}s`}
           />
-        </Row>
-      </Section>
+        }
+      />
     </div>
   );
 }
@@ -153,11 +154,17 @@ function hourLabel(h: number): string {
   return `${twelve}:00 ${suffix}`;
 }
 
-export function Section({ title, body, children }: { title: string; body?: string; children: React.ReactNode }): React.JSX.Element {
+/** A titled group. `control` sits at the right of the title, so the name is not written twice. */
+export function Section({ title, info, control, children }: { title: string; info?: string; control?: React.ReactNode; children?: React.ReactNode }): React.JSX.Element {
   return (
     <section style={{ marginBottom: 'var(--sp-5)' }}>
-      <h3 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-1)' }}>{title}</h3>
-      {body ? <p style={{ ...subtitle, marginBottom: 'var(--sp-2)' }}>{body}</p> : null}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', marginBottom: 'var(--sp-2)' }}>
+        <h3 style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', fontSize: 'var(--fs-title)', margin: 0 }}>
+          {title}
+          {info ? <InfoTip text={info} align="start" /> : null}
+        </h3>
+        {control}
+      </div>
       {children}
     </section>
   );
@@ -172,8 +179,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }):
   );
 }
 
-const heading: React.CSSProperties = { fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-1)' };
-const subtitle: React.CSSProperties = { fontSize: 'var(--fs-body)', color: 'var(--text-2)', margin: '0 0 var(--sp-4)' };
 const field: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-2)',
   borderRadius: 'var(--radius-ctl)',

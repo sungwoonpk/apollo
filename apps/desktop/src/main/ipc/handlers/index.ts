@@ -23,6 +23,7 @@ export interface HandlerDeps {
   logTail: (lines: number) => string[];
   egressHosts: () => string[];
   wipeAllData: () => void;
+  pickFolder?: () => Promise<string | null>;
   finishOnboarding?: (opts: { seedWelcomeNote?: boolean }) => void;
   requestPermission?: (kind: 'mic' | 'accessibility') => Promise<boolean>;
   oauthConnect?: () => Promise<{ ok: boolean; address?: string }>;
@@ -39,6 +40,7 @@ export interface HandlerDeps {
   openSettings?: () => void;
   todayData?: () => Promise<InvokeRes<'workspace.today'>>;
   geocode?: (query: string, countryCode?: string) => Promise<InvokeRes<'geocode.search'>>;
+  detectLocation?: () => Promise<InvokeRes<'location.detect'>>;
   linkPreview?: (url: string) => Promise<InvokeRes<'link.preview'>>;
   googleConnect?: () => Promise<InvokeRes<'google.connect'>>;
   googleApplySelection?: (req: InvokeReq<'google.applySelection'>) => void;
@@ -52,7 +54,7 @@ export interface HandlerDeps {
   /** K2 dictation-into-composer: returns false when STT/mic is unavailable. */
   dictationStart?: () => Promise<boolean>;
   dictationStop?: () => void;
-  // L1 accounts. Tokens never cross this boundary — only status/profile/usage.
+  // L1 accounts. Tokens never cross this boundary, only status/profile/usage.
   authSignIn?: () => Promise<{ ok: boolean }>;
   authSignOut?: () => Promise<void>;
   authState?: () => InvokeRes<'auth.status'>;
@@ -60,6 +62,7 @@ export interface HandlerDeps {
   authPasswordSignIn?: (email: string, password: string) => Promise<InvokeRes<'auth.signInWithPassword'>>;
   authPasswordSignUp?: (email: string, password: string, name?: string) => Promise<InvokeRes<'auth.signUpWithPassword'>>;
   appMode?: () => 'managed' | 'byok';
+  accountsAvailable?: () => boolean;
   showKeys?: () => boolean;
   chatModels?: () => Promise<InvokeRes<'chat.models'>>;
   checkForUpdates?: () => Promise<InvokeRes<'update.check'>>;
@@ -119,6 +122,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       return { ok: true as const };
     },
     'workspace.today': async () => (deps.todayData ? deps.todayData() : { weather: null, brief: null, news: [] }),
+    'location.detect': async () => (deps.detectLocation ? deps.detectLocation() : { ok: false }),
     'geocode.search': async (req) => (deps.geocode ? deps.geocode(req.query, req.countryCode) : []),
     'link.preview': async (req) =>
       deps.linkPreview
@@ -215,6 +219,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       await deps.authSignIn?.();
       return { ok: true as const };
     },
+    'dialog.pickFolder': async () => ({ path: deps.pickFolder ? await deps.pickFolder() : null }),
     'auth.signOut': async () => {
       await deps.authSignOut?.();
       return { ok: true as const };
@@ -226,7 +231,11 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
     'auth.signUpWithPassword': async (req) =>
       (await deps.authPasswordSignUp?.(req.email, req.password, req.name)) ?? { ok: false, error: 'unavailable' },
     'auth.usage': async () => (deps.authUsage ? deps.authUsage() : { used: 0, limit: 0, resetIso: '' }),
-    'app.mode': () => ({ mode: deps.appMode?.() ?? ('managed' as const), showKeys: deps.showKeys?.() ?? false }),
+    'app.mode': () => ({
+      mode: deps.appMode?.() ?? ('managed' as const),
+      showKeys: deps.showKeys?.() ?? false,
+      accounts: deps.accountsAvailable?.() ?? true,
+    }),
     'chat.models': async () => (deps.chatModels ? deps.chatModels() : { providers: [] }),
     'chat.regenerate': (req) => {
       deps.onUserActivity?.();

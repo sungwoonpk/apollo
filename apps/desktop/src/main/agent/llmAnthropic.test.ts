@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sanitizeToolName } from './llmAnthropic';
 
 // The registry's real tool names (namespace.verb). Anthropic rejects any name
-// not matching this pattern — the dot is the offender.
+// not matching this pattern, the dot is the offender.
 const ANTHROPIC_TOOL_NAME = /^[a-zA-Z0-9_-]{1,128}$/;
 const REAL_NAMES = [
   'timer.start', 'alarm.set', 'note.save', 'calendar.create', 'calendar.list', 'link.read',

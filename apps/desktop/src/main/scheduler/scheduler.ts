@@ -36,7 +36,7 @@ export function nextOccurrence(rule: string, anchorMs: number, afterMs: number, 
 
 /**
  * C19 tick strategy: one setTimeout armed to the next due timestamp,
- * recomputed on any mutation — never per-second polling. On boot (and on
+ * recomputed on any mutation, never per-second polling. On boot (and on
  * power resume) catchUp() fires missed items; callers group them into one
  * "While you were away" notification.
  */

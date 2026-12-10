@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRRule, detectPreset, isValidRRule } from './recurrence';
+import { buildRRule, detectPreset, isValidRRule, weeklyDays, weeklyRule } from './recurrence';
 
 // Monday 2026-07-13 09:30 local
 const MON = '2026-07-13T09:30:00';
@@ -52,5 +52,19 @@ describe('isValidRRule (E3.2 live validation)', () => {
     expect(isValidRRule('')).toBe(false);
     expect(isValidRRule('every tuesday')).toBe(false);
     expect(isValidRRule('FREQ=NOPE')).toBe(false);
+  });
+});
+
+describe('picking days', () => {
+  it('writes the days in week order however they were clicked', () => {
+    expect(weeklyRule(['FR', 'MO', 'WE'])).toBe('FREQ=WEEKLY;BYDAY=MO,WE,FR');
+    expect(weeklyRule([])).toBe('');
+  });
+
+  it('reads the days back from a plain weekly rule only', () => {
+    expect(weeklyDays('RRULE:FREQ=WEEKLY;BYDAY=TU,TH')).toEqual(['TU', 'TH']);
+    expect(weeklyDays('FREQ=WEEKLY;INTERVAL=2;BYDAY=TU')).toBeNull();
+    expect(weeklyDays('FREQ=MONTHLY;BYDAY=1MO')).toBeNull();
+    expect(weeklyDays(null)).toBeNull();
   });
 });

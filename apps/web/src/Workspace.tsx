@@ -9,7 +9,7 @@ import { CalendarView } from './CalendarView';
 /**
  * The web workspace: same rail and same order as the desktop (Home, Chat,
  * Calendar, Notes) with the account row at the foot. What a browser cannot do
- * — voice, wake word, screen context, local files — is exactly what Home's
+ *, voice, wake word, screen context, local files, is exactly what Home's
  * footer points to the desktop app for, instead of pretending.
  */
 type View = 'home' | 'chat' | 'calendar' | 'notes' | 'settings';

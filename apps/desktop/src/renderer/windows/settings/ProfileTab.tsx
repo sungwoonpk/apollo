@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
-import { LocationPicker } from '../../components/LocationPicker';
+import { HomeLocation } from '../../components/HomeLocation';
 
 /** E7 Profile tab: name, home location (autocomplete), units, time format, week start. */
 export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
@@ -34,14 +34,8 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
         />
       </Field>
 
-      <Field label={p.locationOptional}>
-        {prof.homePlace ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>
-            <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{prof.homePlace.label}</span>
-            <button onClick={() => patch({ homePlace: null })} style={linkBtn}>{p.clearHome}</button>
-          </div>
-        ) : null}
-        <LocationPicker onSelect={(place) => patch({ homePlace: { label: place.label, lat: place.lat, lon: place.lon, tz: place.tz } })} />
+      <Field label={p.location}>
+        <HomeLocation value={prof.homePlace} onChange={(homePlace) => patch({ homePlace })} />
       </Field>
 
       <Field label={p.units}>
@@ -62,7 +56,7 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
 
       <Field label={p.weekStart}>
         <Segmented
-          options={[{ v: 'sunday', label: p.sunday }, { v: 'monday', label: p.monday }]}
+          options={[{ v: 'monday', label: p.monday }, { v: 'sunday', label: p.sunday }]}
           value={prof.weekStart}
           onChange={(v) => patch({ weekStart: v as 'monday' | 'sunday' })}
         />
@@ -103,7 +97,4 @@ const input: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
   background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
-};
-const linkBtn: React.CSSProperties = {
-  border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
 };

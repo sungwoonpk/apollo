@@ -3,13 +3,13 @@ import { InfoTip } from './InfoTip';
 
 /**
  * The themed on/off control. Settings used raw `<input type="checkbox">`, which
- * renders as the platform's own square checkbox — a different shape and a
+ * renders as the platform's own square checkbox, a different shape and a
  * different blue on macOS and Windows, ignoring the token palette entirely.
  *
  * This is a rounded switch driven by the same tokens as everything else
  * (--accent when on, --border when off). It stays a real checkbox underneath,
  * visually hidden, so keyboard focus, Space to toggle, form semantics, and
- * screen readers all behave exactly as before — only the paint changes.
+ * screen readers all behave exactly as before, only the paint changes.
  */
 export interface ToggleProps {
   checked: boolean;

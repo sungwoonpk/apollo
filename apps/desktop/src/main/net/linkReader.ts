@@ -5,7 +5,7 @@ import { assertPublicUrl, SsrfError, type DnsResolver } from './ssrfGuard';
  * public hosts, and only for user-provided links (the tool enforces the
  * user-substring gate). It bypasses the C14.9 allowlist but replaces it with a
  * strict SSRF guard, redirect re-checks, and hard size/time caps. It does not
- * widen egress for anything else — nothing else imports this module's fetch.
+ * widen egress for anything else, nothing else imports this module's fetch.
  */
 export interface LinkReadResult {
   ok: boolean;
@@ -58,7 +58,7 @@ export function createLinkReader(deps: LinkReaderDeps) {
       ({ res, finalUrl } = await fetchFollowing(url, AbortSignal.timeout(LINK_TOTAL_TIMEOUT_MS)));
     } catch (e) {
       const msg = e instanceof SsrfError ? e.message : e instanceof Error ? e.message : String(e);
-      deps.log?.(`link.read blocked/failed: ${url} — ${msg}`);
+      deps.log?.(`link.read blocked/failed: ${url}: ${msg}`);
       return fail(msg);
     }
     if (!res.ok) return { ...fail(`http ${res.status}`), url: finalUrl };

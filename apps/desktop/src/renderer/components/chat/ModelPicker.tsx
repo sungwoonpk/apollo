@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { resolveModelChoice, STRINGS, type AvailableModels, type LlmProviderId, type Settings } from '@apollo/shared';
 
 /**
- * The provider/model selector in the composer footer.
- * The choice persists in settings.chat and applies from the NEXT turn — a turn
+ * The provider/model selector at the top right of the chat.
+ * The choice persists in settings.chat and applies from the NEXT turn, a turn
  * in flight keeps the brain it started with.
  *
  * Options come from `chat.models`: the backend's real key inventory in managed
@@ -38,13 +38,15 @@ export function ModelPicker({ settings, onPatch }: { settings: Settings; onPatch
       aria-label={STRINGS.workspace.chat.modelPicker}
       title={STRINGS.workspace.chat.modelPicker}
       style={{
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-ctl)',
-        background: 'var(--surface)',
+        border: 'none',
+        borderRadius: 999,
+        backgroundColor: 'var(--surface-2)',
         color: 'var(--text-2)',
         fontSize: 'var(--fs-caption)',
         fontFamily: 'var(--font-sans)',
-        padding: '2px var(--sp-2)',
+        paddingTop: 4,
+        paddingBottom: 4,
+        paddingLeft: 'var(--sp-3)',
         maxWidth: 190,
       }}
     >

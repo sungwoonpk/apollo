@@ -49,7 +49,7 @@ export function EmailListCard({ items }: { items: EmailSummary[] }): React.JSX.E
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)', fontWeight: m.unread ? 600 : 400 }}>{m.subject}</div>
             <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {m.from} — {m.snippet}
+              {m.from}: {m.snippet}
             </div>
           </div>
         </div>

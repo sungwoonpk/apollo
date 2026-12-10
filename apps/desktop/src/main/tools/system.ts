@@ -6,7 +6,7 @@ import { STRINGS, type ToolDef } from '@apollo/shared';
 
 /**
  * C7/C14: system tools. All OS commands are fixed templates executed via
- * spawn with array args and shell:false — never a shell string, never exec.
+ * spawn with array args and shell:false, never a shell string, never exec.
  * Launch goes through shell.openPath against a boot-time allowlist only.
  */
 export interface SpawnRunner {

@@ -17,7 +17,6 @@ export function PrivacyTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [stats, setStats] = useState<IndexStats | null>(null);
   const [wipeText, setWipeText] = useState('');
-  const [newDir, setNewDir] = useState('');
 
   const refresh = (): void => {
     void window.apollo.call('privacy.get', {}).then(setPrivacy);
@@ -29,6 +28,13 @@ export function PrivacyTab(): React.JSX.Element {
   const patch = (next: Settings): void => {
     setSettings(next);
     void window.apollo.call('settings.set', next);
+  };
+
+  const addFolder = (): void => {
+    void window.apollo.call('dialog.pickFolder', {}).then(({ path }) => {
+      if (!path || !settings || settings.approvedDirs.includes(path)) return;
+      patch({ ...settings, approvedDirs: [...settings.approvedDirs, path] });
+    });
   };
 
   const deleteFact = (id: string): void => {
@@ -48,8 +54,6 @@ export function PrivacyTab(): React.JSX.Element {
       <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{STRINGS.settings.tabs.privacy}</h2>
 
       <DataSection settings={s} patch={patch} />
-      <ActionLogSection />
-
 
       <Row label={STRINGS.settings.privacy.history}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
@@ -57,28 +61,6 @@ export function PrivacyTab(): React.JSX.Element {
           <Toggle checked={settings.history.enabled} onChange={(v: boolean) => patch({ ...settings, history: { enabled: v } })} />
         </span>
       </Row>
-
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryIndex}</h3>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>{STRINGS.settings.privacy.memoryIndexWhat}</div>
-        {stats ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-            {stats.enabled
-              ? STRINGS.settings.privacy.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1))
-              : STRINGS.settings.privacy.memoryIndexDisabled}
-            {stats.pending > 0 ? ` · ${STRINGS.settings.privacy.memoryIndexPending(stats.pending)}` : ''}
-            <div style={{ color: 'var(--text-3)', marginTop: 2 }}>{STRINGS.settings.privacy.embedderState(stats.embedder)}</div>
-          </div>
-        ) : null}
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
-            {STRINGS.settings.privacy.rebuildIndex}
-          </button>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
-            {STRINGS.settings.privacy.clearIndex}
-          </button>
-        </div>
-      </section>
 
       <section style={{ margin: 'var(--sp-4) 0' }}>
         <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryFacts}</h3>
@@ -112,21 +94,35 @@ export function PrivacyTab(): React.JSX.Element {
             </button>
           </div>
         ))}
+        <button onClick={addFolder} style={{ ...buttonStyle, marginTop: 'var(--sp-2)' }}>
+          {STRINGS.settings.privacy.addFolder}
+        </button>
+      </section>
+
+      <details style={{ marginTop: 'var(--sp-4)' }}>
+        <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' }}>
+          {STRINGS.settings.general.advanced}
+        </summary>
+      <ActionLogSection />
+      <section style={{ margin: 'var(--sp-4) 0' }}>
+        <h3 style={{ ...sectionTitle, display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+          {STRINGS.settings.privacy.memoryIndex}
+          <InfoTip text={STRINGS.settings.privacy.memoryIndexWhat} align="start" />
+        </h3>
+        {stats ? (
+          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+            {stats.enabled
+              ? STRINGS.settings.privacy.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1))
+              : STRINGS.settings.privacy.memoryIndexDisabled}
+            {stats.pending > 0 ? ` · ${STRINGS.settings.privacy.memoryIndexPending(stats.pending)}` : ''}
+          </div>
+        ) : null}
         <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-          <input
-            value={newDir}
-            onChange={(e) => setNewDir(e.target.value)}
-            placeholder="/Users/you/Documents"
-            style={inputStyle}
-          />
-          <button
-            onClick={() => {
-              if (newDir.trim()) patch({ ...settings, approvedDirs: [...settings.approvedDirs, newDir.trim()] });
-              setNewDir('');
-            }}
-            style={buttonStyle}
-          >
-            Add
+          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
+            {STRINGS.settings.privacy.rebuildIndex}
+          </button>
+          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
+            {STRINGS.settings.privacy.clearIndex}
           </button>
         </div>
       </section>
@@ -139,6 +135,8 @@ export function PrivacyTab(): React.JSX.Element {
           ))}
         </ul>
       </section>
+
+      </details>
 
       <section style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--border)' }}>
         <h3 style={{ ...sectionTitle, color: 'var(--danger)' }}>{STRINGS.settings.privacy.wipe}</h3>
@@ -203,7 +201,7 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
       <div style={{ marginTop: 'var(--sp-3)' }}>
         <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-1)' }}>{STRINGS.settings.privacy.backups}</div>
         {backups.length === 0 ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>—</div>
+          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>-</div>
         ) : (
           backups.slice(0, 10).map((b) => (
             <div key={b.filename} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--sp-1) 0' }}>

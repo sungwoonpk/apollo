@@ -17,7 +17,7 @@ interface AuthUser {
   plan: string;
 }
 
-export function AccountMenu({ mode, onHelp }: { mode: 'managed' | 'byok'; onHelp: () => void }): React.JSX.Element {
+export function AccountMenu({ mode, accounts, onHelp }: { mode: 'managed' | 'byok'; accounts: boolean; onHelp: () => void }): React.JSX.Element {
   const a = STRINGS.workspace.accountMenu;
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<AuthStatus>('signedOut');
@@ -25,7 +25,7 @@ export function AccountMenu({ mode, onHelp }: { mode: 'managed' | 'byok'; onHelp
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initial state by invoke — the push only reaches windows that exist when
+    // Initial state by invoke, the push only reaches windows that exist when
     // state changes, and a boot-restored session predates every window.
     void window.apollo.call('auth.status', {}).then((s) => {
       setStatus(s.status);
@@ -54,10 +54,10 @@ export function AccountMenu({ mode, onHelp }: { mode: 'managed' | 'byok'; onHelp
   }, [open]);
 
   const signedIn = status === 'signedIn' && user !== null;
-  // BYOK has no account, so the row identifies the machine's own profile
+  // Without an account service the row identifies the machine's own profile
   // instead of pretending there is one to sign out of.
-  const primary = signedIn ? user.name || user.email : mode === 'byok' ? a.localProfile : a.signedOut;
-  const secondary = signedIn ? a.plan(user.plan) : mode === 'byok' ? a.byokSubtitle : a.signInPrompt;
+  const primary = signedIn ? user.name || user.email : accounts ? a.signedOut : a.localProfile;
+  const secondary = signedIn ? a.plan(user.plan) : !accounts ? a.byokSubtitle : mode === 'managed' ? a.signInPrompt : a.syncPrompt;
   const initial = (signedIn ? user.name || user.email : 'A').trim().charAt(0).toUpperCase();
 
   const openSettings = (): void => {
@@ -91,7 +91,7 @@ export function AccountMenu({ mode, onHelp }: { mode: 'managed' | 'byok'; onHelp
                 }}
               />
             </>
-          ) : mode === 'managed' ? (
+          ) : accounts ? (
             <>
               <div style={divider} />
               <MenuItem icon="signOut" label={a.signIn} onClick={openSettings} />

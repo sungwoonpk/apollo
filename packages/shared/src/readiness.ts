@@ -52,9 +52,11 @@ export function assistantReadiness(input: ReadinessInputs): ReadinessState {
  * three tabs that all answered "what can it do", and Do Not Disturb had a
  * schema field but no screen at all.
  *
- * Diagnostics stays inside About (L5) — it is for us, not for the user.
+ * Diagnostics stays inside About (L5), it is for us, not for the user.
  */
 export interface TabOptions {
+  /** There is an account service even though this build uses its own keys. */
+  accounts?: boolean;
   /**
    * Reveals the credentials screen. Off by default even in BYOK: credentials
    * normally come from the environment, and a settings tab full of vendor
@@ -66,7 +68,7 @@ export interface TabOptions {
 
 export function settingsTabsFor(mode: AppMode, opts: TabOptions = {}): string[] {
   const core = ['general', 'account', 'capabilities', 'timeFocus', 'customize', 'privacy', 'about'];
-  // BYOK has no account to manage.
-  const tabs = mode === 'managed' ? core : core.filter((t) => t !== 'account');
+  // Without an account service there is no account to manage.
+  const tabs = mode === 'managed' || opts.accounts ? core : core.filter((t) => t !== 'account');
   return opts.showKeys ? [...tabs, 'keys'] : tabs;
 }

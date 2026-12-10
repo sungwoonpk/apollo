@@ -201,7 +201,7 @@ export function createOrchestrator(deps: OrchestratorDeps) {
     try {
       for (;;) {
         if (state.iterations >= MAX_ITERATIONS) {
-          const apology = 'I had to stop there — that took more steps than I allow. Here is what I completed so far.';
+          const apology = 'I had to stop there because that took more steps than I allow. Here is what I completed so far.';
           emit({ type: 'token', text: apology });
           finalText = apology;
           break;

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { DiagnosticsTab } from './DiagnosticsTab';
 
@@ -6,14 +6,17 @@ const APP_VERSION = '0.1.0'; // matches package.json / electron-builder
 
 /**
  * E7 About tab: version, check-for-updates, licenses, logs link.
- * L5: Diagnostics is no longer a top-level tab — it lives here as a collapsed
- * "Advanced" section so a normal user is never confronted with perf spans and
- * adapter states, while support can still reach them.
+ * Diagnostics (perf spans, adapter states, logs) is shown here only in
+ * developer builds, with APOLLO_SHOW_KEYS.
  */
 export function AboutTab(): React.JSX.Element {
   const a = STRINGS.settings.about;
   const [status, setStatus] = useState<string>('');
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [developer, setDeveloper] = useState(false);
+  useEffect(() => {
+    void window.apollo.call('app.mode', {}).then((m) => setDeveloper(m.showKeys));
+  }, []);
 
   const check = (): void => {
     setStatus(a.checking);
@@ -35,16 +38,16 @@ export function AboutTab(): React.JSX.Element {
         {status ? <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{status}</span> : null}
       </div>
 
-      <button onClick={() => void window.apollo.call('privacy.get', {})} style={{ ...linkBtn, display: 'block', marginBottom: 'var(--sp-2)' }}>
-        {a.licenses}
-      </button>
+      <details>
+      <summary style={{ ...linkBtn, marginBottom: 'var(--sp-2)' }}>{a.licenses}</summary>
       <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', lineHeight: 1.6 }}>
         Electron, React, zod, better-sqlite3, luxon, rrule, TipTap, @anthropic-ai/sdk, @deepgram/sdk,
         onnxruntime-node, @picovoice/porcupine-node, msedge-tts, rss-parser, googleapis, dompurify, pino,
-        fastify, jose, fast-glob, uuidv7 — each under its respective open-source license.
+        fastify, jose, fast-glob, uuidv7, each under its respective open-source license.
       </div>
+      </details>
 
-      <div style={{ marginTop: 'var(--sp-5)', borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-3)' }}>
+      {developer ? <div style={{ marginTop: 'var(--sp-5)', borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-3)' }}>
         <button onClick={() => setAdvancedOpen((v) => !v)} aria-expanded={advancedOpen} style={{ ...linkBtn, fontSize: 'var(--fs-caption)' }}>
           {advancedOpen ? '▾' : '▸'} {a.advanced}
         </button>
@@ -53,7 +56,7 @@ export function AboutTab(): React.JSX.Element {
             <DiagnosticsTab />
           </div>
         ) : null}
-      </div>
+      </div> : null}
     </div>
   );
 }

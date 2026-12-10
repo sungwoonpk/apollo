@@ -12,7 +12,7 @@ import {
  * Phase 13 web client ↔ backend. Same endpoints and wire contract as the
  * desktop's managed transport; the differences are all about running in a
  * browser: tokens live in localStorage (an XSS anywhere on this origin can
- * read them — accepted for v1 and noted in DECISIONS), and every request is
+ * read them, accepted for v1 and noted in DECISIONS), and every request is
  * CORS-gated server-side to exactly this origin.
  */
 declare const __APOLLO_BACKEND__: string;
@@ -153,7 +153,7 @@ export interface ChatTurnRequest {
 
 export type ChatTurnResult = { ok: true; text: string } | { ok: false; error: 'auth' | 'quota' | 'down' };
 
-/** One streamed turn. Web v1 sends no tools — see DECISIONS on scope. */
+/** One streamed turn. Web v1 sends no tools, see DECISIONS on scope. */
 export async function chatTurn(req: ChatTurnRequest): Promise<ChatTurnResult> {
   const token = await getAccessToken();
   if (!token) return { ok: false, error: 'auth' };

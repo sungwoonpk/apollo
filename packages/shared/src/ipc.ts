@@ -73,6 +73,8 @@ export const invokeChannels = {
   },
   'privacy.deleteMemory': { req: z.object({ id: z.string() }), res: ackSchema },
   'privacy.wipe': { req: z.object({ confirm: z.literal('ERASE') }), res: ackSchema },
+  /** The system's folder chooser. path is null when the user cancels. */
+  'dialog.pickFolder': { req: z.object({}), res: z.object({ path: z.string().nullable() }) },
   'diagnostics.get': {
     req: z.object({}),
     res: z.object({
@@ -119,7 +121,7 @@ export const invokeChannels = {
   // K2 dictation-into-composer: STT transcribes into the textarea, never auto-sends.
   'dictation.start': { req: z.object({}), res: z.object({ ok: z.boolean() }) },
   'dictation.stop': { req: z.object({}), res: ackSchema },
-  // L1 accounts. Tokens never cross this boundary — only status and profile.
+  // L1 accounts. Tokens never cross this boundary, only status and profile.
   /** Current auth state, for window mount. The push channel only reaches
    *  windows that exist when state CHANGES; a session restored at boot happens
    *  before any window does, so push-only UIs showed signed-out forever. */
@@ -140,7 +142,8 @@ export const invokeChannels = {
    */
   'auth.signInWithPassword': {
     req: z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) }),
-    res: z.object({ ok: z.boolean(), error: z.string().optional() }),
+    // restored: the account's saved setup is now applied here, so first-run setup is over.
+    res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
   'auth.signUpWithPassword': {
     req: z.object({
@@ -158,7 +161,8 @@ export const invokeChannels = {
   'app.mode': {
     req: z.object({}),
     // showKeys: whether the credentials screen is revealed (APOLLO_SHOW_KEYS).
-    res: z.object({ mode: z.enum(['managed', 'byok']), showKeys: z.boolean().default(false) }),
+    // accounts: whether there is an account service to sign in to.
+    res: z.object({ mode: z.enum(['managed', 'byok']), showKeys: z.boolean().default(false), accounts: z.boolean().default(false) }),
   },
   /** Providers/models this install can use: the backend's catalog in managed
    *  mode, Anthropic-only in BYOK (see DECISIONS on egress). */
@@ -399,6 +403,11 @@ export const invokeChannels = {
   },
   'keys.remove': { req: z.object({ provider: keyProviderSchema }), res: ackSchema },
   'settings.open': { req: z.object({}), res: ackSchema }, // rail gear → settings window
+  // Approximate city from the internet address. Only called after the user agrees.
+  'location.detect': {
+    req: z.object({}),
+    res: z.object({ ok: z.boolean(), place: z.object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string() }).optional() }),
+  },
   'geocode.search': {
     req: z.object({ query: z.string().min(1), countryCode: z.string().length(2).optional() }),
     res: z.array(z.object({ label: z.string(), city: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), countryCode: z.string() })),
@@ -497,7 +506,7 @@ export interface ApolloBridge {
   /** Capture renderer only: hands the audio-frame MessagePort to main (→ audio worker). */
   /**
    * Asks the preload to mint the renderer↔worker audio channel. The port
-   * arrives as a window 'message' event whose data is AUDIO_PORT_CHANNEL —
+   * arrives as a window 'message' event whose data is AUDIO_PORT_CHANNEL,
    * ports cannot be returned across contextBridge (see preload).
    */
   requestAudioPort(): void;

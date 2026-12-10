@@ -41,7 +41,7 @@ beforeEach(() => {
   google = new MockGoogle();
 });
 
-describe('I7 module — inert unless enabled', () => {
+describe('I7 module, inert unless enabled', () => {
   it('sync does nothing and touches no client when googleCalendar.enabled is false', async () => {
     expect(settings.googleCalendar.enabled).toBe(false);
     const m = module();
@@ -60,7 +60,7 @@ describe('I7 module — inert unless enabled', () => {
   });
 });
 
-describe('I7 module — connect + selection', () => {
+describe('I7 module, connect + selection', () => {
   it('connect lists calendars mapped to local collections (nearest palette color, read-only flag)', async () => {
     google.calendars = [
       { id: 'primary', summary: 'James', accessRole: 'owner', backgroundColor: '#4986e7' },
@@ -87,7 +87,7 @@ describe('I7 module — connect + selection', () => {
   });
 });
 
-describe('I7 module — disconnect', () => {
+describe('I7 module, disconnect', () => {
   function connectAndSeed(): { collectionId: string } {
     const collectionId = 'google:primary';
     settings = {
@@ -126,7 +126,7 @@ describe('I7 module — disconnect', () => {
   });
 });
 
-describe('I7.1 module — connect asks for the grant first', () => {
+describe('I7.1 module, connect asks for the grant first', () => {
   const build = (authorize: () => Promise<boolean>) =>
     createGCalModule({
       repos, getSettings: () => settings, setSettings: (s) => { settings = s; },

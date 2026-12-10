@@ -18,8 +18,9 @@ pnpm dev            # launches the tray app (orb + Workspace)
 > If your shell sets `ELECTRON_RUN_AS_NODE` (some CI/agent shells do), unset it for
 > dev: `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
 
-On first run, a short onboarding (welcome, sign-in or profile, permissions, wake
-word, try it) walks you through the setup. Without any keys, Apollo still runs on
+On first run, a short onboarding (account or guest, permissions, voice
+activation, welcome) walks you through the setup. Signing in to an account that is
+already set up skips it. Without any keys, Apollo still runs on
 **Fake adapters**: timers, notes, calendar, reminders, the fast path, and local
 tools all work; features that need the assistant say it isn't set up yet until
 you provide a key (BYOK) or sign in (managed).
@@ -31,10 +32,15 @@ Chat tab to see a live card.
 
 `APOLLO_DEMO=1 pnpm dev` runs the whole app on made-up data with no accounts, no
 keys and no network. The database is in memory, the assistant is scripted, and
-weather and headlines are built in. It only works in development builds. Try:
+weather and headlines are built in. Only **Use my location** goes online, and only
+when you press it. It only works in development builds. Try:
 "Schedule design review today at 2pm", "Remind me to call the dentist tomorrow at
 9am", "Note: plan the launch", "Add oat milk to my shopping list", "What's on my
 calendar tomorrow?".
+
+Demo mode has its own account service in memory. You can create any account, or
+sign in as `demo@apollo.app` with the password `Apollo demo!` to see a saved setup
+come back. Accounts are forgotten when the app quits.
 
 ## Accounts and modes
 
@@ -46,14 +52,14 @@ interface.
 **Managed (the default, and what a real user gets).** You sign in to an Apollo
 account and inference is proxied by the Apollo backend. No provider keys ever
 touch the device, and there is no Keys tab. Sign-in happens in Apollo's own UI
-(**Settings → Account**) — a native form, not a browser hand-off and not an
+(**Settings → Account**), a native form, not a browser hand-off and not an
 embedded web view. See DECISIONS.md for why this departs from RFC 8252 and what
 it costs. The backend is not deployed yet, so managed sign-in cannot succeed
 until it is; that is tracked in **HUMAN_TODO.md**.
 
 **BYOK (the developer / self-host path).** Set `APOLLO_ALLOW_BYOK=true` *and*
 supply a real provider key, and Apollo calls the providers directly with your
-own keys. Both conditions are required — a managed build with a stray key stays
+own keys. Both conditions are required, a managed build with a stray key stays
 managed, so a normal user can never be silently dropped onto direct provider
 calls. This is the mode the entire Phase 0–11 offline test story runs in, and it
 needs no account and no backend.
@@ -63,7 +69,7 @@ it can no longer authenticate to and adds the backend and identity-provider
 hosts from config, so a self-hosted deployment is permitted by configuration
 rather than a hardcoded domain.
 
-### Keys (BYOK only — Settings → Keys, or a `.env` at the repo root)
+### Keys (BYOK only: Settings → Keys, or a `.env` at the repo root)
 
 Keys are stored write-only, encrypted with the OS keychain via Electron
 `safeStorage`; the renderer can set and test them but never read them. In
@@ -87,6 +93,6 @@ See `.env.example`. Full setup steps for each account are in **HUMAN_TODO.md**.
 
 ## Permissions (macOS)
 
-- **Microphone** — to hear you (requested during onboarding).
-- **Accessibility** — for `screen.context` (active window + selected text).
+- **Microphone**: to hear you (requested during onboarding).
+- **Accessibility**: for `screen.context` (active window + selected text).
   Grant in System Settings → Privacy & Security → Accessibility.

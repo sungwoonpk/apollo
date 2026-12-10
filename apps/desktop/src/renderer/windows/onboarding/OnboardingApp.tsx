@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { SignInForm } from '../../components/auth/SignInForm';
-import { Slider } from '../../components/Slider';
 import { Toggle } from '../../components/Toggle';
 import { STRINGS, type KeyProvider, type AuthStatus } from '@apollo/shared';
-import { LocationPicker } from '../../components/LocationPicker';
+import { HomeLocation, type HomePlace } from '../../components/HomeLocation';
+import { PermissionButton } from '../../components/PermissionButton';
 
 const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
   { id: 'anthropic', required: true },
@@ -13,24 +13,25 @@ const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
 ];
 
 /**
- * L1.4: in managed mode sign-in comes first and there is no separate Profile
- * step — the name is part of creating an account, and an existing account
- * already has one, so asking again was redundant data entry before the user had
- * seen anything work. Location is optional and lives in Settings.
- *
- * BYOK has no account, so it keeps the Profile step to collect a name.
+ * First run. Where there are accounts, the first screen is sign-up or sign-in:
+ * signing up leads through setup once, and signing in to an account that has
+ * been set up closes this window straight into the app (main does that).
+ * Continuing without an account asks for a name instead, as does a build with
+ * no account service.
  */
 
 export function OnboardingApp(): React.JSX.Element {
   const [step, setStep] = useState(0);
   const [profileName, setProfileName] = useState('');
-  const [mode, setMode] = useState<'managed' | 'byok'>('managed');
+  const [accounts, setAccounts] = useState<boolean | null>(null);
   const [showKeys, setShowKeys] = useState(false);
+  const [guest, setGuest] = useState(false);
+  const [triedWithoutName, setTriedWithoutName] = useState(false);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then((s) => setProfileName(s.profile.name));
     void window.apollo.call('app.mode', {}).then((m) => {
-      setMode(m.mode);
+      setAccounts(m.accounts);
       setShowKeys(m.showKeys);
     });
   }, []);
@@ -39,35 +40,42 @@ export function OnboardingApp(): React.JSX.Element {
     void window.apollo.call('onboarding.finish', {}).then(() => window.close());
   };
 
-  const steps =
-    mode === 'byok'
-      ? [
-          <Welcome key="w" />,
-          <Profile key="pr" onNameChange={setProfileName} />,
-          <Permissions key="p" />,
-          // The credentials step is developer setup, not onboarding: keys come
-          // from the environment, and a first-run screen listing vendor names
-          // and "API key" fields is plumbing shown to a user. Revealed only
-          // with APOLLO_SHOW_KEYS.
-          ...(showKeys ? [<Keys key="k" />] : []),
-          <WakeWord key="wa" />,
-          <TryIt key="t" />,
-        ]
-      : [
-          <Welcome key="w" />,
-          <AccountStep key="a" />,
-          <Permissions key="p" />,
-          <WakeWord key="wa" />,
-          <TryIt key="t" />,
-        ];
+  // Nothing is drawn until the first screen is known, so it never swaps under the user.
+  if (accounts === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
 
-  // H/E6 override: BYOK still requires a name before leaving its Profile step.
-  const nameMissing = mode === 'byok' && step === 1 && !profileName.trim();
+  const askName = !accounts || guest;
+  const steps = [
+    accounts ? (
+      <AccountStep key="a" onSignedUp={() => { setGuest(false); setStep(1); }} onSkip={() => { setGuest(true); setStep(1); }} />
+    ) : (
+      <Welcome key="w" />
+    ),
+    ...(askName ? [<Profile key="pr" onNameChange={setProfileName} showNameError={triedWithoutName && !profileName.trim()} />] : []),
+    // With an account there is no profile page, so the location is asked here.
+    <Permissions key="p" askLocation={!askName} />,
+    // The credentials step is developer setup, not onboarding: keys come from the
+    // environment, and a first-run screen listing vendor names is plumbing shown
+    // to a user. Revealed only with APOLLO_SHOW_KEYS.
+    ...(!accounts && showKeys ? [<Keys key="k" />] : []),
+    <WakeWord key="wa" />,
+    <AllSet key="t" />,
+  ];
+  /** The account screen has its own buttons. */
+  const ownButtons = accounts && step === 0;
+
+  // The profile page cannot be left without a name.
+  const next = (): void => {
+    if (askName && step === 1 && !profileName.trim()) {
+      setTriedWithoutName(true);
+      return;
+    }
+    setStep(step + 1);
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
       <div style={{ flex: 1 }}>{steps[step]}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)' }}>
+      <div style={{ display: ownButtons ? 'none' : 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--sp-4)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-1)' }}>
           <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
             {steps.map((_, i) => (
@@ -83,12 +91,9 @@ export function OnboardingApp(): React.JSX.Element {
             </button>
           ) : null}
           {step < steps.length - 1 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-              <button onClick={() => setStep(step + 1)} disabled={nameMissing} style={{ ...primaryButton, ...(nameMissing ? { opacity: 0.5, cursor: 'not-allowed' } : {}) }}>
-                {STRINGS.onboarding.next}
-              </button>
-              {nameMissing ? <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{STRINGS.onboarding.profileNameMissing}</span> : null}
-            </div>
+            <button onClick={next} style={primaryButton}>
+              {STRINGS.onboarding.next}
+            </button>
           ) : (
             <button onClick={finish} style={primaryButton}>
               {STRINGS.onboarding.done}
@@ -110,7 +115,25 @@ function Welcome(): React.JSX.Element {
   );
 }
 
-function Permissions(): React.JSX.Element {
+/** For a signed-in user, who has no profile page. */
+function LocationAsk(): React.JSX.Element {
+  const [home, setHome] = useState<HomePlace | null>(null);
+  useEffect(() => {
+    void window.apollo.call('settings.get', {}).then((s) => setHome(s.profile.homePlace));
+  }, []);
+  const save = (homePlace: HomePlace | null): void => {
+    setHome(homePlace);
+    void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, profile: { ...s.profile, homePlace } }));
+  };
+  return (
+    <div style={{ marginTop: 'var(--sp-4)' }}>
+      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</div>
+      <HomeLocation value={home} onChange={save} />
+    </div>
+  );
+}
+
+function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): React.JSX.Element {
   const [mic, setMic] = useState<boolean | null>(null);
   const [ax, setAx] = useState<boolean | null>(null);
   const request = (kind: 'mic' | 'accessibility', set: (v: boolean) => void): void => {
@@ -120,37 +143,56 @@ function Permissions(): React.JSX.Element {
     <Panel title={STRINGS.onboarding.permissionsTitle}>
       <p style={body}>{STRINGS.onboarding.permissionsBody}</p>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-3)' }}>
-        <button onClick={() => request('mic', setMic)} style={ghostButton}>
-          Microphone {mic === true ? '✓' : mic === false ? '✕' : ''}
-        </button>
-        <button onClick={() => request('accessibility', setAx)} style={ghostButton}>
-          Accessibility {ax === true ? '✓' : ax === false ? '✕' : ''}
-        </button>
+        <PermissionButton label={STRINGS.onboarding.permissionMic} granted={mic} onClick={() => request('mic', setMic)} />
+        <PermissionButton label={STRINGS.onboarding.permissionAccessibility} granted={ax} onClick={() => request('accessibility', setAx)} />
       </div>
+      {askLocation ? <LocationAsk /> : null}
     </Panel>
   );
 }
 
 /**
- * L1.4 onboarding sign-in. Reuses the Settings form so there is one sign-in
- * implementation, and stays skippable — every local feature (notes, calendar,
- * timers, reminders) works signed out.
+ * The first screen where there are accounts: create one, or sign in to one.
+ * The form is the same one Settings uses, so there is one sign-in implementation.
+ * It can be skipped: notes, calendar and timers all work without an account.
  */
-function AccountStep(): React.JSX.Element {
+function AccountStep({ onSignedUp, onSkip }: { onSignedUp: () => void; onSkip: () => void }): React.JSX.Element {
   const [status, setStatus] = useState<AuthStatus>('signedOut');
+  const [email, setEmail] = useState('');
   useEffect(() => {
-    void window.apollo.call('auth.status', {}).then((s) => setStatus(s.status));
-    return window.apollo.on('auth.state', (s) => setStatus(s.status));
+    void window.apollo.call('auth.status', {}).then((s) => {
+      setStatus(s.status);
+      setEmail(s.user?.email ?? '');
+    });
+    return window.apollo.on('auth.state', (s) => {
+      setStatus(s.status);
+      setEmail(s.user?.email ?? '');
+    });
   }, []);
   return (
-    <Panel title={STRINGS.onboarding.accountTitle}>
-      <p style={body}>{STRINGS.onboarding.accountBody}</p>
+    <div style={{ maxWidth: 340, margin: '0 auto' }}>
+      <div style={{ textAlign: 'center' }}>
+        <div className="apollo-hero-orb" aria-hidden="true" style={{ width: 52, height: 52, margin: '0 auto' }} />
+        <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.welcomeTitle}</h1>
+        <p style={{ ...body, margin: '0 0 var(--sp-4)' }}>{STRINGS.onboarding.welcomeBody}</p>
+      </div>
       {status === 'signedIn' ? (
-        <p style={{ ...body, color: 'var(--accent)' }}>{STRINGS.onboarding.accountSignedIn}</p>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-3)' }}>
+          <p style={body}>{STRINGS.onboarding.signedInAs(email)}</p>
+          <button onClick={onSignedUp} style={primaryButton}>{STRINGS.onboarding.next}</button>
+        </div>
       ) : (
-        <SignInForm busy={status === 'signingIn'} />
+        <>
+          {/* A restored account closes this window from main; anything else carries on with setup. */}
+          <SignInForm busy={status === 'signingIn'} initialMode="signUp" welcome onDone={({ restored }) => { if (!restored) onSignedUp(); }} />
+          <div style={{ textAlign: 'center', marginTop: 'var(--sp-3)' }}>
+            <button onClick={onSkip} style={{ border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)' }}>
+              {STRINGS.onboarding.skipAccount}
+            </button>
+          </div>
+        </>
       )}
-    </Panel>
+    </div>
   );
 }
 
@@ -170,7 +212,7 @@ function Keys(): React.JSX.Element {
       {KEY_PROVIDERS.map(({ id, required }) => (
         <div key={id} style={{ marginTop: 'var(--sp-3)' }}>
           <label style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-            {STRINGS.settings.keys.providers[id]} {required ? '(required)' : '(optional)'}
+            {STRINGS.settings.keys.providers[id]}{required ? ' *' : ''}
           </label>
           <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-1)' }}>
             <input
@@ -194,9 +236,9 @@ function Keys(): React.JSX.Element {
   );
 }
 
-function Profile({ onNameChange }: { onNameChange: (name: string) => void }): React.JSX.Element {
+function Profile({ onNameChange, showNameError }: { onNameChange: (name: string) => void; showNameError: boolean }): React.JSX.Element {
   const [name, setName] = useState('');
-  const [home, setHome] = useState<{ label: string } | null>(null);
+  const [home, setHome] = useState<HomePlace | null>(null);
 
   // Load current profile so re-running onboarding shows existing values.
   useEffect(() => {
@@ -216,46 +258,40 @@ function Profile({ onNameChange }: { onNameChange: (name: string) => void }): Re
   const onNameEdit = (v: string): void => {
     const next = v.slice(0, 60);
     setName(next);
-    onNameChange(next); // live-gates the Next button
+    onNameChange(next); // clears the error as soon as there is a name
   };
 
   return (
     <Panel title={STRINGS.onboarding.profileTitle}>
-      <p style={body}>{STRINGS.onboarding.profileBody}</p>
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileName}</label>
       <input
         value={name}
         onChange={(e) => onNameEdit(e.target.value)}
         onBlur={() => persist({ name })}
         placeholder={STRINGS.onboarding.profileNamePlaceholder}
-        style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(name.trim() ? {} : { borderColor: 'var(--danger)' }) }}
+        aria-invalid={showNameError}
+        style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(showNameError ? { borderColor: 'var(--danger)' } : {}) }}
       />
-      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</label>
-      {home ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>
-          <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{home.label}</span>
-          <button onClick={() => { setHome(null); persist({ homePlace: null }); }} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{STRINGS.settings.profile.clearHome}</button>
-        </div>
+      {showNameError ? (
+        <div role="alert" style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)', marginTop: 'var(--sp-1)' }}>{STRINGS.onboarding.profileNameMissing}</div>
       ) : null}
-      <LocationPicker onSelect={(place) => { const hp = { label: place.label, lat: place.lat, lon: place.lon, tz: place.tz }; setHome(hp); persist({ homePlace: hp }); }} />
+      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</label>
+      <HomeLocation value={home} onChange={(hp) => { setHome(hp); persist({ homePlace: hp }); }} />
     </Panel>
   );
 }
 
 function WakeWord(): React.JSX.Element {
   const [enabled, setEnabled] = useState(true);
-  const [sensitivity, setSensitivity] = useState(0.5);
 
   useEffect(() => {
-    void window.apollo.call('settings.get', {}).then((s) => {
-      setEnabled(s.wake.enabled);
-      setSensitivity(s.wake.sensitivity);
-    });
+    void window.apollo.call('settings.get', {}).then((s) => setEnabled(s.wake.enabled));
   }, []);
 
-  const persist = (partial: { enabled?: boolean; sensitivity?: number }): void => {
+  const persist = (next: boolean): void => {
+    setEnabled(next);
     void window.apollo.call('settings.get', {}).then((s) => {
-      void window.apollo.call('settings.set', { ...s, wake: { ...s.wake, ...partial } });
+      void window.apollo.call('settings.set', { ...s, wake: { ...s.wake, enabled: next } });
     });
   };
 
@@ -264,34 +300,24 @@ function WakeWord(): React.JSX.Element {
       <p style={body}>{STRINGS.onboarding.wakeBody}</p>
       <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
         {STRINGS.onboarding.wakeToggle}
-        <Toggle checked={enabled} onChange={(v) => { setEnabled(v); persist({ enabled: v }); }} ariaLabel={STRINGS.onboarding.wakeToggle} />
+        <Toggle checked={enabled} onChange={persist} ariaLabel={STRINGS.onboarding.wakeToggle} />
       </label>
-      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.wakeSensitivity}</label>
-      <Slider
-        min={0}
-        max={1}
-        step={0.05}
-        value={sensitivity}
-        disabled={!enabled}
-        // Persist on release, not per frame: dragging fires continuously and
-        // each step would be a settings write.
-        onChange={(v) => {
-          setSensitivity(v);
-          persist({ sensitivity: v });
-        }}
-        ariaLabel={STRINGS.onboarding.wakeSensitivity}
-        valueLabel={sensitivity.toFixed(2)}
-        width={240}
-      />
     </Panel>
   );
 }
 
-function TryIt(): React.JSX.Element {
+function AllSet(): React.JSX.Element {
+  // Read here, not passed down: the name may have arrived with sign-up a moment ago.
+  const [name, setName] = useState('');
+  useEffect(() => {
+    void window.apollo.call('settings.get', {}).then((s) => setName(s.profile.name.trim()));
+  }, []);
   return (
-    <Panel title={STRINGS.onboarding.tryTitle}>
-      <p style={body}>{STRINGS.onboarding.tryBody}</p>
-    </Panel>
+    <div style={{ textAlign: 'center', paddingTop: 'var(--sp-5)' }}>
+      <div className="apollo-hero-orb" aria-hidden="true" />
+      <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.4, margin: 'var(--sp-5) 0 var(--sp-3)' }}>{STRINGS.onboarding.doneTitle(name)}</h1>
+      <p style={{ ...body, maxWidth: 340, margin: '0 auto' }}>{STRINGS.onboarding.doneBody}</p>
+    </div>
   );
 }
 

@@ -50,7 +50,7 @@ const fakeSearch: ToolDef<z.ZodType<{ query: string }>> = {
   },
 };
 
-// J1.3: recall of the user's own note/fact — returns a recallList card (kind note/fact).
+// J1.3: recall of the user's own note/fact, returns a recallList card (kind note/fact).
 const fakeRecallNote: ToolDef<z.ZodType<{ query: string }>> = {
   name: 'recall.search',
   tier: 1,

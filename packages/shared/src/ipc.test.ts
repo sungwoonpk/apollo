@@ -28,6 +28,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   },
   'privacy.deleteMemory': { req: { id: 'm1' }, res: { ok: true } },
   'privacy.wipe': { req: { confirm: 'ERASE' }, res: { ok: true } },
+  'dialog.pickFolder': { req: {}, res: { path: '/Users/me/Documents' } },
   'diagnostics.get': {
     req: {},
     res: {
@@ -145,12 +146,13 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   'auth.signUpWithPassword': { req: { email: 'a@example.com', password: 'a password here', name: 'Sam' }, res: { ok: true } },
   'auth.signOut': { req: {}, res: { ok: true } },
   'auth.usage': { req: {}, res: { used: 12, limit: 200, resetIso: '2026-08-01T00:00:00.000Z' } },
-  'app.mode': { req: {}, res: { mode: 'byok', showKeys: false } },
+  'app.mode': { req: {}, res: { mode: 'byok', showKeys: false, accounts: false } },
   'devices.list': { req: {}, res: { inputs: [{ deviceId: 'default', label: 'Built-in Mic' }], outputs: [{ deviceId: 'default', label: 'Built-in Speakers' }] } },
   'alert.action': { req: { kind: 'reminder', id: 'r1', action: 'complete' }, res: { ok: true } },
   'keys.info': { req: {}, res: [{ provider: 'anthropic', configured: true, last4: 'x123', setAt: 1 }] },
   'keys.remove': { req: { provider: 'anthropic' }, res: { ok: true } },
   'settings.open': { req: {}, res: { ok: true } },
+  'location.detect': { req: {}, res: { ok: true, place: { label: 'Boston, Massachusetts', lat: 42.36, lon: -71.06, tz: 'America/New_York' } } },
   'geocode.search': { req: { query: 'columbus', countryCode: 'US' }, res: [{ label: 'Columbus, Ohio, United States', city: 'Columbus', lat: 39.96, lon: -83, tz: 'America/New_York', countryCode: 'US' }] },
   'update.check': { req: {}, res: { status: 'none' } },
   'update.install': { req: {}, res: { ok: true } },

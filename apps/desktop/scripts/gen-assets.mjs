@@ -33,7 +33,7 @@ function png(width, height, rgba) {
   return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-// Filled anti-aliased circle, black — a macOS "template" image (alpha only matters).
+// Filled anti-aliased circle, black, a macOS "template" image (alpha only matters).
 function circleIcon(size) {
   const buf = Buffer.alloc(size * size * 4);
   const c = (size - 1) / 2;

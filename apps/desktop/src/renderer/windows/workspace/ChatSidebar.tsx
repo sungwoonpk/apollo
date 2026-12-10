@@ -1,6 +1,6 @@
 import { Icon } from '../../components/Icon';
 import React, { useEffect, useRef, useState } from 'react';
-import { fmtRelative, STRINGS } from '@apollo/shared';
+import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
 
@@ -114,8 +114,8 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       // The highlight belongs to the whole row. It used to live on
                       // the button alone, which excluded the timestamp line below
                       // and left the pill visibly clipped at the bottom.
-                      background: c.id === activeConvId ? 'var(--accent-soft)' : 'transparent',
-                      borderRadius: 'var(--radius-ctl)',
+                      background: c.id === activeConvId ? 'var(--surface-2)' : 'transparent',
+                      borderRadius: 999,
                       padding: 'var(--sp-1) 0',
                       marginBottom: 2,
                     }}
@@ -159,11 +159,6 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                         </span>
                       </button>
                     )}
-                    <div style={{ fontSize: 10, color: 'var(--text-3)', padding: '0 var(--sp-2)' }}>
-                      {/* Just the time. A message count is bookkeeping the user
-                          never asked for and cannot act on. */}
-                      {fmtRelative(c.lastTs)}
-                    </div>
                     {menuFor === c.id ? (
                       <div ref={menuRef} style={menuStyle}>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setRenaming({ id: c.id, title: c.title }); }}>{s.rename}</button>
@@ -192,19 +187,19 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
 }
 
 const newChatStyle: React.CSSProperties = {
-  flex: 1, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-1)',
-  borderRadius: 'var(--radius-ctl)', padding: 'var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+  flex: 1, border: 'none', background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 600,
+  borderRadius: 999, padding: 'var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 
 const iconBtn: React.CSSProperties = {
-  width: 28, height: 28, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)',
-  borderRadius: 'var(--radius-ctl)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', flexShrink: 0,
+  width: 32, height: 32, border: 'none', background: 'transparent', color: 'var(--text-2)',
+  borderRadius: '50%', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', flexShrink: 0,
 };
 
 const filterStyle: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)',
-  padding: 'var(--sp-1) var(--sp-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  padding: 'var(--sp-2) var(--sp-3)', border: 'none', borderRadius: 999,
+  background: 'var(--surface-2)', color: 'var(--text-1)', outline: 'none',
 };
 
 const groupLabelStyle: React.CSSProperties = {
@@ -214,7 +209,7 @@ const groupLabelStyle: React.CSSProperties = {
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', width: '100%', alignItems: 'center', gap: 'var(--sp-1)',
-  border: 'none', cursor: 'pointer', padding: '2px var(--sp-2)', borderRadius: 'var(--radius-ctl)',
+  border: 'none', cursor: 'pointer', padding: '2px var(--sp-3)', borderRadius: 999,
   color: 'var(--text-1)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', background: 'transparent',
 };
 

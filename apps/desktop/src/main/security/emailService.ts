@@ -72,7 +72,7 @@ export function createEmailService(deps: EmailServiceDeps) {
       return loadTokens() !== null;
     },
 
-    /** H3: connected but the stored grant is dead — email tools must ERROR with REAUTH_NEEDED. */
+    /** H3: connected but the stored grant is dead, email tools must ERROR with REAUTH_NEEDED. */
     needsReauth(): boolean {
       return reauthNeeded && loadTokens() !== null;
     },

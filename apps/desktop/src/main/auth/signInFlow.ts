@@ -7,7 +7,7 @@ import { tokenResponseSchema, type TokenResponse } from '@apollo/shared';
  * L1 / RFC 8252 native-app sign-in. Authorization Code + PKCE, opened in the
  * SYSTEM BROWSER (never an embedded web view), redirecting to an ephemeral
  * loopback listener on 127.0.0.1. The code is exchanged at the Apollo backend
- * (which holds the client secret, if any) — the desktop app never handles
+ * (which holds the client secret, if any), the desktop app never handles
  * passwords and never sees a provider key.
  */
 export interface SignInFlowConfig {

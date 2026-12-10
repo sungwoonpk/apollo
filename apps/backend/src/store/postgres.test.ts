@@ -18,7 +18,7 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
   let app: ReturnType<typeof buildServer>;
 
   const address = () => `user-${randomUUID()}@example.com`;
-  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'correct horse battery staple' } });
+  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'Correct horse battery staple!' } });
   const refresh = (refreshToken: string) => app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken } });
 
   beforeAll(async () => {
@@ -71,5 +71,13 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
     const { rows } = await db.query<{ subject: string }>('SELECT subject FROM users WHERE id=$1', [id]);
     expect(rows[0]?.subject).toBe(`local:${id}`);
     expect((await signup(address())).statusCode).toBe(200);
+  });
+
+  it('keeps one setup per account, replacing it on the next save', async () => {
+    const user = await store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' });
+    expect(await store.getSetup(user.id)).toBeNull();
+    await store.putSetup(user.id, { skills: [] }, 1);
+    await store.putSetup(user.id, { skills: [{ id: 's1', name: 'Short', prompt: 'Be brief.', enabled: true }] }, 2);
+    expect((await store.getSetup(user.id))?.skills).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences, nativeTheme } from 'electron';
 import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './security/permissions';
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, type AgentEvent, type Settings } from '@apollo/shared';
@@ -79,10 +79,13 @@ import { createAnthropicLlm } from './agent/llmAnthropic';
 import { resolveModelChoice, availableModels, availableModelsSchema } from '@apollo/shared';
 import { createBackendLlm } from './agent/llmBackend';
 import { createDemoFetch } from './net/demoFetch';
+import { IP_LOCATION_URL, parseIpLocation } from './net/ipLocation';
 import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
+import { createAccountSync, type AccountSync } from './auth/accountSync';
+import { createDemoAccountFetch } from './auth/demoAccounts';
 import { runSignInFlow } from './auth/signInFlow';
 import { createBackendSearch, createBackendSttToken } from './auth/transports';
 import { createScheduler } from './scheduler/scheduler';
@@ -97,6 +100,11 @@ import { userInfo } from 'node:os';
 // PART K: second-instance/activate open the Workspace (the palette is gone);
 // boot() fills this in once settings-backed bounds are available.
 let openWorkspaceRef: (() => void) | null = null;
+
+// A screenshot run gets its own profile, so it neither touches nor is blocked by
+// an Apollo that is already open. Development builds only.
+const shotsProfile = !app.isPackaged && process.env['APOLLO_DEMO'] === '1' ? process.env['APOLLO_SHOTS'] : undefined;
+if (shotsProfile) app.setPath('userData', join(shotsProfile, '.profile'));
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -210,6 +218,7 @@ function boot(): void {
     configureCalendars(s.calendars.active);
   };
   let breakSchedulerRef: { reset(): void } | null = null;
+  let accountSyncRef: AccountSync | null = null;
   const applyLoginItem = (open: boolean): void => {
     if (!app.isPackaged) return; // dev binary must never become a login item
     app.setLoginItemSettings({ openAtLogin: open });
@@ -218,6 +227,8 @@ function boot(): void {
   const settings = createSettingsService(repos.settings, {
     onChange: (next, prev) => {
       applyFormat(next);
+      accountSyncRef?.changed();
+      if (next.appearance !== prev.appearance) nativeTheme.themeSource = next.appearance;
       if (next.launchAtLogin !== prev.launchAtLogin) applyLoginItem(next.launchAtLogin);
       if (next.voice.pttHotkey !== prev.voice.pttHotkey || next.quickCapture.hotkey !== prev.quickCapture.hotkey) reRegisterHotkeys?.();
       if (next.wake.sensitivity !== prev.wake.sensitivity) workerHost.send({ t: 'setSensitivity', v: next.wake.sensitivity });
@@ -236,6 +247,7 @@ function boot(): void {
     },
   });
   applyFormat(settings.get()); // seed format context at boot
+  nativeTheme.themeSource = settings.get().appearance;
 
   // One-time: launch-at-login becomes default ON now that it is actually
   // wired. A stored false from the era when the toggle did nothing was noise,
@@ -246,21 +258,16 @@ function boot(): void {
   }
   // Converge the OS login item with the setting at every boot.
   applyLoginItem(settings.get().launchAtLogin);
-  // Demo mode starts from a made-up profile so Home has a name, a place and weather.
-  if (demo && !settings.get().profile.homePlace) {
-    settings.patch({
-      profile: {
-        ...settings.get().profile,
-        name: 'Park',
-        homePlace: { label: 'San Francisco, California', lat: 37.77, lon: -122.42, tz: 'America/Los_Angeles' },
-      },
-    });
+  // Screenshots need a name to greet. Otherwise demo mode asks, like a real first run.
+  if (demo && process.env['APOLLO_SHOTS'] && !settings.get().profile.name) {
+    settings.patch({ profile: { ...settings.get().profile, name: 'Park' } });
   }
   // Demo mode never reads real keys. The placeholder only makes the app report the
   // assistant as configured; it is never sent anywhere (see createDemoLlm).
   const secrets = createSecrets({
     settings: repos.settings,
-    codec: safeStorageCodec(safeStorage),
+    // Demo secrets are fake and live in an in-memory database, so they never touch the keychain.
+    codec: demo ? { available: () => true, encrypt: (v) => v, decrypt: (v) => v } : safeStorageCodec(safeStorage),
     // Both markers only make the app report the assistant and voice as set up, so no "add a key" banner
     // shows. Neither is ever sent anywhere: the demo assistant makes no requests and STT stays fake.
     env: demo ? { ANTHROPIC_API_KEY: 'demo-no-network', DEEPGRAM_API_KEY: 'demo-no-network' } : config.env,
@@ -279,7 +286,7 @@ function boot(): void {
 
   // L0.2 mode: BYOK only when the build permits it AND a real key exists;
   // otherwise managed (backend transport, no provider keys on the device).
-  // config.env merges the repo .env with the process env — the same source the
+  // config.env merges the repo .env with the process env, the same source the
   // API keys load from. Reading process.env here meant APOLLO_ALLOW_BYOK in
   // .env was silently ignored while the key right next to it worked.
   const byokAllowed = byokAllowedFromEnv(config.env);
@@ -287,21 +294,31 @@ function boot(): void {
   // offline (A2/C17): it verifies the app's own wiring, not the backend's. Left
   // in managed mode it would fail on AUTH_REQUIRED at the first turn.
   const smoke = process.env['APOLLO_SMOKE'] === '1';
-  const appMode = smoke || demo
+  // Demo pointed at a backend (APOLLO_BACKEND_URL) uses its accounts; otherwise demo brings its own.
+  const demoAccounts = demo && !config.env['APOLLO_BACKEND_URL'];
+  const appMode = smoke || demoAccounts
     ? ('byok' as const)
-    : resolveMode({ allowByok: byokAllowed, hasProviderKey: secrets.has('anthropic') });
+    : demo
+      ? ('managed' as const)
+      : resolveMode({ allowByok: byokAllowed, hasProviderKey: secrets.has('anthropic') });
+  /** Whether there is somewhere to sign in to. A bring-your-own-key build has not. */
+  const accounts = appMode === 'managed' || demoAccounts;
   log(`operating mode: ${appMode}`);
 
   // L6: the allowlist follows the mode. A managed build must not retain the
-  // ability to reach Anthropic or Brave directly — it has no key for them, and
+  // ability to reach Anthropic or Brave directly, it has no key for them, and
   // an allowlist entry is what a bug or an injected URL would try to exploit.
   const egress = createEgressPolicy(() => repos.feeds.list().map((f) => new URL(f.url).hostname), {
     mode: () => appMode,
     hosts: { backendBaseUrl: config.backendBaseUrl, oidcAuthorizeUrl: config.oidcAuthorizeUrl },
+    ...(app.isPackaged ? {} : { localBackendUrl: config.backendBaseUrl }),
   });
   // H4: use Electron's net.fetch transport (system proxy, PAC, OS cert store) while
   // preserving the httpClient interface, breaker, and egress allowlist.
-  const http = createHttpClient({ egress, breaker: createBreaker(), fetchFn: demo ? createDemoFetch() : (url, init) => net.fetch(url as string, init), log });
+  const realFetch: typeof fetch = (url, init) => net.fetch(url as string, init);
+  // Screenshots must not show where the person taking them is, so they keep the made-up city.
+  const demoFetch = createDemoFetch(undefined, process.env['APOLLO_SHOTS'] ? undefined : realFetch);
+  const http = createHttpClient({ egress, breaker: createBreaker(), fetchFn: demo ? demoFetch : realFetch, log });
   // I4 user-link lane: the ONLY egress path that reaches arbitrary public hosts,
   // and only for user-provided links via link.read/link.preview. It replaces the
   // C14.9 allowlist with the SSRF guard; nothing else may use it.
@@ -322,7 +339,7 @@ function boot(): void {
     onTimerFire: (t) => ringAlert('timer', t.id, t.label, STRINGS.spoken.timerDone(t.label)),
     onReminderFire: (r) => {
       // A reminder now surfaces the orb card so Done/Snooze are one click away.
-      // It stays silent and non-looping — a reminder is not an alarm — but the
+      // It stays silent and non-looping, a reminder is not an alarm, but the
       // actions are reachable, which they were not when this fired as a bare
       // notification (AUDIT-controls.md).
       orbController.setAttention(true);
@@ -353,10 +370,12 @@ function boot(): void {
     return fetch(input, init);
   }) as typeof fetch;
 
+  const accountFetch = demoAccounts ? createDemoAccountFetch() : egressCheckedFetch;
+
   // L1 session: refresh token in safeStorage, access token in memory only.
   const authSession = createSession({
     baseUrl: config.backendBaseUrl,
-    fetchFn: egressCheckedFetch,
+    fetchFn: accountFetch,
     loadRefreshToken: () => secrets.getSessionToken(),
     saveRefreshToken: (t) => secrets.setSessionToken(t),
     runSignInFlow: () =>
@@ -368,18 +387,40 @@ function boot(): void {
       }),
     onChange: (state) => {
       // L1.4: the account carries the name, so onboarding no longer asks for it
-      // separately. Only seed an empty profile — never overwrite a name the
+      // separately. Only seed an empty profile, never overwrite a name the
       // user has since edited in Settings.
       if (state.status === 'signedIn' && state.user?.name && !settings.get().profile.name.trim()) {
         settings.patch({ profile: { ...settings.get().profile, name: state.user.name } });
       }
+      if (state.status === 'signedIn' && state.user) void accountSync.signedIn(state.user.id);
+      else if (state.status === 'signedOut') accountSync.signedOut();
       for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) pushTo(win.webContents, 'auth.state', state);
     },
     log,
   });
 
+  // Setup is done once: it is saved to the account and comes back on any computer.
+  const accountSync = createAccountSync({
+    baseUrl: config.backendBaseUrl,
+    fetchFn: accountFetch,
+    getAccessToken: () => authSession.getAccessToken(),
+    settings,
+    unsent: {
+      get: () => repos.settings.get('accountSetupUnsent'),
+      set: (id) => (id ? repos.settings.set('accountSetupUnsent', id) : repos.settings.delete('accountSetupUnsent')),
+    },
+    // Signing in on a new computer skips the rest of the first run.
+    onRestored: (wasOnboarded) => {
+      if (wasOnboarded) return;
+      closeOnboardingWindow();
+      openWorkspace({ view: 'today' });
+    },
+    log,
+  });
+  accountSyncRef = accountSync;
+
   // Sign in once, stay signed in: restore the session from the safeStorage
-  // refresh token at every boot. This call was MISSING — the token was saved
+  // refresh token at every boot. This call was MISSING, the token was saved
   // and never read back, so each launch started signed out. Only an explicit
   // sign-out (or a revoked token family) lands on the sign-in form again.
   void authSession.restore();
@@ -584,7 +625,7 @@ function boot(): void {
     },
     buildContext: () => {
       const c: Record<string, string> = {};
-      if (lastScreen?.app) c.activeApp = lastScreen.app + (lastScreen.title ? ` — ${lastScreen.title}` : '');
+      if (lastScreen?.app) c.activeApp = lastScreen.app + (lastScreen.title ? `: ${lastScreen.title}` : '');
       if (lastScreen?.selectedText) c.selectedText = lastScreen.selectedText.slice(0, 500);
       return c;
     },
@@ -619,8 +660,8 @@ function boot(): void {
   }
 
   // STT adapter selection (C17 auto): real STT when we have a credential source
-  // — a local key in BYOK, or the backend's short-lived scoped token in managed
-  // mode (L0.1) — else FakeSTT fixtures.
+  //, a local key in BYOK, or the backend's short-lived scoped token in managed
+  // mode (L0.1), else FakeSTT fixtures.
   const sttMode = settings.get().adapters.stt;
   const managedSttToken = createBackendSttToken({
     baseUrl: config.backendBaseUrl,
@@ -925,6 +966,10 @@ function boot(): void {
     logTail: (lines) => readLogTail(join(userData, 'logs', 'apollo.log'), lines),
     egressHosts: () => egress.allowedHosts(),
     wipeAllData: () => wipeAllData(),
+    pickFolder: async () => {
+      const { canceled, filePaths } = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+      return canceled ? null : (filePaths[0] ?? null);
+    },
     finishOnboarding: (opts) => {
       settings.patch({ onboarded: true });
       // The I6 welcome note is gone: a first-run Notes tab full of example
@@ -952,13 +997,23 @@ function boot(): void {
     openWorkspace: (target) => openWorkspace(target),
     openSettings: () => openSettingsWindow(),
     todayData: () => todayProvider.get(),
+    detectLocation: async () => {
+      try {
+        const place = parseIpLocation(await http.getJson(IP_LOCATION_URL), Intl.DateTimeFormat().resolvedOptions().timeZone);
+        return place ? { ok: true, place } : { ok: false };
+      } catch (e) {
+        log(`location lookup failed: ${e instanceof Error ? e.message : String(e)}`);
+        return { ok: false };
+      }
+    },
     geocode: async (query, countryCode) => {
       // E6/E7 geocoding autocomplete through the egress-checked http client.
-      // When a country is chosen, over-fetch then filter to that country_code.
+      // The service narrows to the chosen country itself, so a small country's
+      // cities are not crowded out of the results by bigger namesakes elsewhere.
       try {
-        const count = countryCode ? 20 : 5;
+        const country = countryCode ? `&countryCode=${encodeURIComponent(countryCode.toUpperCase())}` : '';
         const data = (await http.getJson(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=${count}&language=en`,
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en${country}`,
         )) as { results?: Array<{ name: string; latitude: number; longitude: number; admin1?: string; country?: string; country_code?: string; timezone?: string }> };
         return (data.results ?? [])
           .filter((r) => !countryCode || (r.country_code ?? '').toUpperCase() === countryCode.toUpperCase())
@@ -1013,10 +1068,23 @@ function boot(): void {
     // L1 accounts: main owns the tokens; the renderer only ever sees state.
     authState: () => authSession.state(),
     authSignIn: () => authSession.signIn(),
-    authSignOut: () => authSession.signOut(),
-    authPasswordSignIn: (email, password) => authSession.signInWithPassword(email, password),
-    authPasswordSignUp: (email, password, name) =>
-      authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) }),
+    authSignOut: async () => {
+      await accountSync.flush();
+      await authSession.signOut();
+    },
+    authPasswordSignIn: async (email, password) => {
+      const result = await authSession.signInWithPassword(email, password);
+      const userId = authSession.state().user?.id;
+      if (!result.ok || !userId) return result;
+      // Waits for the saved setup, so the screen knows whether there is anything left to ask.
+      return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
+    },
+    authPasswordSignUp: async (email, password, name) => {
+      const result = await authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) });
+      // The name just typed is the one to use.
+      if (result.ok && name) settings.patch({ profile: { ...settings.get().profile, name: name.slice(0, 60) } });
+      return result;
+    },
     authUsage: async () => {
       const token = await authSession.getAccessToken();
       if (!token) return { used: 0, limit: 0, resetIso: '' };
@@ -1030,11 +1098,12 @@ function boot(): void {
       }
     },
     appMode: () => appMode,
+    accountsAvailable: () => accounts,
     // Credentials normally come from the environment; the screen stays hidden
     // unless explicitly asked for, so no vendor names reach the product UI.
     showKeys: () => config.env['APOLLO_SHOW_KEYS'] === '1' || config.env['APOLLO_SHOW_KEYS'] === 'true',
     // Model picker source. BYOK is Anthropic-only by design (adding providers
-    // there would widen the C14.9 egress allowlist per provider — DECISIONS);
+    // there would widen the C14.9 egress allowlist per provider, DECISIONS);
     // managed asks the backend which keys the deployment actually holds, and a
     // failure degrades to Anthropic-only rather than an empty picker.
     chatModels: async () => {

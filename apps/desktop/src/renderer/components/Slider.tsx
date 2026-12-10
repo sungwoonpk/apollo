@@ -2,8 +2,8 @@ import React from 'react';
 
 /**
  * The themed range control. A bare `<input type="range">` paints the platform's
- * own track and thumb — grey on macOS, a different grey and a square thumb on
- * Windows — which ignored the token palette next to every other control.
+ * own track and thumb, grey on macOS, a different grey and a square thumb on
+ * Windows, which ignored the token palette next to every other control.
  *
  * Still a real `<input type="range">`, so keyboard stepping, drag behavior, and
  * screen-reader semantics are untouched; only the paint is ours. The fill is a

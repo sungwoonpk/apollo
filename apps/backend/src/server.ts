@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { hashPassword, normalizeEmail, validatePassword, verifyPassword } from './lib/password';
 import {
+  accountSetupSchema,
   availableModels,
   encodeSse,
   entitlementsSchema,
@@ -17,9 +18,10 @@ import { type LlmProvider, type SearchProvider, type SttProvider } from './lib/p
 import { EmailTakenError, periodResetIso, type Store, type User } from './store/store';
 
 /**
- * L0.1 Apollo backend: auth, inference proxying, and metering. No business
- * logic beyond that, and no user content is stored or logged — only token
- * counts. Providers and the store are injected so the suite runs offline.
+ * L0.1 Apollo backend: auth, inference proxying, metering, and what has to be
+ * on a server to follow a person between computers (their settings, and the web
+ * client's notes and events). Conversations are never stored, and no content is
+ * logged. Providers and the store are injected so the suite runs offline.
  */
 export interface IdentityProvider {
   /** Exchanges an OIDC authorization code (+PKCE verifier) for verified claims. */
@@ -63,7 +65,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     logger: deps.logger
       ? {
           // L6: never log content or credentials.
-          redact: { paths: ['req.headers.authorization', 'req.body.system', 'req.body.messages', '*.refreshToken', '*.accessToken', '*.token'], remove: true },
+          redact: { paths: ['req.headers.authorization', 'req.body.system', 'req.body.messages', 'req.body.profile', 'req.body.skills', 'req.body.chat', '*.refreshToken', '*.accessToken', '*.token'], remove: true },
         }
       : false,
   });
@@ -76,7 +78,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
     reply.header('strict-transport-security', 'max-age=63072000; includeSubDomains');
     // Phase 13 web client. One exact origin, never a wildcard and never an
-    // echo of the request Origin — echoing would grant every website on earth
+    // echo of the request Origin, echoing would grant every website on earth
     // scripted access to a signed-in user's API.
     if (deps.webOrigin && req.headers.origin === deps.webOrigin) {
       reply.header('access-control-allow-origin', deps.webOrigin);
@@ -294,7 +296,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
 
     const limits = limitsFor(user.plan);
     // Provider dispatch: omitted → anthropic, so pre-multi-provider clients
-    // keep working. The model is clamped to the shared catalog — an id the
+    // keep working. The model is clamped to the shared catalog, an id the
     // translation layer has never seen is replaced by the provider default,
     // never forwarded upstream.
     const providerId: LlmProviderId = parsed.data.provider ?? 'anthropic';
@@ -345,6 +347,22 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     title: z.string().max(200).default(''),
     content: z.string().max(100_000).default(''),
     pinned: z.boolean().default(false),
+  });
+
+  app.get('/v1/setup', async (req, reply) => {
+    const user = await requireUser(req, reply);
+    if (!user) return reply;
+    return reply.send({ setup: await deps.store.getSetup(user.id) });
+  });
+
+  app.put('/v1/setup', async (req, reply) => {
+    const user = await requireUser(req, reply);
+    if (!user) return reply;
+    // Parsing drops unknown keys, so only the listed settings can be stored.
+    const parsed = accountSetupSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
+    await deps.store.putSetup(user.id, parsed.data, now());
+    return reply.send({ ok: true });
   });
 
   app.get('/v1/notes', async (req, reply) => {

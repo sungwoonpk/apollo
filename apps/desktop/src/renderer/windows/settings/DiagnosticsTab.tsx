@@ -91,7 +91,7 @@ export function DiagnosticsTab(): React.JSX.Element {
             <div key={period}>
               <div style={{ color: 'var(--text-3)', marginBottom: 'var(--sp-1)' }}>{period === 'today' ? STRINGS.usage.today : STRINGS.usage.month}</div>
               {(usage?.[period] ?? []).length === 0 ? (
-                <div style={{ color: 'var(--text-3)' }}>—</div>
+                <div style={{ color: 'var(--text-3)' }}>-</div>
               ) : (
                 (usage?.[period] ?? []).map((u) => (
                   <div key={`${u.provider}-${u.metric}`} style={{ color: 'var(--text-2)' }}>
@@ -110,7 +110,7 @@ export function DiagnosticsTab(): React.JSX.Element {
       <section style={{ marginBottom: 'var(--sp-5)' }}>
         <h3 style={sectionTitle}>{STRINGS.settings.diagnostics.resources}</h3>
         <div style={{ display: 'flex', gap: 'var(--sp-4)', flexWrap: 'wrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-          {resources.length === 0 ? <span style={{ color: 'var(--text-3)' }}>—</span> : resources.map((r, i) => (
+          {resources.length === 0 ? <span style={{ color: 'var(--text-3)' }}>-</span> : resources.map((r, i) => (
             <span key={i}><span style={{ color: 'var(--text-3)' }}>{r.type}:</span> {r.rssMB} MB</span>
           ))}
         </div>

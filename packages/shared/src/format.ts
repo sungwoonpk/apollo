@@ -20,7 +20,7 @@ export interface FormatContext {
   weekStart: 'monday' | 'sunday';
 }
 
-let current: FormatContext = { locale: 'en-US', timeFormat: '12h', weekStart: 'sunday' };
+let current: FormatContext = { locale: 'en-US', timeFormat: '12h', weekStart: 'monday' };
 
 /** Update the process-wide default context (boot + settings.changed). */
 export function configureFormat(ctx: Partial<FormatContext>): void {
@@ -60,7 +60,7 @@ export type DateStyle =
   | 'full' // "Monday, July 15"
   | 'weekday-full' // "Monday, Jul 15"
   | 'month-year' // "July 2026"
-  | 'month'; // "July" — month picker options
+  | 'month'; // "July", month picker options
 
 const DATE_OPTS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   'weekday-short': { weekday: 'short' },
@@ -115,7 +115,7 @@ interface DateTimeOpts extends WhenOpts {
   dateStyle?: Extract<DateStyle, 'date' | 'weekday-date' | 'full' | 'weekday-full'>;
 }
 
-/** "Mon, Jul 15, 9:00 AM" — a date + time in one locale-correct string. */
+/** "Mon, Jul 15, 9:00 AM", a date + time in one locale-correct string. */
 export function fmtDateTime(ms: number, opts: DateTimeOpts = {}): string {
   const c = resolve(opts.ctx);
   return norm(dt(ms, opts.tz, c).toLocaleString({ ...DATE_OPTS[opts.dateStyle ?? 'weekday-date'], ...timeOpts(c) }));

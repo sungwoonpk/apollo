@@ -297,7 +297,7 @@ function NoteRow({ note, active, onClick }: { note: NoteListItem; active: boolea
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
         {/* A pinned note has to read as pinned wherever it appears, not only by
-            sitting under the Pinned heading — search results mix both. */}
+            sitting under the Pinned heading, search results mix both. */}
         {note.pinned ? (
           <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
             <Icon name="pin" size={12} filled />

@@ -6,7 +6,7 @@ import { controlDispatch, fireControl, ORB_CONTROLS, type Dispatch } from './con
 /**
  * L3.2: every control on the orb surfaces must reach a real IPC dispatch. The
  * premise of this file is that rendering a control with Fake adapters proves
- * nothing — the handler runs, the wire stays empty. So each case asserts the
+ * nothing, the handler runs, the wire stays empty. So each case asserts the
  * exact channel and payload, and the last block asserts the registry is
  * complete, so an unwired control cannot be added quietly.
  */
@@ -183,7 +183,7 @@ describe('L3.2 ringing overlay', () => {
 describe('L3.2 card actions that re-enter the agent (K1 shared thread)', () => {
   it('the draft send and the load-images action continue the card conversation', () => {
     // Regression: these minted a synthetic convId per subject and per message
-    // id, so the resulting turn — including its confirm card — landed in a
+    // id, so the resulting turn, including its confirm card, landed in a
     // conversation the user had no way to open.
     for (const id of ['email.sendDraft', 'email.loadImages']) {
       const { channel, payload } = ipcOf(controlDispatch(id, { text: 'go', convId: 'c3' }));

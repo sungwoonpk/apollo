@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 /**
  * Skills v1: named instruction packs the user writes themselves, toggleable,
  * appended to the system prompt when enabled (applySkills). No code execution,
- * no third-party marketplace — those need a permission and distribution story
+ * no third-party marketplace, those need a permission and distribution story
  * first (HUMAN_TODO). This is the part that is safe and useful today: "reply in
  * Korean", "keep answers terse", "always use 24-hour times".
  */
@@ -72,7 +72,7 @@ export function SkillsSection(): React.JSX.Element {
               <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: s.enabled ? 'var(--text-1)' : 'var(--text-3)' }}>{s.name}</span>
               <span style={rowSnippet}>{s.prompt}</span>
             </button>
-            <button onClick={() => remove(s.id)} aria-label={t.skillDelete} style={iconBtn}>
+            <button className="apollo-x" onClick={() => remove(s.id)} aria-label={t.skillDelete} style={iconBtn}>
               <Icon name="close" size={13} />
             </button>
           </div>

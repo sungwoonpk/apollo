@@ -2,25 +2,32 @@ import React, { useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
+import { Icon } from '../Icon';
 
 /**
  * L1.4 sign-in, rendered in Apollo's own UI. Not a browser window and not an
  * embedded web view: a native form whose values go to main over IPC and from
  * there to the Apollo backend over TLS. The password lives in this component's
- * state for the duration of the keystroke-to-submit window and nowhere else —
+ * state for the duration of the keystroke-to-submit window and nowhere else,
  * it is never written to settings, never logged, and never sent to any host
  * but the backend.
  */
-export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
+export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDone }: {
+  busy: boolean;
+  initialMode?: FormMode;
+  /** The first-run layout: no explanation, one wide button. */
+  welcome?: boolean;
+  /** restored: the account's setup came with the sign-in, so there is nothing left to ask. */
+  onDone?: (result: { restored: boolean }) => void;
+}): React.JSX.Element {
   const a = STRINGS.settings.account;
-  const [mode, setMode] = useState<FormMode>('signIn');
+  const [mode, setMode] = useState<FormMode>(initialMode);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
-  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
 
   const errors = validate(values, mode);
-  const submittable = canSubmit(values, mode, busy);
 
   const set = (patch: Partial<FormValues>): void => {
     setValues((v) => ({ ...v, ...patch }));
@@ -29,8 +36,9 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
 
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
-    if (!submittable) {
-      setTouched({ email: true, password: true });
+    // The button stays pressable, so pressing it early says what is missing.
+    if (!canSubmit(values, mode, busy)) {
+      setTouched({ name: true, email: true, password: true });
       return;
     }
     const { email, password, name } = forSubmit(values);
@@ -42,6 +50,7 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
       if (res.ok) {
         // Drop the credential from memory as soon as it is no longer needed.
         setValues(EMPTY_FORM);
+        onDone?.({ restored: 'restored' in res && res.restored === true });
         return;
       }
       setFailure(errorMessage(res.error));
@@ -54,23 +63,20 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
     setTouched({});
   };
 
-  const showError = (field: 'email' | 'password'): string | null =>
+  const showError = (field: 'name' | 'email' | 'password'): string | null =>
     touched[field] && errors[field] ? (errors[field] as string) : null;
 
   return (
     <form onSubmit={submit} noValidate>
-      <p style={{ color: 'var(--text-2)', fontSize: 'var(--fs-body)', marginBottom: 'var(--sp-4)' }}>
-        {mode === 'signUp' ? a.signUpBody : a.signInBody}
-      </p>
-
       {mode === 'signUp' ? (
-        <Field label={a.nameLabel}>
+        <Field label={a.nameLabel} error={showError('name')}>
           <input
             value={values.name}
             onChange={(e) => set({ name: e.target.value })}
             placeholder={a.namePlaceholder}
             autoComplete="name"
-            style={inputStyle}
+            autoFocus
+            style={{ ...inputStyle, ...(showError('name') ? errorBorder : {}) }}
           />
         </Field>
       ) : null}
@@ -83,13 +89,13 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
           onBlur={() => setTouched((t) => ({ ...t, email: true }))}
           placeholder={a.emailPlaceholder}
           autoComplete="username"
-          autoFocus
+          autoFocus={mode === 'signIn'}
           style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
         />
       </Field>
 
       <Field label={a.passwordLabel} error={showError('password')}>
-        <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
+        <div style={{ position: 'relative', display: 'flex' }}>
           <input
             type={reveal ? 'text' : 'password'}
             value={values.password}
@@ -97,15 +103,17 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
             onBlur={() => setTouched((t) => ({ ...t, password: true }))}
             placeholder={a.passwordPlaceholder}
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-            style={{ ...inputStyle, flex: 1, ...(showError('password') ? errorBorder : {}) }}
+            style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
             type="button"
             onClick={() => setReveal((r) => !r)}
             aria-pressed={reveal}
-            style={{ ...buttonStyle, whiteSpace: 'nowrap' }}
+            aria-label={reveal ? a.hidePassword : a.showPassword}
+            title={reveal ? a.hidePassword : a.showPassword}
+            style={revealStyle}
           >
-            {reveal ? a.hidePassword : a.showPassword}
+            <Icon name={reveal ? 'eyeOff' : 'eye'} size={16} />
           </button>
         </div>
         {mode === 'signUp' && !showError('password') ? (
@@ -119,17 +127,18 @@ export function SignInForm({ busy }: { busy: boolean }): React.JSX.Element {
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', ...(welcome ? { flexDirection: 'column' } : {}) }}>
         <button
           type="submit"
-          disabled={!submittable}
+          disabled={busy}
           style={{
             ...buttonStyle,
             background: 'var(--accent)',
             color: '#fff',
             borderColor: 'var(--accent)',
-            opacity: submittable ? 1 : 0.6,
-            cursor: submittable ? 'pointer' : 'default',
+            opacity: busy ? 0.6 : 1,
+            cursor: busy ? 'default' : 'pointer',
+            ...(welcome ? { width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)' } : {}),
           }}
         >
           {busy ? (mode === 'signUp' ? a.creatingAccount : a.signingIn) : mode === 'signUp' ? a.createAccount : a.signIn}
@@ -155,6 +164,12 @@ function Field({ label, error, children }: { label: string; error?: string | nul
     </label>
   );
 }
+
+const revealStyle: React.CSSProperties = {
+  position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, padding: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', borderRadius: '50%',
+  background: 'transparent', color: 'var(--text-2)', cursor: 'pointer',
+};
 
 const inputStyle: React.CSSProperties = {
   width: '100%',

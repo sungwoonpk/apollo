@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
+import { accountSetupSchema } from '@apollo/shared';
 import { EmailTakenError, periodResetIso, type RefreshRecord, type Store, type User, type UsageWindow, type WebEvent, type WebNote } from './store';
 
 /**
  * Postgres store (production). Schema is created on boot so a fresh deploy
- * works without a migration tool; the surface is tiny (users, refresh tokens,
- * usage counters) because the backend stores no user content.
+ * works without a migration tool. Besides accounts, tokens and usage counters it
+ * holds the web client's notes and events, and each account's settings.
  * Most tests use createMemoryStore; postgres.test.ts runs this store against a
  * real server for what only separate connections can show.
  */
@@ -54,6 +55,11 @@ CREATE TABLE IF NOT EXISTS web_events (
   updated_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_web_events_user ON web_events(user_id, start_iso);
+CREATE TABLE IF NOT EXISTS account_setups (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  setup JSONB NOT NULL,
+  updated_at BIGINT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS usage_counters (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   period TEXT NOT NULL,
@@ -215,6 +221,20 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
         await insertRefresh(client, next);
         return true;
       });
+    },
+    async getSetup(userId) {
+      const r = await pool.query<{ setup: unknown }>('SELECT setup FROM account_setups WHERE user_id=$1', [userId]);
+      if (!r.rows[0]) return null;
+      // Re-checked on the way out: a row written by an older schema must not reach a client unread.
+      const parsed = accountSetupSchema.safeParse(r.rows[0].setup);
+      return parsed.success ? parsed.data : null;
+    },
+    async putSetup(userId, setup, at) {
+      await pool.query(
+        `INSERT INTO account_setups(user_id, setup, updated_at) VALUES ($1,$2,$3)
+         ON CONFLICT (user_id) DO UPDATE SET setup=$2, updated_at=$3`,
+        [userId, JSON.stringify(setup), at],
+      );
     },
     async revokeUserRefresh(userId) {
       await withUserLock(userId, (client) => client.query('DELETE FROM refresh_tokens WHERE user_id=$1', [userId]));

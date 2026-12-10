@@ -1,139 +1,109 @@
 # Apollo
 
-A quiet assistant that lives at the edge of your screen. Talk to it, or type.
+Your own AI Assistant. Ask anything and everything.
 
-Say "Hey Apollo" and a small sphere listens, answers aloud and shows the result in floating boxes over whatever you are doing, with no window behind them. Calendar, notes, timers, weather and quick answers are all in one place. For macOS and Windows.
+Apollo is an app for your computer (macOS and Windows). Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It stays out of the way until you call it.
 
-![Apollo answering by voice](docs/images/orb.png)
+![Apollo's Home screen](docs/images/home.png)
 
 ## Contents
 
-1. [Talking to Apollo](#talking-to-apollo)
-2. [What you can ask](#what-you-can-ask)
-3. [The Workspace](#the-workspace)
-4. [Calendars](#calendars)
-5. [Privacy and safety](#privacy-and-safety)
-6. [Installation](#installation)
-7. [Troubleshooting](#troubleshooting)
-8. [Development](#development)
+1. [What Apollo can do](#what-apollo-can-do)
+2. [How to use it](#how-to-use-it)
+3. [The screens](#the-screens)
+4. [Getting started](#getting-started)
+5. [Your privacy](#your-privacy)
+6. [If something goes wrong](#if-something-goes-wrong)
+7. [For developers](#for-developers)
 
-## Talking to Apollo
+## What Apollo can do
 
-Apollo sits at the right edge of the screen as a small sphere that is almost invisible until you need it. There are three ways to start a request.
+| When you want to | Say or type |
+|---|---|
+| See your day | "What's on my calendar today?" |
+| Add a meeting | "Schedule design review tomorrow at 10am" |
+| Be reminded | "Remind me to call mom tonight" |
+| Time something | "Set a timer for 5 minutes" |
+| Write something down | "Note: plan the launch" |
+| Keep a list | "Add oat milk to my shopping list" |
+| Find something you wrote | "What did I write about the launch?" |
+| Check the weather or news | "What's the weather?" |
+| Get a quick answer | "What's 15% of 240?", "What time is it in Tokyo?" |
 
-| Method | How | Notes |
+Apollo always asks before it deletes something, sends an email or changes your clipboard.
+
+## How to use it
+
+| Step | What you do | What happens |
 |---|---|---|
-| Wake word | Say "Hey Apollo" | Needs a Picovoice access key. Sensitivity is adjustable in Settings. |
-| Push to talk | Press **Alt+Space** | Works without any key. The shortcut can be changed in Settings. |
-| Click | Click the sphere | Starts a request when Apollo is idle. |
+| 1. Call Apollo | Say "Hey Apollo", press **Option+Space** (**Alt+Space** on Windows), or click the small round button at the right edge of your screen. | The button grows and starts listening. |
+| 2. Ask | Speak the way you normally would. | Your words appear as you say them. |
+| 3. Get the answer | Listen, or read the small card that appears. | The card floats over your work. Close it when you are done. |
 
-The sphere shows what Apollo is doing.
+If you would rather type, open Apollo and choose **Chat**. It is the same assistant and the same conversation.
 
-| Listening | Thinking | Speaking |
-|---|---|---|
-| ![Listening](docs/images/voice-listening.png) | ![Thinking](docs/images/voice-thinking.png) | ![Speaking](docs/images/voice-speaking.png) |
-| A ring pulses with your voice, and your words appear as you speak. | A Cancel button stops the request. | Stop, Skip and Replay control the spoken answer. |
+Ask something often? In Chat, press **Add a quick question**, give it a short nickname such as "My day", and from then on one press asks it.
 
-Answers appear as boxes beside the sphere. Hover a box for **Copy**, **Open in chat** and **Pin**. A new question clears boxes you have not pinned. Right-click the sphere for **Open chat** and **Open Apollo**.
+For light or dark mode, open **Settings** and choose **Appearance**.
 
-![A spoken answer](docs/images/voice-answer.png)
+## The screens
 
-Apollo speaks with the Edge neural voice. If that voice does not answer within six seconds, or you are offline, the system voice speaks instead, so every answer is heard.
-
-## What you can ask
-
-| Area | Examples |
+| Screen | What it is for |
 |---|---|
-| Calendar | "Schedule design review tomorrow at 10am", "What's on my calendar today?" |
-| Reminders and timers | "Remind me to call mom tonight", "Set a timer for 5 minutes" |
-| Notes and lists | "Note: plan the launch", "Add oat milk to my shopping list" |
-| Weather and news | "What's the weather?", "What's in the news?" |
-| Quick helpers | "What's 15% of 240?", "Convert 5 miles to km", "What time is it in Tokyo?" |
-| Clipboard | "Read my clipboard", "Copy that to the clipboard" |
-| Memory | "What did I write about the launch?" Apollo searches your notes and past chats by meaning. |
+| **Home** | Today's schedule, the weather and the news. |
+| **Chat** | Type your questions and look back at earlier conversations. |
+| **Calendar** | Your events by month, week or list. It can also connect to Google Calendar. |
+| **Notes** | Write notes, lists and checklists. They save by themselves. |
 
-Anything with a side effect, such as deleting data, sending an email or writing to the clipboard, asks for confirmation first.
-
-## The Workspace
-
-Open the Workspace from the tray icon or the sphere's menu. The rail on the left switches views, with **Mod+1** to **Mod+4** as shortcuts.
-
-| View | What it does |
+| Chat | Calendar |
 |---|---|
-| Home | The day's schedule, weather and headlines. |
-| Chat | The same conversation as voice, typed. Dictation, message actions and a searchable history. |
-| Calendar | Month, week and agenda views. Recurring events, reminders and optional Google Calendar sync. |
-| Notes | A block editor with headings, lists, checklists and tables. Search, autosave and pinning. |
+| ![Chat](docs/images/chat.png) | ![Calendar](docs/images/calendar.png) |
 
-| Light | Dark |
-|---|---|
-| ![Home, light](docs/images/home.png) | ![Home, dark](docs/images/home-dark.png) |
-| ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
+To add an event, press **New event** at the top of the Calendar screen. You can give each calendar its own color.
 
-**Quick Capture** (Cmd or Ctrl+Shift+N) opens a small window to save a note, to-do or reminder from anywhere.
+![Adding an event](docs/images/event.png)
 
-## Calendars
+## Getting started
 
-Choose **New event** at the top of the Calendar view. The full event form opens at once, with the title, all-day switch, start and end, calendar, time zone, repeat, location, notes and reminder.
-
-![The event form](docs/images/event.png)
-
-Next to the calendar choice, select the colored dot to change that calendar's color, or **New calendar** to create one with a name and a color. Calendars can also be renamed, recolored, made the default and deleted under Settings, Capabilities, Calendars.
-
-![Calendar view](docs/images/calendar.png)
-
-## Privacy and safety
-
-- Your notes, calendar and chat history are stored on the device in SQLite.
-- Memory search runs locally. The embedding model works offline.
-- Outgoing requests are limited to a list of hosts that you can read in Settings, Privacy.
-- Content that comes from outside, such as web pages and email, cannot trigger actions on its own.
-- Provider keys are kept in the operating system's keychain and cannot be read back by the interface.
-
-## Installation
-
-No installer is published yet, so Apollo runs from source. You need Node.js 20 or later, pnpm 10 or later, and macOS or Windows.
+There is no download button yet. For now Apollo is started from its source code, which takes a few typed commands. You need [Node.js](https://nodejs.org) (version 20 or later) and [pnpm](https://pnpm.io) (version 10 or later).
 
 ```bash
 pnpm install
-pnpm dev
+APOLLO_DEMO=1 pnpm dev
 ```
 
-On first launch a short guide covers sign-in, permissions and the wake word. Without keys, timers, notes, the calendar and reminders still work. If your shell sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`. Accounts, keys and permissions are described in [docs/setup.md](docs/setup.md).
+This opens a demo with sample data. It needs no account and no internet connection. To use Apollo with your own data, run `pnpm dev` instead and follow [the setup guide](docs/setup.md).
 
-**Try it without an account.** `APOLLO_DEMO=1 pnpm dev` runs on sample data with a scripted assistant, needs no keys and no network, and speaks with the system voice. It repeats a few spoken requests on its own so the voice screens can be seen without a microphone. It is available in development builds only.
+The first time Apollo opens, you can create an account or continue as a guest. It then walks you through a few things: allowing the microphone, setting your city if you want local weather, and turning on "Hey Apollo".
 
-![Settings](docs/images/settings.png)
+An account saves your settings, so you set Apollo up once. Sign in on another computer and you go straight in. The online account service is not live yet, so for now accounts work only in the demo.
 
-## Troubleshooting
+<img src="docs/images/signup.png" alt="Creating an account" width="420">
 
-| Problem | What to check |
+## Your privacy
+
+- Your notes, calendar and conversations are stored on your own computer.
+- If you sign in, your settings are also saved to your account: your name, city, preferences and quick questions.
+- Your location is never guessed. You can press **Use my location**, which sends your internet address to [geojs.io](https://www.geojs.io) to find your city, or pick a city yourself.
+- Apollo only connects to a short list of services. You can read the list in **Settings**, **Privacy**, **Advanced**.
+- A web page or an email cannot make Apollo do something on its own.
+
+## If something goes wrong
+
+| Problem | What to try |
 |---|---|
-| Apollo does not hear "Hey Apollo" | The wake word needs a Picovoice access key. Push to talk (Alt+Space) works without one. |
-| Nothing happens when I speak | Check the microphone in Settings, Capabilities, and allow microphone access in system settings. |
-| The answer is spoken in a different voice | The cloud voice did not answer in time, so the system voice was used. |
-| "The assistant isn't set up yet" | Timers, notes and the calendar work without it. Sign in or add a provider key to enable the assistant. |
-| The app does not start from a terminal | Run `env -u ELECTRON_RUN_AS_NODE pnpm dev`. |
+| Apollo does not react to "Hey Apollo" | Use **Option+Space** (**Alt+Space** on Windows). The spoken wake word needs an extra key, explained in the [setup guide](docs/setup.md). |
+| Apollo cannot hear you | Allow the microphone in your computer's privacy settings. |
+| The voice sounds different | The online voice was slow or you are offline, so your computer's own voice answered. |
+| "The assistant isn't set up yet" | Timers, notes and the calendar still work. For questions and answers, finish the [setup guide](docs/setup.md). |
+| The app does not start | Run `env -u ELECTRON_RUN_AS_NODE pnpm dev`. |
 
-## Development
+## For developers
 
-| Area | Stack |
-|---|---|
-| Desktop | Electron, React, TypeScript, electron-vite |
-| Storage | SQLite (better-sqlite3) with sqlite-vec for vector search |
-| Voice | Deepgram (speech to text), Edge TTS and the system voice, Picovoice Porcupine (wake word), Silero VAD |
-| Memory | MiniLM sentence embeddings, run locally with ONNX Runtime |
-| Backend | Fastify and PostgreSQL, for accounts and managed inference |
-| Testing | Vitest, an agent eval set and a prompt-injection suite |
-
-The repository is a pnpm monorepo: `apps/desktop`, `apps/backend`, `apps/web`, `apps/chrome-extension` and `packages/shared`.
+Built with Electron, React and TypeScript, with a SQLite database on the device and a Fastify and PostgreSQL server for accounts.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-CI runs these checks and a dependency audit on macOS and Windows.
-
-Real API keys, code signing and testing on Windows and with physical microphones are tracked in [HUMAN_TODO.md](HUMAN_TODO.md). The hosted backend is not deployed, so account sign-in is unavailable for now.
-
-More documentation: [Setup](docs/setup.md), [Features](docs/features.md), [Architecture](docs/architecture.md), [Development](docs/development.md), [Decisions](DECISIONS.md), [Progress](PROGRESS.md), [Spec](SPEC.md).
+[Features](docs/features.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md) · [Spec](SPEC.md) · [Still to do](HUMAN_TODO.md)

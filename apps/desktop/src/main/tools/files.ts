@@ -54,7 +54,7 @@ export function createFilesTool(deps: FilesToolDeps): ToolDef {
           if (ext && !name.endsWith(`.${ext}`)) continue;
           // C14.6: results stay confined to approved dirs. fast-glob returns
           // POSIX-style paths even on Windows, so compare canonical native
-          // paths — otherwise this check rejects everything on Windows and
+          // paths, otherwise this check rejects everything on Windows and
           // files.find silently finds nothing.
           const native = resolve(p);
           if (!approved.some((d) => native.startsWith(d + sep) || native === d)) continue;

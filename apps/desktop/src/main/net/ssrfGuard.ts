@@ -4,7 +4,7 @@ import dns from 'node:dns';
  * I4 SSRF guard for the user-link lane (link.read). Only http/https public
  * hosts are reachable: after DNS resolution every resolved address must be a
  * public unicast IP. Loopback, private, link-local, unique-local, and
- * unspecified ranges are rejected — for the initial URL and every redirect hop.
+ * unspecified ranges are rejected, for the initial URL and every redirect hop.
  */
 export class SsrfError extends Error {
   constructor(message: string) {

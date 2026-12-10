@@ -59,14 +59,14 @@ export function matchFastPath(text: string): FastPathIntent | null {
   // C19: "good morning" triggers the daily brief (also fired on schedule)
   if (/^good morning(?:,? apollo)?$/.test(t)) return { kind: 'brief' };
 
-  // H5 "repeat that" — replays the last assistant reply. "repeat after me" must
+  // H5 "repeat that", replays the last assistant reply. "repeat after me" must
   // NOT match (it reaches the LLM); the anchored pattern guarantees that.
   if (/^(?:say that again|repeat(?: that)?|what did you say)$/.test(t)) return { kind: 'repeat' };
 
-  // H5 "new conversation" — starts a fresh conversation.
+  // H5 "new conversation", starts a fresh conversation.
   if (/^(?:new|start a new) (?:conversation|chat)$/.test(t)) return { kind: 'newConversation' };
 
-  // I3 "undo (that)" — reverses the most recent undoable action across surfaces.
+  // I3 "undo (that)", reverses the most recent undoable action across surfaces.
   if (/^undo(?: that)?$/.test(t)) return { kind: 'undo' };
 
   if (/^what time is it(?: now)?$/.test(t) || /^what'?s the time$/.test(t)) return { kind: 'timeNow' };

@@ -1,7 +1,7 @@
 import { AUDIO } from '@apollo/shared';
 
 /**
- * Silero VAD (C12.2): 0.5 threshold with a 300ms hangover — speech turns off
+ * Silero VAD (C12.2): 0.5 threshold with a 300ms hangover, speech turns off
  * only after ~10 consecutive sub-threshold frames (512 samples = 32ms each).
  */
 export type SpeechProbFn = (frame: Float32Array) => Promise<number>;

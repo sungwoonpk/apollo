@@ -75,7 +75,7 @@ describe('recurring re-arm (C19)', () => {
       hours.push(DateTime.fromMillis(n!, { zone: LA }).hour);
       cursor = n!;
     }
-    expect(hours).toEqual([9, 9, 9]); // Oct 31, Nov 1 (DST ends), Nov 2 — all 9 AM local
+    expect(hours).toEqual([9, 9, 9]); // Oct 31, Nov 1 (DST ends), Nov 2, all 9 AM local
   });
 
   it('a recurring reminder fires and re-arms for the next occurrence', () => {

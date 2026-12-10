@@ -33,7 +33,7 @@ export function createQuickCaptureService(deps: QuickCaptureDeps) {
           return { ok: true, savedAs: 'note', id: n.id };
         }
         case 'todo': {
-          // L2/L4.4: the To-dos surface is gone — a captured "to-do" becomes a
+          // L2/L4.4: the To-dos surface is gone, a captured "to-do" becomes a
           // checklist item on the list note (created on first use).
           const r = appendChecklistItem(deps.repos.notes, text);
           return { ok: true, savedAs: 'todo', id: r.noteId };

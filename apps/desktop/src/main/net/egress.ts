@@ -6,7 +6,7 @@ import type { AppMode } from '../auth/mode';
  *
  * L6 makes the list mode-aware. The allowlist is a statement about where this
  * build is *able* to talk, so a managed build must not retain the ability to
- * reach a provider directly — even though it has no key to authenticate with,
+ * reach a provider directly, even though it has no key to authenticate with,
  * an allowlist entry is exactly the thing that would let a bug or an injected
  * URL try. Managed keeps only what it genuinely uses; BYOK keeps the original
  * Phase 0-11 list so the offline/self-host story is unchanged.
@@ -16,6 +16,7 @@ import type { AppMode } from '../auth/mode';
 const COMMON_HOSTS: readonly string[] = [
   'api.open-meteo.com', // keyless weather
   'geocoding-api.open-meteo.com',
+  'get.geojs.io', // approximate city from the IP address, only when the user asks
   'gmail.googleapis.com', // the user's own Google connection, not an Apollo provider
   'www.googleapis.com', // I7 Google Calendar API (calendar/v3)
   'oauth2.googleapis.com',
@@ -65,6 +66,8 @@ export interface EgressPolicyOpts {
   /** Read live: signing out or a mode change must take effect without a restart. */
   mode?: () => AppMode;
   hosts?: EgressModeHosts;
+  /** Development only: a backend on this computer may be reached over plain http. */
+  localBackendUrl?: string;
 }
 
 /** extraHosts: hosts of user-added feeds plus the update feed host. */
@@ -83,10 +86,17 @@ export function createEgressPolicy(extraHosts: () => string[], opts: EgressPolic
       } catch {
         return false;
       }
-      if (u.protocol !== 'https:') return false;
+      if (u.protocol !== 'https:') return isLocalBackend(u, opts.localBackendUrl);
       return this.allowedHosts().includes(u.hostname);
     },
   };
+}
+
+/** The exact origin of the configured backend, and only when that is this computer. */
+function isLocalBackend(u: URL, backendUrl: string | undefined): boolean {
+  if (u.protocol !== 'http:' || !backendUrl) return false;
+  const backend = new URL(backendUrl);
+  return ['127.0.0.1', 'localhost'].includes(backend.hostname) && u.origin === backend.origin;
 }
 
 export function hostOf(url: string): string | null {

@@ -2,7 +2,7 @@ import React from 'react';
 
 /**
  * E5 inline SVG weather icon set: sun, partly cloudy, cloud, rain, snow, storm,
- * fog — one 24px outline style, currentColor stroke. Maps WMO condition text
+ * fog, one 24px outline style, currentColor stroke. Maps WMO condition text
  * (from weather tools) to a glyph.
  */
 export type Glyph = 'sun' | 'partly' | 'cloud' | 'rain' | 'snow' | 'storm' | 'fog';

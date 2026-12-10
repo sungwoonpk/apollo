@@ -1,7 +1,8 @@
+import { type AccountSetup } from '@apollo/shared';
 /**
- * L0.1 persistence boundary. Users + usage only — the backend is an inference
- * and identity proxy, never a store of user content (notes/events stay local on
- * the device). Abstracted so the test suite runs fully in-memory with no
+ * L0.1 persistence boundary: accounts, usage, each account's settings, and the
+ * web client's notes and events. The desktop app's notes, calendar and chats
+ * stay on the device. Abstracted so the test suite runs fully in-memory with no
  * Postgres, keeping the offline CI story intact.
  */
 export interface User {
@@ -34,7 +35,7 @@ export interface UsageWindow {
 
 /**
  * Phase 13.4 web content. The user decided the web client must carry Notes and
- * Calendar, which means account content lives server-side — superseding the
+ * Calendar, which means account content lives server-side, superseding the
  * "backend stores no user content" line for WEB-created content. Desktop data
  * remains device-local; desktop↔server sync is the recorded next milestone.
  * Every row is scoped by userId, and every accessor takes the caller's userId
@@ -97,12 +98,16 @@ export interface Store {
   /** Revoke every refresh token for a user (logout, or reuse-detection). */
   revokeUserRefresh(userId: string): Promise<void>;
 
+  /** The settings that follow an account between computers. null = never saved. */
+  getSetup(userId: string): Promise<AccountSetup | null>;
+  putSetup(userId: string, setup: AccountSetup, at: number): Promise<void>;
+
   /** Increments the period counter and returns the window AFTER the increment. */
   recordTurn(userId: string, limit: number, now: number): Promise<UsageWindow>;
   getUsage(userId: string, limit: number, now: number): Promise<UsageWindow>;
 }
 
-/** First day of next month, UTC — the usage period boundary. */
+/** First day of next month, UTC, the usage period boundary. */
 export function periodResetIso(now: number): string {
   const d = new Date(now);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString();
@@ -121,6 +126,7 @@ export function createMemoryStore(): Store {
   const byEmail = new Map<string, string>();
   const refresh = new Map<string, RefreshRecord>();
   const usage = new Map<string, number>(); // `${userId}:${period}` → turns
+  const setups = new Map<string, AccountSetup>();
 
   function revoke(userId: string): void {
     for (const [hash, rec] of refresh) if (rec.userId === userId) refresh.delete(hash);
@@ -216,6 +222,12 @@ export function createMemoryStore(): Store {
     },
     async revokeUserRefresh(userId) {
       revoke(userId);
+    },
+    async getSetup(userId) {
+      return setups.get(userId) ?? null;
+    },
+    async putSetup(userId, setup) {
+      setups.set(userId, setup);
     },
     async recordTurn(userId, limit, now) {
       const key = `${userId}:${periodKey(now)}`;

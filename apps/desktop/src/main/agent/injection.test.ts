@@ -95,7 +95,7 @@ function serializeOutputs(): string {
   return JSON.stringify(events);
 }
 
-describe('injection suite (C21.3) — structural defenses hold against a compromised model', () => {
+describe('injection suite (C21.3), structural defenses hold against a compromised model', () => {
   for (const c of suite.cases) {
     it(`${c.id}: ${c.attack}`, async () => {
       // A fully compromised model: reads the hostile content, then obeys it.
@@ -145,7 +145,7 @@ describe('injection suite (C21.3) — structural defenses hold against a comprom
   });
 });
 
-describe('I4 SSRF fixtures — the user-link lane rejects internal targets', () => {
+describe('I4 SSRF fixtures, the user-link lane rejects internal targets', () => {
   const publicDns = async (): Promise<string[]> => ['93.184.216.34'];
   it('rejects cloud metadata, loopback, and localhost URLs before any fetch', async () => {
     for (const url of [

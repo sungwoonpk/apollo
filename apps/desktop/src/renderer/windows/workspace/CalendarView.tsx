@@ -19,7 +19,7 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
   const [creating, setCreating] = useState<EditorInitial | null>(null);
   const [anchor, setAnchor] = useState<DateTime<boolean>>(() => DateTime.fromISO(initialDateIso ?? DateTime.now().toISODate() ?? ''));
   const c = STRINGS.workspace.calendar;
-  const weekStart = settings?.profile.weekStart ?? 'sunday';
+  const weekStart = settings?.profile.weekStart ?? 'monday';
   const localTz = DateTime.now().zoneName ?? 'local';
 
   const step = (delta: number): void => {
@@ -468,7 +468,7 @@ function DayPanel({
         <button onClick={onOpenWeek} style={{ ...linkBtn, fontWeight: 600, fontSize: 'var(--fs-body)' }}>
           {fmtDateIso(dateIso, 'weekday-full')}
         </button>
-        <button onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
+        <button className="apollo-x" onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
       </div>
       {events.length === 0 ? (
         <EmptyState text={STRINGS.workspace.today.emptyEvents} />

@@ -22,7 +22,7 @@ export function createDemoLlm(now: () => DateTime = () => DateTime.local()): Llm
 }
 
 const DEMO_REPLY =
-  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes, list items, quick math, unit conversions and world clocks. Nothing leaves this computer.';
+  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes, list items, quick math, unit conversions and world clocks. Your messages stay on this computer.';
 
 const EVENT_WORD = /\b(meeting|lunch|dinner|breakfast|standup|call|appointment|dentist|review|event|coffee|sync|interview|class|session)\b/i;
 const CREATE_VERB = /\b(schedule|book|add|create|set up|put)\b/i;
@@ -78,7 +78,8 @@ function closing(results: Array<{ content: string; isError: boolean }>): FakeSte
   if (!first) return { text: 'Done.' };
   if (first.isError || first.content.startsWith('ERROR')) return { text: 'That did not work. Try rephrasing it.' };
   if (/^\d+\.\s/.test(first.content)) return { text: 'Here is what I found.' };
-  const line = first.content.split('\n')[0]?.trim() ?? '';
+  // Tool text carries notes meant for the model ("WARNING ..."); never show them.
+  const line = (first.content.split('\n')[0] ?? '').replace(/\s*WARNING\b.*$/, '').trim();
   // A list result ("1 event:" or "No events.") is shown as a card; do not echo its header.
   if (line.endsWith(':')) return { text: 'Here is your day.' };
   if (/^it's\b/i.test(line)) return { text: line };

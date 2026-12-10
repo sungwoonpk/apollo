@@ -51,13 +51,14 @@ describe('L1.4 password hashing', () => {
 });
 
 describe('L1.4 password policy', () => {
-  it('requires length over character classes', () => {
-    expect(validatePassword('Ab1!efg').ok).toBe(false); // 7 chars, "complex"
-    expect(validatePassword('several plain words').ok).toBe(true);
+  it('requires length, an uppercase letter and a special character', () => {
+    expect(validatePassword('Ab1!efg').ok).toBe(false); // too short
+    expect(validatePassword('several plain words').ok).toBe(false);
+    expect(validatePassword('Several plain words!').ok).toBe(true);
   });
 
   it('rejects the passwords that lead every stuffing list', () => {
-    for (const p of ['password123', 'PASSWORD123', '1234567890', 'apollo123']) {
+    for (const p of ['Password123!', 'PASSWORD-1234', 'Apollo-1234']) {
       expect(validatePassword(p).ok).toBe(false);
     }
   });

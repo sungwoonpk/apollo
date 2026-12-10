@@ -204,7 +204,7 @@ export function createCalendarTools(deps: CalendarToolDeps): ToolDef[] {
         },
       });
       return {
-        llmText: `Updated "${next.title}" — now ${fmt(next.startTs, next.tz)} (${next.tz})${next.rrule ? `, repeats ${next.rrule}` : ''}.`,
+        llmText: `Updated "${next.title}". Now ${fmt(next.startTs, next.tz)} (${next.tz})${next.rrule ? `, repeats ${next.rrule}` : ''}.`,
         card: { kind: 'event', event: toDTO(next) },
         undoToken,
       };

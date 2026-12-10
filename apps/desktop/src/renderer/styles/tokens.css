@@ -35,6 +35,12 @@
 }
 @keyframes apollo-hero-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
+/* The small sphere that leads each of Apollo's messages. */
+.apollo-mark {
+  width: 22px; height: 22px; flex-shrink: 0; margin-bottom: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #bfe0ff 0%, #5ea2ff 34%, #6a5cff 72%, #4136c8 100%);
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 
@@ -56,7 +62,7 @@ body {
   background: transparent;
 }
 
-/* L4 note editor (TipTap). Structure only — no colors, fonts, or themes beyond
+/* L4 note editor (TipTap). Structure only, no colors, fonts, or themes beyond
    the existing tokens, per the deliberately small block/mark set. */
 .apollo-prose .tiptap { outline: none; font-size: var(--fs-body); line-height: 1.6; color: var(--text-1); }
 .apollo-prose .tiptap > * + * { margin-top: var(--sp-2); }
@@ -224,6 +230,17 @@ button:not(:disabled):active::after, summary:active::after,
 }
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
 .apollo-nowash::after { display: none; }
+/* A lone X is a circle, so its hover wash is round as well. */
+.apollo-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
 /* select is a replaced element and cannot render ::after, so it keeps a plain
  * background transition. */
 select {

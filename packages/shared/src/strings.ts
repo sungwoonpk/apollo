@@ -85,7 +85,7 @@ export const STRINGS = {
   },
 
   confirm: {
-    ask: (summary: string) => `${summary} — should I?`,
+    ask: (summary: string) => `${summary}. Should I?`,
     askShort: 'Send it?',
     askBatch: (n: number) => `That's ${n} actions. Approve all?`,
     approve: 'Approve',
@@ -99,7 +99,7 @@ export const STRINGS = {
     cancelWindow: (s: number) => `Sending in ${s}…`,
     cancelNow: 'Cancel',
     emailSummary: (to: string, subject: string) => `Send email to ${to}: "${subject}"`,
-    taintWarning: (arg: string) => `The ${arg} did not come from you — double-check it.`,
+    taintWarning: (arg: string) => `The ${arg} did not come from you. Double-check it.`,
   },
 
   gcal: {
@@ -116,7 +116,7 @@ export const STRINGS = {
     lastSync: (rel: string) => `Last synced ${rel}`,
     neverSynced: 'Not synced yet',
     syncing: 'Syncing…',
-    syncError: 'Sync error — showing your last local copy',
+    syncError: 'Sync error. Showing your last local copy.',
     syncRejected: 'Google refused a change. It is saved here, and Apollo will try it again.',
     disconnect: 'Disconnect',
     disconnectPrompt: 'Keep a local copy of synced events?',
@@ -205,32 +205,30 @@ export const STRINGS = {
 
   onboarding: {
     welcomeTitle: 'Meet Apollo',
-    welcomeBody: 'A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo.',
-    permissionsTitle: 'Two permissions',
-    permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac.',
-    accountTitle: 'Sign in to Apollo',
-    accountBody: 'Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way.',
-    accountSignedIn: "You're signed in.",
+    welcomeBody: 'Your own AI Assistant. Ask anything and everything.',
+    permissionsTitle: 'Permissions',
+    permissionMic: 'Microphone',
+    permissionAccessibility: 'Accessibility',
+    permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window.',
+    skipAccount: 'Continue as a guest',
+    signedInAs: (email: string) => `Signed in as ${email}`,
     keysTitle: 'Set up the assistant',
-    keysBody: 'This build runs on your own machine. Setup lives in Settings and can wait — notes, calendar, timers, and reminders work right now.',
+    keysBody: 'This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now.',
     next: 'Next',
     back: 'Back',
     skip: 'Skip',
     done: 'Finish',
     test: 'Test',
     profileTitle: 'A little about you',
-    profileBody: 'Your name is required. Location is optional, and everything is editable later in Settings — it powers weather and the daily brief.',
-    profileName: 'Name (required)',
+    profileName: 'Name *',
     profileNamePlaceholder: 'What should Apollo call you?',
-    profileHome: 'Location (optional)',
+    profileHome: 'Location',
     profileNameMissing: 'Please enter your name to continue.',
-    wakeTitle: 'Hands-free',
-    wakeBody: 'Say "Hey Apollo" to wake it, or hold the hotkey to talk without a wake word. Tune how sensitive the wake word is.',
+    wakeTitle: 'Voice activation',
+    wakeBody: 'Say "Hey Apollo" to wake it, or hold the hotkey to talk without a wake word.',
     wakeToggle: 'Enable wake word',
-    wakeSensitivity: 'Sensitivity',
-    tryTitle: 'Try it',
-    // PART K: two surfaces — say it, or type it in the Chat tab.
-    tryBody: 'Say "Hey Apollo", or type in the Chat tab. Try "set a timer for 5 minutes" or "what\'s the weather".',
+    doneTitle: (name: string) => (name ? `Welcome, ${name}` : 'Welcome aboard'),
+    doneBody: 'Ask Apollo',
     stepIndicator: (i: number, n: number) => `Step ${i} of ${n}`,
     sampleNote: 'Add a welcome note with example prompts',
     // L5: the keys banner is deleted. Managed readiness is a sign-in prompt.
@@ -249,10 +247,13 @@ export const STRINGS = {
       '• "Take a note: the wifi password is hunter2"\n' +
       '• "What did I say about the drone idea?"\n' +
       '• Paste a link and ask "what does this say?"\n\n' +
-      'This is a normal note — edit it or delete it whenever you like.',
+      'This is a normal note. Edit it or delete it whenever you like.',
   },
 
   settings: {
+    appearance: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Auto' },
+    customShortcut: 'Custom…',
+    pressShortcut: 'Press your shortcut',
     // L5: 'account' (Apollo sign-in) is managed-only and first; 'keys' is
     // BYOK-only; 'assistant' replaces the old 'proactive' grab-bag;
     // 'diagnostics' is no longer a top-level tab (it lives under About).
@@ -303,7 +304,7 @@ export const STRINGS = {
       title: 'Customize',
       subtitle: 'Connect other services and tailor what Apollo can reach.',
       skills: 'Skills',
-      skillsBody: "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply.",
+      skillsBody: "Standing instructions Apollo follows in every conversation: how to talk, what language, what to always do. Apollo's safety rules still apply.",
       skillsEmpty: 'No skills yet.',
       skillAdd: 'Add a skill',
       skillName: 'Skill name',
@@ -321,16 +322,16 @@ export const STRINGS = {
     account: {
       title: 'Your Apollo account',
       signedInAs: (email: string) => `Signed in as ${email}`,
-      plan: (plan: string) => `${plan} plan`,
+      plan: (plan: string) => `${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`,
       signIn: 'Sign in',
-      signInBody: 'Sign in to use the assistant. Your notes, calendar, and reminders stay on this device.',
+      signInBody: 'Your settings come with you. Notes and calendar stay on this device.',
       signingIn: 'Signing in…',
       // L1.4 in-app credentials form
-      emailLabel: 'Email',
+      emailLabel: 'Email *',
       emailPlaceholder: 'you@example.com',
-      passwordLabel: 'Password',
+      passwordLabel: 'Password *',
       passwordPlaceholder: 'Your password',
-      nameLabel: 'Name',
+      nameLabel: 'Name *',
       namePlaceholder: 'What should Apollo call you?',
       createAccount: 'Create account',
       creatingAccount: 'Creating your account…',
@@ -338,11 +339,12 @@ export const STRINGS = {
       needAccount: "New here? Create an account",
       showPassword: 'Show password',
       hidePassword: 'Hide password',
-      signUpBody: 'Create an account to use the assistant. Your notes, calendar, and reminders stay on this device.',
-      passwordHint: 'At least 10 characters. A few plain words beat one clever word.',
+      passwordHint: 'At least 10 characters, with an uppercase letter and a special character.',
+      errNameRequired: 'Enter your name.',
       errEmailInvalid: 'Enter a valid email address.',
       errPasswordRequired: 'Enter your password.',
-      errPasswordShort: 'Use at least 10 characters.',
+      errPasswordWeak: 'Use at least 10 characters, with an uppercase letter and a special character.',
+      errPasswordCommon: 'That password is too common.',
       errInvalidCredentials: 'That email and password do not match.',
       errEmailTaken: 'That email cannot be used. Try signing in instead.',
       errTooManyAttempts: 'Too many attempts. Try again in 15 minutes.',
@@ -381,13 +383,16 @@ export const STRINGS = {
     },
     proactive: {
       title: 'Proactive nudges',
+      what: 'Short reminders Apollo shows on its own, like a meeting about to start or a task that is overdue.',
       master: 'Let Apollo nudge me',
       maxPerDay: 'Maximum nudges per day',
       voiceOnNudges: 'Speak time-sensitive nudges',
-      leadMinutes: 'Lead time (minutes)',
+      leadMinutes: 'Remind me',
+      minutesBefore: (n: number) => `${n} minutes before`,
       digestTime: 'Time',
-      staleHours: 'Stale after (hours)',
-      recent: 'Recent nudges',
+      staleHours: 'Waiting longer than',
+      days: (hours: number) => (hours === 24 ? '1 day' : hours % 24 === 0 ? `${hours / 24} days` : `${hours} hours`),
+      recent: 'Recent Nudges',
       noRecent: 'No nudges yet.',
       outcomeLabels: { acted: 'acted', dismissed: 'dismissed', snoozed: 'snoozed', expired: 'expired' } as Record<string, string>,
     },
@@ -397,7 +402,7 @@ export const STRINGS = {
       orbEdge: 'Orb edge',
       openWorkspaceOnLaunch: 'Open Workspace on launch',
       defaultView: 'Workspace opens to',
-      chatSendOnEnter: 'Enter sends chat messages',
+      chatSendOnEnter: 'Press Enter to send messages',
       chatShowToolActivity: 'Show tool activity in chat',
       chatAutoScroll: 'Chat follows new messages',
       resetOrbPosition: 'Reset orb position',
@@ -407,10 +412,13 @@ export const STRINGS = {
     profile: {
       title: 'Your profile',
       name: 'Name',
-      nameRequired: 'Name (required)',
+      nameRequired: 'Name *',
       namePlaceholder: 'What should Apollo call you?',
       location: 'Location',
-      locationOptional: 'Location (optional)',
+      useMyLocation: 'Use my location',
+      locating: 'Finding your location…',
+      locateFailed: "Couldn't find your location. Choose a city instead.",
+      orChooseCity: 'Or choose a city',
       country: 'Country',
       countryPlaceholder: 'Select a country…',
       city: 'City',
@@ -442,6 +450,9 @@ export const STRINGS = {
       advanced: 'Advanced & diagnostics', // L5: Diagnostics moved under About
     },
     voice: {
+      wakeInfo: 'Say "Hey Apollo" to start talking, without touching the keyboard.',
+      sensitivityInfo: 'How easily Apollo hears its name. Higher catches more, but can wake it by mistake.',
+      pttInfo: 'Press a keyboard shortcut and speak, without saying "Hey Apollo" first.',
       wake: 'Wake word', sensitivity: 'Sensitivity', ptt: 'Push to talk', pttHotkey: 'Push-to-talk hotkey', voice: 'Voice', preview: 'Preview', dnd: 'Do not disturb',
       inputDevice: 'Microphone', outputDevice: 'Speaker', systemDefault: 'System default',
       ttsRate: 'Speech rate', earconVolume: 'Sound volume', followup: 'Follow-up window', off: 'Off', pauseWakeOnBattery: 'Pause wake word on battery',
@@ -464,6 +475,7 @@ export const STRINGS = {
       memoryFacts: 'Remembered facts',
       egress: 'Apollo only ever talks to these hosts:',
       approvedDirs: 'Folders Apollo may search',
+      addFolder: 'Add folder…',
       wipe: 'Wipe all data',
       wipeConfirmPrompt: 'Type ERASE to delete everything.',
       wipeConfirmWord: 'ERASE',
@@ -521,7 +533,7 @@ export const STRINGS = {
     needsReplyTitle: (n: number) => `${n} ${n === 1 ? 'thread needs' : 'threads need'} a reply`,
     needsReplyBody: (items: string[]) => items.join('; '),
     weatherHeadsUpTitle: 'Rain likely',
-    weatherHeadsUpBody: (event: string) => `Rain likely before your ${event} — grab an umbrella?`,
+    weatherHeadsUpBody: (event: string) => `Rain likely before your ${event}. Grab an umbrella?`,
     // rule names/descriptions for Settings + auto-tune
     ruleNames: {
       meeting_lead: 'meeting reminders',
@@ -529,6 +541,14 @@ export const STRINGS = {
       overdue_todos: 'overdue to-do nudges',
       needs_reply: 'reply reminders',
       weather_heads_up: 'weather heads-ups',
+    } as Record<string, string>,
+    /** The same rules as headings in Settings; ruleNames are for use inside a sentence. */
+    ruleTitles: {
+      meeting_lead: 'Meeting Reminders',
+      tomorrow_preview: "Tomorrow's Preview",
+      overdue_todos: 'Overdue Tasks',
+      needs_reply: 'Reply Reminders',
+      weather_heads_up: 'Weather Alerts',
     } as Record<string, string>,
     ruleDescriptions: {
       meeting_lead: 'A quiet heads-up a few minutes before a meeting starts.',
@@ -550,10 +570,10 @@ export const STRINGS = {
       rules.length === 0
         ? `Proactive nudges are off. Budget: ${remaining} left today.`
         : `Active nudges: ${rules.join(', ')}. Budget: ${remaining} left today.`,
-    quietHeading: 'How Quiet works',
+    quietHeading: 'How Quiet Works',
     quietExplanation:
       'Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart.',
-    recentNudges: 'Recent nudges',
+    recentNudges: 'Recent Nudges',
   },
 
   quickCapture: {
@@ -623,9 +643,10 @@ export const STRINGS = {
       signIn: 'Sign in',
       signedOut: 'Not signed in',
       signInPrompt: 'Sign in to use the assistant',
+      syncPrompt: 'Sign in to sync',
       localProfile: 'This device',
       byokSubtitle: 'On this device',
-      plan: (plan: string) => `${plan} plan`,
+      plan: (plan: string) => `${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`,
     },
     undo: { undid: (label: string) => `Undid: ${label}`, nothing: 'Nothing to undo' },
     // K2: the Chat sidebar (the H5.5 read-only Chats view is superseded by PART K)
@@ -639,14 +660,27 @@ export const STRINGS = {
     chat: {
       modelPicker: 'Model',
       composerPlaceholder: 'Ask Apollo…',
-      composerPlaceholderHero: 'Tell Apollo what you need',
+      tapToSpeak: 'Tap to speak',
+      quick: {
+        add: 'Add a quick question',
+        edit: 'Edit quick questions',
+        done: 'Done editing',
+        nickname: 'Nickname *',
+        nicknamePlaceholder: 'My day',
+        question: 'Question *',
+        questionPlaceholder: 'What is on my calendar today, and what is the weather?',
+        errNickname: 'Give it a nickname.',
+        errQuestion: 'Write the question.',
+        save: 'Save',
+        cancel: 'Cancel',
+        remove: 'Delete',
+      },
       send: 'Send',
       stop: 'Stop',
       sendHintEnter: 'Enter to send · Shift+Enter for a new line',
       sendHintModEnter: (mod: string) => `${mod}+Enter to send · Enter for a new line`,
       newChat: 'New chat',
       emptyGreeting: (name: string) => (name ? `Hi ${name}. What can I do for you?` : 'What can I do for you?'),
-      examples: ["What's on my calendar tomorrow", 'Set a timer for 10 minutes', "What's the weather", 'Note: '],
       jumpToLatest: 'Jump to latest',
       showEarlier: (n: number) => `Show ${n} earlier`,
       usedTools: (tools: string[]) => `Used: ${tools.join(', ')}`,
@@ -736,14 +770,22 @@ export const STRINGS = {
       recWeekly: (weekday: string) => `Weekly on ${weekday}`,
       recWeekdays: 'Weekdays',
       recMonthly: (day: number) => `Monthly on day ${day}`,
-      recCustom: 'Custom (RRULE)',
+      recCustom: 'Custom days',
+      weekdayNames: { SU: 'Sunday', MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday' } as Record<string, string>,
       location: 'Location',
       notes: 'Notes',
-      reminder: 'Reminder (minutes before)',
+      reminder: 'Reminder',
+      reminderChoice: (min: number) => {
+        if (min < 0) return 'None';
+        if (min === 0) return 'At start time';
+        if (min % 1440 === 0) return min === 1440 ? '1 day before' : `${min / 1440} days before`;
+        if (min % 60 === 0) return min === 60 ? '1 hour before' : `${min / 60} hours before`;
+        return `${min} minutes before`;
+      },
       save: 'Save',
       delete: 'Delete',
       cancel: 'Cancel',
-      invalidRrule: 'That recurrence rule is not valid.',
+      invalidRrule: 'Pick at least one day.',
       invalidTime: 'Please enter a valid start and end time.',
       saveFailed: "Couldn't save the event.",
       readOnlyCalendar: 'That calendar is read-only, so its events cannot be added, changed, or moved here.',

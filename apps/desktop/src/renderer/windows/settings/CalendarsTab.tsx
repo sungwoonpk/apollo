@@ -39,7 +39,6 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   return (
     <div style={{ maxWidth: 480 }}>
       {embedded ? null : <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-1)' }}>{c.title}</h2>}
-      <p style={{ color: 'var(--text-2)', fontSize: 'var(--fs-body)', margin: '0 0 var(--sp-4)' }}>{c.subtitle}</p>
 
       {calendars.map((cal) => (
         <div key={cal.id} style={{ padding: 'var(--sp-2) 0', borderTop: '1px solid var(--border)' }}>

@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { nativeTheme, type BrowserWindow } from 'electron';
+import { STRINGS } from '@apollo/shared';
 import { pushTo } from './ipc/router';
 import { createOnboardingWindow, openCaptureWindow, openSettingsWindow } from './windows';
 
@@ -24,6 +25,73 @@ async function save(win: BrowserWindow, outDir: string, name: string): Promise<v
   writeFileSync(join(outDir, `${name}.png`), image.toPNG());
 }
 
+const pressButton = (text: string): string =>
+  `Array.from(document.querySelectorAll('button')).find((b) => b.textContent === ${JSON.stringify(text)})?.click()`;
+
+const pressLabel = (label: string): string =>
+  `document.querySelector('button[aria-label=' + ${JSON.stringify(JSON.stringify(label))} + ']')?.click()`;
+
+/** Types into the input with this placeholder the way React notices. */
+const typeInto = (placeholder: string, value: string): string => `(() => {
+  const input = Array.from(document.querySelectorAll('input')).find((e) => e.placeholder === ${JSON.stringify(placeholder)});
+  if (!input) return false;
+  input.focus();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`;
+
+/** Every first-run page: signing up, and carrying on without an account. */
+async function onboardingShots(outDir: string, theme: string): Promise<void> {
+  const o = STRINGS.onboarding;
+  const a = STRINGS.settings.account;
+  const p = STRINGS.settings.profile;
+  const open = async (): Promise<BrowserWindow> => {
+    const win = createOnboardingWindow();
+    await sleep(1500);
+    return win;
+  };
+  const step = async (win: BrowserWindow, name: string, js?: string): Promise<void> => {
+    if (js) await win.webContents.executeJavaScript(js);
+    await sleep(700);
+    await save(win, outDir, `onboarding-${name}-${theme}`);
+  };
+
+  const guest = await open();
+  await step(guest, '1-account');
+  await step(guest, '2-account-missing', pressButton(a.createAccount));
+  await step(guest, '3-name', pressButton(o.skipAccount));
+  await step(guest, '4-name-missing', pressButton(o.next));
+  await guest.webContents.executeJavaScript(typeInto(o.profileNamePlaceholder, 'Park'));
+  await sleep(300);
+  await step(guest, '5-permissions', pressButton(o.next));
+  await step(guest, '6-voice', pressButton(o.next));
+  await step(guest, '7-welcome', pressButton(o.next));
+  guest.close();
+  await sleep(300);
+
+  const member = await open();
+  await member.webContents.executeJavaScript(typeInto(a.namePlaceholder, 'Park'));
+  await member.webContents.executeJavaScript(typeInto(a.emailPlaceholder, `park-${theme}@example.com`));
+  await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'A long demo password!'));
+  await sleep(300);
+  await step(member, '8-signed-up', pressButton(a.createAccount));
+  // The city list only shows when no location is set yet.
+  await member.webContents.executeJavaScript(pressButton(p.clearHome));
+  await sleep(300);
+  await member.webContents.executeJavaScript(typeInto(p.countryPlaceholder, 'United States'));
+  await sleep(300);
+  await member.webContents.executeJavaScript(
+    `Array.from(document.querySelectorAll('li')).find((l) => l.textContent === 'United States')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`,
+  );
+  await sleep(300);
+  await member.webContents.executeJavaScript(typeInto(p.cityPlaceholder, 'New'));
+  await step(member, '9-city-list');
+  await step(member, '10-located', pressButton(p.useMyLocation));
+  member.close();
+  await sleep(300);
+}
+
 export async function runDevShots(deps: ShotDeps): Promise<void> {
   mkdirSync(deps.outDir, { recursive: true });
   const { orb } = deps;
@@ -39,6 +107,14 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
 
   // Seed a little life through the same channel the Chat tab uses.
   const seed = `(async () => {
+    // Demo mode has no location of its own; weather needs one to be on screen.
+    const s = await window.apollo.call('settings.get', {});
+    const quickPrompts = [
+      { id: 'day', name: 'My day', prompt: "What's on my calendar today?" },
+      { id: 'weather', name: 'Weather', prompt: "what's the weather" },
+      { id: 'tea', name: 'Tea timer', prompt: 'set a timer for 4 minutes' },
+    ];
+    await window.apollo.call('settings.set', { ...s, onboarded: true, chat: { ...s.chat, quickPrompts }, profile: { ...s.profile, homePlace: { label: 'Columbus, Ohio', lat: 39.96, lon: -83, tz: 'America/New_York' } } });
     const a = await window.apollo.call('conversations.active', {});
     for (const text of ['Schedule design review today at 2pm', 'Note: plan the launch', 'Add oat milk to my shopping list', 'set a timer for 10 minutes']) {
       await window.apollo.call('chat.send', { text, convId: a.id });
@@ -113,6 +189,23 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       await save(win, deps.outDir, `${view}-${theme}`);
     }
 
+    // A new chat, adding a quick question to it, and the account menu.
+    const fresh = deps.openWorkspace('chat');
+    await sleep(500);
+    await fresh.webContents.executeJavaScript(pressButton(`+ ${STRINGS.workspace.chat.newChat}`));
+    await sleep(1200);
+    await save(fresh, deps.outDir, `chat-new-${theme}`);
+    await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.chat.quick.add));
+    await fresh.webContents.executeJavaScript(`new Promise((r) => setTimeout(r, 200))`);
+    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.chat.quick.save));
+    await sleep(600);
+    await save(fresh, deps.outDir, `chat-quick-add-${theme}`);
+    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.chat.quick.cancel));
+    await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.accountMenu.trigger));
+    await sleep(600);
+    await save(fresh, deps.outDir, `account-menu-${theme}`);
+    await fresh.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+
     // The smallest Workspace size must not break.
     const ws = deps.openWorkspace('chat');
     const bounds = ws.getBounds();
@@ -123,13 +216,24 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await sleep(900);
     await save(ws, deps.outDir, `calendar-small-${theme}`);
     // The event editor must fit the smallest window too.
-    await ws.webContents.executeJavaScript(
-      `Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'New event')?.click()`,
-    );
+    await ws.webContents.executeJavaScript(pressButton('New event'));
     await sleep(600);
     await save(ws, deps.outDir, `editor-small-${theme}`);
     await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     ws.setBounds(bounds);
+    await sleep(400);
+    // The editor with days picked for a custom repeat, scrolled to that part.
+    await ws.webContents.executeJavaScript(pressButton('New event'));
+    await sleep(500);
+    await ws.webContents.executeJavaScript(`(() => {
+      const select = Array.from(document.querySelectorAll('select')).find((e) => Array.from(e.options).some((o) => o.value === 'custom'));
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'custom');
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(() => select.scrollIntoView({ block: 'center' }), 100);
+    })()`);
+    await sleep(600);
+    await save(ws, deps.outDir, `editor-repeat-${theme}`);
+    await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
     // Settings tabs, onboarding and Quick Capture.
     const settings = openSettingsWindow();
@@ -142,13 +246,22 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
         `Array.from(document.querySelectorAll('[role="tab"], nav button'))[${i}]?.click()`,
       );
       await sleep(500);
-      await save(settings, deps.outDir, `settings-${i}-${label.replace(/[^a-z0-9]+/gi, '').toLowerCase()}-${theme}`);
+      const name = `settings-${i}-${label.replace(/[^a-z0-9]+/gi, '').toLowerCase()}`;
+      await save(settings, deps.outDir, `${name}-${theme}`);
+      // Long pages get a second picture of the rest.
+      const more = (await settings.webContents.executeJavaScript(`(() => {
+        const box = Array.from(document.querySelectorAll('*')).find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible');
+        if (!box) return false;
+        box.scrollTop = box.clientHeight - 60;
+        return true;
+      })()`)) as boolean;
+      if (more) {
+        await sleep(300);
+        await save(settings, deps.outDir, `${name}-more-${theme}`);
+      }
     }
     settings.close();
-    const onboarding = createOnboardingWindow();
-    await sleep(1500);
-    await save(onboarding, deps.outDir, `onboarding-${theme}`);
-    onboarding.close();
+    await onboardingShots(deps.outDir, theme);
     const capture = openCaptureWindow();
     await sleep(1200);
     await save(capture, deps.outDir, `capture-${theme}`);

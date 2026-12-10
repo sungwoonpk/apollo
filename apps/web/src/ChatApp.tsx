@@ -13,7 +13,7 @@ import {
 
 /**
  * The web chat surface: sidebar of browser-local conversations, streamed
- * replies, provider/model picker. Deliberately chat-only — notes, calendar,
+ * replies, provider/model picker. Deliberately chat-only, notes, calendar,
  * voice, and every tool live on the device with the desktop app, and v1 says
  * so in the header rather than half-implying otherwise.
  */
@@ -33,7 +33,7 @@ export function ChatApp({ user, onSignedOut }: { user: { name: string; email: st
   const [notice, setNotice] = useState<string | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
 
-  // Chrome-extension deep link: /?q=… prefills the composer. Prefill ONLY —
+  // Chrome-extension deep link: /?q=… prefills the composer. Prefill ONLY,
   // auto-sending would let any page a user clicks from spend their quota.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('q');

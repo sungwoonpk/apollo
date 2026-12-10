@@ -333,7 +333,7 @@ describe('L7 SSE parser (shared contract, both sides)', () => {
 });
 
 describe('L1.4 in-app password sign-in', () => {
-  const CREDS = { email: 'New.User@Example.com', password: 'correct horse battery staple', name: 'Sam' };
+  const CREDS = { email: 'New.User@Example.com', password: 'Correct horse battery staple!', name: 'Sam' };
 
   async function signup(app: ReturnType<typeof server>, over: Record<string, unknown> = {}) {
     return app.inject({ method: 'POST', url: '/auth/signup', payload: { ...CREDS, ...over } });
@@ -413,7 +413,7 @@ describe('L1.4 in-app password sign-in', () => {
     const app = server();
     await signup(app);
     for (let i = 0; i < 8; i++) expect((await login(app, { password: 'wrong guess xx' })).statusCode).toBe(401);
-    // The 9th is refused outright — the correct password is not even checked.
+    // The 9th is refused outright, the correct password is not even checked.
     const locked = await login(app);
     expect(locked.statusCode).toBe(429);
 
@@ -557,7 +557,7 @@ describe('Phase 13 CORS for the web client', () => {
     const app = server({ webOrigin: ORIGIN });
     const ok = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: ORIGIN } });
     expect(ok.headers['access-control-allow-origin']).toBe(ORIGIN);
-    // Any other origin gets nothing back — never an echo, never a wildcard.
+    // Any other origin gets nothing back, never an echo, never a wildcard.
     const evil = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: 'https://evil.example' } });
     expect(evil.headers['access-control-allow-origin']).toBeUndefined();
   });
@@ -580,8 +580,8 @@ describe('Phase 13 CORS for the web client', () => {
 
 describe('Phase 13.4 web content: notes + events', () => {
   async function twoUsers(app: ReturnType<typeof server>) {
-    const a = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'a@x.dev', password: 'password for a!' } })).json();
-    const b = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'b@x.dev', password: 'password for b!' } })).json();
+    const a = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'a@x.dev', password: 'Password for a!' } })).json();
+    const b = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'b@x.dev', password: 'Password for b!' } })).json();
     return { a: a.accessToken as string, b: b.accessToken as string };
   }
   const auth = (t: string) => ({ authorization: `Bearer ${t}` });
@@ -649,5 +649,47 @@ describe('Phase 13.4 web content: notes + events', () => {
     const { a } = await twoUsers(app);
     const res = await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(a), payload: { id: 'big', content: 'x'.repeat(100_001) } });
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe('account setup: settings that follow a person between computers', () => {
+  const auth = (t: string) => ({ authorization: `Bearer ${t}` });
+  const account = async (app: ReturnType<typeof server>, email: string): Promise<string> =>
+    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'A long enough password!' } })).json().accessToken;
+  const get = async (app: ReturnType<typeof server>, token: string) => (await app.inject({ method: 'GET', url: '/v1/setup', headers: auth(token) })).json();
+  const put = (app: ReturnType<typeof server>, token: string, payload: object) => app.inject({ method: 'PUT', url: '/v1/setup', headers: auth(token), payload });
+
+  it('a new account has none, and a saved one comes back on the next sign-in', async () => {
+    const app = server();
+    const first = await account(app, 'sam@x.dev');
+    expect(await get(app, first)).toEqual({ setup: null });
+    expect((await put(app, first, { profile: { name: 'Sam' }, wake: { enabled: false } })).statusCode).toBe(200);
+
+    const elsewhere = (await app.inject({ method: 'POST', url: '/auth/login', payload: { email: 'sam@x.dev', password: 'A long enough password!' } })).json();
+    expect((await get(app, elsewhere.accessToken)).setup).toMatchObject({ profile: { name: 'Sam' }, wake: { enabled: false } });
+  });
+
+  it('stores only the listed settings', async () => {
+    const app = server();
+    const token = await account(app, 'sam@x.dev');
+    await put(app, token, { profile: { name: 'Sam', password: 'x' }, apiKey: 'sk-secret' });
+    expect(JSON.stringify(await get(app, token))).not.toContain('sk-secret');
+    expect((await get(app, token)).setup.profile).not.toHaveProperty('password');
+  });
+
+  it('is private to its account and needs a session', async () => {
+    const app = server();
+    const a = await account(app, 'a@x.dev');
+    const b = await account(app, 'b@x.dev');
+    await put(app, a, { profile: { name: 'A' } });
+    expect(await get(app, b)).toEqual({ setup: null });
+    expect((await app.inject({ method: 'GET', url: '/v1/setup' })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'PUT', url: '/v1/setup', payload: {} })).statusCode).toBe(401);
+  });
+
+  it('refuses values of the wrong shape', async () => {
+    const app = server();
+    const token = await account(app, 'sam@x.dev');
+    expect((await put(app, token, { profile: { units: 'furlongs' } })).statusCode).toBe(400);
   });
 });

@@ -80,7 +80,7 @@ export function createRegistry(tools: ToolDef[], opts: RegistryOpts = {}) {
           opts.log?.(`tool ${name} timed out after ${timeoutMs}ms`);
           return { llmText: `ERROR ${name} timed out` };
         }
-        // J3: a disk-full / write failure is not a recoverable tool error — abort the
+        // J3: a disk-full / write failure is not a recoverable tool error, abort the
         // turn honestly with DISK_FULL rather than feeding a raw SQLite message to the LLM.
         if (isDiskFullError(e)) {
           opts.log?.(`tool ${name} write failed: disk full`);

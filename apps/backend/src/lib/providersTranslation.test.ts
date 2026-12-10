@@ -153,7 +153,7 @@ describe('Gemini request translation', () => {
 
   it('recovers the function NAME for a tool_result from the id in history', () => {
     // Gemini keys function responses by name, but our tool_result only carries
-    // the id — the translator must join them through the earlier tool_use.
+    // the id, the translator must join them through the earlier tool_use.
     const response = body.contents[2]!.parts[0] as { functionResponse: { name: string; response: { result: string } } };
     expect(response.functionResponse.name).toBe('timer_start');
     expect(response.functionResponse.response.result).toBe('{"ok":true}');
@@ -206,7 +206,7 @@ describe('Gemini stream translation', () => {
 
   it('round-trips a synthesized id back into a named functionResponse', () => {
     // The id the translator invents must be usable as tool_use_id on the next
-    // request — end to end, this is what makes Gemini tool calling work at all.
+    // request, end to end, this is what makes Gemini tool calling work at all.
     const followUp: LlmRequestBody = {
       ...REQ,
       messages: [

@@ -3,9 +3,9 @@
 Deferred S3 findings and desirable features surfaced during audits. Per Part J scope discipline (A3), features discovered during Phase 10 are logged here and NOT built.
 
 ## Deferred S3 (from Phase 10 audit)
-_none yet — all Pass A S3 findings were fixed inline._
+_none yet, all Pass A S3 findings were fixed inline._
 
-## Features surfaced (not built — scope discipline)
+## Features surfaced (not built: scope discipline)
 _none open. Both items below were built on 2026-11-11 at the owner's request._
 
 ## Done

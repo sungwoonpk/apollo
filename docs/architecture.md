@@ -41,7 +41,7 @@ apollo/
 
 1. **Renderer** sends `agent.userMessage` over the one preload bridge.
 2. **IPC router** validates the payload with zod and verifies the sender frame.
-3. **Orchestrator** tries the **fast path** (C9) — pure templates, no LLM. On a
+3. **Orchestrator** tries the **fast path** (C9), pure templates, no LLM. On a
    miss it streams from Anthropic with the full tool set.
 4. Tool-use blocks are validated, executed (Tier 1/2 in parallel), and their
    results fed back. **Tier 3** actions (e.g. `email.send`) are **code-gated**
@@ -59,7 +59,7 @@ apollo/
   and covered by a 100%-required injection suite.
 - Network egress is restricted to a verbatim allowlist shown in Settings → Privacy.
 - Packaged builds flip Electron **fuses** (RunAsNode off, cookie encryption on,
-  load-app-from-ASAR only, macOS ASAR integrity) — verified in an afterPack hook
+  load-app-from-ASAR only, macOS ASAR integrity), verified in an afterPack hook
   that fails the build on any mismatch.
 - Every web permission request is denied; only the audio window's dedicated
   session may use the microphone. IPC is per-channel **rate-limited** (token bucket).
@@ -72,7 +72,7 @@ apollo/
   (`VACUUM INTO`, newest-5-per-reason retention). A corrupt database is detected
   at boot (`PRAGMA quick_check`), quarantined, and the newest backup restored.
 - **Export / import**: a zip of notes (`.md`), `calendar.ics`, todos/reminders/
-  facts JSON, and settings — **secrets and OAuth tokens are provably excluded**.
+  facts JSON, and settings, **secrets and OAuth tokens are provably excluded**.
 - **On-device networking** goes through Electron `net.fetch` (system proxy, PAC,
   OS cert store) while keeping the breaker + egress allowlist; a CI **egress
   canary** proves no unexpected host is ever contacted.

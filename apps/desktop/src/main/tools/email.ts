@@ -55,7 +55,7 @@ export function createEmailTools(deps: EmailToolDeps): ToolDef[] {
       if (!p.isConnected()) return { llmText: `ERROR ${STRINGS.errors.ACCOUNT_NOT_CONNECTED}` };
       const items = await p.list(a.query, 20);
       if (items.length === 0) return { llmText: 'No emails matched.' };
-      const lines = items.map((m, i) => `${i + 1}. ${m.unread ? '(unread) ' : ''}${m.from} — ${m.subject}: ${m.snippet}`);
+      const lines = items.map((m, i) => `${i + 1}. ${m.unread ? '(unread) ' : ''}${m.from}, "${m.subject}": ${m.snippet}`);
       return {
         llmText: asData(lines.join('\n')),
         card: { kind: 'emailList', items },
@@ -102,7 +102,7 @@ export function createEmailTools(deps: EmailToolDeps): ToolDef[] {
       if (!p.isConnected()) return { llmText: `ERROR ${STRINGS.errors.ACCOUNT_NOT_CONNECTED}` };
       const items = await p.search(a.query, 20);
       if (items.length === 0) return { llmText: `No emails matched "${a.query}".` };
-      const lines = items.map((m, i) => `${i + 1}. ${m.from} — ${m.subject}: ${m.snippet}`);
+      const lines = items.map((m, i) => `${i + 1}. ${m.from}, "${m.subject}": ${m.snippet}`);
       return { llmText: asData(lines.join('\n')), card: { kind: 'emailList', items }, untrusted: true };
     },
   };

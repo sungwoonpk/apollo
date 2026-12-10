@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
-import { fmtRelative, STRINGS, type InvokeRes, type Settings } from '@apollo/shared';
+import { STRINGS, type Settings } from '@apollo/shared';
 import { InfoTip } from '../../components/InfoTip';
-import { EmptyState } from '../../components/EmptyState';
+import { Choice } from '../../components/Choice';
+import { numberOptions } from '../../lib/choices';
 
 // Presentation config: which rules exist and which inline params they expose.
 const RULE_META: Array<{ id: string; params: Array<{ key: string; label: string; kind: 'minutes' | 'hour' | 'hours'; def: number }> }> = [
@@ -16,16 +17,26 @@ const RULE_META: Array<{ id: string; params: Array<{ key: string; label: string;
   { id: 'weather_heads_up', params: [] },
 ];
 
-type Recent = InvokeRes<'proactive.recent'>;
+type ParamKind = 'minutes' | 'hour' | 'hours';
+
+function paramLabel(kind: ParamKind): (n: number) => string {
+  const p = STRINGS.settings.proactive;
+  if (kind === 'minutes') return p.minutesBefore;
+  if (kind === 'hours') return p.days;
+  return (h) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+function paramOptions(kind: ParamKind) {
+  const values = kind === 'minutes' ? [5, 10, 15, 30, 45, 60] : kind === 'hours' ? [24, 48, 72, 168] : Array.from({ length: 24 }, (_, h) => h);
+  return numberOptions(values, paramLabel(kind));
+}
 
 export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
   const p = STRINGS.settings.proactive;
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [recent, setRecent] = useState<Recent>([]);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then(setSettings);
-    void window.apollo.call('proactive.recent', { limit: 10 }).then(setRecent);
   }, []);
 
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
@@ -58,9 +69,13 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
 
       <Row>
         <span>{p.maxPerDay}</span>
-        <input type="number" min={0} max={20} value={pro.maxPerDay}
-          onChange={(e) => patch({ ...settings, proactive: { ...pro, maxPerDay: Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)) } })}
-          style={{ ...numInput, width: 64 }} />
+        <Choice
+          value={pro.maxPerDay}
+          options={numberOptions([0, 1, 2, 3, 4, 6, 8, 10, 15, 20], String)}
+          onChange={(maxPerDay) => patch({ ...settings, proactive: { ...pro, maxPerDay } })}
+          ariaLabel={p.maxPerDay}
+          width={90}
+        />
       </Row>
 
       <Row>
@@ -70,47 +85,29 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
         </label>
       </Row>
 
-      <div style={{ margin: 'var(--sp-2) 0', display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-        {STRINGS.nudges.quietHeading}
-        <InfoTip text={STRINGS.nudges.quietExplanation} align="start" />
-      </div>
-
       {RULE_META.map((r) => (
         <div key={r.id} style={{ borderTop: '1px solid var(--border)', padding: 'var(--sp-3) 0' }}>
           <label style={{ ...toggleLabel, fontWeight: 500 }}>
             <Toggle checked={ruleEnabled(r.id) && pro.enabled} onChange={(v: boolean) => setRule(r.id, v)} disabled={!pro.enabled} />
-            {STRINGS.nudges.ruleNames[r.id] ?? r.id}
+            {STRINGS.nudges.ruleTitles[r.id] ?? r.id}
             {STRINGS.nudges.ruleDescriptions[r.id] ? <InfoTip text={STRINGS.nudges.ruleDescriptions[r.id] ?? ''} align="start" /> : null}
           </label>
           {r.params.map((param) => (
             <div key={param.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: '0 0 var(--sp-1) 24px' }}>
               <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{param.label}</span>
-              <input
-                type="number"
-                min={param.kind === 'hour' ? 0 : 1}
-                max={param.kind === 'hour' ? 23 : param.kind === 'minutes' ? 120 : 336}
+              <Choice
                 value={ruleParamValue(r.id, param.key, param.def)}
-                onChange={(e) => setParam(r.id, param.key, parseInt(e.target.value, 10) || param.def)}
-                style={{ ...numInput, width: 56 }}
+                options={paramOptions(param.kind)}
+                currentLabel={paramLabel(param.kind)}
+                onChange={(v) => setParam(r.id, param.key, v)}
+                ariaLabel={param.label}
+                width={190}
               />
             </div>
           ))}
         </div>
       ))}
 
-      <h3 style={{ fontSize: 'var(--fs-title)', margin: 'var(--sp-5) 0 var(--sp-2)' }}>{p.recent}</h3>
-      {recent.length === 0 ? (
-        <EmptyState small text={p.noRecent} />
-      ) : (
-        recent.map((s) => (
-          <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-caption)' }}>
-            <span style={{ color: 'var(--text-1)' }}>{s.title}</span>
-            <span style={{ color: 'var(--text-3)' }}>
-              {fmtRelative(s.createdAt)}{s.outcome ? ` · ${p.outcomeLabels[s.outcome] ?? s.outcome}` : ''}
-            </span>
-          </div>
-        ))
-      )}
     </div>
   );
 }
@@ -120,7 +117,3 @@ function Row({ children }: { children: React.ReactNode }): React.JSX.Element {
 }
 
 const toggleLabel: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', cursor: 'pointer' };
-const numInput: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) var(--sp-2)',
-  border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
-};

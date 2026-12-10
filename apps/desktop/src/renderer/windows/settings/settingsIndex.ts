@@ -25,13 +25,12 @@ const s = STRINGS.settings;
 
 export const SETTINGS_INDEX: readonly SettingEntry[] = [
   // General
+  { id: 'appearance', tab: 'general', label: s.appearance.label, keywords: ['dark mode', 'light mode', 'theme', 'color'] },
   { id: 'launchAtLogin', tab: 'general', label: s.general.launchAtLogin, keywords: ['startup', 'boot', 'open on login'] },
   { id: 'orbEdge', tab: 'general', label: s.general.orbEdge, keywords: ['orb', 'position', 'side', 'screen'] },
   { id: 'openWorkspaceOnLaunch', tab: 'general', label: s.general.openWorkspaceOnLaunch, keywords: ['window', 'startup'] },
   { id: 'defaultView', tab: 'general', label: s.general.defaultView, keywords: ['home', 'start page', 'landing'] },
   { id: 'chatSendOnEnter', tab: 'general', label: s.general.chatSendOnEnter, keywords: ['enter', 'return', 'send', 'newline'] },
-  { id: 'chatShowToolActivity', tab: 'general', label: s.general.chatShowToolActivity, keywords: ['tools', 'activity'] },
-  { id: 'chatAutoScroll', tab: 'general', label: s.general.chatAutoScroll, keywords: ['scroll'] },
   { id: 'quickCaptureHotkey', tab: 'general', label: s.general.quickCaptureHotkey, keywords: ['shortcut', 'hotkey', 'capture'] },
 
   { id: 'profileName', tab: 'general', label: s.profile.name, keywords: ['name', 'call me', 'profile'] },
@@ -50,7 +49,6 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { id: 'ptt', tab: 'capabilities', label: s.voice.pttHotkey, keywords: ['push to talk', 'hotkey', 'shortcut', 'mic'] },
   { id: 'voicePick', tab: 'capabilities', label: s.voice.voice, keywords: ['tts', 'speech', 'speak', 'accent'] },
   { id: 'ttsRate', tab: 'capabilities', label: s.voice.ttsRate, keywords: ['speed', 'speaking rate', 'fast', 'slow'] },
-  { id: 'earconVolume', tab: 'capabilities', label: s.voice.earconVolume, keywords: ['sound', 'volume', 'chime', 'beep', 'audio'] },
   { id: 'proactive', tab: 'capabilities', label: s.capabilities.proactiveSection, keywords: ['nudges', 'suggestions', 'notifications'] },
   { id: 'calendars', tab: 'capabilities', label: s.capabilities.calendarSection, keywords: ['calendar', 'events', 'default calendar'] },
 

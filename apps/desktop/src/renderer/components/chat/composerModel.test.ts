@@ -9,7 +9,7 @@ const key = (k: string, mods: Partial<{ shift: boolean; meta: boolean; ctrl: boo
   isComposing: mods.composing ?? false,
 });
 
-describe('K5 composer key bindings — sendOnEnter mode', () => {
+describe('K5 composer key bindings, sendOnEnter mode', () => {
   const opts = { sendOnEnter: true, empty: false, recalling: false };
   it('Enter sends, Shift+Enter newline, Mod+Enter newline', () => {
     expect(composerKeyAction(key('Enter'), opts)).toBe('send');
@@ -21,7 +21,7 @@ describe('K5 composer key bindings — sendOnEnter mode', () => {
   });
 });
 
-describe('K5 composer key bindings — inverted mode', () => {
+describe('K5 composer key bindings, inverted mode', () => {
   const opts = { sendOnEnter: false, empty: false, recalling: false };
   it('Enter newline, Cmd/Ctrl+Enter sends', () => {
     expect(composerKeyAction(key('Enter'), opts)).toBe('newline');

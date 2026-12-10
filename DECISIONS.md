@@ -1,23 +1,23 @@
 # DECISIONS
 
-- 2026-07-18 (Phase 11 / PART K): **C18's palette section and H5.4/H5.5 are superseded by PART K.** The palette window (global-hotkey text launcher) is removed; typed interaction lives in the Workspace **Chat tab**, and the H5.5 read-only Chats view is absorbed by it (history list + composing). Rationale: the Workspace made a separate launcher redundant — it was a second window, a second global hotkey (a whole OS-level conflict class), and a second rendering path for the same conversation. Consolidating leaves exactly two surfaces (orb for voice, Chat tab for typing) with one brain: the Chat tab dispatches through the identical `agent.userMessage` path, orchestrator, tools, memory, and confirmation gates, sharing `activeConvId` — proven by the shared-thread integration test, not inspection. Retained deliberately: push-to-talk (its binding moved under `voice.pttHotkey`; Alt+Space is now PTT-only), Quick Capture, the tray, all orb behavior. Legacy stored `hotkey` values are dropped silently on boot and never re-registered. Contract additions beyond K1's list, each required by K2 and documented here: `conversations.active/rename/pin` (+ migration 0007 title/pinned columns), message ids on `conversations.get`, `convId` on `turnStart` (the Chat tab must know which conversation a live voice turn belongs to), `tts.speak` (Speak this), and `dictation.start/stop` + `dictation.text` (mic-into-composer).
+- 2026-07-18 (Phase 11 / PART K): **C18's palette section and H5.4/H5.5 are superseded by PART K.** The palette window (global-hotkey text launcher) is removed; typed interaction lives in the Workspace **Chat tab**, and the H5.5 read-only Chats view is absorbed by it (history list + composing). Rationale: the Workspace made a separate launcher redundant, it was a second window, a second global hotkey (a whole OS-level conflict class), and a second rendering path for the same conversation. Consolidating leaves exactly two surfaces (orb for voice, Chat tab for typing) with one brain: the Chat tab dispatches through the identical `agent.userMessage` path, orchestrator, tools, memory, and confirmation gates, sharing `activeConvId`, proven by the shared-thread integration test, not inspection. Retained deliberately: push-to-talk (its binding moved under `voice.pttHotkey`; Alt+Space is now PTT-only), Quick Capture, the tray, all orb behavior. Legacy stored `hotkey` values are dropped silently on boot and never re-registered. Contract additions beyond K1's list, each required by K2 and documented here: `conversations.active/rename/pin` (+ migration 0007 title/pinned columns), message ids on `conversations.get`, `convId` on `turnStart` (the Chat tab must know which conversation a live voice turn belongs to), `tts.speak` (Speak this), and `dictation.start/stop` + `dictation.text` (mic-into-composer).
 
-- 2026-07-15 (Phase 10 / J5.1): DNS-rebinding defense for link.read. The SSRF guard (`assertPublicUrl`) now runs immediately before every connect — the initial URL and each redirect hop — so a host that rebinds public→private between the first validation and the connect is rejected before any request. Electron `net.fetch` owns its own socket DNS and offers no IP-pinning hook, and rewriting the URL to the resolved IP would break TLS SNI/cert validation for HTTPS, so a true "connect to the validated IP" pin is not achievable here. The residual window (between our connect-time re-resolution and net.fetch's internal resolution, within one DNS TTL) is accepted and mitigated by: the 5s total timeout, tier-1 read-only nature, the user-substring gate, the 2MB cap, and the result being wrapped `<data source="link"> untrusted:true`. Tested with a rebinding resolver (public then private) that is rejected with the fetch never called.
+- 2026-07-15 (Phase 10 / J5.1): DNS-rebinding defense for link.read. The SSRF guard (`assertPublicUrl`) now runs immediately before every connect, the initial URL and each redirect hop, so a host that rebinds public→private between the first validation and the connect is rejected before any request. Electron `net.fetch` owns its own socket DNS and offers no IP-pinning hook, and rewriting the URL to the resolved IP would break TLS SNI/cert validation for HTTPS, so a true "connect to the validated IP" pin is not achievable here. The residual window (between our connect-time re-resolution and net.fetch's internal resolution, within one DNS TTL) is accepted and mitigated by: the 5s total timeout, tier-1 read-only nature, the user-substring gate, the 2MB cap, and the result being wrapped `<data source="link"> untrusted:true`. Tested with a rebinding resolver (public then private) that is rejected with the fetch never called.
 
 - 2026-07-15 (Phase 10 / J5.2): the H2 export is a fixed allowlist of non-sensitive artifacts (notes, calendar.ics, todos, reminders, facts, settings, optional conversations). It never includes oauth_accounts, sync_state (gcal tokens), keymeta/secret store keys, or usage_log. usage_log holds only aggregate provider/metric/amount counts (telemetry), no content or credentials, and is deliberately excluded from export.
 
-- 2026-07-15 (Phase 10 / J1.3): taint value-gate ergonomics. A Tier-3 value (recipient/URL/path) is cleared from the value_not_user_stated gate if it is a substring of any user utterance OR of any recall result of kind note/fact retrieved this turn — the user's own saved data counts as user-stated. Recall of kind message, link.read results, and email contents NEVER clear the gate (they are untrusted or not authored by the user). Turn-scoped: the note/fact clearing set resets each user message. This keeps C8.7/C14 protection against injected recipients while removing a false-positive red flag when the user asks to act on data they saved themselves.
+- 2026-07-15 (Phase 10 / J1.3): taint value-gate ergonomics. A Tier-3 value (recipient/URL/path) is cleared from the value_not_user_stated gate if it is a substring of any user utterance OR of any recall result of kind note/fact retrieved this turn, the user's own saved data counts as user-stated. Recall of kind message, link.read results, and email contents NEVER clear the gate (they are untrusted or not authored by the user). Turn-scoped: the note/fact clearing set resets each user message. This keeps C8.7/C14 protection against injected recipients while removing a false-positive red flag when the user asks to act on data they saved themselves.
 
-- 2026-07-16 (Phase 9 / I7): the Google Calendar API host `www.googleapis.com` was NOT in the C14.9 allowlist (only gmail/oauth2/accounts were), yet I7 says the module "reuses existing Google hosts (already allowlisted)". To make Calendar sync functional while honoring the intent (no arbitrary egress), I added `www.googleapis.com` — a first-party Google API host, fixed, no wildcard — and updated the frozen-allowlist test. The gcal client's raw net.fetch (needed for etag If-Match on PATCH/DELETE, which the http client's helpers don't surface) is wrapped with `egress.isAllowedUrl` so it can only reach allowlisted Google hosts. The whole sync engine + module are unit-tested with a mocked GoogleCalendarClient; live auth (incremental calendar-scope PKCE) + e2e verification are HUMAN_TODO — makeClient returns null until a real token exists, so the module is provably inert by default.
+- 2026-07-16 (Phase 9 / I7): the Google Calendar API host `www.googleapis.com` was NOT in the C14.9 allowlist (only gmail/oauth2/accounts were), yet I7 says the module "reuses existing Google hosts (already allowlisted)". To make Calendar sync functional while honoring the intent (no arbitrary egress), I added `www.googleapis.com`, a first-party Google API host, fixed, no wildcard, and updated the frozen-allowlist test. The gcal client's raw net.fetch (needed for etag If-Match on PATCH/DELETE, which the http client's helpers don't surface) is wrapped with `egress.isAllowedUrl` so it can only reach allowlisted Google hosts. The whole sync engine + module are unit-tested with a mocked GoogleCalendarClient; live auth (incremental calendar-scope PKCE) + e2e verification are HUMAN_TODO, makeClient returns null until a real token exists, so the module is provably inert by default.
 
-- 2026-07-16 (Phase 9 / I4): the link.read "user-link lane" is a physically separate egress path (net/linkReader.ts) that calls Electron net.fetch directly, bypassing the C14.9 allowlist but gated by the SSRF guard (net/ssrfGuard.ts) instead. It reaches arbitrary PUBLIC hosts only; DNS is resolved and every address (initial + each redirect hop) must be public unicast. The lane cannot be reached by any other code path: it is constructed only in index.ts and its type is referenced only by tools/link.ts — enforced by a source-scan assertion in egressCanary.test.ts, so a future import that widened egress would fail the build. The standard httpClient still enforces the allowlist for everything else. fetch has no separate connect-timeout, so the 2s-connect/5s-total spec is approximated by a single 5s AbortSignal.timeout; the 2MB cap is enforced by a streaming byte counter (plus an early content-length check). Non-HTML content types return a description, never bytes.
+- 2026-07-16 (Phase 9 / I4): the link.read "user-link lane" is a physically separate egress path (net/linkReader.ts) that calls Electron net.fetch directly, bypassing the C14.9 allowlist but gated by the SSRF guard (net/ssrfGuard.ts) instead. It reaches arbitrary PUBLIC hosts only; DNS is resolved and every address (initial + each redirect hop) must be public unicast. The lane cannot be reached by any other code path: it is constructed only in index.ts and its type is referenced only by tools/link.ts, enforced by a source-scan assertion in egressCanary.test.ts, so a future import that widened egress would fail the build. The standard httpClient still enforces the allowlist for everything else. fetch has no separate connect-timeout, so the 2s-connect/5s-total spec is approximated by a single 5s AbortSignal.timeout; the 2MB cap is enforced by a streaming byte counter (plus an early content-length check). Non-HTML content types return a description, never bytes.
 
-- 2026-07-15 (Phase 9 / I2): format.ts uses a process-global FormatContext (locale/timeFormat/weekStart) set by configureFormat at boot and on every settings.changed, with an optional per-call ctx override used only by the golden tests. This avoids threading a formatter/context through every card and tool; components re-render on settings.changed because they already consume the settings blob (useSettings/useDataSync/useFormatInit). Effective locale = locale.region ?? app.getLocale() (main) / navigator.language (renderer). luxon was added to @apollo/shared (already a desktop dep) so format.ts can back onto Intl via .toLocaleString; the lint rule exempts only format.ts + test files, so ALL luxon .toFormat (including machine formats — ICS date keys, month buckets) lives in format.ts as icsDate/icsDateTime/localDateKey/monthKey. ICU narrow no-break spaces (U+202F/U+00A0) are normalized to plain spaces for predictable rendered/copied/spoken strings.
+- 2026-07-15 (Phase 9 / I2): format.ts uses a process-global FormatContext (locale/timeFormat/weekStart) set by configureFormat at boot and on every settings.changed, with an optional per-call ctx override used only by the golden tests. This avoids threading a formatter/context through every card and tool; components re-render on settings.changed because they already consume the settings blob (useSettings/useDataSync/useFormatInit). Effective locale = locale.region ?? app.getLocale() (main) / navigator.language (renderer). luxon was added to @apollo/shared (already a desktop dep) so format.ts can back onto Intl via .toLocaleString; the lint rule exempts only format.ts + test files, so ALL luxon .toFormat (including machine formats, ICS date keys, month buckets) lives in format.ts as icsDate/icsDateTime/localDateKey/monthKey. ICU narrow no-break spaces (U+202F/U+00A0) are normalized to plain spaces for predictable rendered/copied/spoken strings.
 
 - 2026-07-15 (Phase 8 / H9): npm's classic `pnpm audit` endpoint was retired (HTTP 410, "use the bulk advisory endpoint") mid-session. Deps were clean when the endpoint last worked (earlier this session: "No known vulnerabilities found"). The CI audit step now tolerates the 410 specifically while still failing on any real high-severity advisory, so a registry change can't red the build. Not a dependency problem.
 
 - 2026-07-15 (Phase 8 / H8): boot_to_tray measured p95 262ms / median 196ms over repeated launches (dev machine, arm64), well under the 2500ms budget. Harness: `apps/desktop/scripts/boot-bench.mjs` (parses the boot_to_tray span from the smoke marker). Boot spans (boot_to_tray, boot_db_ready, boot_windows_lazy) recorded to perf_spans each launch.
-- 2026-07-15 (Phase 8 / H8): lazy init — audio worker spawns at boot only when wake.enabled (else PTT spawns on demand); the MiniLM embedder loads model files on first embed() only (proved by a construct-without-load test); Workspace window created on demand; ONNX VAD loads inside the audio worker, not main. Idle RSS is a HUMAN_TODO measurement (Diagnostics > Resources); record here if it grows >20% across a phase.
+- 2026-07-15 (Phase 8 / H8): lazy init, audio worker spawns at boot only when wake.enabled (else PTT spawns on demand); the MiniLM embedder loads model files on first embed() only (proved by a construct-without-load test); Workspace window created on demand; ONNX VAD loads inside the audio worker, not main. Idle RSS is a HUMAN_TODO measurement (Diagnostics > Resources); record here if it grows >20% across a phase.
 
 - 2026-07-13 (Phase 7): embedding model Xenova/all-MiniLM-L6-v2 (quantized, 384 dims) fetched at build time by scripts/fetch-models.ts into apps/desktop/resources/models/minilm/. SHA-256 (verify after fetch):
   - config.json: 7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7
@@ -26,28 +26,28 @@
   - onnx/model_quantized.onnx: afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1
 - 2026-07-13 (Phase 7): real embedder uses transformers.js `dtype: 'q8'` to select model_quantized.onnx; env.allowRemoteModels forced false so a missing model raises (never a runtime download, G1). Verified on-device: dim 384, cos("dentist appointment","dental visit")=0.74 vs 0.20 unrelated.
 - 2026-07-13 (Phase 7): model files are gitignored build artifacts (23MB); CI/tests never need them (FakeEmbedder). adapters.embedder 'auto' = real when resources/models/minilm exists, else fake.
-- 2026-07-13 (Phase 7): recall results are wrapped in <data source="recall"> AND set untrusted:true (G4) — notes may contain hostile pasted text; the only cost is extra Tier 3 confirmation friction in the same turn, which is acceptable.
+- 2026-07-13 (Phase 7): recall results are wrapped in <data source="recall"> AND set untrusted:true (G4), notes may contain hostile pasted text; the only cost is extra Tier 3 confirmation friction in the same turn, which is acceptable.
 - 2026-07-13 (Phase 7): sqlite-vec 0.1.9; migration 0004 vector table form `CREATE VIRTUAL TABLE vec_chunks USING vec0(chunk_id TEXT PRIMARY KEY, embedding float[384])`. KNN uses `WHERE embedding MATCH ? ORDER BY distance` (L2); cosine derived as 1 − dist²/2 on L2-normalized vectors. Extension loaded into the existing better-sqlite3 connection in openDb(); recall degrades to keyword-only (never crashes) if it fails to load.
 - 2026-07-13 (Phase 7): recall.search hybrid score = 0.75·cosine + 0.25·keywordFraction, ×recency(0.7+0.3·e^(−ageDays/45)); vector KNN top 24 + keyword top 24 merged, collapsed to best chunk per ref_id. Measured p95 4.2ms over 10k chunks (budget 150ms).
 - 2026-07-13 (Phase 7): @deepgram/sdk stays v3 (v5 has different API); @huggingface/transformers v4 with dtype 'q8'. No runtime egress hosts added (egress test asserts the C14.9 allowlist is unchanged and no fetch occurs during embed/recall).
 
-- 2026-07-13 (Phase 6): suggestionDTOSchema lives in cards.ts with its sub-schemas (urgency/action) inlined rather than imported from agent.ts — importing runtime schemas from agent.ts into cards.ts creates a module-init cycle that leaves cardPayloadSchema/agentEventSchema undefined. Types stay in agent.ts.
+- 2026-07-13 (Phase 6): suggestionDTOSchema lives in cards.ts with its sub-schemas (urgency/action) inlined rather than imported from agent.ts, importing runtime schemas from agent.ts into cards.ts creates a module-init cycle that leaves cardPayloadSchema/agentEventSchema undefined. Types stay in agent.ts.
 - 2026-07-13 (Phase 6): the governor is a pure, clock-injectable pipeline that delivers survivors and returns deferrals; the engine owns timers/DataBus subscription and re-submits deferred candidates. This makes every Quiet-invariant rule (budget/DND/spacing/fullscreen/batching/auto-tune) unit-testable with a fake clock, no Electron.
 - 2026-07-13 (Phase 6): cross-app fullscreen detection is stubbed `false` (Electron exposes no reliable API for another app's fullscreen state). The governor's fullscreen branch is proven by the injected-flag test; real detection is a documented HUMAN_TODO needing a native helper.
-- 2026-07-13 (Phase 6): needs_reply uses a read-only Gmail search (`is:unread to:me -in:sent older_than:Nd`) and renders sender/subject as inert card text — never fed into an LLM turn (F6). Skips silently when Gmail is disconnected.
+- 2026-07-13 (Phase 6): needs_reply uses a read-only Gmail search (`is:unread to:me -in:sent older_than:Nd`) and renders sender/subject as inert card text, never fed into an LLM turn (F6). Skips silently when Gmail is disconnected.
 - 2026-07-13 (Phase 6): Quick Capture classification runs in main (via capture.classify IPC, 50ms-debounced) reusing the real timeResolver; the pure classifier is unit-tested with a 16-case golden set. The renderer holds only the Tab-override + submit UI.
 - 2026-07-13 (Phase 6): proactive.configure "all" toggles the master `proactive.enabled` switch; per-rule ids toggle `proactive.rules[id].enabled`. Undoable via a registered inverse that restores the captured prior state.
 
 - 2026-07-12 (Phase 5): E2's literal FTS trigger SQL (direct UPDATE/DELETE on notes_fts) is invalid for FTS5 external-content tables; implemented with the canonical 'delete'-command INSERT form. Proven by the trigger-integrity test.
-- 2026-07-12 (Phase 5): notes repo no longer writes notes_fts manually — the 0002 triggers own sync (double-write otherwise). Soft-deleted notes keep their FTS row and are filtered by the deleted_at IS NULL join.
+- 2026-07-12 (Phase 5): notes repo no longer writes notes_fts manually, the 0002 triggers own sync (double-write otherwise). Soft-deleted notes keep their FTS row and are filtered by the deleted_at IS NULL join.
 - 2026-07-12 (Phase 5): pre-Part-E top-level settings home/units fold into profile via migrateLegacySettings at load (tz backfilled from the local zone); Part E wins over C3's field list.
 - 2026-07-12 (Phase 5): OccurrenceDTO reshaped to E1 (occStartTs/occEndTs/isRecurring) keeping internal extras dateIso/notes/rrule that C7 scope edits and cards need; E1 does not forbid extra fields.
 - 2026-07-12 (Phase 5): Workspace direct-UI mutations register undo_log entries under a fixed 'workspace-ui' conversation id so undo.apply tokens work without an agent turn.
 - 2026-07-13 (Phase 5): Notes editor is a single plain <textarea> (preserving the E3.3 plain-text guarantee). Styling only the first line as an fs-display title inside a textarea is impossible without contenteditable/overlay, which would break plain-text storage; the first-line-as-title semantics are honored via title/snippet derivation shown in the notes rail and Today. Autosave = 800ms debounce + onBlur flush + unmount/beforeunload flush.
 - 2026-07-13 (Phase 5): Renderer autosave/search use the pure `debounce` util (injectable timers) so the debounce logic is unit-tested off the DOM (E9).
-- 2026-07-13 (Phase 5): Geocoding autocomplete runs through a `geocode.search` IPC channel (main → egress-checked httpClient → geocoding-api.open-meteo.com), not the renderer — the renderer CSP forbids external hosts. Renderer caches results with a pure normalized-key cache (unit-tested).
+- 2026-07-13 (Phase 5): Geocoding autocomplete runs through a `geocode.search` IPC channel (main → egress-checked httpClient → geocoding-api.open-meteo.com), not the renderer, the renderer CSP forbids external hosts. Renderer caches results with a pure normalized-key cache (unit-tested).
 - 2026-07-13 (Phase 5): Response Stage spoken-row sync driven by a `tts.spoken {index}` push the pipeline emits when each sentence's first audio plays; the orb maps index→row via the tested best-effort `sentenceToRow` (assumes lead-in + one-per-row when total unknown; never throws).
-- 2026-07-13 (Phase 5): Orb infers voice-source (Stage trigger) from the voice.state stream (listening/thinking/speaking during the turn) rather than adding `source` to the card event — keeps the C3 AgentEvent contract unchanged.
+- 2026-07-13 (Phase 5): Orb infers voice-source (Stage trigger) from the voice.state stream (listening/thinking/speaking during the turn) rather than adding `source` to the card event, keeps the C3 AgentEvent contract unchanged.
 - 2026-07-13 (Phase 5): app.open (E8) is the only new tool; explicit-verb-only guidance lives in the system prompt, enforced in eval by forbid_tools rows proving "what's on my calendar" uses calendar.list.
 
 - 2026-07-12: Node 22.14.0 (current machine LTS) instead of Node 20; engines set to >=20 so both work. Reason: installed toolchain, both are LTS.
@@ -78,12 +78,12 @@
 - 2026-07-12: Porcupine gated (+0.15 threshold) mode = second engine at sensitivity−0.15 (sensitivity is bake-in-at-construction in porcupine-node).
 - 2026-07-12: Deepgram SDK pinned to ^3 (v5 renamed exports/removed createClient+LiveTranscriptionEvents). googleapis auth via google.auth.OAuth2 (not google-auth-library directly) to avoid the dual-package type hazard.
 - 2026-07-12: C13 email.send recipient rule enforced in the orchestrator Tier 3 gate ALWAYS (not only when taint=true), since the spec states it unconditionally for sends; contact-email resolution (contacts.findByEmail) clears the flag.
-- 2026-07-12: Injection suite is FakeLLM-scripted as a "fully compromised model" and asserts the structural defenses (Tier 3 confirmation gate, taint flags, secret isolation) — this is stronger than testing a real model's compliance and needs no key.
+- 2026-07-12: Injection suite is FakeLLM-scripted as a "fully compromised model" and asserts the structural defenses (Tier 3 confirmation gate, taint flags, secret isolation), this is stronger than testing a real model's compliance and needs no key.
 - 2026-07-12: "good morning" is a fast-path intent that runs brief.daily locally (no LLM), so the brief works LLM-down; the brief tool's llmText is a complete ≤4-sentence spoken paragraph usable directly.
-- 2026-07-12: @deepgram/sdk pinned to ^3 — v5 is a generated rewrite with a different live API; v3 matches C12.4's listen.live parameter model exactly.
-- 2026-07-12: The global hotkey both toggles the palette and (when PTT enabled and voice healthy) starts wake-free listening — B1 treats the hotkey as "activate Apollo".
+- 2026-07-12: @deepgram/sdk pinned to ^3, v5 is a generated rewrite with a different live API; v3 matches C12.4's listen.live parameter model exactly.
+- 2026-07-12: The global hotkey both toggles the palette and (when PTT enabled and voice healthy) starts wake-free listening, B1 treats the hotkey as "activate Apollo".
 
-## L3.2 — control dispatch goes through a registry, not inline JSX
+## L3.2: control dispatch goes through a registry, not inline JSX
 
 The phase brief said to assume many controls did nothing against real flows
 because they had only been exercised with Fake adapters. Verifying that by
@@ -102,14 +102,14 @@ TTS skip/replay) return `local` with a stated reason, so they stay enumerated.
 The cost is one indirection between a button and its effect. The audit is only
 worth writing if it cannot silently go stale, so three guards accompany it: the
 registry must fully resolve, every id must appear in AUDIT-controls.md, and no
-orb-surface component may call `window.apollo.call` directly — that last one is
+orb-surface component may call `window.apollo.call` directly, that last one is
 what stops a future control from being wired inline and escaping the table.
 
 Four real defects came out of it, including two that spent an LLM turn or
 orphaned a conversation from the K1 shared thread. Both would have kept passing
 any test that only checked the button rendered.
 
-## L3.2 — dead IPC ops removed, missing UI recorded instead
+## L3.2: dead IPC ops removed, missing UI recorded instead
 
 `completeTodo` and `pinCard` had no dispatcher and no path to one: the To-dos
 surface was removed in L2.4, and pinning is renderer-local panel state whose
@@ -117,13 +117,13 @@ handler was a `break;`. Removed from `dataMutateSchema` per the clean-removal
 rule.
 
 `snoozeReminder` and `completeReminder` are equally undispatched, but they are
-not the same thing — the repo methods work and reminders are a live feature that
+not the same thing, the repo methods work and reminders are a live feature that
 currently surfaces as an actionless OS notification. Deleting them would remove
 capability rather than dead weight, and choosing where reminder actions belong
 (notification actions, a ringing overlay, a Today row) is a product decision
 outside L3.2's scope. Recorded in AUDIT-controls.md and HUMAN_TODO.md.
 
-## L1.4 — sign-in moved into the app, departing from RFC 8252
+## L1.4: sign-in moved into the app, departing from RFC 8252
 
 **This reverses a rule set earlier in Phase 12** ("login opens the system
 browser with Authorization Code + PKCE and loopback/custom-scheme redirect;
@@ -132,7 +132,7 @@ browser hand-off was tried and rejected as the product experience. Recording the
 trade honestly, because it is a security-relevant reversal, not a refactor.
 
 Two problems were reported: the browser opened a dead domain, and the login
-surface should live inside Apollo. The dead domain was a separate real bug —
+surface should live inside Apollo. The dead domain was a separate real bug,
 `auth.apolloassistant.app` is the placeholder default in config.ts and nothing
 is deployed there, so the flow could never have completed. That would have been
 fixed regardless of this decision.
@@ -146,7 +146,7 @@ Three options were on the table, and the middle one was chosen:
 3. An embedded webview pointed at the IdP. Rejected, and worth stating why: this
    is the specific pattern RFC 8252 prohibits, because the host app can read the
    authentication page's DOM and the user cannot inspect the URL bar to tell a
-   real login page from a forgery. Option 2 does not have this property — Apollo
+   real login page from a forgery. Option 2 does not have this property, Apollo
    is asking for a password it will hold anyway on the way to its own backend,
    which is honest about the trust relationship, whereas a webview asks the user
    to trust an IdP page the app fully controls.
@@ -178,7 +178,7 @@ What was done to bound the cost:
 The RFC 8252 PKCE implementation is retained and still tested. It is now the
 self-host path rather than the default.
 
-## L6 — the egress allowlist follows the operating mode
+## L6: the egress allowlist follows the operating mode
 
 The allowlist is a statement about where a build is *able* to talk, so a managed
 build should not keep entries for hosts it can no longer authenticate to.
@@ -199,7 +199,7 @@ callers written before L6 are never silently narrowed.
 ## Settings regrouped by intent; L5's "Account first" superseded
 
 Settings had a tab per subsystem: Voice, Assistant, Calendars, Integrations,
-Profile. That splits one user question — "what is this thing allowed to do?" —
+Profile. That splits one user question, "what is this thing allowed to do?",
 across four screens, and it put Profile (two fields) at the same level as
 Privacy. The sections are now General, Account, Capabilities, Time and Focus,
 Customize, Privacy, About.
@@ -211,14 +211,14 @@ each screen. Profile's fields moved into Account, where they belong now that an
 account supplies the name.
 
 L5 specified Account first. General leads instead, because it is what people
-open most; Account is second. The property L5 was actually protecting — Account
-exists in managed and never in BYOK, Keys the reverse — is unchanged and still
+open most; Account is second. The property L5 was actually protecting, Account
+exists in managed and never in BYOK, Keys the reverse, is unchanged and still
 tested.
 
 ## Quiet hours had a schema field and no screen
 
 `settings.dnd` existed from Phase F, the governor honored it, and there was no
-UI anywhere to change it — the defaults (22:00–08:00) were unreachable. It now
+UI anywhere to change it, the defaults (22:00–08:00) were unreachable. It now
 lives under Time and Focus, and gained an `enabled` flag so it can be turned off
 outright rather than only moved around the clock. Both `isDND` in the governor
 and the shared `isDNDNow` check it.
@@ -250,7 +250,7 @@ setting, so a section cannot become unreachable by search.
 
 Skills and plugins were requested for this section. They are not there, because
 each needs an execution model, a permission story, and a distribution channel
-before a screen for them means anything — an empty Skills tab implies capability
+before a screen for them means anything, an empty Skills tab implies capability
 the app does not have. Customize contains the Google connector and the news
 feeds, both real. Skills, plugins, and the Chrome extension are in HUMAN_TODO.
 
@@ -271,7 +271,7 @@ behind it. An unknown id (settings from a newer build, a hand-edited blob) is
 clamped to the provider default, never forwarded.
 
 An unconfigured provider returns a typed 400 rather than falling back to
-another brain — silently answering with a different model than the user picked
+another brain, silently answering with a different model than the user picked
 would misattribute every reply.
 
 Gemini function calls carry no ids, so the adapter synthesizes gem_N and the
@@ -286,8 +286,8 @@ keeping voice/orb/local features. The open question was data. v1 resolves it by
 NOT moving user content server-side: web chat history lives in that browser's
 localStorage, which keeps the backend's standing property (it stores no user
 content) literally true and defers the sync product decision instead of
-sneaking it in. The cost is stated in the UI — "History stays in this browser"
-— rather than discovered.
+sneaking it in. The cost is stated in the UI, "History stays in this browser"
+rather than discovered.
 
 Web chat sends `tools: []`. Every Apollo tool executes against device-local
 state (notes, calendar, files, timers) that a browser tab does not have; the
@@ -304,20 +304,20 @@ cookie sessions is listed in HUMAN_TODO for when the web client is deployed.
 ## Chrome extension v1: it can read almost nothing, on purpose
 
 "Apollo in Chrome" ships as a context-menu launcher: no host_permissions, no
-content scripts, no `scripting` permission — the extension cannot read any
+content scripts, no `scripting` permission, the extension cannot read any
 page. It forwards only what Chrome's own APIs hand it (tab title/URL, the text
 the user highlighted) into the web client's `?q=` prefill, which never
 auto-sends, so no page can spend the user's quota by being clicked from. Tests
 in apps/web pin the manifest to this posture, so adding a permission later
 means consciously deleting a test that documents why it was absent.
 
-## Phase 13.4 — web parity: account content moves server-side (user decision)
+## Phase 13.4: web parity: account content moves server-side (user decision)
 
 The v1 "web is chat-only, no user content on the server" stance lasted one
 review: the direction is that the web client must match the app, including
 Notes and Calendar, and a Settings page. That requires account content on the
 backend, so the "backend stores no user content" property is now superseded
-FOR WEB-CREATED CONTENT — deliberately, by product decision, and said plainly
+FOR WEB-CREATED CONTENT, deliberately, by product decision, and said plainly
 in the web Settings page ("stored with your Apollo account") rather than
 implied away. Web chat history remains browser-local.
 
@@ -327,19 +327,19 @@ Boundaries that keep this sane:
   overwrite (even with a colliding id), or delete user A's rows.
 - Content routes are quota-exempt: saving a note must never spend LLM turns.
 - Desktop data stays device-local. Web and desktop are therefore two content
-  silos for now — acknowledged, temporary, and the sync milestone in
+  silos for now, acknowledged, temporary, and the sync milestone in
   HUMAN_TODO is what merges them. Building sync bottom-up (server store first,
   which this is) was the only order that doesn't strand web users.
 
 ## Audit findings (the "sweep everything" pass)
 
-Five regressions found and fixed, all of the same species as the L3.2 lesson —
+Five regressions found and fixed, all of the same species as the L3.2 lesson,
 things that compile, look wired, and do nothing:
 1. ProfileTab was orphaned by the settings regroup: name, location, units, and
    time format existed but no tab rendered them. Now embedded in General and
    added to the search index.
 2. Auth state was push-only, so a session restored at boot (before any window
-   exists) was invisible — every window still showed signed-out. New
+   exists) was invisible, every window still showed signed-out. New
    auth.status invoke + initial fetch in all four consumers.
 3. BYOK ignored the model picker: the composer writes chat.model, the direct
    Anthropic client read anthropic.model. Now chat.model wins, anthropic.model
@@ -348,13 +348,13 @@ things that compile, look wired, and do nothing:
    same setting; Time and Focus owns it now.
 5. Break-reminder settings changes never reset the running countdown.
 
-## Audit — the audio capture path was dead, and nothing said so
+## Audit: the audio capture path was dead, and nothing said so
 
 `startCapture` built a MessageChannel in the page and passed `port2` across
 `contextBridge` to the preload. A MessagePort cannot survive that boundary: the
 preload receives a proxy object, and `ipcRenderer.postMessage` rejects it with
-"Invalid value for transfer". The throw landed on line 26 — *before* line 27
-attached `framer.port.onmessage` — so `getUserMedia` had already opened the
+"Invalid value for transfer". The throw landed on line 26, *before* line 27
+attached `framer.port.onmessage`, so `getUserMedia` had already opened the
 microphone and every captured frame went nowhere. Wake word and VAD could never
 have worked in a real run.
 
@@ -363,7 +363,7 @@ hidden window that nobody reads, and because the unit tests exercise the worker
 with synthetic frames rather than the real bridge. The smoke gate ran green
 throughout: it drives a typed turn, which needs no audio.
 
-Fixed with Electron's documented pattern — the preload mints the channel, sends
+Fixed with Electron's documented pattern, the preload mints the channel, sends
 `port2` to main over IPC, and delivers `port1` to the page via
 `window.postMessage`, which does carry real transferables. The bridge now
 exposes `requestAudioPort()` instead of `sendAudioPort(port)`: the page can no
@@ -379,7 +379,7 @@ Three follow-ups so this class of failure cannot repeat quietly:
 Worth stating plainly: only a live-audio pass proves voice end to end, and that
 remains in HUMAN_TODO. This fixes a provable defect on the path.
 
-## Audit — BYOK never activated from `.env`
+## Audit: BYOK never activated from `.env`
 
 `byokAllowedFromEnv(process.env)` read the process environment, but every other
 key in this app comes from `config.env`, which merges the repo `.env` on top of
@@ -388,13 +388,13 @@ it. Setting `APOLLO_ALLOW_BYOK=true` in `.env` therefore did nothing while
 still ran in managed mode and hit `AUTH_REQUIRED` on the first turn. Now reads
 `config.env`, the same source as the keys it gates.
 
-## Audit — internal error prose was reaching users
+## Audit: internal error prose was reaching users
 
 `calendars.crud` returned English sentences like "cannot delete the last
 calendar" and the Calendars tab rendered `r.error` verbatim. That breaks C16
 (raw messages never reach the user) and the strings-centralization rule, and it
-was visible: the written copy for exactly this case — "You need at least one
-calendar." — sat in STRINGS unused, which is what surfaced the bug.
+was visible: the written copy for exactly this case, "You need at least one
+calendar.", sat in STRINGS unused, which is what surfaced the bug.
 
 The service now returns stable codes (`cannotDeleteLast`, `notFound`, …), the
 channel validates them as an enum, and the renderer maps code → copy. Typing the
@@ -402,7 +402,7 @@ result caught a second gap: `hasEvents` normally routes to the reassign dialog,
 but nothing guaranteed `eventCount` was present, so a fallback could have shown
 a blank. That path now has copy too.
 
-## Audit — dead UI copy removed
+## Audit: dead UI copy removed
 
 Four strings had zero references and no control behind them:
 `onboarding.finishTitle`/`finishBody` (superseded by the real final step's
@@ -412,10 +412,10 @@ the clean-removal rule.
 
 `account.managePlan` was the interesting one: copy for a button that never
 existed, because there is no billing surface. Removed rather than shipping a
-control that goes nowhere — the same defect class as the unwired "Skip sentence"
-found in L3.2 — with the real work recorded in HUMAN_TODO.
+control that goes nowhere, the same defect class as the unwired "Skip sentence"
+found in L3.2, with the real work recorded in HUMAN_TODO.
 
-## Audit — failures that looked like empty results
+## Audit: failures that looked like empty results
 
 `geocode.search` caught every error and returned `[]`, so a network failure
 rendered as "No matches" and read as "your city does not exist". It now logs and
@@ -602,3 +602,11 @@ the undo gap.
 - 2026-12-10 (Part M): **Voice-first and the Apple-style surface were added at the owner's direction, which overrides the CLAUDE.md "do not add scope" line for this work only.** The new scope is written down as SPEC Part M so the rule still has something to point at. Choices worth keeping: (1) the orb window has no background and no blur in any state, because a blur layer behind a transparent window shows as a grey panel on some GPUs; shadows are tight and the scroll area is padded so they are not clipped into a visible band. (2) Clicks pass through the empty part of the orb window; the renderer reports whether the pointer is over the sphere or a box (`orb.hit`) and the main process toggles `setIgnoreMouseEvents(ignore, {forward: true})`. (3) The sphere is WebGL with a CSS fallback. The WebGL context is not released in the effect cleanup, because React StrictMode runs cleanup between two mounts and a released context made the shader look like it failed to compile. (4) Speech output tries the cloud voice first and falls back to the system voice after 6 seconds without a first chunk; demo mode uses the system voice only. (5) `clipboard.read` is tier 1 but its result is untrusted (taint rules apply); `clipboard.write` is tier 2 and asks first. (6) The world clock uses `Intl.DateTimeFormat` with an explicit zone, since the repo lint rule forbids luxon `toFormat`. (7) The packaged app is still never launched during development, because it triggers the macOS Keychain prompt; screenshots come from the dev build.
 
 - 2026-12-10 (calendars): **L5 is reversed: calendar colors are user-chosen again.** The owner wants to add calendars and change their color. `calendars.crud` gains `recolor` (hex from the fixed palette, validated as #RRGGBB on the wire) and `create` now returns the new id and, without a color, takes the first palette color no calendar uses. Both the event editor (a swatch row and a "New calendar" row beside the calendar choice) and Settings, Capabilities, Calendars (a swatch per calendar) use the same `CalendarSwatches` component.
+
+- 2026-12-10 (Part N, accounts): **Only the setup travels with an account.** `accountSetupSchema` is a list of what may leave the device, so a new setting stays local until someone adds its section. Quick questions sit under `chat`, so they travel. The server strips unknown keys and never logs the body. A change that could not be sent is kept with the user id and sent before the next pull, so offline edits are not overwritten and never reach another account. Demo mode has an in-memory account service; a development build may reach a backend over plain http only at the exact configured loopback origin.
+
+- 2026-12-10 (Part N, location): **One new host, `get.geojs.io`, and only on request.** The app has no default location and does not use the OS location service, which needs a signed build. Pressing "Use my location" is the consent; the owner asked for the explanatory sentence to be removed from the screen, so the disclosure lives in the README.
+
+- 2026-12-10 (Part N, surface): **Settings were trimmed at the owner's direction.** Removed from the screen (the stored values and their defaults remain): earcon volume, pause wake word on battery, show tool activity, auto-scroll, quick capture default type, the "How quiet works" text and the recent nudges list. The action log, memory index and host list moved under Privacy, Advanced. Week starts on Monday by default.
+
+- 2026-12-10 (Part N, passwords): **The owner chose character rules on top of length:** 10 characters, one uppercase letter, one special character. This replaces the earlier length-only policy. Common passwords are still refused, now compared without punctuation so "Password123!" does not slip through. In demo mode "Use my location" asks the real service, because a made-up city read as a wrong answer; screenshot runs keep the made-up one.

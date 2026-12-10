@@ -4,6 +4,8 @@ import { STRINGS, type Settings } from '@apollo/shared';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { Composer } from '../../components/chat/Composer';
 import { ModelPicker } from '../../components/chat/ModelPicker';
+import { QuickPrompts } from '../../components/chat/QuickPrompts';
+import { OrbSphere } from '../../components/OrbSphere';
 import {
   applyAgentEvent,
   loadThread,
@@ -27,7 +29,7 @@ export interface ChatViewProps {
 /**
  * K2 Chat tab: conversation sidebar + message thread + composer. Dispatches
  * through chat.send (the identical one-brain agent path as voice) and follows
- * live turns via agent.events — a voice exchange appears here in real time.
+ * live turns via agent.events, a voice exchange appears here in real time.
  */
 export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.Element {
   const [thread, setThread] = useState<ThreadState>(emptyThread());
@@ -129,10 +131,15 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
     return off;
   }, [fetchMessages]);
 
-  const onSend = (t: string): void => {
+  /** Sends without touching whatever is half typed in the composer. */
+  const ask = (t: string): void => {
     setInputHistory((h) => [...h.filter((x) => x !== t), t].slice(-50));
-    setText('');
     void window.apollo.call('chat.send', { text: t, convId: thread.convId ?? '' });
+  };
+
+  const onSend = (t: string): void => {
+    setText('');
+    ask(t);
   };
 
   const onStop = (): void => {
@@ -228,43 +235,8 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
   };
 
   const name = settings?.profile.name ?? '';
-  const heroGreeting = (
-    <div style={{ textAlign: 'center' }}>
-      <div style={heroHeadingStyle}>
-        <span>{STRINGS.workspace.chat.emptyGreeting(name)}</span>
-      </div>
-    </div>
-  );
-
-  const exampleChips = (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', justifyContent: 'center', marginTop: 'var(--sp-3)' }}>
-      {STRINGS.workspace.chat.examples.map((ex) => (
-        <button key={ex} onClick={() => setText(ex)} style={chipStyle}>
-          {ex}
-        </button>
-      ))}
-    </div>
-  );
-
-  // The composer is built once and placed by the branch below, so switching out
-  // of the hero on first send never remounts it (draft text and history recall
-  // would be lost mid-turn).
   const isEmpty = thread.items.length === 0 && !thread.streaming;
-  const composer = (
-    <Composer
-      sendOnEnter={settings?.chat.sendOnEnter ?? true}
-      streaming={thread.streaming}
-      inputHistory={inputHistory}
-      onSend={onSend}
-      onStop={onStop}
-      mic={{ state: micState, onToggle: toggleDictation }}
-      degraded={degraded}
-      text={text}
-      onTextChange={setText}
-      hero={isEmpty}
-      footerLeft={settings ? <ModelPicker settings={settings} onPatch={(next) => void window.apollo.call('settings.set', next)} /> : null}
-    />
-  );
+  const patch = (next: Settings): void => void window.apollo.call('settings.set', next);
 
   return (
     <div style={{ display: 'flex', flex: 1, height: '100%', minHeight: 0 }}>
@@ -276,42 +248,63 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
         onSelect={(id) => void openConversation(id, true)}
       />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: 'var(--sp-2) var(--sp-3)', minHeight: 44, borderBottom: '1px solid var(--border)' }}>
+          {settings ? <ModelPicker settings={settings} onPatch={patch} /> : null}
+        </div>
         {isEmpty ? (
-          // Hero: greeting and composer sit together in the middle of the pane,
-          // rather than a greeting stranded above a docked composer bar.
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 'var(--sp-6) var(--sp-4)', overflowY: 'auto' }}>
-            {heroGreeting}
-            <div style={{ marginTop: 'var(--sp-5)' }}>{composer}</div>
-            {exampleChips}
+          // A new chat is the sphere waiting for you: tap it to talk, or type below.
+          <div style={emptyStyle}>
+            <OrbSphere
+              size={88}
+              state={micState === 'dictating' ? 'listening' : 'idle'}
+              level={0}
+              ariaLabel={c.tapToSpeak}
+              onActivate={() => { if (micState !== 'unavailable') toggleDictation(); }}
+            />
+            <div style={greetingStyle}>{c.emptyGreeting(name)}</div>
           </div>
         ) : (
-          <>
-            <ChatThread
-              thread={thread}
-              showToolActivity={settings?.chat.showToolActivity ?? true}
-              autoScroll={settings?.chat.autoScroll ?? true}
-              renderMessageActions={renderMessageActions}
-              renderMessage={renderMessage}
-              onCancelWindow={() => onStop()}
-              emptyState={null}
-            />
-            {composer}
-          </>
+          <ChatThread
+            thread={thread}
+            showToolActivity={settings?.chat.showToolActivity ?? true}
+            autoScroll={settings?.chat.autoScroll ?? true}
+            renderMessageActions={renderMessageActions}
+            renderMessage={renderMessage}
+            onCancelWindow={() => onStop()}
+          />
         )}
+        {settings ? (
+          <QuickPrompts
+            prompts={settings.chat.quickPrompts}
+            busy={thread.streaming}
+            onAsk={ask}
+            onChange={(quickPrompts) => patch({ ...settings, chat: { ...settings.chat, quickPrompts } })}
+          />
+        ) : null}
+        <Composer
+          sendOnEnter={settings?.chat.sendOnEnter ?? true}
+          streaming={thread.streaming}
+          inputHistory={inputHistory}
+          onSend={onSend}
+          onStop={onStop}
+          mic={{ state: micState, onToggle: toggleDictation }}
+          degraded={degraded}
+          text={text}
+          onTextChange={setText}
+        />
       </div>
     </div>
   );
 }
 
-const heroHeadingStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-display)', fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 400,
-  color: 'var(--text-1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-  gap: 'var(--sp-3)', lineHeight: 1.15,
+const emptyStyle: React.CSSProperties = {
+  flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+  gap: 'var(--sp-5)', padding: 'var(--sp-4)', overflow: 'hidden',
 };
 
-const chipStyle: React.CSSProperties = {
-  border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)',
-  borderRadius: 999, padding: 'var(--sp-2) var(--sp-3)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
+const greetingStyle: React.CSSProperties = {
+  fontFamily: 'var(--font-display)', fontSize: 'var(--fs-display)', fontWeight: 600, letterSpacing: '-0.01em',
+  color: 'var(--text-1)', textAlign: 'center',
 };
 
 const actionBtn: React.CSSProperties = {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fmtDate, fmtNumber, STRINGS, type AuthStatus } from '@apollo/shared';
 import { buttonStyle } from '../../components/cards/TimerCard';
 import { SignInForm } from '../../components/auth/SignInForm';
+import { PageTitle } from './PageTitle';
 
 interface AuthUser {
   name: string;
@@ -10,11 +11,11 @@ interface AuthUser {
 }
 
 /**
- * L5 Account tab (managed mode only, first in the list): who is signed in,
- * usage this period with its reset date, plan management, and sign out.
- * Tokens never reach the renderer — this reads status/profile/usage only.
+ * L5 Account tab: who is signed in, usage this period with its reset date,
+ * plan management, and sign out.
+ * Tokens never reach the renderer, this reads status/profile/usage only.
  */
-export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.Element {
+export function AccountTab({ accounts }: { accounts: boolean }): React.JSX.Element {
   const a = STRINGS.settings.account;
   const [status, setStatus] = useState<AuthStatus>('signedOut');
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -44,7 +45,7 @@ export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.El
     void window.apollo.call('auth.usage', {}).then(setUsage);
   }, [status]);
 
-  if (mode === 'byok') {
+  if (!accounts) {
     return (
       <div>
         <h2 style={heading}>{a.title}</h2>
@@ -55,10 +56,10 @@ export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.El
 
   if (status !== 'signedIn') {
     // L1.4: sign-in happens here, in Apollo's own UI. No browser hand-off, no
-    // embedded web view — see DECISIONS for why this departs from RFC 8252.
+    // embedded web view, see DECISIONS for why this departs from RFC 8252.
     return (
       <div>
-        <h2 style={heading}>{a.title}</h2>
+        <PageTitle title={a.title} info={a.signInBody} />
         <SignInForm busy={status === 'signingIn'} />
       </div>
     );

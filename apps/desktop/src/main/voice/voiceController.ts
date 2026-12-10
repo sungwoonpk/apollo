@@ -40,7 +40,7 @@ export function createVoiceController(deps: VoiceControllerDeps) {
   let followupTimer: ReturnType<typeof setTimeout> | null = null;
 
   // K2 dictation-into-composer: reuses the audio worker + STT adapter but NEVER
-  // dispatches to the orchestrator — transcripts stream to the composer instead.
+  // dispatches to the orchestrator, transcripts stream to the composer instead.
   let dictation: { onText: (text: string, final: boolean) => void } | null = null;
   let dictSession: SttSession | null = null;
   let dictTranscript = '';

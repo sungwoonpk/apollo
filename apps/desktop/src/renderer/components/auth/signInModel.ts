@@ -1,11 +1,11 @@
-import { STRINGS } from '@apollo/shared';
+import { passwordProblem, STRINGS } from '@apollo/shared';
 
 /**
  * L1.4 sign-in form logic, kept pure so it is testable without a DOM (the
  * renderer suite has no jsdom; models are tested, components stay thin).
  *
  * Client-side validation exists to give fast feedback, never as the check that
- * matters — the backend re-validates everything and is the only authority on
+ * matters, the backend re-validates everything and is the only authority on
  * whether an account exists or a password is correct.
  */
 export type FormMode = 'signIn' | 'signUp';
@@ -17,6 +17,7 @@ export interface FormValues {
 }
 
 export interface FieldErrors {
+  name?: string;
   email?: string;
   password?: string;
 }
@@ -29,11 +30,15 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const errors: FieldErrors = {};
   const a = STRINGS.settings.account;
+  if (mode === 'signUp' && !values.name.trim()) errors.name = a.errNameRequired;
   if (!EMAIL_RE.test(values.email.trim())) errors.email = a.errEmailInvalid;
   if (values.password.length === 0) errors.password = a.errPasswordRequired;
-  // The length floor is only enforced when creating an account. Applying it at
+  // The rule is only enforced when creating an account. Applying it at
   // sign-in would lock out anyone whose existing password predates the rule.
-  else if (mode === 'signUp' && values.password.length < 10) errors.password = a.errPasswordShort;
+  else if (mode === 'signUp') {
+    const problem = passwordProblem(values.password);
+    if (problem) errors.password = problem === 'common' ? a.errPasswordCommon : a.errPasswordWeak;
+  }
   return errors;
 }
 
@@ -53,7 +58,7 @@ export function errorMessage(code: string | undefined): string {
     case 'emailTaken':
       return a.errEmailTaken;
     case 'weakPassword':
-      return a.errPasswordShort;
+      return a.errPasswordWeak;
     case 'tooManyAttempts':
       return a.errTooManyAttempts;
     case 'network':

@@ -44,7 +44,7 @@ describe('proactive.configure (F3.4)', () => {
     expect(settings.proactive.enabled).toBe(true);
   });
 
-  it('is undoable — undo restores the prior state', async () => {
+  it('is undoable, undo restores the prior state', async () => {
     const [configure] = tools();
     expect(settings.proactive.enabled).toBe(true);
     await configure!.execute({ ruleId: 'all', enabled: false }, ctx);

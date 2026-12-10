@@ -8,7 +8,7 @@ import { createDataLineSplitter } from './providersOpenAi';
  * live path verified at deployment (HUMAN_TODO).
  *
  * Two Gemini quirks shape this file. Function calls carry no ids, so the
- * adapter synthesizes them (`gem_0`, `gem_1`, …) — and because tool RESULTS
+ * adapter synthesizes them (`gem_0`, `gem_1`, …), and because tool RESULTS
  * must be sent back by function NAME, the request translator recovers the name
  * from the tool_use block earlier in the history that carries the same id.
  * And roles are user/model, with function responses riding in a user turn.

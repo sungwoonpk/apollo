@@ -1,11 +1,11 @@
 # Strings Inventory (J6.4)
 
-Generated from packages/shared/src/strings.ts — the single source of user-facing copy (A5).
+Generated from packages/shared/src/strings.ts, the single source of user-facing copy (A5).
 Use this for the C10/C18 tone review (sentence case, no corporate filler, present tense).
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 635 (552 literal, 83 templated)
+Total user-facing strings: 673 (585 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -66,7 +66,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `gcal.lastSync` | _(template, 1 arg)_ |
 | `gcal.neverSynced` | "Not synced yet" |
 | `gcal.syncing` | "Syncing…" |
-| `gcal.syncError` | "Sync error — showing your last local copy" |
+| `gcal.syncError` | "Sync error. Showing your last local copy." |
 | `gcal.syncRejected` | "Google refused a change. It is saved here, and Apollo will try it again." |
 | `gcal.disconnect` | "Disconnect" |
 | `gcal.disconnectPrompt` | "Keep a local copy of synced events?" |
@@ -139,31 +139,30 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `spoken.weatherForecast` | _(template, 5 args)_ |
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
-| `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
-| `onboarding.permissionsTitle` | "Two permissions" |
-| `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac." |
-| `onboarding.accountTitle` | "Sign in to Apollo" |
-| `onboarding.accountBody` | "Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way." |
-| `onboarding.accountSignedIn` | "You're signed in." |
+| `onboarding.welcomeBody` | "Your own AI Assistant. Ask anything and everything." |
+| `onboarding.permissionsTitle` | "Permissions" |
+| `onboarding.permissionMic` | "Microphone" |
+| `onboarding.permissionAccessibility` | "Accessibility" |
+| `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
+| `onboarding.skipAccount` | "Continue as a guest" |
+| `onboarding.signedInAs` | _(template, 1 arg)_ |
 | `onboarding.keysTitle` | "Set up the assistant" |
-| `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait — notes, calendar, timers, and reminders work right now." |
+| `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
 | `onboarding.next` | "Next" |
 | `onboarding.back` | "Back" |
 | `onboarding.skip` | "Skip" |
 | `onboarding.done` | "Finish" |
 | `onboarding.test` | "Test" |
 | `onboarding.profileTitle` | "A little about you" |
-| `onboarding.profileBody` | "Your name is required. Location is optional, and everything is editable later in Settings — it powers weather and the daily brief." |
-| `onboarding.profileName` | "Name (required)" |
+| `onboarding.profileName` | "Name *" |
 | `onboarding.profileNamePlaceholder` | "What should Apollo call you?" |
-| `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHome` | "Location" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
-| `onboarding.wakeTitle` | "Hands-free" |
-| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word. Tune how sensitive the wake word is." |
+| `onboarding.wakeTitle` | "Voice activation" |
+| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
-| `onboarding.wakeSensitivity` | "Sensitivity" |
-| `onboarding.tryTitle` | "Try it" |
-| `onboarding.tryBody` | "Say \"Hey Apollo\", or type in the Chat tab. Try \"set a timer for 5 minutes\" or \"what's the weather\"." |
+| `onboarding.doneTitle` | _(template, 1 arg)_ |
+| `onboarding.doneBody` | "Ask Apollo" |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |
@@ -171,7 +170,13 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `onboarding.byokKeysBanner` | "The assistant isn't set up yet. Everything local still works." |
 | `onboarding.byokKeysAction` | "Set up" |
 | `onboarding.dismiss` | "Dismiss" |
-| `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note — edit it or delete it whenever you like." |
+| `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note. Edit it or delete it whenever you like." |
+| `settings.appearance.label` | "Appearance" |
+| `settings.appearance.light` | "Light" |
+| `settings.appearance.dark` | "Dark" |
+| `settings.appearance.system` | "Auto" |
+| `settings.customShortcut` | "Custom…" |
+| `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
 | `settings.tabs.account` | "Account" |
 | `settings.tabs.capabilities` | "Capabilities" |
@@ -210,7 +215,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.customize.title` | "Customize" |
 | `settings.customize.subtitle` | "Connect other services and tailor what Apollo can reach." |
 | `settings.customize.skills` | "Skills" |
-| `settings.customize.skillsBody` | "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply." |
+| `settings.customize.skillsBody` | "Standing instructions Apollo follows in every conversation: how to talk, what language, what to always do. Apollo's safety rules still apply." |
 | `settings.customize.skillsEmpty` | "No skills yet." |
 | `settings.customize.skillAdd` | "Add a skill" |
 | `settings.customize.skillName` | "Skill name" |
@@ -228,13 +233,13 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.account.signedInAs` | _(template, 1 arg)_ |
 | `settings.account.plan` | _(template, 1 arg)_ |
 | `settings.account.signIn` | "Sign in" |
-| `settings.account.signInBody` | "Sign in to use the assistant. Your notes, calendar, and reminders stay on this device." |
+| `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
-| `settings.account.emailLabel` | "Email" |
+| `settings.account.emailLabel` | "Email *" |
 | `settings.account.emailPlaceholder` | "you@example.com" |
-| `settings.account.passwordLabel` | "Password" |
+| `settings.account.passwordLabel` | "Password *" |
 | `settings.account.passwordPlaceholder` | "Your password" |
-| `settings.account.nameLabel` | "Name" |
+| `settings.account.nameLabel` | "Name *" |
 | `settings.account.namePlaceholder` | "What should Apollo call you?" |
 | `settings.account.createAccount` | "Create account" |
 | `settings.account.creatingAccount` | "Creating your account…" |
@@ -242,11 +247,12 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.account.needAccount` | "New here? Create an account" |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
-| `settings.account.signUpBody` | "Create an account to use the assistant. Your notes, calendar, and reminders stay on this device." |
-| `settings.account.passwordHint` | "At least 10 characters. A few plain words beat one clever word." |
+| `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
+| `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
-| `settings.account.errPasswordShort` | "Use at least 10 characters." |
+| `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
+| `settings.account.errPasswordCommon` | "That password is too common." |
 | `settings.account.errInvalidCredentials` | "That email and password do not match." |
 | `settings.account.errEmailTaken` | "That email cannot be used. Try signing in instead." |
 | `settings.account.errTooManyAttempts` | "Too many attempts. Try again in 15 minutes." |
@@ -279,13 +285,16 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.calendars.notFound` | "That calendar no longer exists." |
 | `settings.calendars.invalidReassign` | "Pick a different calendar to move those events to." |
 | `settings.proactive.title` | "Proactive nudges" |
+| `settings.proactive.what` | "Short reminders Apollo shows on its own, like a meeting about to start or a task that is overdue." |
 | `settings.proactive.master` | "Let Apollo nudge me" |
 | `settings.proactive.maxPerDay` | "Maximum nudges per day" |
 | `settings.proactive.voiceOnNudges` | "Speak time-sensitive nudges" |
-| `settings.proactive.leadMinutes` | "Lead time (minutes)" |
+| `settings.proactive.leadMinutes` | "Remind me" |
+| `settings.proactive.minutesBefore` | _(template, 1 arg)_ |
 | `settings.proactive.digestTime` | "Time" |
-| `settings.proactive.staleHours` | "Stale after (hours)" |
-| `settings.proactive.recent` | "Recent nudges" |
+| `settings.proactive.staleHours` | "Waiting longer than" |
+| `settings.proactive.days` | _(template, 1 arg)_ |
+| `settings.proactive.recent` | "Recent Nudges" |
 | `settings.proactive.noRecent` | "No nudges yet." |
 | `settings.proactive.outcomeLabels.acted` | "acted" |
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
@@ -296,7 +305,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.general.orbEdge` | "Orb edge" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
 | `settings.general.defaultView` | "Workspace opens to" |
-| `settings.general.chatSendOnEnter` | "Enter sends chat messages" |
+| `settings.general.chatSendOnEnter` | "Press Enter to send messages" |
 | `settings.general.chatShowToolActivity` | "Show tool activity in chat" |
 | `settings.general.chatAutoScroll` | "Chat follows new messages" |
 | `settings.general.resetOrbPosition` | "Reset orb position" |
@@ -304,10 +313,13 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.general.quickCaptureType` | "Quick Capture default" |
 | `settings.profile.title` | "Your profile" |
 | `settings.profile.name` | "Name" |
-| `settings.profile.nameRequired` | "Name (required)" |
+| `settings.profile.nameRequired` | "Name *" |
 | `settings.profile.namePlaceholder` | "What should Apollo call you?" |
 | `settings.profile.location` | "Location" |
-| `settings.profile.locationOptional` | "Location (optional)" |
+| `settings.profile.useMyLocation` | "Use my location" |
+| `settings.profile.locating` | "Finding your location…" |
+| `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |
+| `settings.profile.orChooseCity` | "Or choose a city" |
 | `settings.profile.country` | "Country" |
 | `settings.profile.countryPlaceholder` | "Select a country…" |
 | `settings.profile.city` | "City" |
@@ -335,6 +347,9 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.about.licenses` | "Open-source licenses" |
 | `settings.about.openLogs` | "Open logs folder" |
 | `settings.about.advanced` | "Advanced & diagnostics" |
+| `settings.voice.wakeInfo` | "Say \"Hey Apollo\" to start talking, without touching the keyboard." |
+| `settings.voice.sensitivityInfo` | "How easily Apollo hears its name. Higher catches more, but can wake it by mistake." |
+| `settings.voice.pttInfo` | "Press a keyboard shortcut and speak, without saying \"Hey Apollo\" first." |
 | `settings.voice.wake` | "Wake word" |
 | `settings.voice.sensitivity` | "Sensitivity" |
 | `settings.voice.ptt` | "Push to talk" |
@@ -373,6 +388,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.privacy.memoryFacts` | "Remembered facts" |
 | `settings.privacy.egress` | "Apollo only ever talks to these hosts:" |
 | `settings.privacy.approvedDirs` | "Folders Apollo may search" |
+| `settings.privacy.addFolder` | "Add folder…" |
 | `settings.privacy.wipe` | "Wipe all data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
@@ -428,6 +444,11 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `nudges.ruleNames.overdue_todos` | "overdue to-do nudges" |
 | `nudges.ruleNames.needs_reply` | "reply reminders" |
 | `nudges.ruleNames.weather_heads_up` | "weather heads-ups" |
+| `nudges.ruleTitles.meeting_lead` | "Meeting Reminders" |
+| `nudges.ruleTitles.tomorrow_preview` | "Tomorrow's Preview" |
+| `nudges.ruleTitles.overdue_todos` | "Overdue Tasks" |
+| `nudges.ruleTitles.needs_reply` | "Reply Reminders" |
+| `nudges.ruleTitles.weather_heads_up` | "Weather Alerts" |
 | `nudges.ruleDescriptions.meeting_lead` | "A quiet heads-up a few minutes before a meeting starts." |
 | `nudges.ruleDescriptions.tomorrow_preview` | "An evening summary when tomorrow is busy or starts early." |
 | `nudges.ruleDescriptions.overdue_todos` | "A once-a-day nudge when to-dos are more than a day overdue." |
@@ -442,9 +463,9 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `nudges.allDisabled` | "I've turned off all proactive nudges." |
 | `nudges.allEnabled` | "I've turned all proactive nudges back on." |
 | `nudges.status` | _(template, 2 args)_ |
-| `nudges.quietHeading` | "How Quiet works" |
+| `nudges.quietHeading` | "How Quiet Works" |
 | `nudges.quietExplanation` | "Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart." |
-| `nudges.recentNudges` | "Recent nudges" |
+| `nudges.recentNudges` | "Recent Nudges" |
 | `quickCapture.placeholder` | "Capture a thought…" |
 | `quickCapture.chipNote` | "Note" |
 | `quickCapture.chipTodo` | "To-do" |
@@ -495,6 +516,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `workspace.accountMenu.signIn` | "Sign in" |
 | `workspace.accountMenu.signedOut` | "Not signed in" |
 | `workspace.accountMenu.signInPrompt` | "Sign in to use the assistant" |
+| `workspace.accountMenu.syncPrompt` | "Sign in to sync" |
 | `workspace.accountMenu.localProfile` | "This device" |
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
 | `workspace.accountMenu.plan` | _(template, 1 arg)_ |
@@ -506,17 +528,25 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
 | `workspace.chat.modelPicker` | "Model" |
 | `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
-| `workspace.chat.composerPlaceholderHero` | "Tell Apollo what you need" |
+| `workspace.chat.tapToSpeak` | "Tap to speak" |
+| `workspace.chat.quick.add` | "Add a quick question" |
+| `workspace.chat.quick.edit` | "Edit quick questions" |
+| `workspace.chat.quick.done` | "Done editing" |
+| `workspace.chat.quick.nickname` | "Nickname *" |
+| `workspace.chat.quick.nicknamePlaceholder` | "My day" |
+| `workspace.chat.quick.question` | "Question *" |
+| `workspace.chat.quick.questionPlaceholder` | "What is on my calendar today, and what is the weather?" |
+| `workspace.chat.quick.errNickname` | "Give it a nickname." |
+| `workspace.chat.quick.errQuestion` | "Write the question." |
+| `workspace.chat.quick.save` | "Save" |
+| `workspace.chat.quick.cancel` | "Cancel" |
+| `workspace.chat.quick.remove` | "Delete" |
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |
 | `workspace.chat.sendHintEnter` | "Enter to send · Shift+Enter for a new line" |
 | `workspace.chat.sendHintModEnter` | _(template, 1 arg)_ |
 | `workspace.chat.newChat` | "New chat" |
 | `workspace.chat.emptyGreeting` | _(template, 1 arg)_ |
-| `workspace.chat.examples[0]` | "What's on my calendar tomorrow" |
-| `workspace.chat.examples[1]` | "Set a timer for 10 minutes" |
-| `workspace.chat.examples[2]` | "What's the weather" |
-| `workspace.chat.examples[3]` | "Note: " |
 | `workspace.chat.jumpToLatest` | "Jump to latest" |
 | `workspace.chat.showEarlier` | _(template, 1 arg)_ |
 | `workspace.chat.usedTools` | _(template, 1 arg)_ |
@@ -597,14 +627,22 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `workspace.editor.recWeekly` | _(template, 1 arg)_ |
 | `workspace.editor.recWeekdays` | "Weekdays" |
 | `workspace.editor.recMonthly` | _(template, 1 arg)_ |
-| `workspace.editor.recCustom` | "Custom (RRULE)" |
+| `workspace.editor.recCustom` | "Custom days" |
+| `workspace.editor.weekdayNames.SU` | "Sunday" |
+| `workspace.editor.weekdayNames.MO` | "Monday" |
+| `workspace.editor.weekdayNames.TU` | "Tuesday" |
+| `workspace.editor.weekdayNames.WE` | "Wednesday" |
+| `workspace.editor.weekdayNames.TH` | "Thursday" |
+| `workspace.editor.weekdayNames.FR` | "Friday" |
+| `workspace.editor.weekdayNames.SA` | "Saturday" |
 | `workspace.editor.location` | "Location" |
 | `workspace.editor.notes` | "Notes" |
-| `workspace.editor.reminder` | "Reminder (minutes before)" |
+| `workspace.editor.reminder` | "Reminder" |
+| `workspace.editor.reminderChoice` | _(template, 1 arg)_ |
 | `workspace.editor.save` | "Save" |
 | `workspace.editor.delete` | "Delete" |
 | `workspace.editor.cancel` | "Cancel" |
-| `workspace.editor.invalidRrule` | "That recurrence rule is not valid." |
+| `workspace.editor.invalidRrule` | "Pick at least one day." |
 | `workspace.editor.invalidTime` | "Please enter a valid start and end time." |
 | `workspace.editor.saveFailed` | "Couldn't save the event." |
 | `workspace.editor.readOnlyCalendar` | "That calendar is read-only, so its events cannot be added, changed, or moved here." |

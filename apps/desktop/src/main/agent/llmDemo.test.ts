@@ -51,4 +51,14 @@ describe('demo assistant', () => {
     expect(r.toolUses).toHaveLength(0);
     expect(r.text).toContain('demo mode');
   });
+
+  it('does not read out notes the tool wrote for the model', async () => {
+    const r = await createDemoLlm(() => NOW).stream({
+      system: '',
+      tools: [],
+      messages: [{ role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: 'Created "Standup" Sun 9:00 AM. WARNING start time is in the past.' }] }],
+      onText: () => {},
+    } as unknown as LlmStreamRequest);
+    expect(r.text).toBe('Done. Created "Standup" Sun 9:00 AM.');
+  });
 });

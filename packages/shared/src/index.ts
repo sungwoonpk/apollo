@@ -8,6 +8,8 @@ export * from './cards';
 export * from './agent';
 export * from './voice';
 export * from './settings';
+export * from './accountSetup';
+export * from './password';
 export * from './calendars';
 export * from './shortcuts';
 export * from './backend';
