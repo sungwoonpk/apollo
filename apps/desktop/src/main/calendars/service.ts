@@ -1,4 +1,4 @@
-import { type CalendarCollection, type InvokeReq } from '@apollo/shared';
+import { CALENDAR_PALETTE, type CalendarCollection, type InvokeReq } from '@apollo/shared';
 
 /**
  * I1 local calendar collections CRUD as a pure reducer over the settings-held
@@ -21,6 +21,8 @@ export type CrudError = 'notFound' | 'cannotDeleteDefault' | 'cannotDeleteLast' 
 
 export interface CrudResult {
   ok: boolean;
+  /** The id of the calendar a `create` made. */
+  id?: string;
   error?: CrudError;
   eventCount?: number;
 }
@@ -32,8 +34,12 @@ export interface CrudCtx {
 }
 
 const DEFAULT_ID = 'default';
-/** L5: calendars are distinguished by name + a neutral source dot, not color. */
-const NEUTRAL_COLOR = '#8A8A8A';
+
+/** The first palette color no calendar uses yet; once all are taken, the palette repeats. */
+function nextColor(active: CalendarCollection[]): string {
+  const used = new Set(active.map((c) => c.color.toLowerCase()));
+  return CALENDAR_PALETTE.find((c) => !used.has(c.toLowerCase())) ?? CALENDAR_PALETTE[active.length % CALENDAR_PALETTE.length]!;
+}
 
 export function applyCalendarCrud(
   state: CalendarsState,
@@ -45,10 +51,13 @@ export function applyCalendarCrud(
 
   switch (req.op) {
     case 'create': {
-      // L5: no user-chosen colors. A neutral default is stored so existing
-      // consumers (calendarColor, the Google source dot) keep working.
-      const cal: CalendarCollection = { id: ctx.newId(), name: req.name.trim(), color: req.color ?? NEUTRAL_COLOR, kind: 'local', readOnly: false };
-      return { state: { ...state, active: [...active, cal] }, result: { ok: true } };
+      const cal: CalendarCollection = { id: ctx.newId(), name: req.name.trim(), color: req.color ?? nextColor(active), kind: 'local', readOnly: false };
+      return { state: { ...state, active: [...active, cal] }, result: { ok: true, id: cal.id } };
+    }
+    case 'recolor': {
+      if (!find(req.id)) return { state, result: { ok: false, error: 'notFound' } };
+      const next = active.map((c) => (c.id === req.id ? { ...c, color: req.color } : c));
+      return { state: { ...state, active: next }, result: { ok: true } };
     }
     case 'rename': {
       const cal = find(req.id);

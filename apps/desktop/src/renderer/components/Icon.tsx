@@ -40,12 +40,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   stop: <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" fill="currentColor" />,
-  // A pushpin reading clearly at 14-16px: head, shaft, point.
+  // An upright pushpin: cap, tapered body, flange, needle. Closed body so the
+  // filled "on" state reads as a solid pin.
   pin: (
     <>
-      <path d="M9.5 2.5 13.5 6.5" />
-      <path d="M11.5 4.5 7.8 6.1a2 2 0 0 0-1 1l-.6 1.4 4.3 4.3 1.4-.6a2 2 0 0 0 1-1l1.6-3.7" />
-      <path d="M6.2 9.8 2.5 13.5" />
+      <path d="M6 2.2h4" />
+      <path d="M6.9 2.2v3.7L4.7 8.5a.8.8 0 0 0 .6 1.3h5.4a.8.8 0 0 0 .6-1.3L9.1 5.9V2.2" />
+      <path d="M8 9.8v4.2" />
     </>
   ),
   close: (

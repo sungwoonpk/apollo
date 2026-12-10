@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
-import { calendarsSnapshot, fmtDateIso, STRINGS } from '@apollo/shared';
+import { calendarsSnapshot, CALENDAR_PALETTE, fmtDateIso, STRINGS, type CalendarCollection } from '@apollo/shared';
 import { Modal } from './Modal';
+import { Toggle } from '../../components/Toggle';
+import { CalendarSwatches } from '../../components/CalendarSwatches';
+import { useSettings } from '../../lib/useLive';
 import { buildRRule, detectPreset, isValidRRule, type RecurrencePreset } from '../../lib/recurrence';
 
 export interface EditorInitial {
@@ -65,8 +68,9 @@ export function EventEditorModal({
   const [location, setLocation] = useState(initial.location);
   const [notes, setNotes] = useState(initial.notes);
   const [reminderMin, setReminderMin] = useState<string>(initial.reminderMin?.toString() ?? '');
-  const calendars = useMemo(() => calendarsSnapshot(), []);
-  const [calendarId, setCalendarId] = useState(initial.calendarId ?? calendars[0]?.id ?? 'default');
+  const settings = useSettings();
+  const calendars: CalendarCollection[] = settings?.calendars.active ?? calendarsSnapshot();
+  const [calendarId, setCalendarId] = useState(initial.calendarId ?? settings?.calendars.defaultCalendarId ?? calendars[0]?.id ?? 'default');
 
   const weekdayLabel = useMemo(() => fmtDateIso(startIso, 'weekday-long'), [startIso]);
   const dayOfMonth = useMemo(() => DateTime.fromISO(startIso).day, [startIso]);
@@ -105,12 +109,12 @@ export function EventEditorModal({
         <input autoFocus value={title} onChange={(ev) => setTitle(ev.target.value)} style={input} />
       </Field>
 
-      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-3)', fontSize: 'var(--fs-body)' }}>
-        <input type="checkbox" checked={allDay} onChange={(ev) => setAllDay(ev.target.checked)} />
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-3)', fontSize: 'var(--fs-body)' }}>
         {e.allDay}
+        <Toggle checked={allDay} onChange={setAllDay} ariaLabel={e.allDay} />
       </label>
 
-      <div style={{ display: 'flex', gap: 'var(--sp-3)' }}>
+      <div>
         <Field label={e.start}>
           <input type={allDay ? 'date' : 'datetime-local'} value={allDay ? startIso.slice(0, 10) : startIso} onChange={(ev) => setStartIso(allDay ? `${ev.target.value}T00:00` : ev.target.value)} style={input} />
         </Field>
@@ -120,16 +124,7 @@ export function EventEditorModal({
       </div>
       {!timesValid ? <ErrorLine text={e.invalidTime} /> : null}
 
-      <Field label={e.calendar}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-          <span style={{ width: 12, height: 12, borderRadius: '50%', background: calendars.find((c) => c.id === calendarId)?.color ?? 'var(--accent)', flexShrink: 0 }} />
-          <select value={calendarId} onChange={(ev) => setCalendarId(ev.target.value)} style={input}>
-            {calendars.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}{c.readOnly ? ` (${e.readOnly})` : ''}</option>
-            ))}
-          </select>
-        </div>
-      </Field>
+      <CalendarField calendars={calendars} value={calendarId} onChange={setCalendarId} />
 
       <Field label={e.timezone}>
         <select value={tz} onChange={(ev) => setTz(ev.target.value)} style={input}>
@@ -187,7 +182,7 @@ export function EventEditorModal({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
   return (
-    <label style={{ display: 'block', marginBottom: 'var(--sp-3)', flex: 1 }}>
+    <label style={{ display: 'block', marginBottom: 'var(--sp-3)', minWidth: 0 }}>
       <span style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{label}</span>
       {children}
     </label>
@@ -218,3 +213,78 @@ const ghost: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
   background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
+
+/**
+ * The calendar choice with the two things people look for next to it: a way to
+ * add a calendar and a way to change its color, both without leaving the editor.
+ */
+function CalendarField({ calendars, value, onChange }: { calendars: CalendarCollection[]; value: string; onChange: (id: string) => void }): React.JSX.Element {
+  const e = STRINGS.workspace.editor;
+  const [recoloring, setRecoloring] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [newColor, setNewColor] = useState<string>(CALENDAR_PALETTE[0]!);
+  const current = calendars.find((c) => c.id === value);
+  const used = new Set(calendars.map((c) => c.color.toLowerCase()));
+
+  const startAdding = (): void => {
+    setNewColor(CALENDAR_PALETTE.find((c) => !used.has(c.toLowerCase())) ?? CALENDAR_PALETTE[0]!);
+    setName('');
+    setRecoloring(false);
+    setAdding(true);
+  };
+  const add = (): void => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    void window.apollo.call('calendars.crud', { op: 'create', name: trimmed, color: newColor }).then((r) => {
+      if (r.ok && r.id) onChange(r.id);
+      setAdding(false);
+    });
+  };
+
+  return (
+    <Field label={e.calendar}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+        <button
+          type="button"
+          aria-label={e.colorLabel}
+          aria-expanded={recoloring}
+          onClick={() => { setRecoloring((r) => !r); setAdding(false); }}
+          style={{ width: 20, height: 20, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, background: current?.color ?? 'var(--accent)' }}
+        />
+        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={input}>
+          {calendars.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}{c.readOnly ? ` (${e.readOnly})` : ''}</option>
+          ))}
+        </select>
+        <button type="button" onClick={startAdding} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', padding: 'var(--sp-1)' }}>
+          {e.newCalendar}
+        </button>
+      </div>
+      {recoloring && current ? (
+        <div style={{ marginTop: 'var(--sp-3)' }}>
+          <CalendarSwatches
+            value={current.color}
+            onPick={(color) => void window.apollo.call('calendars.crud', { op: 'recolor', id: current.id, color })}
+          />
+        </div>
+      ) : null}
+      {adding ? (
+        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
+          <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
+            <input
+              autoFocus
+              value={name}
+              onChange={(ev) => setName(ev.target.value)}
+              onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } }}
+              placeholder={e.calendarName}
+              style={input}
+            />
+            <button type="button" onClick={add} disabled={!name.trim()} style={{ ...primary, opacity: name.trim() ? 1 : 0.5, whiteSpace: 'nowrap' }}>{e.addCalendar}</button>
+          </div>
+          <CalendarSwatches value={newColor} onPick={setNewColor} />
+        </div>
+      ) : null}
+    </Field>
+  );
+}

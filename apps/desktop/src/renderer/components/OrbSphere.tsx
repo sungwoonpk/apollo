@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { approach, orbTargets, type OrbMotionState } from '../lib/orbMotion';
 
 /**
- * The Apollo orb: a glass sphere whose surface flows like water. One fragment
+ * The Apollo orb: a smooth glass sphere with a slow, soft color flow. One fragment
  * shader draws it (domain warped noise on a sphere, a rim light, a specular
  * highlight that follows the pointer, and a ripple on click). The voice level
  * speeds up and brightens the flow. If WebGL is not available it falls back to
@@ -24,8 +24,8 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.02 + vec2(1.7, 9.2); a *= 0.5; }
-  return v;
+  for (int i = 0; i < 2; i++) { v += a * noise(p); p = p * 2.02 + vec2(1.7, 9.2); a *= 0.5; }
+  return v / 0.75; // two soft octaves: broad, calm shapes with no fine speckle
 }
 
 void main(){
@@ -45,19 +45,19 @@ void main(){
     float z = sqrt(1.0 - r * r);
     vec3 n = normalize(vec3(p, z));
     vec3 L = normalize(vec3(-0.45 + u_ptr.x * 0.7 * u_hover, 0.6 + u_ptr.y * 0.7 * u_hover, 0.8));
-    float t = u_time * (0.25 + 0.55 * u_swirl);
+    float t = u_time * (0.1 + 0.2 * u_swirl);
 
-    vec2 q = n.xy * 1.5;
+    vec2 q = n.xy * 0.9;
     vec2 w = vec2(fbm(q + vec2(t * 0.9, -t * 0.6)), fbm(q + vec2(-t * 0.7, t * 0.8) + 4.2));
     float f = fbm(q + 1.9 * (w - 0.5) + vec2(0.0, t * 0.5) + u_ptr * 0.35 * u_hover);
 
     vec3 c1 = vec3(0.10, 0.45, 1.00);
     vec3 c2 = vec3(0.46, 0.26, 1.00);
-    vec3 c3 = vec3(1.00, 0.36, 0.76);
-    vec3 c4 = vec3(0.10, 0.86, 1.00);
-    vec3 base = mix(c1, c2, smoothstep(0.25, 0.65, f));
-    base = mix(base, c4, smoothstep(0.5, 0.9, w.x) * (0.45 + 0.45 * u_energy));
-    base = mix(base, c3, smoothstep(0.55, 0.95, w.y) * (0.3 + 0.65 * u_energy));
+    vec3 c3 = vec3(0.78, 0.42, 1.00);
+    vec3 c4 = vec3(0.30, 0.74, 1.00);
+    vec3 base = mix(c1, c2, smoothstep(0.15, 0.85, f));
+    base = mix(base, c4, smoothstep(0.2, 1.0, w.x) * (0.25 + 0.25 * u_energy));
+    base = mix(base, c3, smoothstep(0.2, 1.0, w.y) * (0.2 + 0.3 * u_energy));
     base = mix(base, vec3(1.0, 0.3, 0.28), u_err);
 
     float diff = clamp(dot(n, L), 0.0, 1.0);
@@ -66,8 +66,8 @@ void main(){
     float fres = pow(1.0 - z, 2.6);
     col += vec3(0.7, 0.86, 1.0) * fres * (0.55 + 0.4 * u_hover);
     vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    col += vec3(1.0) * pow(max(dot(n, H), 0.0), 64.0) * 0.85;
-    col += vec3(1.0) * smoothstep(0.95, 0.55, length(p - vec2(-0.36, 0.5))) * 0.2;
+    col += vec3(1.0) * pow(max(dot(n, H), 0.0), 28.0) * 0.5;
+    col += vec3(1.0) * smoothstep(1.1, 0.3, length(p - vec2(-0.36, 0.5))) * 0.14;
 
     if (u_click >= 0.0) {
       float d = abs(r - u_click);

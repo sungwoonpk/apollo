@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 639 (556 literal, 83 templated)
+Total user-facing strings: 635 (552 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -573,14 +573,6 @@ Total user-facing strings: 639 (556 literal, 83 templated)
 | `workspace.calendar.moreEvents` | _(template, 1 arg)_ |
 | `workspace.calendar.newEvent` | "New event" |
 | `workspace.calendar.allDay` | "All day" |
-| `workspace.calendar.quickCreateTitle` | "New event" |
-| `workspace.calendar.titlePlaceholder` | "Title" |
-| `workspace.calendar.duration` | "Duration" |
-| `workspace.calendar.dur30` | "30m" |
-| `workspace.calendar.dur60` | "1h" |
-| `workspace.calendar.dur120` | "2h" |
-| `workspace.calendar.durAllDay` | "All day" |
-| `workspace.calendar.create` | "Create" |
 | `workspace.calendar.tzDiffers` | _(template, 1 arg)_ |
 | `workspace.scopeDialog.title` | "This is a repeating event" |
 | `workspace.scopeDialog.body` | "Apply your change to just this one, or all of them?" |
@@ -593,6 +585,10 @@ Total user-facing strings: 639 (556 literal, 83 templated)
 | `workspace.editor.start` | "Start" |
 | `workspace.editor.end` | "End" |
 | `workspace.editor.calendar` | "Calendar" |
+| `workspace.editor.colorLabel` | "Color" |
+| `workspace.editor.newCalendar` | "New calendar" |
+| `workspace.editor.calendarName` | "Calendar name" |
+| `workspace.editor.addCalendar` | "Add" |
 | `workspace.editor.readOnly` | "read-only" |
 | `workspace.editor.timezone` | "Time zone" |
 | `workspace.editor.recurrence` | "Repeat" |

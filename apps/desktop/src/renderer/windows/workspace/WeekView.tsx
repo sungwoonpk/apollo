@@ -258,7 +258,7 @@ function DayColumn({
             right: 1,
             background: 'var(--accent-soft)',
             border: '1px solid var(--accent)',
-            borderRadius: 4,
+            borderRadius: 6,
             pointerEvents: 'none',
           }}
         />
@@ -347,7 +347,7 @@ function TimedChip({
         width,
         background: 'var(--accent-soft)',
         borderLeft: `3px solid ${calendarColor(o.calendarId)}`,
-        borderRadius: 4,
+        borderRadius: 6,
         padding: '1px 4px',
         fontSize: 'var(--fs-caption)',
         overflow: 'hidden',
@@ -396,6 +396,6 @@ function bucketTimed(occ: OccurrenceDTO[], days: DateTime[]): OccurrenceDTO[][] 
 }
 
 const allDayChip: React.CSSProperties = {
-  fontSize: 'var(--fs-caption)', background: 'var(--accent-soft)', borderRadius: 4, padding: '0 4px', marginBottom: 2,
+  fontSize: 'var(--fs-caption)', background: 'var(--accent-soft)', borderRadius: 6, padding: '0 4px', marginBottom: 2,
   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer',
 };

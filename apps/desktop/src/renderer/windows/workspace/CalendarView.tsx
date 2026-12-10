@@ -15,6 +15,7 @@ type SubTab = 'month' | 'week' | 'agenda';
 export function CalendarView({ settings, initialDateIso }: { settings: Settings | null; initialDateIso?: string }): React.JSX.Element {
   const [sub, setSub] = useState<SubTab>('month');
   const [jumpOpen, setJumpOpen] = useState(false);
+  const [creating, setCreating] = useState<EditorInitial | null>(null);
   const [anchor, setAnchor] = useState<DateTime<boolean>>(() => DateTime.fromISO(initialDateIso ?? DateTime.now().toISODate() ?? ''));
   const c = STRINGS.workspace.calendar;
   const weekStart = settings?.profile.weekStart ?? 'sunday';
@@ -24,9 +25,16 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
     setAnchor((a) => (sub === 'month' ? a.plus({ months: delta }) : sub === 'week' ? a.plus({ weeks: delta }) : a.plus({ days: delta * 30 })));
   };
 
+  // Today when the shown period contains it, otherwise the start of what is shown.
+  const startNewEvent = (): void => {
+    const now = DateTime.now();
+    const base = anchor.hasSame(now, sub === 'week' ? 'week' : 'month') ? now : sub === 'month' ? anchor.startOf('month') : anchor;
+    setCreating(newEventInitial(base.toISODate() ?? '', localTz));
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-4) var(--sp-5)', borderBottom: '1px solid var(--border)' }}>
+      <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-2) var(--sp-3)', padding: 'var(--sp-3) var(--sp-5)', borderBottom: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
           {(['month', 'week', 'agenda'] as SubTab[]).map((t) => (
             <button key={t} onClick={() => setSub(t)} style={tabBtn(sub === t)}>
@@ -34,6 +42,7 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
             </button>
           ))}
         </div>
+        <button onClick={startNewEvent} style={{ ...primary, whiteSpace: 'nowrap' }}>{c.newEvent}</button>
         <div style={{ flex: 1 }} />
         <button onClick={() => setAnchor((a) => a.minus({ years: 1 }))} style={navBtn} aria-label={c.prevYear}>«</button>
         <button onClick={() => step(-1)} style={navBtn} aria-label={c.prev}>‹</button>
@@ -49,7 +58,7 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
             aria-expanded={jumpOpen}
             aria-label={c.jumpTo}
             style={{
-              minWidth: 160, textAlign: 'right', fontSize: 'var(--fs-title)', fontWeight: 600,
+              minWidth: 140, textAlign: 'right', whiteSpace: 'nowrap', fontSize: 'var(--fs-title)', fontWeight: 600,
               border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
               fontFamily: 'var(--font-sans)', padding: 'var(--sp-1)',
             }}
@@ -78,6 +87,10 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
           <AgendaView anchor={anchor} localTz={localTz} />
         )}
       </div>
+
+      {creating ? (
+        <EventEditorFlow state={{ mode: 'create', initial: creating }} localTz={localTz} onClose={() => setCreating(null)} onDone={() => setCreating(null)} />
+      ) : null}
     </div>
   );
 }
@@ -201,7 +214,6 @@ function MonthView({
 
   const [dayPanel, setDayPanel] = useState<string | null>(null);
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const [quickCreate, setQuickCreate] = useState<string | null>(null);
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
@@ -218,7 +230,7 @@ function MonthView({
               <div
                 key={cell.dateIso}
                 onClick={() => setDayPanel(cell.dateIso)}
-                onDoubleClick={(ev) => { ev.stopPropagation(); setQuickCreate(cell.dateIso); }}
+                onDoubleClick={(ev) => { ev.stopPropagation(); setEditor({ mode: 'create', initial: newEventInitial(cell.dateIso, localTz) }); }}
                 style={{
                   border: '0.5px solid var(--border)',
                   padding: 'var(--sp-1)',
@@ -266,18 +278,8 @@ function MonthView({
           events={byDay.get(dayPanel) ?? []}
           onClose={() => setDayPanel(null)}
           onOpenEvent={(o) => openEditorFor(o, setEditor)}
-          onNewEvent={() => setQuickCreate(dayPanel)}
+          onNewEvent={() => setEditor({ mode: 'create', initial: newEventInitial(dayPanel, localTz) })}
           onOpenWeek={() => onNavigateWeek(dayPanel)}
-        />
-      ) : null}
-
-      {quickCreate ? (
-        <QuickCreatePopover
-          dateIso={quickCreate}
-          localTz={localTz}
-          onClose={() => setQuickCreate(null)}
-          onCreated={() => { setQuickCreate(null); reload(); }}
-          onFullEditor={(init) => { setQuickCreate(null); setEditor({ mode: 'create', initial: init }); }}
         />
       ) : null}
 
@@ -286,6 +288,23 @@ function MonthView({
       ) : null}
     </div>
   );
+}
+
+/** A blank event on the given day, 9:00 to 10:00, ready for the full editor. */
+export function newEventInitial(dateIso: string, tz: string): EditorInitial {
+  const start = DateTime.fromISO(`${dateIso}T09:00`, { zone: tz });
+  return {
+    title: '',
+    startIso: start.toISO({ includeOffset: false }) ?? '',
+    endIso: start.plus({ hours: 1 }).toISO({ includeOffset: false }) ?? '',
+    allDay: false,
+    tz,
+    rrule: null,
+    location: '',
+    notes: '',
+    reminderMin: null,
+    isRecurring: false,
+  };
 }
 
 type EditorState =
@@ -464,99 +483,11 @@ function DayPanel({
   );
 }
 
-function QuickCreatePopover({
-  dateIso,
-  localTz,
-  onClose,
-  onCreated,
-  onFullEditor,
-}: {
-  dateIso: string;
-  localTz: string;
-  onClose: () => void;
-  onCreated: () => void;
-  onFullEditor: (init: EditorInitial) => void;
-}): React.JSX.Element {
-  const c = STRINGS.workspace.calendar;
-  const [title, setTitle] = useState('');
-  const [time, setTime] = useState('09:00');
-  const [durMin, setDurMin] = useState(60);
-  const [allDay, setAllDay] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const create = (): void => {
-    if (!title.trim()) return;
-    const start = DateTime.fromISO(`${dateIso}T${allDay ? '00:00' : time}`, { zone: localTz });
-    const end = allDay ? start.endOf('day') : start.plus({ minutes: durMin });
-    void window.apollo
-      .call('events.create', {
-        title: title.trim(),
-        startIso: start.toISO({ includeOffset: false }) ?? '',
-        endIso: end.toISO({ includeOffset: false }) ?? '',
-        tz: localTz,
-        allDay,
-      })
-      .then(onCreated)
-      .catch((err: unknown) => setError(ipcErrorText(err, STRINGS.workspace.editor.saveFailed)));
-  };
-
-  const openFull = (): void => {
-    const start = DateTime.fromISO(`${dateIso}T${time}`, { zone: localTz });
-    onFullEditor({
-      title: title.trim(),
-      startIso: start.toISO({ includeOffset: false }) ?? '',
-      endIso: start.plus({ minutes: durMin }).toISO({ includeOffset: false }) ?? '',
-      allDay,
-      tz: localTz,
-      rrule: null,
-      location: '',
-      notes: '',
-      reminderMin: null,
-      isRecurring: false,
-    });
-  };
-
-  return (
-    <div
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 90 }}
-    >
-      <div style={{ width: 320, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)', padding: 'var(--sp-4)' }}>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-2)' }}>
-          {fmtDateIso(dateIso, 'weekday-full')}
-        </div>
-        <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && create()} placeholder={c.titlePlaceholder} style={input} />
-        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: 'var(--sp-2) 0', fontSize: 'var(--fs-body)' }}>
-          <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} /> {c.durAllDay}
-        </label>
-        {!allDay ? (
-          <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ ...input, width: 120 }} />
-            <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
-              {([['30m', 30], ['1h', 60], ['2h', 120]] as const).map(([lbl, m]) => (
-                <button key={m} onClick={() => setDurMin(m)} style={tabBtn(durMin === m)}>{lbl}</button>
-              ))}
-            </div>
-          </div>
-        ) : null}
-        {error ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)' }}>{error}</div> : null}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 'var(--sp-2)' }}>
-          <button onClick={openFull} style={linkBtn}>{c.newEvent}…</button>
-          <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-            <button onClick={onClose} style={ghost}>{STRINGS.workspace.editor.cancel}</button>
-            <button onClick={create} disabled={!title.trim()} style={{ ...primary, opacity: title.trim() ? 1 : 0.5 }}>{c.create}</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const chip: React.CSSProperties = {
   fontSize: 'var(--fs-caption)',
   padding: '1px 4px',
   marginTop: 2,
-  borderRadius: 4,
+  borderRadius: 6,
   background: 'var(--accent-soft)',
   color: 'var(--text-1)',
   whiteSpace: 'nowrap',
@@ -588,11 +519,6 @@ const jumpField: React.CSSProperties = {
 const navBtn: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
   background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const input: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
 };
 const primary: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',

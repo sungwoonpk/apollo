@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SignInForm } from '../../components/auth/SignInForm';
 import { Slider } from '../../components/Slider';
+import { Toggle } from '../../components/Toggle';
 import { STRINGS, type KeyProvider, type AuthStatus } from '@apollo/shared';
 import { LocationPicker } from '../../components/LocationPicker';
 
@@ -261,9 +262,9 @@ function WakeWord(): React.JSX.Element {
   return (
     <Panel title={STRINGS.onboarding.wakeTitle}>
       <p style={body}>{STRINGS.onboarding.wakeBody}</p>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
-        <input type="checkbox" checked={enabled} onChange={(e) => { setEnabled(e.target.checked); persist({ enabled: e.target.checked }); }} />
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
         {STRINGS.onboarding.wakeToggle}
+        <Toggle checked={enabled} onChange={(v) => { setEnabled(v); persist({ enabled: v }); }} ariaLabel={STRINGS.onboarding.wakeToggle} />
       </label>
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.wakeSensitivity}</label>
       <Slider

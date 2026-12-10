@@ -57,6 +57,20 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
   for (const theme of ['light', 'dark'] as const) {
     nativeTheme.themeSource = theme;
     await sleep(400);
+    // Transparency probe: with no wallpaper, the empty part of the orb window must have alpha 0.
+    if (theme === 'light') {
+      const img = await orb.webContents.capturePage();
+      const { width, height } = img.getSize();
+      const bmp = img.toBitmap();
+      const alphaAt = (x: number, y: number): number => bmp[(Math.min(y, height - 1) * width + Math.min(x, width - 1)) * 4 + 3] ?? -1;
+      let opaque = 0;
+      for (let i = 3; i < bmp.length; i += 4) if ((bmp[i] ?? 0) > 8) opaque++;
+      const pts = [[660, 196], [270, 500], [1050, 500], [660, 835], [40, 40], [100, 300], [300, 900], [600, 1000], [width - 20, height - 20], [width - 20, 400]] as const;
+      writeFileSync(
+        join(deps.outDir, 'orb-alpha.txt'),
+        `size ${width}x${height}\nopaque share ${(opaque / (bmp.length / 4)).toFixed(4)}\n` + pts.map(([x, y]) => `alpha(${x},${y}) = ${alphaAt(x, y)}`).join('\n') + '\n',
+      );
+    }
     await wallpaper(theme === 'dark');
     await sleep(300);
     // Orb with a reply card on screen right after the last turn.
@@ -89,6 +103,12 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
 
     for (const view of ['chat', 'today', 'calendar', 'notes'] as const) {
       const win = deps.openWorkspace(view);
+      if (view === 'notes') {
+        // Pin the first note so the pin icon is on screen.
+        await win.webContents.executeJavaScript(
+          `window.apollo.call('notes.list', {}).then((r) => { const l = Array.isArray(r) ? r : (r.notes ?? []); return l[0] ? window.apollo.call('notes.pin', { id: l[0].id, pinned: true }) : null; }).catch(() => null)`,
+        );
+      }
       await sleep(1800);
       await save(win, deps.outDir, `${view}-${theme}`);
     }
@@ -102,6 +122,13 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     deps.openWorkspace('calendar');
     await sleep(900);
     await save(ws, deps.outDir, `calendar-small-${theme}`);
+    // The event editor must fit the smallest window too.
+    await ws.webContents.executeJavaScript(
+      `Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'New event')?.click()`,
+    );
+    await sleep(600);
+    await save(ws, deps.outDir, `editor-small-${theme}`);
+    await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     ws.setBounds(bounds);
 
     // Settings tabs, onboarding and Quick Capture.

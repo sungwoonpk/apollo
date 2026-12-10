@@ -5,6 +5,9 @@ import { voiceStateSchema } from './voice';
 import { SettingsSchema } from './settings';
 import { cardPayloadSchema, eventDTOSchema, noteListItemSchema, occurrenceDTOSchema, recallItemSchema, suggestionDTOSchema, weatherNowSchema } from './cards';
 
+/** A calendar color: #RRGGBB. */
+const HEX_COLOR = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
 /**
  * Single source of truth for everything crossing the IPC bridge (C4).
  * ipc/router.ts registers these generically; preload generates window.apollo.
@@ -210,10 +213,9 @@ export const invokeChannels = {
   // I1 local calendar collections CRUD. delete blocks if events exist unless reassignTo is given.
   'calendars.crud': {
     req: z.discriminatedUnion('op', [
-      // L5: color is no longer user-chosen. It stays on the wire (optional) so
-      // the Google sync path can still map a remote calendar's color for its
-      // source dot, but no UI sets it and `recolor` is gone.
-      z.object({ op: z.literal('create'), name: z.string().min(1), color: z.string().optional() }),
+      // Colors come from the fixed palette; the app picks an unused one when none is given.
+      z.object({ op: z.literal('create'), name: z.string().min(1), color: HEX_COLOR.optional() }),
+      z.object({ op: z.literal('recolor'), id: z.string(), color: HEX_COLOR }),
       z.object({ op: z.literal('rename'), id: z.string(), name: z.string().min(1) }),
       z.object({ op: z.literal('delete'), id: z.string(), reassignTo: z.string().optional() }),
       z.object({ op: z.literal('setDefault'), id: z.string() }),
@@ -221,6 +223,8 @@ export const invokeChannels = {
     // A stable code the renderer maps to copy, not prose (C16).
     res: z.object({
       ok: z.boolean(),
+      /** The id of the calendar a `create` made. */
+      id: z.string().optional(),
       error: z.enum(['notFound', 'cannotDeleteDefault', 'cannotDeleteLast', 'hasEvents', 'invalidReassign']).optional(),
       eventCount: z.number().optional(),
     }),

@@ -176,7 +176,7 @@ export function OrbApp(): React.JSX.Element {
   };
 
   const active = state !== 'idle' || cards.length > 0 || nudges.length > 0;
-  const orbSize = active ? 40 : 12;
+  const orbSize = active ? 36 : 11;
 
   // The window is a fixed transparent rectangle. Only the orb and the panels take
   // clicks; the empty area around them passes clicks to whatever is underneath.
