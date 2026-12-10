@@ -10,9 +10,10 @@
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
   --fs-caption: 12px; --fs-body: 14px; --fs-title: 16px; --fs-display: 22px;
   --shadow-card: 0 0 0 0.5px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.05), 0 12px 32px rgba(0,0,0,0.10);
-  /* A floating panel: almost opaque, with a blur that shows when content sits behind it. */
-  --material: rgba(255, 255, 255, 0.86);
-  --material-blur: saturate(180%) blur(24px);
+  /* Floating orb panels: a hairline and a tight shadow, so nothing reads as a backdrop. */
+  --shadow-float: 0 0 0 0.5px rgba(0,0,0,0.10), 0 4px 14px rgba(0,0,0,0.14);
+  /* A floating panel: nearly opaque. No blur: a transparent window cannot blur the desktop, and a blur layer reads as a backdrop. */
+  --material: rgba(255, 255, 255, 0.95);
   --dur: 220ms; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (prefers-color-scheme: dark) { :root {
@@ -21,7 +22,8 @@
   --accent: #0A84FF; --accent-soft: rgba(10, 132, 255, 0.2);
   --danger: #FF6961; --success: #30D158;
   --shadow-card: 0 0 0 0.5px rgba(255,255,255,0.10), 0 2px 6px rgba(0,0,0,0.30), 0 16px 40px rgba(0,0,0,0.45);
-  --material: rgba(44, 44, 46, 0.86);
+  --material: rgba(44, 44, 46, 0.95);
+  --shadow-float: 0 0 0 0.5px rgba(255,255,255,0.14), 0 4px 14px rgba(0,0,0,0.45);
 }}
 
 /* The Apollo orb as a large illustration (onboarding). */

@@ -545,6 +545,7 @@ export const STRINGS = {
       rules.length === 0
         ? `Proactive nudges are off. Budget: ${remaining} left today.`
         : `Active nudges: ${rules.join(', ')}. Budget: ${remaining} left today.`,
+    quietHeading: 'How Quiet works',
     quietExplanation:
       'Apollo stays quiet during your Do Not Disturb hours and fullscreen apps, caps nudges per day, and spaces them at least 20 minutes apart.',
     recentNudges: 'Recent nudges',

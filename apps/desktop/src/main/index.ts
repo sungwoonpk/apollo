@@ -827,6 +827,7 @@ function boot(): void {
     },
     ttsDrained: () => voiceController.ttsFinished(),
     orbHit: (over) => orbController.setPointerOver(over),
+    orbActivate: () => onHotkeyPress(),
     adapterStates: () => ({
       stt: useRealStt ? 'deepgram' : 'fake',
       tts: settings.get().adapters.tts === 'fake' ? 'fake' : 'edge',

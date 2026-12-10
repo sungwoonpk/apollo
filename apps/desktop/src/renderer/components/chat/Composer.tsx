@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { composerKeyAction, composerRows, recallStep, type HistoryRecallState } from './composerModel';
 import { Icon } from '../Icon';
+import { InfoTip } from '../InfoTip';
 
 export interface ComposerProps {
   sendOnEnter: boolean;
@@ -88,6 +89,7 @@ export function Composer(p: ComposerProps): React.JSX.Element {
                 <Icon name="mic" size={16} />
               </button>
             ) : null}
+            <InfoTip text={p.sendOnEnter ? STRINGS.workspace.chat.sendHintEnter : STRINGS.workspace.chat.sendHintModEnter(isMac ? '⌘' : 'Ctrl')} align="start" placement="top" />
             <div style={{ flex: 1 }} />
             {p.footerLeft}
             {p.streaming ? (
@@ -100,9 +102,6 @@ export function Composer(p: ComposerProps): React.JSX.Element {
               </button>
             )}
           </div>
-        </div>
-        <div style={{ textAlign: 'center', marginTop: 'var(--sp-1)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-          {p.sendOnEnter ? STRINGS.workspace.chat.sendHintEnter : STRINGS.workspace.chat.sendHintModEnter(isMac ? '⌘' : 'Ctrl')}
         </div>
       </div>
     </div>

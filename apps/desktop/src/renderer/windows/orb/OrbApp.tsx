@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { newId, STRINGS, type AgentEvent, type CardPayload, type SuggestionDTO, type VoiceState } from '@apollo/shared';
+import { OrbSphere } from '../../components/OrbSphere';
 import { CardShell, CardView } from '../../components/cards/CardView';
 import { Icon } from '../../components/Icon';
 import { StageCard } from '../../components/StageCard';
@@ -28,18 +29,6 @@ interface NudgePanel {
 
 const AUTO_DISMISS_MS = 8_000;       // compact cards
 const STAGE_DISMISS_MS = 12_000;     // E4 Stage cards linger longer
-
-/** Listening: the orb breathes with the voice level, with two soft rings behind it. */
-function ListeningOrb({ rms }: { rms: number }): React.JSX.Element {
-  const level = Math.max(0, Math.min(1, rms * 8));
-  return (
-    <div aria-label="Apollo is listening" className="apollo-listen" style={{ ['--lvl' as string]: level }}>
-      <span className="apollo-ring apollo-ring-1" />
-      <span className="apollo-ring apollo-ring-2" />
-      <span className="apollo-core" />
-    </div>
-  );
-}
 
 export function OrbApp(): React.JSX.Element {
   useFormatInit();
@@ -187,7 +176,7 @@ export function OrbApp(): React.JSX.Element {
   };
 
   const active = state !== 'idle' || cards.length > 0 || nudges.length > 0;
-  const orbSize = active ? 56 : 14;
+  const orbSize = active ? 40 : 12;
 
   // The window is a fixed transparent rectangle. Only the orb and the panels take
   // clicks; the empty area around them passes clicks to whatever is underneath.
@@ -221,7 +210,7 @@ export function OrbApp(): React.JSX.Element {
         {announcement}
       </div>
       {/* orb, docked toward the screen edge (right) */}
-      <div {...hitProps} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 56 }}>
+      <div {...hitProps} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 40 }}>
         {orbMenu ? (
           <div className="apollo-glass" style={{ position: 'absolute', bottom: '100%', right: 0, zIndex: 5, width: 'max-content', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 'var(--sp-1)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
             <button
@@ -238,28 +227,31 @@ export function OrbApp(): React.JSX.Element {
             </button>
           </div>
         ) : null}
-        {state === 'listening' ? (
-          <ListeningOrb rms={rms} />
-        ) : (
-          <div style={{ position: 'relative', marginTop: 4 }} onContextMenu={(e) => { e.preventDefault(); setOrbMenu((v) => !v); }}>
-            <div
-              aria-label={`Apollo is ${state}`}
-              className={`apollo-orb apollo-orb-${state}`}
-              style={{
-                width: orbSize,
-                height: orbSize,
-                opacity: active ? 1 : hovering ? 0.9 : 0.6,
-                transition: 'all var(--dur) var(--ease)',
-              }}
+        <div style={{ position: 'relative', marginTop: 4, opacity: active ? 1 : hovering ? 0.95 : 0.7, transition: 'opacity var(--dur) var(--ease)' }}>
+          {state === 'listening' ? (
+            <>
+              <span className="apollo-ring apollo-ring-1" />
+              <span className="apollo-ring apollo-ring-2" />
+            </>
+          ) : null}
+          <OrbSphere
+            size={orbSize}
+            state={state}
+            level={Math.min(1, rms * 8)}
+            ariaLabel={`Apollo is ${state}`}
+            onActivate={() => {
+              // A click on the resting orb starts listening, like the hotkey.
+              if (state === 'idle') void fireControl('orb.activate');
+            }}
+            onContextMenu={(e) => { e.preventDefault(); setOrbMenu((v) => !v); }}
+          />
+          {nudgeDot ? (
+            <span
+              aria-label={STRINGS.a11y.nudge}
+              style={{ position: 'absolute', top: -1, right: -1, width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 0 2px var(--surface)' }}
             />
-            {nudgeDot ? (
-              <span
-                aria-label={STRINGS.a11y.nudge}
-                style={{ position: 'absolute', top: -1, right: -1, width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 0 2px var(--surface)' }}
-              />
-            ) : null}
-          </div>
-        )}
+          ) : null}
+        </div>
         {state === 'thinking' && activity && cards.length === 0 ? (
           <div className="apollo-glass" style={{ position: 'absolute', right: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
             {activity}
@@ -344,14 +336,7 @@ export function OrbApp(): React.JSX.Element {
           border: 1.5px solid rgba(94,162,255,0.7); animation: apollo-ripple 1.6s ease-out infinite;
         }
         .apollo-orb-followup { animation: apollo-breathe 2.4s ease-in-out infinite; }
-        .apollo-listen { position: relative; width: 56px; height: 56px; margin-top: 4px; }
-        .apollo-core {
-          position: absolute; inset: 0; border-radius: 50%;
-          background: radial-gradient(circle at 30% 26%, #bfe0ff 0%, #5ea2ff 34%, #6a5cff 72%, #4136c8 100%);
-          box-shadow: 0 0 0 0.5px rgba(255,255,255,0.35) inset, 0 6px 22px rgba(52, 96, 255, 0.5);
-          transform: scale(calc(1 + var(--lvl, 0) * 0.16)); transition: transform 90ms linear;
-        }
-        .apollo-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(94,162,255,0.55); }
+        .apollo-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(94,162,255,0.55); pointer-events: none; }
         .apollo-ring-1 { animation: apollo-ripple 1.8s ease-out infinite; }
         .apollo-ring-2 { animation: apollo-ripple 1.8s ease-out 0.9s infinite; }
         .apollo-card-tools {
@@ -363,8 +348,8 @@ export function OrbApp(): React.JSX.Element {
           opacity: 1; transform: none; pointer-events: auto;
         }
         .apollo-glass {
-          background: var(--material); backdrop-filter: var(--material-blur); -webkit-backdrop-filter: var(--material-blur);
-          box-shadow: var(--shadow-card);
+          background: var(--material);
+          box-shadow: var(--shadow-float);
         }
         @keyframes apollo-stage-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes apollo-row-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
@@ -428,8 +413,8 @@ export function OrbApp(): React.JSX.Element {
             width: cards.some((c) => c.stage) ? 480 : 380,
             maxHeight: cards.some((c) => c.stage) ? '70vh' : '60vh',
             overflowY: 'auto',
-            padding: '24px 44px 56px 44px',
-            margin: '-24px -32px -56px -44px',
+            padding: '12px 24px 28px 24px',
+            margin: '-12px -12px -28px -24px',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--sp-3)',

@@ -40,6 +40,7 @@ rotting:
 
 | Control | id | Dispatch |
 | --- | --- | --- |
+| Talk to Apollo (click the resting orb) | `orb.activate` | `orb.activate` `{}`; starts listening like the hotkey, only while idle |
 | Open chat | `orb.menu.openChat` | `workspace.open` `{ view: 'chat', convId? }` — carries the turn's conversation |
 | Open Apollo | `orb.menu.openApollo` | `workspace.open` `{ view: 'today' }` (L2.4 rail order) |
 
