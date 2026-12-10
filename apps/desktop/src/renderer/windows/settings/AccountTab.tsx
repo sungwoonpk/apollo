@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fmtDate, fmtNumber, STRINGS, type AuthStatus } from '@apollo/shared';
 import { buttonStyle } from '../../components/cards/TimerCard';
 import { SignInForm } from '../../components/auth/SignInForm';
+import { PageTitle } from './PageTitle';
 
 interface AuthUser {
   name: string;
@@ -58,7 +59,7 @@ export function AccountTab({ accounts }: { accounts: boolean }): React.JSX.Eleme
     // embedded web view, see DECISIONS for why this departs from RFC 8252.
     return (
       <div>
-        <h2 style={heading}>{a.title}</h2>
+        <PageTitle title={a.title} info={a.signInBody} />
         <SignInForm busy={status === 'signingIn'} />
       </div>
     );

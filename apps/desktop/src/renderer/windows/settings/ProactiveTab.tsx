@@ -101,7 +101,7 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
                 currentLabel={paramLabel(param.kind)}
                 onChange={(v) => setParam(r.id, param.key, v)}
                 ariaLabel={param.label}
-                width={150}
+                width={190}
               />
             </div>
           ))}

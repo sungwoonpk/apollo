@@ -105,8 +105,10 @@ export function PrivacyTab(): React.JSX.Element {
         </summary>
       <ActionLogSection />
       <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryIndex}</h3>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>{STRINGS.settings.privacy.memoryIndexWhat}</div>
+        <h3 style={{ ...sectionTitle, display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+          {STRINGS.settings.privacy.memoryIndex}
+          <InfoTip text={STRINGS.settings.privacy.memoryIndexWhat} align="start" />
+        </h3>
         {stats ? (
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
             {stats.enabled

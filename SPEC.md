@@ -1176,7 +1176,8 @@ N3 Chat
 
 N4 Controls
 - Choose, do not type: shortcuts, voices, lead times and reminders are dropdowns, with a custom shortcut recorded by pressing it.
-- Light, Dark and Auto are switchable from the account menu and Settings, General.
+- Light, Dark and Auto are switched in Settings, General.
+- Explanations in Settings sit behind an "i" icon, not on the page.
 - Required fields are marked with an asterisk and block with a message under the field.
 
 Out of scope for Part N: deploying the backend, password reset, and handling the same email arriving from two sign-in providers.

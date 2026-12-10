@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, type AuthStatus } from '@apollo/shared';
 import { Icon, type IconName } from './Icon';
-import { AppearanceSwitch } from './AppearanceSwitch';
 
 /**
  * The account control at the foot of the rail: an avatar row that opens a menu,
@@ -71,9 +70,6 @@ export function AccountMenu({ mode, accounts, onHelp }: { mode: 'managed' | 'byo
       {open ? (
         <div role="menu" style={panel}>
           {signedIn ? <div style={emailHeader}>{user.email}</div> : null}
-          <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--sp-2) var(--sp-1)' }}>
-            <AppearanceSwitch />
-          </div>
           <MenuItem icon="settings" label={a.settings} shortcut={a.settingsShortcut} onClick={openSettings} />
           <MenuItem
             icon="help"

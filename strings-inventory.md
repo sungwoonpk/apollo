@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 674 (586 literal, 88 templated)
+Total user-facing strings: 673 (585 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -247,7 +247,6 @@ Total user-facing strings: 674 (586 literal, 88 templated)
 | `settings.account.needAccount` | "New here? Create an account" |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
-| `settings.account.signUpBody` | "Set up once and your settings follow you. Notes and calendar stay on this device." |
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
@@ -306,7 +305,7 @@ Total user-facing strings: 674 (586 literal, 88 templated)
 | `settings.general.orbEdge` | "Orb edge" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
 | `settings.general.defaultView` | "Workspace opens to" |
-| `settings.general.chatSendOnEnter` | "Enter sends chat messages" |
+| `settings.general.chatSendOnEnter` | "Press Enter to send messages" |
 | `settings.general.chatShowToolActivity` | "Show tool activity in chat" |
 | `settings.general.chatAutoScroll` | "Chat follows new messages" |
 | `settings.general.resetOrbPosition` | "Reset orb position" |

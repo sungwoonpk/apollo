@@ -44,7 +44,7 @@ If you would rather type, open Apollo and choose **Chat**. It is the same assist
 
 Ask something often? In Chat, press **Add a quick question**, give it a short nickname such as "My day", and from then on one press asks it.
 
-For light or dark mode, click your name at the bottom left of the window.
+For light or dark mode, open **Settings** and choose **Appearance**.
 
 ## The screens
 

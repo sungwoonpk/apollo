@@ -3,6 +3,7 @@ import { STRINGS } from '@apollo/shared';
 import { AccountsTab } from './AccountsTab';
 import { SkillsSection } from './SkillsSection';
 import { Section } from './TimeFocusTab';
+import { PageTitle } from './PageTitle';
 
 /**
  * Connectors and sources, the parts of Apollo the user extends themselves.
@@ -17,14 +18,13 @@ export function CustomizeTab(): React.JSX.Element {
   const c = STRINGS.settings.customize;
   return (
     <div>
-      <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-1)' }}>{c.title}</h2>
-      <p style={{ fontSize: 'var(--fs-body)', color: 'var(--text-2)', margin: '0 0 var(--sp-5)' }}>{c.subtitle}</p>
+      <PageTitle title={c.title} info={c.subtitle} />
 
-      <Section title={c.skills} body={c.skillsBody}>
+      <Section title={c.skills} info={c.skillsBody}>
         <SkillsSection />
       </Section>
 
-      <Section title={c.connectors} body={c.connectorsBody}>
+      <Section title={c.connectors} info={c.connectorsBody}>
         <AccountsTab embedded />
       </Section>
     </div>

@@ -68,12 +68,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
 
   return (
     <form onSubmit={submit} noValidate>
-      {welcome ? null : (
-        <p style={{ color: 'var(--text-2)', fontSize: 'var(--fs-body)', marginBottom: 'var(--sp-4)' }}>
-          {mode === 'signUp' ? a.signUpBody : a.signInBody}
-        </p>
-      )}
-
       {mode === 'signUp' ? (
         <Field label={a.nameLabel} error={showError('name')}>
           <input
