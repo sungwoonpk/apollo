@@ -37,7 +37,7 @@ const want = `${runtime}-${target}`;
 /**
  * Can the current binary actually be loaded by this Node? Run in a child
  * process: an ABI mismatch aborts the process, it does not throw.
- * Only meaningful for the node runtime — an Electron-ABI binary is expected
+ * Only meaningful for the node runtime, an Electron-ABI binary is expected
  * to fail here, which is exactly what we use it for.
  */
 function loadsUnderNode() {

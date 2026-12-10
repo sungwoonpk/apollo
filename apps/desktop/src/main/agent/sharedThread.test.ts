@@ -25,9 +25,9 @@ import {
 /**
  * K5 shared-thread integration: voice and the Chat tab are ONE conversation.
  * A voice turn (FakeSTT → VoiceController → dispatch, wired exactly as in
- * main/index.ts) must appear in the open Chat thread — simulated here with the
+ * main/index.ts) must appear in the open Chat thread, simulated here with the
  * real Chat reducer processing real agent events plus the real
- * conversations.get handler, exactly as ChatView does — and a typed follow-up
+ * conversations.get handler, exactly as ChatView does, and a typed follow-up
  * through the real chat.send handler continues the same conversation.
  */
 
@@ -132,7 +132,7 @@ function rig(script: FakeStep[], opts: { llmDown?: boolean; fixtures?: FakeSttFi
  * A faithful simulation of the open Chat tab: loads the active conversation,
  * then processes each agent event through the real reducer, fetching persisted
  * rows via the real conversations.get handler whenever the reducer flags a
- * sync — the same loop ChatView runs.
+ * sync, the same loop ChatView runs.
  */
 class TabSim {
   thread: ThreadState;
@@ -192,7 +192,7 @@ async function speakOneTurn(r: Rig): Promise<void> {
 
 afterEach(() => vi.useRealTimers());
 
-describe('K5 shared thread — one brain, two surfaces', () => {
+describe('K5 shared thread, one brain, two surfaces', () => {
   it('a FakeSTT voice turn appears in the open Chat thread; a typed follow-up continues the same conversation with context', async () => {
     vi.useFakeTimers();
     const r = rig([{ text: 'It is 72 and sunny.' }, { text: 'Tomorrow looks similar, 74.' }]);

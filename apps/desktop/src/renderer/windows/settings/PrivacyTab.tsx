@@ -195,7 +195,7 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
       <div style={{ marginTop: 'var(--sp-3)' }}>
         <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-1)' }}>{STRINGS.settings.privacy.backups}</div>
         {backups.length === 0 ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>—</div>
+          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>-</div>
         ) : (
           backups.slice(0, 10).map((b) => (
             <div key={b.filename} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--sp-1) 0' }}>

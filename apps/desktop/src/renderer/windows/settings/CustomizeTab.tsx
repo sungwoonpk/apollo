@@ -5,7 +5,7 @@ import { SkillsSection } from './SkillsSection';
 import { Section } from './TimeFocusTab';
 
 /**
- * Connectors and sources — the parts of Apollo the user extends themselves.
+ * Connectors and sources, the parts of Apollo the user extends themselves.
  *
  * Deliberately only real things: the Google connector and the news feeds that
  * actually drive the brief. Skills/plugins would need an execution model,

@@ -74,7 +74,7 @@ export function createNotesRepo(db: Db) {
 
     /**
      * L4: the note's document. Stored JSON when present, otherwise the plain
-     * mirror wrapped on read — which also turns the 0008 "- [ ]" To-dos lines
+     * mirror wrapped on read, which also turns the 0008 "- [ ]" To-dos lines
      * into real checklist items.
      */
     getDoc(id: string): NoteDoc | null {

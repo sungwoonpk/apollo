@@ -32,7 +32,7 @@ export function ConfirmCard({
               <td style={{ color: 'var(--text-3)', paddingRight: 'var(--sp-3)', verticalAlign: 'top' }}>{k}</td>
               <td style={{ color: tainted.has(k) ? 'var(--danger)' : 'var(--text-2)', fontWeight: tainted.has(k) ? 600 : 400 }}>
                 {typeof v === 'string' ? v : JSON.stringify(v)}
-                {tainted.has(k) ? ` — ${STRINGS.confirm.taintWarning(k)}` : ''}
+                {tainted.has(k) ? ` (${STRINGS.confirm.taintWarning(k)})` : ''}
               </td>
             </tr>
           ))}

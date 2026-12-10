@@ -15,7 +15,7 @@ export function debounce<A extends unknown[]>(
   waitMs: number,
   // Timer functions are injectable (tests use a fake clock). The defaults wrap the
   // native timers in arrows so they keep `this === window` in the Chromium renderer
-  // — passing bare `setTimeout`/`clearTimeout` detaches them and throws "Illegal invocation".
+  //, passing bare `setTimeout`/`clearTimeout` detaches them and throws "Illegal invocation".
   timers: { set: typeof setTimeout; clear: typeof clearTimeout } = {
     set: (handler: TimerHandler, ms?: number) => setTimeout(handler, ms),
     clear: (id?: number) => clearTimeout(id),

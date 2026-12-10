@@ -13,7 +13,7 @@ export function hotkeyConflictAdvice(accelerator: string, platform: NodeJS.Platf
   if (isMac && norm === 'alt+space') {
     return 'Option+Space may be in use. Try Control+Option+Space or another combo.';
   }
-  return `${accelerator} could not be registered — another app may be using it. Pick a different combination.`;
+  return `${accelerator} could not be registered. Another app may be using it, so pick a different combination.`;
 }
 
 /** A safe fallback accelerator to offer per platform. */

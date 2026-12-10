@@ -1,6 +1,6 @@
 # Strings Inventory (J6.4)
 
-Generated from packages/shared/src/strings.ts — the single source of user-facing copy (A5).
+Generated from packages/shared/src/strings.ts, the single source of user-facing copy (A5).
 Use this for the C10/C18 tone review (sentence case, no corporate filler, present tense).
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
@@ -66,7 +66,7 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `gcal.lastSync` | _(template, 1 arg)_ |
 | `gcal.neverSynced` | "Not synced yet" |
 | `gcal.syncing` | "Syncing…" |
-| `gcal.syncError` | "Sync error — showing your last local copy" |
+| `gcal.syncError` | "Sync error. Showing your last local copy." |
 | `gcal.syncRejected` | "Google refused a change. It is saved here, and Apollo will try it again." |
 | `gcal.disconnect` | "Disconnect" |
 | `gcal.disconnectPrompt` | "Keep a local copy of synced events?" |
@@ -148,7 +148,7 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `onboarding.accountBody` | "Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way." |
 | `onboarding.accountSignedIn` | "You're signed in." |
 | `onboarding.keysTitle` | "Set up the assistant" |
-| `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait — notes, calendar, timers, and reminders work right now." |
+| `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
 | `onboarding.next` | "Next" |
 | `onboarding.back` | "Back" |
 | `onboarding.skip` | "Skip" |
@@ -171,7 +171,7 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `onboarding.byokKeysBanner` | "The assistant isn't set up yet. Everything local still works." |
 | `onboarding.byokKeysAction` | "Set up" |
 | `onboarding.dismiss` | "Dismiss" |
-| `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note — edit it or delete it whenever you like." |
+| `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note. Edit it or delete it whenever you like." |
 | `settings.customShortcut` | "Custom…" |
 | `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
@@ -212,7 +212,7 @@ Total user-facing strings: 660 (573 literal, 87 templated)
 | `settings.customize.title` | "Customize" |
 | `settings.customize.subtitle` | "Connect other services and tailor what Apollo can reach." |
 | `settings.customize.skills` | "Skills" |
-| `settings.customize.skillsBody` | "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply." |
+| `settings.customize.skillsBody` | "Standing instructions Apollo follows in every conversation: how to talk, what language, what to always do. Apollo's safety rules still apply." |
 | `settings.customize.skillsEmpty` | "No skills yet." |
 | `settings.customize.skillAdd` | "Add a skill" |
 | `settings.customize.skillName` | "Skill name" |

@@ -65,7 +65,7 @@ export function Composer(p: ComposerProps): React.JSX.Element {
             {p.degraded}
           </div>
         ) : null}
-        {/* One rounded card holds everything — the textarea rides on top, the
+        {/* One rounded card holds everything, the textarea rides on top, the
             controls sit in a row inside the card. */}
         <div style={cardStyle}>
           <textarea

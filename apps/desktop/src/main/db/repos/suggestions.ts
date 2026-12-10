@@ -106,7 +106,7 @@ export function createSuggestionsRepo(db: Db, opts: { tz?: () => string } = {}) 
       ).map((x) => x.outcome);
     },
 
-    /** For proactive.status / "why did you ping me" — the most recent shown suggestion. */
+    /** For proactive.status / "why did you ping me", the most recent shown suggestion. */
     lastShown(): SuggestionRow | null {
       const r = db.prepare('SELECT * FROM suggestions WHERE shown_at IS NOT NULL ORDER BY shown_at DESC LIMIT 1').get() as Raw | undefined;
       return r ? toRow(r) : null;

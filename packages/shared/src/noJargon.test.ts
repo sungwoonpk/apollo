@@ -4,7 +4,7 @@ import { STRINGS } from './strings';
 /**
  * Apollo is a product, not a wrapper around somebody's API. Nothing a user can
  * read should name a vendor, mention an API or a key, or otherwise expose the
- * plumbing — a person cannot act on "your Anthropic key", and being told to
+ * plumbing, a person cannot act on "your Anthropic key", and being told to
  * check a settings screen that is hidden is worse than being told nothing.
  *
  * The credentials screen (settings.keys) is exempt: it exists precisely to

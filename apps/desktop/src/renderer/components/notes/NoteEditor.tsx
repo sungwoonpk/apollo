@@ -10,7 +10,7 @@ import { EMPTY_DOC, joinTitle, splitTitle, STRINGS, type NoteDoc } from '@apollo
 import { Icon, type IconName } from '../Icon';
 
 /**
- * L4 note editor. A deliberately small block/mark set — headings H1-H3,
+ * L4 note editor. A deliberately small block/mark set, headings H1-H3,
  * paragraph, bold/italic/inline code, bullet/ordered/task lists, blockquote,
  * code block, divider, and a simple table. No colors, fonts, images, or
  * embeds (L4.2). Markdown-style input rules come from StarterKit; a slash menu
@@ -28,7 +28,7 @@ export interface NoteEditorProps {
 }
 
 /** L4.4 the always-visible formatting bar. The slash menu and the selection
- *  toolbar cover the same commands, but neither is discoverable — a user who
+ *  toolbar cover the same commands, but neither is discoverable, a user who
  *  never types "/" had no way to know bold or checklists existed. */
 const TOOLBAR: Array<{ id: string; icon: IconName; label: string; run: (e: Editor) => void; isActive: (e: Editor) => boolean }> = [
   { id: 'bold', icon: 'bold', label: 'Bold', run: (e) => e.chain().focus().toggleBold().run(), isActive: (e) => e.isActive('bold') },

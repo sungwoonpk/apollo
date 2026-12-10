@@ -12,7 +12,7 @@ const row = (over: Partial<EventRow> = {}): EventRow => ({
   createdAt: 0, updatedAt: 0, deletedAt: null, ...over,
 });
 
-describe('I7 mapping — Apollo → Google', () => {
+describe('I7 mapping, Apollo → Google', () => {
   it('emits timed events with dateTime + timeZone', () => {
     const g = rowToGEvent(row());
     expect(g.start?.timeZone).toBe('America/Los_Angeles');
@@ -33,7 +33,7 @@ describe('I7 mapping — Apollo → Google', () => {
   });
 });
 
-describe('I7 mapping — Google calendar list → collection', () => {
+describe('I7 mapping, Google calendar list → collection', () => {
   it('maps color to the nearest palette entry and flags read-only calendars', () => {
     const owner = gCalendarToCollection({ id: 'primary', summary: 'Me', accessRole: 'owner', backgroundColor: '#4986e7' });
     expect(owner).toMatchObject({ id: 'google:primary', kind: 'google', readOnly: false });

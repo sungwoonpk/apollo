@@ -4,7 +4,7 @@ import { STRINGS } from './strings';
 
 /**
  * L5: the "add your Anthropic and Deepgram keys" banner is deleted and
- * readiness is fixed at the source — managed mode keys off auth, BYOK off
+ * readiness is fixed at the source, managed mode keys off auth, BYOK off
  * local keys. These tests are the guard against the banner ever coming back.
  */
 const managed = (over: Partial<ReadinessInputs> = {}): ReadinessInputs => ({
@@ -27,7 +27,7 @@ describe('L5 managed-mode readiness', () => {
     expect(assistantReadiness(managed())).toEqual({ kind: 'ready' });
   });
 
-  it('signed out asks for sign-in — never for keys', () => {
+  it('signed out asks for sign-in, never for keys', () => {
     for (const status of ['signedOut', 'signingIn'] as const) {
       const state = assistantReadiness(managed({ authStatus: status }));
       expect(state.kind).toBe('signInRequired');

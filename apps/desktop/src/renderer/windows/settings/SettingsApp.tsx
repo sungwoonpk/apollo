@@ -19,7 +19,7 @@ import { EmptyState } from '../../components/EmptyState';
  * from the shared mode-aware helper so settings, readiness, and their tests can
  * never drift, and Diagnostics stays inside About because it is for us.
  *
- * The search box matches individual settings, not just section names — see
+ * The search box matches individual settings, not just section names, see
  * settingsIndex.ts.
  */
 export function SettingsApp(): React.JSX.Element {

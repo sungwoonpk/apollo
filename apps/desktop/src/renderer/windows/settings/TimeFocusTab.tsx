@@ -8,7 +8,7 @@ import { InfoTip } from '../../components/InfoTip';
  * When Apollo may interrupt, and when it must stay quiet.
  *
  * Quiet hours already existed in the settings schema (`dnd`) and the FSM
- * honored it, but there was no screen anywhere to set it — the defaults were
+ * honored it, but there was no screen anywhere to set it, the defaults were
  * unreachable. Break reminders are new and deliberately default to off: an
  * assistant that interrupts on a timer nobody asked for is the behavior people
  * uninstall over.

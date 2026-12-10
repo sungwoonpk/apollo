@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 /**
  * Regression guard for the contextBridge/MessagePort bug.
  *
- * A MessagePort cannot cross contextBridge — the page receives a proxy, and
+ * A MessagePort cannot cross contextBridge, the page receives a proxy, and
  * handing that back to ipcRenderer.postMessage throws "Invalid value for
  * transfer". Because that throw happened inside startCapture before the frame
  * handler was attached, the microphone stayed open while no audio ever reached
@@ -63,7 +63,7 @@ describe('audio port hand-off', () => {
   });
 
   it('the page never constructs the port itself', () => {
-    // The bridge exposes a request, not a setter taking a port — the shape that
+    // The bridge exposes a request, not a setter taking a port, the shape that
     // made the original bug possible.
     const bridgeSurface = { requestAudioPort: () => undefined };
     expect(typeof bridgeSurface.requestAudioPort).toBe('function');

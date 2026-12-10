@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Regenerates strings-inventory.md from STRINGS (J6.4). The inventory backs the
- * C10/C18 tone review, so it has to track the real copy — it was hand-made once
+ * C10/C18 tone review, so it has to track the real copy, it was hand-made once
  * and went stale the moment strings were added. Run it after touching
  * strings.ts: `pnpm strings:inventory`. It runs under vite-node because it imports
  * strings.ts, which plain `node` cannot load before Node 22.18.
@@ -34,7 +34,7 @@ const templates = rows.length - literals;
 const body = [
   '# Strings Inventory (J6.4)',
   '',
-  'Generated from packages/shared/src/strings.ts — the single source of user-facing copy (A5).',
+  'Generated from packages/shared/src/strings.ts, the single source of user-facing copy (A5).',
   'Use this for the C10/C18 tone review (sentence case, no corporate filler, present tense).',
   '',
   'Regenerate with `pnpm strings:inventory` after changing strings.ts.',

@@ -27,7 +27,7 @@ export const needsReply: ProactiveRule = {
     if (threads.length === 0) return [];
 
     const top = threads.slice(0, 3);
-    // Inert text only — sender + subject rendered as plain text, never an LLM input.
+    // Inert text only, sender + subject rendered as plain text, never an LLM input.
     const lines = top.map((t) => `${t.from}: ${t.subject}`);
     const dateIso = nowLocal.toISODate() ?? '';
     return [

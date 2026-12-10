@@ -33,7 +33,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'apollo-page' && tab) {
     openApollo(`About this page: ${tab.title ?? ''} (${tab.url ?? ''})`);
   } else if (info.menuItemId === 'apollo-selection') {
-    openApollo(`"${info.selectionText ?? ''}" — what does this mean?`);
+    openApollo(`"${info.selectionText ?? ''}", what does this mean?`);
   }
 });
 

@@ -1,4 +1,4 @@
-/* Apollo design tokens — the same palette as the desktop app, so the web
+/* Apollo design tokens, the same palette as the desktop app, so the web
  * client reads as the same product. Source of truth for values:
  * apps/desktop/src/renderer/styles/tokens.css. */
 :root {

@@ -1,6 +1,6 @@
 import { fmtDate } from '@apollo/shared';
 
-/** Minimal date math for the web calendar — pure and tested. */
+/** Minimal date math for the web calendar, pure and tested. */
 export interface DayCell {
   iso: string; // YYYY-MM-DD
   day: number;

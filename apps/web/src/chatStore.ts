@@ -3,7 +3,7 @@
  *
  * This is a deliberate architecture choice, not a shortcut: the backend's
  * standing property is that it stores no user content (L0.1), and the web
- * client keeps that true. The cost is honest and shown in the UI — history
+ * client keeps that true. The cost is honest and shown in the UI, history
  * does not follow you across browsers or sync with the desktop app. Sync is
  * the recorded next step (HUMAN_TODO), and it is a product decision because it
  * reverses that property.
@@ -73,7 +73,7 @@ export function titleFor(conv: WebConversation): string {
 
 /**
  * Appends a message, bumps recency, caps sizes, and keeps the list sorted
- * newest-first. Returns a new array — callers treat conversations as
+ * newest-first. Returns a new array, callers treat conversations as
  * immutable state.
  */
 export function appendMessage(

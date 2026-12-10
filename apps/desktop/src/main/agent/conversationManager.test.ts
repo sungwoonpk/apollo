@@ -42,7 +42,7 @@ describe('conversation rotation (H5)', () => {
     cm.forTurn();
     cm.setActive('conv-xyz');
     expect(cm.current()).toBe('conv-xyz');
-    t += 31 * 60_000; // would rotate, but only if lastActivity is stale — setActive refreshed it minus this gap
+    t += 31 * 60_000; // would rotate, but only if lastActivity is stale, setActive refreshed it minus this gap
     // after 31 min it rotates away from the set one (expected: stale)
     expect(cm.forTurn()).not.toBe('conv-xyz');
   });

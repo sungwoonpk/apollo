@@ -56,7 +56,7 @@ body {
   background: transparent;
 }
 
-/* L4 note editor (TipTap). Structure only — no colors, fonts, or themes beyond
+/* L4 note editor (TipTap). Structure only, no colors, fonts, or themes beyond
    the existing tokens, per the deliberately small block/mark set. */
 .apollo-prose .tiptap { outline: none; font-size: var(--fs-body); line-height: 1.6; color: var(--text-1); }
 .apollo-prose .tiptap > * + * { margin-top: var(--sp-2); }

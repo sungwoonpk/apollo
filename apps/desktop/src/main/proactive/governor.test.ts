@@ -8,7 +8,7 @@ import { createGovernor, type Governor } from './governor';
 import { type CandidateSuggestion } from './types';
 
 const TZ = 'America/Los_Angeles';
-// Monday 2026-07-13 12:00 PT — outside the default DND window (22–8).
+// Monday 2026-07-13 12:00 PT, outside the default DND window (22–8).
 const NOON = DateTime.fromISO('2026-07-13T12:00:00', { zone: TZ }).toMillis();
 
 interface Harness {
@@ -66,7 +66,7 @@ beforeEach(() => {
   migrate(db);
 });
 
-describe('governor — dedupe (F3.2 step 2)', () => {
+describe('governor, dedupe (F3.2 step 2)', () => {
   it('drops a candidate whose (ruleId, dedupeKey) already exists, regardless of outcome', () => {
     const h = harness();
     h.gov.process([candidate({ dedupeKey: 'x' })]);
@@ -87,7 +87,7 @@ describe('governor — dedupe (F3.2 step 2)', () => {
   });
 });
 
-describe('governor — expiry (step 3)', () => {
+describe('governor, expiry (step 3)', () => {
   it('drops candidates past expiresAt', () => {
     const h = harness();
     h.gov.process([candidate({ expiresAt: NOON - 1 })]);
@@ -95,7 +95,7 @@ describe('governor — expiry (step 3)', () => {
   });
 });
 
-describe('governor — DND (step 4)', () => {
+describe('governor, DND (step 4)', () => {
   it('time-sensitive delivers silently during DND; low/normal defer to after DND', () => {
     const midnight = DateTime.fromISO('2026-07-13T00:30:00', { zone: TZ }).toMillis(); // within 22–8
     const h = harness({ clock: { now: midnight } });
@@ -115,7 +115,7 @@ describe('governor — DND (step 4)', () => {
   });
 });
 
-describe('governor — budget (step 5)', () => {
+describe('governor, budget (step 5)', () => {
   it('defers low/normal once maxPerDay reached; time-sensitive is exempt', () => {
     const h = harness();
     h.settings.proactive.maxPerDay = 2;
@@ -142,7 +142,7 @@ describe('governor — budget (step 5)', () => {
   });
 });
 
-describe('governor — busy + fullscreen (step 6)', () => {
+describe('governor, busy + fullscreen (step 6)', () => {
   it('voice busy defers everything 30s', () => {
     const h = harness({ voiceBusy: true });
     const res = h.gov.process([candidate({ urgency: 'time-sensitive', dedupeKey: 'ts' })]);
@@ -163,7 +163,7 @@ describe('governor — busy + fullscreen (step 6)', () => {
   });
 });
 
-describe('governor — spacing (step 7)', () => {
+describe('governor, spacing (step 7)', () => {
   it('non-time-sensitive deliveries are at least 20 min apart', () => {
     const h = harness();
     h.gov.process([candidate({ dedupeKey: 'first' })]);
@@ -188,7 +188,7 @@ describe('governor — spacing (step 7)', () => {
   });
 });
 
-describe('governor — batching (step 8)', () => {
+describe('governor, batching (step 8)', () => {
   it('merges survivors into one group, max 4, overflow deferred', () => {
     const h = harness();
     h.settings.proactive.maxPerDay = 20;
@@ -202,7 +202,7 @@ describe('governor — batching (step 8)', () => {
   });
 });
 
-describe('governor — auto-tune (step 10)', () => {
+describe('governor, auto-tune (step 10)', () => {
   // Seed prior deliveries on earlier days so they don't affect today's budget or spacing.
   function seedDismissals(h: Harness, ruleId: string, n: number, outcome: 'dismissed' | 'expired' = 'dismissed'): void {
     const DAY = 86_400_000;
@@ -249,7 +249,7 @@ describe('governor — auto-tune (step 10)', () => {
   });
 });
 
-describe('governor — master switch', () => {
+describe('governor, master switch', () => {
   it('delivers nothing when proactive.enabled is false', () => {
     const h = harness();
     h.settings.proactive.enabled = false;
@@ -259,7 +259,7 @@ describe('governor — master switch', () => {
   });
 });
 
-describe('governor — perf (F7)', () => {
+describe('governor, perf (F7)', () => {
   it('processes a 50-candidate batch in under 10ms', () => {
     // The F7 budget is about steady-state cost, so this takes the median of many
     // runs after a few unrecorded warm-ups. A single cold call can spend 20ms on

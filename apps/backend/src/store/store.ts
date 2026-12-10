@@ -35,7 +35,7 @@ export interface UsageWindow {
 
 /**
  * Phase 13.4 web content. The user decided the web client must carry Notes and
- * Calendar, which means account content lives server-side — superseding the
+ * Calendar, which means account content lives server-side, superseding the
  * "backend stores no user content" line for WEB-created content. Desktop data
  * remains device-local; desktop↔server sync is the recorded next milestone.
  * Every row is scoped by userId, and every accessor takes the caller's userId
@@ -107,7 +107,7 @@ export interface Store {
   getUsage(userId: string, limit: number, now: number): Promise<UsageWindow>;
 }
 
-/** First day of next month, UTC — the usage period boundary. */
+/** First day of next month, UTC, the usage period boundary. */
 export function periodResetIso(now: number): string {
   const d = new Date(now);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString();

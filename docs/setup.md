@@ -46,14 +46,14 @@ interface.
 **Managed (the default, and what a real user gets).** You sign in to an Apollo
 account and inference is proxied by the Apollo backend. No provider keys ever
 touch the device, and there is no Keys tab. Sign-in happens in Apollo's own UI
-(**Settings → Account**) — a native form, not a browser hand-off and not an
+(**Settings → Account**), a native form, not a browser hand-off and not an
 embedded web view. See DECISIONS.md for why this departs from RFC 8252 and what
 it costs. The backend is not deployed yet, so managed sign-in cannot succeed
 until it is; that is tracked in **HUMAN_TODO.md**.
 
 **BYOK (the developer / self-host path).** Set `APOLLO_ALLOW_BYOK=true` *and*
 supply a real provider key, and Apollo calls the providers directly with your
-own keys. Both conditions are required — a managed build with a stray key stays
+own keys. Both conditions are required, a managed build with a stray key stays
 managed, so a normal user can never be silently dropped onto direct provider
 calls. This is the mode the entire Phase 0–11 offline test story runs in, and it
 needs no account and no backend.
@@ -63,7 +63,7 @@ it can no longer authenticate to and adds the backend and identity-provider
 hosts from config, so a self-hosted deployment is permitted by configuration
 rather than a hardcoded domain.
 
-### Keys (BYOK only — Settings → Keys, or a `.env` at the repo root)
+### Keys (BYOK only: Settings → Keys, or a `.env` at the repo root)
 
 Keys are stored write-only, encrypted with the OS keychain via Electron
 `safeStorage`; the renderer can set and test them but never read them. In
@@ -87,6 +87,6 @@ See `.env.example`. Full setup steps for each account are in **HUMAN_TODO.md**.
 
 ## Permissions (macOS)
 
-- **Microphone** — to hear you (requested during onboarding).
-- **Accessibility** — for `screen.context` (active window + selected text).
+- **Microphone**: to hear you (requested during onboarding).
+- **Accessibility**: for `screen.context` (active window + selected text).
   Grant in System Settings → Privacy & Security → Accessibility.

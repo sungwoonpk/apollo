@@ -52,7 +52,7 @@ describe('export (H2)', () => {
     });
     secrets.set('anthropic', 'sk-ant-SUPERSECRET-TOKEN-123');
     secrets.set('deepgram', 'dg-SECRET-KEY-456');
-    // J5.2: also seed a Google OAuth row and a gcal sync token — neither may leak.
+    // J5.2: also seed a Google OAuth row and a gcal sync token, neither may leak.
     repos.oauth.upsert({ provider: 'google', address: 'me@gmail.com', tokenRef: 'GCAL-REFRESH-TOKEN-XYZ' });
     repos.sync.setToken('google:primary', 'GCAL-SYNC-TOKEN-SECRET', Date.now());
 
@@ -69,7 +69,7 @@ describe('export (H2)', () => {
     // The export set is a fixed allowlist of non-sensitive artifacts (no oauth/sync/usage tables).
     const names = zip.getEntries().map((e) => e.entryName);
     expect(names).not.toContain('oauth_accounts.json');
-    expect(names).not.toContain('usage_log.json'); // usage_log is telemetry (aggregate counts), never exported — documented in DECISIONS
+    expect(names).not.toContain('usage_log.json'); // usage_log is telemetry (aggregate counts), never exported, documented in DECISIONS
     expect(names).not.toContain('sync_state.json');
   });
 

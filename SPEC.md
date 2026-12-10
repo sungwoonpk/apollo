@@ -1135,7 +1135,7 @@ Phase 12 gate: all client and backend suites green; managed and BYOK modes both 
 
 ---
 
-## PART M — Voice-first assistant, Apple-style surface (added 2026-12-10 at the owner's direction; extends Parts K and L)
+## PART M: Voice-first assistant, Apple-style surface (added 2026-12-10 at the owner's direction; extends Parts K and L)
 
 Direction: Apollo is a voice-first desktop helper that stays out of the way. The user says its name or holds the talk key, sees the answer in small floating boxes over whatever they are doing, and the boxes disappear when they are done. Typing and notes remain, but voice is the primary path.
 

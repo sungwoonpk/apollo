@@ -85,7 +85,7 @@ export const STRINGS = {
   },
 
   confirm: {
-    ask: (summary: string) => `${summary} — should I?`,
+    ask: (summary: string) => `${summary}. Should I?`,
     askShort: 'Send it?',
     askBatch: (n: number) => `That's ${n} actions. Approve all?`,
     approve: 'Approve',
@@ -99,7 +99,7 @@ export const STRINGS = {
     cancelWindow: (s: number) => `Sending in ${s}…`,
     cancelNow: 'Cancel',
     emailSummary: (to: string, subject: string) => `Send email to ${to}: "${subject}"`,
-    taintWarning: (arg: string) => `The ${arg} did not come from you — double-check it.`,
+    taintWarning: (arg: string) => `The ${arg} did not come from you. Double-check it.`,
   },
 
   gcal: {
@@ -116,7 +116,7 @@ export const STRINGS = {
     lastSync: (rel: string) => `Last synced ${rel}`,
     neverSynced: 'Not synced yet',
     syncing: 'Syncing…',
-    syncError: 'Sync error — showing your last local copy',
+    syncError: 'Sync error. Showing your last local copy.',
     syncRejected: 'Google refused a change. It is saved here, and Apollo will try it again.',
     disconnect: 'Disconnect',
     disconnectPrompt: 'Keep a local copy of synced events?',
@@ -214,7 +214,7 @@ export const STRINGS = {
     accountBody: 'Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way.',
     accountSignedIn: "You're signed in.",
     keysTitle: 'Set up the assistant',
-    keysBody: 'This build runs on your own machine. Setup lives in Settings and can wait — notes, calendar, timers, and reminders work right now.',
+    keysBody: 'This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now.',
     next: 'Next',
     back: 'Back',
     skip: 'Skip',
@@ -248,7 +248,7 @@ export const STRINGS = {
       '• "Take a note: the wifi password is hunter2"\n' +
       '• "What did I say about the drone idea?"\n' +
       '• Paste a link and ask "what does this say?"\n\n' +
-      'This is a normal note — edit it or delete it whenever you like.',
+      'This is a normal note. Edit it or delete it whenever you like.',
   },
 
   settings: {
@@ -304,7 +304,7 @@ export const STRINGS = {
       title: 'Customize',
       subtitle: 'Connect other services and tailor what Apollo can reach.',
       skills: 'Skills',
-      skillsBody: "Standing instructions Apollo follows in every conversation — how to talk, what language, what to always do. Apollo's safety rules still apply.",
+      skillsBody: "Standing instructions Apollo follows in every conversation: how to talk, what language, what to always do. Apollo's safety rules still apply.",
       skillsEmpty: 'No skills yet.',
       skillAdd: 'Add a skill',
       skillName: 'Skill name',
@@ -532,7 +532,7 @@ export const STRINGS = {
     needsReplyTitle: (n: number) => `${n} ${n === 1 ? 'thread needs' : 'threads need'} a reply`,
     needsReplyBody: (items: string[]) => items.join('; '),
     weatherHeadsUpTitle: 'Rain likely',
-    weatherHeadsUpBody: (event: string) => `Rain likely before your ${event} — grab an umbrella?`,
+    weatherHeadsUpBody: (event: string) => `Rain likely before your ${event}. Grab an umbrella?`,
     // rule names/descriptions for Settings + auto-tune
     ruleNames: {
       meeting_lead: 'meeting reminders',

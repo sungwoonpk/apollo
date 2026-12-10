@@ -4,7 +4,7 @@ import { deleteNote, listNotes, saveNote, type WebNoteDto } from './api';
 /**
  * Web notes: same two-pane shape as the desktop (list left, editor right),
  * stored on the account so they follow the user to any browser. Plain-text
- * v1 — the desktop's rich editor comes with sync (HUMAN_TODO).
+ * v1, the desktop's rich editor comes with sync (HUMAN_TODO).
  */
 export function NotesView(): React.JSX.Element {
   const [notes, setNotes] = useState<WebNoteDto[] | null>(null);

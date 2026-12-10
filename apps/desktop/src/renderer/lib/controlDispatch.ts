@@ -12,7 +12,7 @@ import type { AlertKind, InvokeChannelName, InvokeReq } from '@apollo/shared';
  *     the registry, so a new control that skips it fails the coverage test.
  *  2. The dispatch becomes testable without a DOM: the tests assert the exact
  *     channel and payload per control, which is what "traced to a real IPC
- *     dispatch" has to mean. Rendering with Fake adapters proved nothing here —
+ *     dispatch" has to mean. Rendering with Fake adapters proved nothing here,
  *     it exercised the handler, never the wire.
  *
  * Controls whose entire effect is local (card pin, playback skip/replay) return
@@ -100,7 +100,7 @@ export interface ControlContext {
 /**
  * Resolves a control to its dispatch. Returns null only when the control is
  * correctly inert for the given context (no turn in flight, no deep link on
- * this card kind) — never because a control was left unwired.
+ * this card kind), never because a control was left unwired.
  */
 export function controlDispatch(id: string, ctx: ControlContext = {}): Dispatch | null {
   switch (id) {
@@ -183,7 +183,7 @@ export function controlDispatch(id: string, ctx: ControlContext = {}): Dispatch 
 
     // K1: these two re-enter the agent, so they must continue the conversation
     // the card belongs to. They used to mint a synthetic convId per subject or
-    // per message id, which orphaned the turn — its confirm card and its memory
+    // per message id, which orphaned the turn, its confirm card and its memory
     // landed in a thread the user could never open.
     case 'email.sendDraft':
     case 'email.loadImages':

@@ -14,7 +14,7 @@ const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
 
 /**
  * L1.4: in managed mode sign-in comes first and there is no separate Profile
- * step — the name is part of creating an account, and an existing account
+ * step, the name is part of creating an account, and an existing account
  * already has one, so asking again was redundant data entry before the user had
  * seen anything work. Location is optional and lives in Settings.
  *
@@ -152,7 +152,7 @@ function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): R
 
 /**
  * L1.4 onboarding sign-in. Reuses the Settings form so there is one sign-in
- * implementation, and stays skippable — every local feature (notes, calendar,
+ * implementation, and stays skippable, every local feature (notes, calendar,
  * timers, reminders) works signed out.
  */
 function AccountStep(): React.JSX.Element {

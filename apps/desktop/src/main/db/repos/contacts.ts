@@ -60,7 +60,7 @@ export function createContactsRepo(db: Db) {
         .sort((a, b) => b.score - a.score);
       return scored.map((s) => s.c);
     },
-    /** Exact (case-insensitive) email lookup — used to clear the email.send recipient taint (C13). */
+    /** Exact (case-insensitive) email lookup, used to clear the email.send recipient taint (C13). */
     findByEmail(email: string): ContactRow[] {
       const q = email.trim().toLowerCase();
       if (!q) return [];

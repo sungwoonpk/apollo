@@ -3,7 +3,7 @@ import { GEtagError, GRejectedError, type GCalListEntry, type GEvent, type GEven
 
 /**
  * I7 real Google Calendar client over the shared http client (net.fetch +
- * breaker + the already-allowlisted googleapis hosts — no new host). The token
+ * breaker + the already-allowlisted googleapis hosts, no new host). The token
  * comes from the incremental calendar-scope grant (see HUMAN_TODO for the live
  * auth). Uses raw fetch for etag preconditions since the http client's helpers
  * don't surface 412; every URL still passes the egress allowlist.

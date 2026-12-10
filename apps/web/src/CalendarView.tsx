@@ -4,7 +4,7 @@ import { isoOf, monthGrid, monthLabel } from './webDate';
 
 /**
  * Web calendar: month grid + day agenda + a small event editor, on the
- * account's server-side events. Month/year jump included from day one — the
+ * account's server-side events. Month/year jump included from day one, the
  * desktop taught us month-only stepping makes distant dates unreachable.
  */
 export function CalendarView(): React.JSX.Element {

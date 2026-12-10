@@ -48,7 +48,7 @@ export interface RealEmbedderDeps {
 
 /**
  * MiniLM via transformers.js: batch 8, mean pooling, L2-normalized. Configured
- * to load from local disk only — env.allowRemoteModels is forced off so a
+ * to load from local disk only, env.allowRemoteModels is forced off so a
  * missing model raises rather than triggering a runtime download (G1 constraint).
  */
 export function createRealEmbedder(deps: RealEmbedderDeps): Embedder {

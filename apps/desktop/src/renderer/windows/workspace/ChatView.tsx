@@ -27,7 +27,7 @@ export interface ChatViewProps {
 /**
  * K2 Chat tab: conversation sidebar + message thread + composer. Dispatches
  * through chat.send (the identical one-brain agent path as voice) and follows
- * live turns via agent.events — a voice exchange appears here in real time.
+ * live turns via agent.events, a voice exchange appears here in real time.
  */
 export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.Element {
   const [thread, setThread] = useState<ThreadState>(emptyThread());

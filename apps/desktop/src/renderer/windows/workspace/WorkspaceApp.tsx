@@ -47,7 +47,7 @@ export function WorkspaceApp(): React.JSX.Element {
 
   /**
    * L5 readiness, computed at the source. In managed mode this keys off auth
-   * (a sign-in prompt) and NEVER off local keys — the old "add your Anthropic
+   * (a sign-in prompt) and NEVER off local keys, the old "add your Anthropic
    * and Deepgram keys" banner is gone. BYOK builds keep the keys message.
    */
   useEffect(() => {

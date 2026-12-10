@@ -5,7 +5,7 @@ import { llmProviderIdSchema } from './providerCatalog';
  * L0.1 Apollo backend wire contract. Shared by apps/backend (producer) and the
  * desktop managed-mode adapters (consumer) so the SSE shape can be contract-
  * tested from both sides. The /v1/llm stream is normalized to exactly what the
- * orchestrator's LlmClient needs — text deltas, tool uses, a terminal result —
+ * orchestrator's LlmClient needs, text deltas, tool uses, a terminal result,
  * so the orchestrator, tools, and voice code stay unchanged between transports.
  */
 
@@ -119,7 +119,7 @@ export const tokenResponseSchema = z.object({
 });
 export type TokenResponse = z.infer<typeof tokenResponseSchema>;
 
-/** L0.1: quota breach shape — a typed 429 the client renders as friendly copy. */
+/** L0.1: quota breach shape, a typed 429 the client renders as friendly copy. */
 export const quotaErrorSchema = z.object({
   error: z.literal('quota_exceeded'),
   used: z.number(),

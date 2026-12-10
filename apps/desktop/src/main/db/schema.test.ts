@@ -5,7 +5,7 @@ import snapshot from './schema-snapshot.json';
 
 /**
  * J1.1 migration integrity (Phase 10). A fresh DB migrated through 0001..0006
- * must produce exactly the committed schema — the snapshot is the source of
+ * must produce exactly the committed schema, the snapshot is the source of
  * truth. Also asserts no table/index is created twice across parts and that the
  * migrator is idempotent-safe under the schema_version guard.
  */

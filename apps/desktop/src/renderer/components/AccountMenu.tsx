@@ -25,7 +25,7 @@ export function AccountMenu({ mode, onHelp }: { mode: 'managed' | 'byok'; onHelp
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initial state by invoke — the push only reaches windows that exist when
+    // Initial state by invoke, the push only reaches windows that exist when
     // state changes, and a boot-restored session predates every window.
     void window.apollo.call('auth.status', {}).then((s) => {
       setStatus(s.status);

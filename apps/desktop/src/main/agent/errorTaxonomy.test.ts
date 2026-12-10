@@ -34,7 +34,7 @@ describe('J6.3 error taxonomy coverage', () => {
 
   it('the ErrorCode set is exhaustively handled (no unmapped fallthrough to a blank)', () => {
     // If a new code is added without copy, errorCopy falls back to INTERNAL (non-empty),
-    // so assert INTERNAL itself is meaningful — the safety net can never be blank.
+    // so assert INTERNAL itself is meaningful, the safety net can never be blank.
     expect(errorCopy('INTERNAL')).toBeTruthy();
     expect(ERROR_CODES).toContain('DISK_FULL'); // the J3 addition is wired in
   });

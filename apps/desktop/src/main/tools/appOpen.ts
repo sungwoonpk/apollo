@@ -22,7 +22,7 @@ export function createAppOpenTool(deps: AppOpenDeps): ToolDef<typeof Params> {
     name: 'app.open',
     tier: 2,
     description:
-      'Open or focus the Apollo Workspace window at a view. Use ONLY for explicit open/show/pull-up requests ("open my calendar", "show my notes", "pull up today", "open chat", "let me type", "show our conversation"). Do NOT use for informational questions like "what\'s on my calendar" — those use calendar.list and never open a window. view is chat, today, calendar, or notes; chat shows the typed conversation surface; dateIso optionally focuses a calendar date; noteId optionally opens a note.',
+      'Open or focus the Apollo Workspace window at a view. Use ONLY for explicit open/show/pull-up requests ("open my calendar", "show my notes", "pull up today", "open chat", "let me type", "show our conversation"). Do NOT use for informational questions like "what\'s on my calendar", those use calendar.list and never open a window. view is chat, today, calendar, or notes; chat shows the typed conversation surface; dateIso optionally focuses a calendar date; noteId optionally opens a note.',
     params: Params,
     async execute(args) {
       deps.openWorkspace({ view: args.view, ...(args.dateIso ? { dateIso: args.dateIso } : {}), ...(args.noteId ? { noteId: args.noteId } : {}) });

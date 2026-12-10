@@ -7,7 +7,7 @@ import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode
  * L1.4 sign-in, rendered in Apollo's own UI. Not a browser window and not an
  * embedded web view: a native form whose values go to main over IPC and from
  * there to the Apollo backend over TLS. The password lives in this component's
- * state for the duration of the keystroke-to-submit window and nowhere else —
+ * state for the duration of the keystroke-to-submit window and nowhere else,
  * it is never written to settings, never logged, and never sent to any host
  * but the backend.
  */

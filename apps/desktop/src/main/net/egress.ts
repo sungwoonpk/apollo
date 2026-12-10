@@ -6,7 +6,7 @@ import type { AppMode } from '../auth/mode';
  *
  * L6 makes the list mode-aware. The allowlist is a statement about where this
  * build is *able* to talk, so a managed build must not retain the ability to
- * reach a provider directly — even though it has no key to authenticate with,
+ * reach a provider directly, even though it has no key to authenticate with,
  * an allowlist entry is exactly the thing that would let a bug or an injected
  * URL try. Managed keeps only what it genuinely uses; BYOK keeps the original
  * Phase 0-11 list so the offline/self-host story is unchanged.

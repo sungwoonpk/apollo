@@ -6,7 +6,7 @@ const APP_VERSION = '0.1.0'; // matches package.json / electron-builder
 
 /**
  * E7 About tab: version, check-for-updates, licenses, logs link.
- * L5: Diagnostics is no longer a top-level tab — it lives here as a collapsed
+ * L5: Diagnostics is no longer a top-level tab, it lives here as a collapsed
  * "Advanced" section so a normal user is never confronted with perf spans and
  * adapter states, while support can still reach them.
  */
@@ -41,7 +41,7 @@ export function AboutTab(): React.JSX.Element {
       <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', lineHeight: 1.6 }}>
         Electron, React, zod, better-sqlite3, luxon, rrule, TipTap, @anthropic-ai/sdk, @deepgram/sdk,
         onnxruntime-node, @picovoice/porcupine-node, msedge-tts, rss-parser, googleapis, dompurify, pino,
-        fastify, jose, fast-glob, uuidv7 — each under its respective open-source license.
+        fastify, jose, fast-glob, uuidv7, each under its respective open-source license.
       </div>
 
       <div style={{ marginTop: 'var(--sp-5)', borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-3)' }}>

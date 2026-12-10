@@ -9,7 +9,7 @@ import { Section } from './TimeFocusTab';
  * What Apollo is allowed to do. Voice, proactive nudges, and calendars used to
  * be three sibling tabs, which split one question ("what can it do?") across
  * three places. They are composed here rather than rewritten, so their existing
- * behavior and tests are untouched — each renders with `embedded` so only this
+ * behavior and tests are untouched, each renders with `embedded` so only this
  * page owns the display-size heading.
  */
 export function CapabilitiesTab(): React.JSX.Element {

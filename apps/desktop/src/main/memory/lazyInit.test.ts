@@ -6,7 +6,7 @@ import { defaultSettings } from '@apollo/shared';
 
 /**
  * H8 lazy initialization proofs. The embedder must not load model files at
- * construction — only on the first embed() call.
+ * construction, only on the first embed() call.
  */
 describe('lazy init: embedder (H8)', () => {
   it('createRealEmbedder does NOT touch the model at construction (only on embed)', async () => {

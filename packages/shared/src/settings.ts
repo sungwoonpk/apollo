@@ -55,7 +55,7 @@ export const SettingsSchema = z.object({
       showToolActivity: z.boolean().default(true), // inline "Checking your calendar…" lines
       autoScroll: z.boolean().default(true),
       /** Which brain answers. Managed mode offers whatever the backend holds
-       *  keys for; BYOK stays Anthropic-only (see DECISIONS — widening BYOK
+       *  keys for; BYOK stays Anthropic-only (see DECISIONS, widening BYOK
        *  means widening the C14.9 egress allowlist per provider). */
       provider: llmProviderIdSchema.default('anthropic'),
       /** null = the provider's catalog default. */
@@ -101,8 +101,8 @@ export const SettingsSchema = z.object({
   history: z.object({ enabled: z.boolean().default(true) }).prefault({}),
   /**
    * Skills: the user's own standing instructions, appended to the system
-   * prompt when enabled. Same trust tier as a typed message — the user
-   * instructing their own assistant — so this crosses no data/instruction
+   * prompt when enabled. Same trust tier as a typed message, the user
+   * instructing their own assistant, so this crosses no data/instruction
    * boundary; the C11 confirmation gates are code-enforced and no prompt text
    * can waive them. Caps keep a runaway skill from starving the context.
    */

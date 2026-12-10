@@ -5,7 +5,7 @@ import { STRINGS } from '@apollo/shared';
  * renderer suite has no jsdom; models are tested, components stay thin).
  *
  * Client-side validation exists to give fast feedback, never as the check that
- * matters — the backend re-validates everything and is the only authority on
+ * matters, the backend re-validates everything and is the only authority on
  * whether an account exists or a password is correct.
  */
 export type FormMode = 'signIn' | 'signUp';

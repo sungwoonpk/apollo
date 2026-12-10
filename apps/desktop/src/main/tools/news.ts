@@ -165,7 +165,7 @@ export function createNewsTool(deps: NewsToolDeps): ToolDef {
       const warning = failures.length ? ` WARNING could not fetch: ${failures.join(', ')}.` : '';
       return {
         llmText:
-          withSummaries.map((t, i) => `${i + 1}. ${t.title} (${t.source}) — ${t.summary}`).join('\n') + warning,
+          withSummaries.map((t, i) => `${i + 1}. ${t.title} (${t.source}): ${t.summary}`).join('\n') + warning,
         card: {
           kind: 'newsList',
           items: withSummaries.map((t) => ({ title: t.title, source: t.source, url: t.url, summary: t.summary })),

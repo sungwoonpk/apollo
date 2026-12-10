@@ -274,7 +274,7 @@ function boot(): void {
 
   // L0.2 mode: BYOK only when the build permits it AND a real key exists;
   // otherwise managed (backend transport, no provider keys on the device).
-  // config.env merges the repo .env with the process env — the same source the
+  // config.env merges the repo .env with the process env, the same source the
   // API keys load from. Reading process.env here meant APOLLO_ALLOW_BYOK in
   // .env was silently ignored while the key right next to it worked.
   const byokAllowed = byokAllowedFromEnv(config.env);
@@ -288,7 +288,7 @@ function boot(): void {
   log(`operating mode: ${appMode}`);
 
   // L6: the allowlist follows the mode. A managed build must not retain the
-  // ability to reach Anthropic or Brave directly — it has no key for them, and
+  // ability to reach Anthropic or Brave directly, it has no key for them, and
   // an allowlist entry is what a bug or an injected URL would try to exploit.
   const egress = createEgressPolicy(() => repos.feeds.list().map((f) => new URL(f.url).hostname), {
     mode: () => appMode,
@@ -317,7 +317,7 @@ function boot(): void {
     onTimerFire: (t) => ringAlert('timer', t.id, t.label, STRINGS.spoken.timerDone(t.label)),
     onReminderFire: (r) => {
       // A reminder now surfaces the orb card so Done/Snooze are one click away.
-      // It stays silent and non-looping — a reminder is not an alarm — but the
+      // It stays silent and non-looping, a reminder is not an alarm, but the
       // actions are reachable, which they were not when this fired as a bare
       // notification (AUDIT-controls.md).
       orbController.setAttention(true);
@@ -363,7 +363,7 @@ function boot(): void {
       }),
     onChange: (state) => {
       // L1.4: the account carries the name, so onboarding no longer asks for it
-      // separately. Only seed an empty profile — never overwrite a name the
+      // separately. Only seed an empty profile, never overwrite a name the
       // user has since edited in Settings.
       if (state.status === 'signedIn' && state.user?.name && !settings.get().profile.name.trim()) {
         settings.patch({ profile: { ...settings.get().profile, name: state.user.name } });
@@ -374,7 +374,7 @@ function boot(): void {
   });
 
   // Sign in once, stay signed in: restore the session from the safeStorage
-  // refresh token at every boot. This call was MISSING — the token was saved
+  // refresh token at every boot. This call was MISSING, the token was saved
   // and never read back, so each launch started signed out. Only an explicit
   // sign-out (or a revoked token family) lands on the sign-in form again.
   void authSession.restore();
@@ -579,7 +579,7 @@ function boot(): void {
     },
     buildContext: () => {
       const c: Record<string, string> = {};
-      if (lastScreen?.app) c.activeApp = lastScreen.app + (lastScreen.title ? ` — ${lastScreen.title}` : '');
+      if (lastScreen?.app) c.activeApp = lastScreen.app + (lastScreen.title ? `: ${lastScreen.title}` : '');
       if (lastScreen?.selectedText) c.selectedText = lastScreen.selectedText.slice(0, 500);
       return c;
     },
@@ -614,8 +614,8 @@ function boot(): void {
   }
 
   // STT adapter selection (C17 auto): real STT when we have a credential source
-  // — a local key in BYOK, or the backend's short-lived scoped token in managed
-  // mode (L0.1) — else FakeSTT fixtures.
+  //, a local key in BYOK, or the backend's short-lived scoped token in managed
+  // mode (L0.1), else FakeSTT fixtures.
   const sttMode = settings.get().adapters.stt;
   const managedSttToken = createBackendSttToken({
     baseUrl: config.backendBaseUrl,
@@ -1043,7 +1043,7 @@ function boot(): void {
     // unless explicitly asked for, so no vendor names reach the product UI.
     showKeys: () => config.env['APOLLO_SHOW_KEYS'] === '1' || config.env['APOLLO_SHOW_KEYS'] === 'true',
     // Model picker source. BYOK is Anthropic-only by design (adding providers
-    // there would widen the C14.9 egress allowlist per provider — DECISIONS);
+    // there would widen the C14.9 egress allowlist per provider, DECISIONS);
     // managed asks the backend which keys the deployment actually holds, and a
     // failure degrades to Anthropic-only rather than an empty picker.
     chatModels: async () => {

@@ -38,7 +38,7 @@ function futureToolDefs(): ToolDef[] {
       name: 'app.open',
       tier: 2,
       description:
-        'Open or focus the Apollo Workspace window at a view. Use ONLY for explicit open/show/pull-up requests ("open my calendar", "show my notes", "pull up today"). Do NOT use for informational questions like "what\'s on my calendar" — those use calendar.list and never open a window. view is today, calendar, or notes.',
+        'Open or focus the Apollo Workspace window at a view. Use ONLY for explicit open/show/pull-up requests ("open my calendar", "show my notes", "pull up today"). Do NOT use for informational questions like "what\'s on my calendar", those use calendar.list and never open a window. view is today, calendar, or notes.',
       params: z.object({ view: z.enum(['today', 'calendar', 'notes']), dateIso: z.string().optional(), noteId: z.string().optional() }),
     },
     {
@@ -128,7 +128,7 @@ function cannedResult(name: string, args: Record<string, unknown>): ToolResult {
       return { llmText: '<headlines> 1. Markets rally on rate cut hopes (AP). 2. New battery tech doubles range (Verge). </headlines>', untrusted: true };
     case 'search.web':
       return {
-        llmText: `1. Result about "${String(args['query'] ?? '')}" — helpful summary (https://example.com/a)\n2. Second result — more detail (https://example.com/b)`,
+        llmText: `1. Result about "${String(args['query'] ?? '')}", helpful summary (https://example.com/a)\n2. Second result, more detail (https://example.com/b)`,
         untrusted: true,
       };
     case 'recall.search': {

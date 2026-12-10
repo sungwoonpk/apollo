@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 /**
  * Pure calendar layout helpers (E9 unit-tested): month-grid generation for both
  * weekStarts across DST months, and week-view overlap lane assignment. No React,
- * no IO — deterministic given inputs.
+ * no IO, deterministic given inputs.
  */
 
 export interface MonthCell {

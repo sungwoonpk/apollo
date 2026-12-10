@@ -179,7 +179,7 @@ describe('L3.1 robustness', () => {
   });
 
   it('hidden ≠ muted: visibility never touches the audio worker', () => {
-    // Guard on the contract itself — the controller has no worker dependency,
+    // Guard on the contract itself, the controller has no worker dependency,
     // so wake detection keeps running while the window is hidden (L3.1).
     const orb = controller();
     expect(Object.keys(orb)).not.toContain('workerSend');

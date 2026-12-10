@@ -78,7 +78,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
     reply.header('strict-transport-security', 'max-age=63072000; includeSubDomains');
     // Phase 13 web client. One exact origin, never a wildcard and never an
-    // echo of the request Origin — echoing would grant every website on earth
+    // echo of the request Origin, echoing would grant every website on earth
     // scripted access to a signed-in user's API.
     if (deps.webOrigin && req.headers.origin === deps.webOrigin) {
       reply.header('access-control-allow-origin', deps.webOrigin);
@@ -296,7 +296,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
 
     const limits = limitsFor(user.plan);
     // Provider dispatch: omitted → anthropic, so pre-multi-provider clients
-    // keep working. The model is clamped to the shared catalog — an id the
+    // keep working. The model is clamped to the shared catalog, an id the
     // translation layer has never seen is replaced by the provider default,
     // never forwarded upstream.
     const providerId: LlmProviderId = parsed.data.provider ?? 'anthropic';

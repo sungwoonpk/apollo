@@ -32,7 +32,7 @@ describe('I4 link reader (user-link lane)', () => {
     expect(fetchFn).not.toHaveBeenCalled(); // guarded before any network
   });
 
-  it('J5: blocks DNS rebinding — public on the first lookup, private on the connect-time re-check', async () => {
+  it('J5: blocks DNS rebinding, public on the first lookup, private on the connect-time re-check', async () => {
     const fetchFn = vi.fn(async () => res(html('<p>secret</p>')));
     let call = 0;
     // Same host rebinds: first resolution public (initial guard), second private (connect-time).

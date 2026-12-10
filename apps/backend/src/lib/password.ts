@@ -13,7 +13,7 @@ function scrypt(password: string, salt: Buffer, keylen: number, options: ScryptO
  * scrypt from the Node standard library rather than an argon2 native addon:
  * this backend already avoids native deps so it builds anywhere, and scrypt
  * with these parameters is a memory-hard KDF in the same family. N=2^15 with
- * r=8 costs ~32MB and ~100ms per verification, which is deliberate — it is the
+ * r=8 costs ~32MB and ~100ms per verification, which is deliberate, it is the
  * cost an attacker pays per guess against a stolen hash.
  *
  * Format: scrypt$N$r$p$<salt-b64>$<hash-b64>, self-describing so the

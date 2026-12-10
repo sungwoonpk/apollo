@@ -121,7 +121,7 @@ export const invokeChannels = {
   // K2 dictation-into-composer: STT transcribes into the textarea, never auto-sends.
   'dictation.start': { req: z.object({}), res: z.object({ ok: z.boolean() }) },
   'dictation.stop': { req: z.object({}), res: ackSchema },
-  // L1 accounts. Tokens never cross this boundary — only status and profile.
+  // L1 accounts. Tokens never cross this boundary, only status and profile.
   /** Current auth state, for window mount. The push channel only reaches
    *  windows that exist when state CHANGES; a session restored at boot happens
    *  before any window does, so push-only UIs showed signed-out forever. */
@@ -504,7 +504,7 @@ export interface ApolloBridge {
   /** Capture renderer only: hands the audio-frame MessagePort to main (→ audio worker). */
   /**
    * Asks the preload to mint the renderer↔worker audio channel. The port
-   * arrives as a window 'message' event whose data is AUDIO_PORT_CHANNEL —
+   * arrives as a window 'message' event whose data is AUDIO_PORT_CHANNEL,
    * ports cannot be returned across contextBridge (see preload).
    */
   requestAudioPort(): void;

@@ -30,7 +30,7 @@ export function createSearchWebTool(deps: SearchToolDeps): ToolDef {
       }
       if (results.length === 0) return { llmText: `No web results for "${a.query}".`, untrusted: true };
       return {
-        llmText: results.map((r, i) => `${i + 1}. ${r.title} — ${r.snippet} (${r.url})`).join('\n'),
+        llmText: results.map((r, i) => `${i + 1}. ${r.title}: ${r.snippet} (${r.url})`).join('\n'),
         card: {
           kind: 'newsList',
           items: results.map((r) => ({ title: r.title, source: new URL(r.url).hostname, url: r.url, summary: r.snippet })),

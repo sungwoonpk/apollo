@@ -12,7 +12,7 @@ interface AuthUser {
 /**
  * L5 Account tab (managed mode only, first in the list): who is signed in,
  * usage this period with its reset date, plan management, and sign out.
- * Tokens never reach the renderer — this reads status/profile/usage only.
+ * Tokens never reach the renderer, this reads status/profile/usage only.
  */
 export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.Element {
   const a = STRINGS.settings.account;
@@ -55,7 +55,7 @@ export function AccountTab({ mode }: { mode: 'managed' | 'byok' }): React.JSX.El
 
   if (status !== 'signedIn') {
     // L1.4: sign-in happens here, in Apollo's own UI. No browser hand-off, no
-    // embedded web view — see DECISIONS for why this departs from RFC 8252.
+    // embedded web view, see DECISIONS for why this departs from RFC 8252.
     return (
       <div>
         <h2 style={heading}>{a.title}</h2>

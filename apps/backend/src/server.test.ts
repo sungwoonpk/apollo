@@ -413,7 +413,7 @@ describe('L1.4 in-app password sign-in', () => {
     const app = server();
     await signup(app);
     for (let i = 0; i < 8; i++) expect((await login(app, { password: 'wrong guess xx' })).statusCode).toBe(401);
-    // The 9th is refused outright — the correct password is not even checked.
+    // The 9th is refused outright, the correct password is not even checked.
     const locked = await login(app);
     expect(locked.statusCode).toBe(429);
 
@@ -557,7 +557,7 @@ describe('Phase 13 CORS for the web client', () => {
     const app = server({ webOrigin: ORIGIN });
     const ok = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: ORIGIN } });
     expect(ok.headers['access-control-allow-origin']).toBe(ORIGIN);
-    // Any other origin gets nothing back — never an echo, never a wildcard.
+    // Any other origin gets nothing back, never an echo, never a wildcard.
     const evil = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: 'https://evil.example' } });
     expect(evil.headers['access-control-allow-origin']).toBeUndefined();
   });

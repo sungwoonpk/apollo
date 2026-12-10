@@ -23,7 +23,7 @@ function apply(s: ThreadState, e: Parameters<typeof applyAgentEvent>[1]): Return
 const msgs = (s: ThreadState): Array<{ role: string; content: string }> =>
   s.items.filter((i): i is Extract<ThreadState['items'][number], { kind: 'msg' }> => i.kind === 'msg').map((m) => ({ role: m.role, content: m.content }));
 
-describe('K2 thread reducer — streaming', () => {
+describe('K2 thread reducer, streaming', () => {
   it('turnStart opens a streaming assistant row; tokens accumulate; done finalizes', () => {
     let s = loadThread('c1', []);
     let r = apply(s, { type: 'turnStart', turnId: 't1', convId: 'c1' });
@@ -85,7 +85,7 @@ describe('K2 thread reducer — streaming', () => {
   });
 });
 
-describe('K2 thread reducer — persisted sync (shared thread)', () => {
+describe('K2 thread reducer, persisted sync (shared thread)', () => {
   it('appends the just-persisted user row while keeping the streaming reply last', () => {
     let s = loadThread('c1', []);
     s = apply(s, { type: 'turnStart', turnId: 't1', convId: 'c1' }).state;
@@ -166,7 +166,7 @@ describe('helpers', () => {
   });
 });
 
-describe('K5 message actions — local truncation + used-tools chip', () => {
+describe('K5 message actions, local truncation + used-tools chip', () => {
   it('truncateFrom drops the message and everything after it (regenerate/edit mirror)', () => {
     let s = loadThread('c1', [
       { id: 'm1', role: 'user', content: 'a', ts: 1 },

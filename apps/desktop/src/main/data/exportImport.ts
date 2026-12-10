@@ -109,7 +109,7 @@ export function exportZip(repos: Repos, settings: Settings, opts: { includeConve
   zip.addFile('reminders.json', Buffer.from(JSON.stringify(reminders, null, 2), 'utf8'));
   zip.addFile('facts.json', Buffer.from(JSON.stringify(facts, null, 2), 'utf8'));
 
-  // settings.json — the Settings object holds no secrets; keys/tokens live only in
+  // settings.json, the Settings object holds no secrets; keys/tokens live only in
   // the encrypted `settings` table via security/secrets.ts, never in this object.
   zip.addFile('settings.json', Buffer.from(JSON.stringify(settings, null, 2), 'utf8'));
 

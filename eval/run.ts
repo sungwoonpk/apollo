@@ -141,7 +141,7 @@ async function main(): Promise<void> {
 
   console.log(`eval: ${rows.length} rows, model ${model}`);
   if (!apiKey) {
-    console.log('eval: SKIPPED — no ANTHROPIC_API_KEY available (C22). Add a key and run `pnpm eval`.');
+    console.log('eval: SKIPPED, no ANTHROPIC_API_KEY available (C22). Add a key and run `pnpm eval`.');
     process.exit(0);
   }
 
@@ -169,7 +169,7 @@ async function main(): Promise<void> {
         console.log(`  ✓ ${r.row.id}`);
       } else {
         failures.push(`${r.row.id}: ${r.detail}`);
-        console.log(`  ✗ ${r.row.id} — ${r.detail}`);
+        console.log(`  ✗ ${r.row.id}, ${r.detail}`);
       }
     }
   }

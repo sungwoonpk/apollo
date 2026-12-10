@@ -3,7 +3,7 @@ import { resolveModelChoice, STRINGS, type AvailableModels, type LlmProviderId, 
 
 /**
  * The provider/model selector in the composer footer.
- * The choice persists in settings.chat and applies from the NEXT turn — a turn
+ * The choice persists in settings.chat and applies from the NEXT turn, a turn
  * in flight keeps the brain it started with.
  *
  * Options come from `chat.models`: the backend's real key inventory in managed

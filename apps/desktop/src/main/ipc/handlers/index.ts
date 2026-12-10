@@ -54,7 +54,7 @@ export interface HandlerDeps {
   /** K2 dictation-into-composer: returns false when STT/mic is unavailable. */
   dictationStart?: () => Promise<boolean>;
   dictationStop?: () => void;
-  // L1 accounts. Tokens never cross this boundary — only status/profile/usage.
+  // L1 accounts. Tokens never cross this boundary, only status/profile/usage.
   authSignIn?: () => Promise<{ ok: boolean }>;
   authSignOut?: () => Promise<void>;
   authState?: () => InvokeRes<'auth.status'>;

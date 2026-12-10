@@ -18,7 +18,7 @@ function required(name: string): string {
 /**
  * Generic OIDC code exchange against the configured hosted provider (L1).
  * OPTIONAL since L1.4: in-app email/password sign-in needs no IdP, so a
- * deployment (or a dev run) without OIDC_* env still boots — the /auth/token
+ * deployment (or a dev run) without OIDC_* env still boots, the /auth/token
  * code-exchange route then rejects with invalid_grant, which is the truth.
  */
 function createOidcIdentity(): IdentityProvider {

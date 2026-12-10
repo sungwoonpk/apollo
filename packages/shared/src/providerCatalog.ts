@@ -4,7 +4,7 @@ import { z } from 'zod';
  * The chat provider/model catalog, shared by the backend (which validates and
  * dispatches), the desktop client (which renders the picker), and the web
  * client. One table so a model the picker offers is always a model the backend
- * accepts — the two cannot drift.
+ * accepts, the two cannot drift.
  *
  * Model ids are pinned here rather than fetched live: a picker fed by a
  * provider's /models endpoint offers whatever the provider ships that week,
@@ -75,7 +75,7 @@ export function isKnownModel(provider: LlmProviderId, model: string): boolean {
 
 /**
  * Resolves the picker state to a concrete (provider, model) pair. An unknown
- * model — e.g. a settings blob written by a newer build — falls back to the
+ * model, e.g. a settings blob written by a newer build, falls back to the
  * provider default rather than sending an untested id upstream.
  */
 export function resolveModelChoice(provider: LlmProviderId, model: string | null): { provider: LlmProviderId; model: string } {

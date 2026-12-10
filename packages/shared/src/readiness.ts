@@ -52,7 +52,7 @@ export function assistantReadiness(input: ReadinessInputs): ReadinessState {
  * three tabs that all answered "what can it do", and Do Not Disturb had a
  * schema field but no screen at all.
  *
- * Diagnostics stays inside About (L5) — it is for us, not for the user.
+ * Diagnostics stays inside About (L5), it is for us, not for the user.
  */
 export interface TabOptions {
   /**

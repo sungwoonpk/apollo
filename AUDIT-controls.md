@@ -1,4 +1,4 @@
-# AUDIT-controls.md — orb-surface control dispatch audit (L3.2)
+# AUDIT-controls.md: orb-surface control dispatch audit (L3.2)
 
 Every interactive control on the orb, Stage cards, confirm/batch cards, the
 ringing overlay, and nudge cards, traced to the IPC channel it actually
@@ -16,20 +16,20 @@ ran, not that anything crossed the IPC boundary. So the dispatch was extracted
 out of JSX into a registry, [`controlDispatch.ts`](apps/desktop/src/renderer/lib/controlDispatch.ts),
 which resolves a control id plus its context to one of:
 
-- `{ kind: 'ipc', channel, payload }` — the exact message that goes on the wire.
-- `{ kind: 'local', why }` — the control is deliberately renderer-local, with a
+- `{ kind: 'ipc', channel, payload }`: the exact message that goes on the wire.
+- `{ kind: 'local', why }`: the control is deliberately renderer-local, with a
   stated reason. Local is a documented answer, not a missing one.
-- `null` — the control is correctly inert for that context (no turn in flight,
+- `null`: the control is correctly inert for that context (no turn in flight,
   no deep link on this card kind), which the tests assert case by case.
 
 [`controlDispatch.test.ts`](apps/desktop/src/renderer/lib/controlDispatch.test.ts)
 asserts the channel and payload for every entry. Three tests keep the audit from
 rotting:
 
-1. **Coverage** — every control in the registry resolves under a full context;
+1. **Coverage**: every control in the registry resolves under a full context;
    an entry that resolves to `null` there is unwired and fails the suite.
-2. **Documentation** — every control id appears in this file.
-3. **No inline dispatch** — no component under `windows/orb/`, `components/cards/`,
+2. **Documentation**: every control id appears in this file.
+3. **No inline dispatch**: no component under `windows/orb/`, `components/cards/`,
    or the four card components calls `window.apollo.call` directly. A control
    wired inline would bypass both the registry and every test above, so this is
    the guard that makes the table below trustworthy rather than aspirational.
@@ -41,7 +41,7 @@ rotting:
 | Control | id | Dispatch |
 | --- | --- | --- |
 | Talk to Apollo (click the resting orb) | `orb.activate` | `orb.activate` `{}`; starts listening like the hotkey, only while idle |
-| Open chat | `orb.menu.openChat` | `workspace.open` `{ view: 'chat', convId? }` — carries the turn's conversation |
+| Open chat | `orb.menu.openChat` | `workspace.open` `{ view: 'chat', convId? }`, carries the turn's conversation |
 | Open Apollo | `orb.menu.openApollo` | `workspace.open` `{ view: 'today' }` (L2.4 rail order) |
 
 ### Orb thinking / speaking controls
@@ -49,9 +49,9 @@ rotting:
 | Control | id | Dispatch |
 | --- | --- | --- |
 | Cancel | `orb.thinking.cancel` | `agent.cancel` `{ turnId }`; inert with no turn in flight |
-| Stop | `orb.tts.stop` | `tts.drained` — flushing audio is local, but the FSM must be told or voice never leaves `speaking` |
+| Stop | `orb.tts.stop` | `tts.drained`, flushing audio is local, but the FSM must be told or voice never leaves `speaking` |
 | Skip sentence | `orb.tts.skip` | local: advances the playback queue one sentence; the audio is already synthesized |
-| Replay | `orb.tts.replay` | local: replays retained buffers of the current reply — no LLM turn, no re-synthesis |
+| Replay | `orb.tts.replay` | local: replays retained buffers of the current reply, no LLM turn, no re-synthesis |
 
 ### Cards (panel chrome)
 
@@ -121,8 +121,8 @@ Replay now schedules the retained buffers from index 0 with no IPC at all.
 **3. Two card actions minted synthetic conversation ids.** `DraftCard` sent its
 "send that draft" message with ``convId: `draft-${subject}` `` and
 `EmailDetailCard` used ``convId: `card-${email.id}` ``. Both invented a
-conversation per subject or per message id, so the resulting turn — including
-the confirm card for actually sending the mail — landed in a thread with no
+conversation per subject or per message id, so the resulting turn, including
+the confirm card for actually sending the mail, landed in a thread with no
 entry point in the sidebar. Both now take the card's conversation from props and
 dispatch nothing when there is none.
 
@@ -137,7 +137,7 @@ because pinning is renderer-local state. Both are removed from
 working repo methods and no control that dispatches them. Reminders currently
 surface as a plain OS notification with no actions, and the inline reminder
 actions E3.1 describes lived on surfaces that L2.4 removed. Unlike the four
-defects above, closing this gap means adding UI, which is outside L3.2's scope —
+defects above, closing this gap means adding UI, which is outside L3.2's scope,
 so it is recorded here and in HUMAN_TODO.md rather than being silently deleted
 along with the genuinely dead ops.
 
@@ -161,5 +161,5 @@ Two behaviors are deliberate:
   reminder pending; only "Done" calls `reminders.complete`. Treating a dismissed
   popup as a finished task is how reminders quietly disappear unfinished.
 
-Snooze presets differ by kind for the same reason — 1/5/10 minutes suits a
+Snooze presets differ by kind for the same reason, 1/5/10 minutes suits a
 timer, 10/30/60 suits a reminder.

@@ -3,7 +3,7 @@ import { tokenResponseSchema, type AuthStatus, type TokenResponse } from '@apoll
 /**
  * L1 client session lifecycle. The access (session) token lives only in memory;
  * only the rotating refresh token is persisted, via safeStorage. Renderers
- * never see either — every provider call happens in main. On access-token
+ * never see either, every provider call happens in main. On access-token
  * expiry we silently exchange the refresh token; on refresh failure or
  * invalid_grant we transition to signedOut and surface a non-blocking prompt.
  */
@@ -168,7 +168,7 @@ export function createSession(deps: SessionDeps) {
      * /auth/login or /auth/signup; both return the same session shape, so the
      * rest of the session machinery is identical to the OIDC path.
      *
-     * The password is used once, in this call, and is never stored or logged —
+     * The password is used once, in this call, and is never stored or logged,
      * the catch below deliberately logs only the failure kind.
      */
     async signInWithPassword(

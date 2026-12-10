@@ -99,12 +99,12 @@ export function createGovernor(deps: GovernorDeps) {
       }
     }
 
-    // Step 6: busy check — voice interaction defers everything 30s
+    // Step 6: busy check, voice interaction defers everything 30s
     if (deps.voiceBusy()) return { kind: 'defer', atMs: now + BUSY_DEFER_MS };
-    // Step 6: fullscreen — deliver only time-sensitive; others defer 10 min
+    // Step 6: fullscreen, deliver only time-sensitive; others defer 10 min
     if (deps.isFullscreen() && !ts) return { kind: 'defer', atMs: now + FULLSCREEN_DEFER_MS };
 
-    // Step 7: rate spacing — >= 20 min between non-time-sensitive deliveries
+    // Step 7: rate spacing, >= 20 min between non-time-sensitive deliveries
     if (!ts) {
       const last = deps.repo.lastShownAt();
       if (last !== null && now - last < SPACING_MS) return { kind: 'defer', atMs: last + SPACING_MS };
@@ -152,12 +152,12 @@ export function createGovernor(deps: GovernorDeps) {
       }
       if (deliverable.length === 0) return { deferrals };
 
-      // Step 8: batch — time-sensitive first, max 4, overflow deferred a spacing window out
+      // Step 8: batch, time-sensitive first, max 4, overflow deferred a spacing window out
       deliverable.sort((a, b) => urgencyRank(b.urgency) - urgencyRank(a.urgency));
       const group = deliverable.slice(0, MAX_GROUP);
       for (const overflow of deliverable.slice(MAX_GROUP)) deferrals.push({ candidate: overflow, atMs: now + SPACING_MS });
 
-      // Step 9: delivery — persist rows, mark shown, emit
+      // Step 9: delivery, persist rows, mark shown, emit
       const dtos: SuggestionDTO[] = [];
       for (const c of group) {
         const row = deps.repo.createIfAbsent(

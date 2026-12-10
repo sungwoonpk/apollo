@@ -62,7 +62,7 @@ export function createSecrets(deps: SecretsDeps) {
     /**
      * L1/L6 Apollo session refresh token. Same safeStorage rules as provider
      * keys: encrypted at rest, main-process only, never exposed over IPC and
-     * never logged. Only the refresh token is persisted — the short-lived
+     * never logged. Only the refresh token is persisted, the short-lived
      * access token stays in memory in the session module.
      */
     getSessionToken(): string | null {

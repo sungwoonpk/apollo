@@ -21,7 +21,7 @@ function handlerFor<K extends InvokeChannelName>(name: K, onCall: () => void) {
   return makeChannelHandler(name, stub, OPTS);
 }
 
-describe('J5.3 IPC fuzz — malformed payloads', () => {
+describe('J5.3 IPC fuzz, malformed payloads', () => {
   it('every channel rejects non-object / wrong-shape payloads with invalid_payload, handler never runs', async () => {
     for (const name of CHANNELS) {
       const onCall = vi.fn();
@@ -33,7 +33,7 @@ describe('J5.3 IPC fuzz — malformed payloads', () => {
         } catch (e) {
           err = e;
         }
-        // Either zod rejected it (invalid_payload) — the required case for object schemas —
+        // Either zod rejected it (invalid_payload), the required case for object schemas,
         // or the schema legitimately accepts it; in no case may the raw handler have thrown.
         if (err) {
           expect(err, `${name} <= ${String(bad)}`).toBeInstanceOf(IpcRejectedError);

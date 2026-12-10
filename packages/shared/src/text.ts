@@ -18,7 +18,7 @@ function graphemeSegmenter(): Intl.Segmenter {
 export function truncateGraphemes(input: string, maxUnits: number): string {
   if (maxUnits <= 0) return '';
   if (input.length <= maxUnits) return input;
-  // Only segment a small prefix — never the whole (possibly multi-MB) input.
+  // Only segment a small prefix, never the whole (possibly multi-MB) input.
   // A normal grapheme is a few code units; +32 comfortably captures the boundary.
   const window = input.slice(0, maxUnits + 32);
   let out = '';

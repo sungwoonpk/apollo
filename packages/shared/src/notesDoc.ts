@@ -4,7 +4,7 @@
  * embedding chunker, title/snippet derivation, and recall all consume, so
  * every existing consumer keeps working unchanged.
  *
- * All conversions live here as pure functions — no TipTap runtime, no DOM — so
+ * All conversions live here as pure functions, no TipTap runtime, no DOM, so
  * the doc↔text and doc↔markdown behavior is unit-testable and the editor
  * component stays a thin shell over them.
  *

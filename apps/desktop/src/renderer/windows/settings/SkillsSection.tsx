@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 /**
  * Skills v1: named instruction packs the user writes themselves, toggleable,
  * appended to the system prompt when enabled (applySkills). No code execution,
- * no third-party marketplace — those need a permission and distribution story
+ * no third-party marketplace, those need a permission and distribution story
  * first (HUMAN_TODO). This is the part that is safe and useful today: "reply in
  * Korean", "keep answers terse", "always use 24-hour times".
  */

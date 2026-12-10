@@ -74,7 +74,7 @@ beforeEach(() => {
   conflicts = [];
 });
 
-describe('I7 sync engine — pull', () => {
+describe('I7 sync engine, pull', () => {
   it('does an incremental pull and stores the next sync token', async () => {
     google.pages = [{ items: [timed('a', '2026-07-15T09:00:00-07:00')], nextSyncToken: 'tok-1' }];
     const eng = engine();
@@ -131,7 +131,7 @@ describe('I7 sync engine — pull', () => {
   });
 });
 
-describe('I7 sync engine — push', () => {
+describe('I7 sync engine, push', () => {
   it('pushes a queued update with an etag precondition', async () => {
     google.pages = [{ items: [timed('a', '2026-07-15T09:00:00-07:00')], nextSyncToken: 't' }];
     const eng = engine();

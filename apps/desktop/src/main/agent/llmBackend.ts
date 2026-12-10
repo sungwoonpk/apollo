@@ -4,7 +4,7 @@ import { LlmAbortError, type LlmClient, type LlmToolUse } from './llm';
 /**
  * L0.2 managed-mode LLM transport. Implements the SAME LlmClient interface as
  * the direct Anthropic adapter, so the orchestrator, tools, and voice code are
- * unchanged — only the transport differs. Requests go to the Apollo backend,
+ * unchanged, only the transport differs. Requests go to the Apollo backend,
  * which injects the provider key and streams the normalized SSE contract back.
  */
 export interface BackendLlmDeps {

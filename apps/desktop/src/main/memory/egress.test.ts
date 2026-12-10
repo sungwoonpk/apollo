@@ -59,7 +59,7 @@ describe('no network egress during embed + recall (G8)', () => {
 
   it('the runtime egress allowlist is exactly this set (I7 added the Calendar API host, Part M the location lookup)', () => {
     // Embedding/recall (Part G) add no host. I7 adds www.googleapis.com (Google
-    // Calendar API) — a first-party Google host, no wildcard, no arbitrary egress.
+    // Calendar API), a first-party Google host, no wildcard, no arbitrary egress.
     // Compared as a sorted set: this asserts exact membership, which is the
     // security property. Order within an allowlist means nothing, and pinning it
     // made an L6 regrouping look like a policy change.

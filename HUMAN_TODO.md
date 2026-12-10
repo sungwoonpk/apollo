@@ -3,7 +3,7 @@
 Items below are truly human-only (account logins, payments, certificates, physical acoustics).
 Everything else has been done or self-verified by the agent.
 
-## Phase 11 / PART K Chat tab — subjective visual judgment
+## Phase 11 / PART K Chat tab: subjective visual judgment
 Everything behavioral is covered by tests (shared thread, composer bindings, sidebar
 grouping, message actions, dictation, cleanup gates). What needs human eyes on a
 running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; open Chat from the rail):
@@ -14,7 +14,7 @@ running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; op
   up-arrow recall, Send↔Stop swap while streaming, mic button states (idle /
   listening pulse / disabled tooltip without a Deepgram key).
 - Sidebar: group headers, pinned section, inline rename, delete confirm, collapse.
-- One-brain demo: speak "Hey Apollo, set a timer" with the Chat tab open — the
+- One-brain demo: speak "Hey Apollo, set a timer" with the Chat tab open, the
   exchange should appear live; type "cancel it" to continue the same conversation.
 - Orb: right-click menu (Open chat / Open Apollo), the ✻ Open-in-chat affordance on
   Stage and compact cards lands on the right conversation.
@@ -22,7 +22,7 @@ running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; op
   entry point; there is no welcome note any more (see the comment in `finishOnboarding`).
   Confirm the finish-screen copy reads well.
 
-## Phase 9 / I5 conversation polish — visual QA
+## Phase 9 / I5 conversation polish: visual QA
 Implemented and unit-covered where testable (tool-activity label map, retry-with-memory).
 The following are wired but need a human eye on a running app (open the orb and the Chat tab,
 run a few turns):
@@ -68,13 +68,13 @@ pass on each interactive surface:
   nudge arrival, and confirmation prompts are announced; cards expose their text.
 - **Contrast & focus rings** in both light and dark themes.
 
-## Phase 9 / I6 empty states, onboarding, help — visual QA
+## Phase 9 / I6 empty states, onboarding, help: visual QA
 Structural pieces are done and tested (shortcuts registry single-source + help sheet,
 first-nudge explainer flag, keys-skipped banner, onboarding step indicator).
 Give these a human pass on a running app:
-- Shortcuts help sheet: press `?` or Cmd/Ctrl+/ in the Workspace — every binding shown matches actual
+- Shortcuts help sheet: press `?` or Cmd/Ctrl+/ in the Workspace, every binding shown matches actual
   behavior (they share the registry); scopes grouped Global/Workspace/Calendar/Notes/Voice.
-- Onboarding: run it fresh — "Step i of N" indicator (five steps in managed mode and in BYOK
+- Onboarding: run it fresh, "Step i of N" indicator (five steps in managed mode and in BYOK
   without `APOLLO_SHOW_KEYS`), Back preserves entered values, finish lands on Home. In a BYOK
   build the dismissible "assistant isn't set up yet" banner appears in the Workspace.
 - First proactive nudge ever: the one-time explainer note appears above it, then never again.
@@ -82,7 +82,7 @@ Give these a human pass on a running app:
 - Empty states were re-copyedited on 2026-11-11 (BACKLOG I6): Chats, Today, news and Notes each
   say what to do next in one line. Give the wording a read.
 
-## Phase 9 / I7 Google Calendar sync — live account required
+## Phase 9 / I7 Google Calendar sync: live account required
 The sync engine, mapping, conflict handling, disconnect, offline queue, and opt-in-inert behavior are
 fully implemented and unit-tested against a **mocked** Google client (no account needed to reach green).
 What genuinely needs a human + a real Google account:
@@ -105,10 +105,10 @@ What genuinely needs a human + a real Google account:
   push. Include each in the end-to-end pass, plus an all-day event and clearing an event's location.
 - **Refused changes**: Apollo takes a 4xx on a write (other than sign-in, timeout and rate limits) to
   be a refusal, keeps the change queued and says so under Sync. Note what Google really answers.
-- Egress note: I7 added `www.googleapis.com` (Calendar API) to the allowlist — a first-party Google host,
+- Egress note: I7 added `www.googleapis.com` (Calendar API) to the allowlist, a first-party Google host,
   no wildcard. Confirm this is acceptable (see DECISIONS).
 
-## Manual verification script — boot, Chat and keys (0.6, rewritten for the Chat tab)
+## Manual verification script: boot, Chat and keys (0.6, rewritten for the Chat tab)
 The palette this script was written for was removed in Phase 11; typed requests now go through the
 Chat tab. The agent already smoke-verified boot + an end-to-end turn programmatically
 (`env -u ELECTRON_RUN_AS_NODE APOLLO_SMOKE=1 pnpm dev` prints `SMOKE_OK … e2e=turn-ok`). What remains
@@ -119,7 +119,7 @@ human is look-and-feel only:
 - [ ] Any other question shows the "The assistant isn't set up yet" copy until a key is added (BYOK) or you sign in (managed).
 - [ ] BYOK build only: Settings > Keys: paste each key, press Test, see a green "Key works." line. Values are write-only (field clears).
 
-## Live-audio checklist (Phase 2) — requires a real room mic + speakers
+## Live-audio checklist (Phase 2): requires a real room mic + speakers
 Everything the agent could automate is covered by `debug.injectAudio` (WAV → wake → listen → EOT),
 the FakeSTT-driven VoiceController FSM suite, and the TTS→STT round-trip. These four items
 physically require a microphone in a room and human ears, so they remain human:
@@ -129,7 +129,7 @@ physically require a microphone in a room and human ears, so they remain human:
 - [ ] Mute verification: toggle mute (tray/orb); confirm capture fully stops (no partials appear) and unmute restores listening.
 - [ ] PTT: press the hotkey and confirm it enters listening without a wake word.
 
-## Proactive nudges — visual/behavioral QA (Phase 6 / Part F — logic is unit-tested)
+## Proactive nudges: visual/behavioral QA (Phase 6 / Part F, logic is unit-tested)
 The governor's Quiet pipeline (budget, DND, dedupe, spacing, fullscreen deferral, batching, auto-tune)
 is fully covered by the fake-clock governor suite. What benefits from a human looking:
 - [ ] A meeting nudge appears ~10 min before an event with the nudge chime (quieter than wake), an accent dot on the idle orb, and an OS notification; Snooze/Dismiss work.
@@ -137,7 +137,7 @@ is fully covered by the fake-clock governor suite. What benefits from a human lo
 - [ ] Auto-tune: after dismissing a rule's nudges 5 times, the next one becomes "Want me to stop … ?" with Yes/Keep.
 - [ ] **Cross-app fullscreen detection** asks the OS (2026-12-09): macOS reads window bounds through a fixed `osascript` call (no permission prompt), Windows asks `SHQueryUserNotificationState`. On macOS it was checked against a real native-fullscreen window; Windows only through CI, which cannot drive a window fullscreen. On Windows, play a video or slideshow fullscreen and confirm a non-urgent nudge waits (10 minutes) while a meeting nudge still arrives. A check that fails or takes over 5 seconds counts as not fullscreen.
 
-## Workspace visual QA (Phase 5 / Part E — human eyes; logic is unit-tested)
+## Workspace visual QA (Phase 5 / Part E: human eyes; logic is unit-tested)
 The Workspace data flow, calendar math, and one-brain live sync are all covered by
 automated tests + the boot smoke (wsRendered=true). What needs a human looking at pixels:
 - [ ] Calendar Week view: drag on empty space creates an event snapped to 15 min; drag a chip to move it; drag its bottom edge to resize. Confirm each persists and survives a reload.
@@ -146,14 +146,14 @@ automated tests + the boot smoke (wsRendered=true). What needs a human looking a
 - [ ] Dark mode: toggle OS appearance and confirm every Workspace surface (Today, Month/Week/Agenda, Notes, modals) reads correctly.
 - [ ] Reduced motion: enable "Reduce motion" and confirm Stage collapses to a plain fade and the waveform/scale transitions are disabled.
 
-## Packaging & updates (code-signing / distribution — real accounts required)
+## Packaging & updates (code-signing / distribution: real accounts required)
 The build itself is verified: `pnpm --filter @apollo/desktop package` produced an unsigned macOS bundle (the earlier 182 MB `.dmg` predates fixes #23 to #25). To ship signed/auto-updating builds:
 - [ ] Apple Developer account + Developer ID Application certificate; set `CSC_LINK`/`CSC_KEY_PASSWORD`, flip `notarize: true` in electron-builder.yml, and provide `APPLE_ID`/`APPLE_APP_SPECIFIC_PASSWORD`/`APPLE_TEAM_ID` for notarization.
 - [ ] Windows code-signing certificate for the nsis target (set `CSC_LINK`/`CSC_KEY_PASSWORD` on a Windows/CI runner).
 - [ ] Update feed: replace `publish.url` in electron-builder.yml with your real HTTPS bucket and publish `latest*.yml` + artifacts there so electron-updater can find them.
 - [x] App icon: drawn by `gen-assets.mjs` into `resources/icon.png`; electron-builder derives the `.icns` and `.ico`.
 
-## Semantic memory model (Phase 7 / Part G — on-device embeddings)
+## Semantic memory model (Phase 7 / Part G: on-device embeddings)
 Recall works on a Fake embedder out of the box; for real semantic search, fetch the
 model **once at build time** (it is never downloaded at runtime):
 - [x] Fetched on the development machine on 2026-12-09; all four SHA-256 hashes matched DECISIONS.md.
@@ -168,13 +168,13 @@ model **once at build time** (it is never downloaded at runtime):
   populate, arrow keys move the highlight across groups, Enter opens the selected item (note → Notes view,
   event → Calendar at its date, fact → Settings > Privacy), and Esc closes. (IPC round-trips are unit-tested.)
 
-## Alerts manual QA (Phase 8 / H6 — needs a real firing timer + speakers)
+## Alerts manual QA (Phase 8 / H6: needs a real firing timer + speakers)
 - [ ] Set a 1-minute timer; when it fires, the orb shows a ringing card (large label, elapsed counter), ring.wav loops, and the loop auto-stops after 60s while the card stays. Dismiss and Snooze (1/5/10m) both work; snooze re-fires after the chosen minutes.
 - [ ] Set an alarm; it rings until dismissed/snoozed, with the volume audibly stepping down every minute.
 - [ ] During the DND window, a fired timer/alarm shows the card + OS notification but plays no sound ("Silenced" note visible).
 - [ ] Clicking the OS notification focuses the ringing card (reminders open Workspace Today).
 
-## Voice/system manual QA (Phase 8 / H7 — device + OS behaviors)
+## Voice/system manual QA (Phase 8 / H7: device + OS behaviors)
 - [ ] Settings > Voice: pick a non-default microphone and speaker; confirm capture/playback follow the choice; unplug the device and confirm Apollo falls back to system default with a one-time notice.
 - [ ] Speech rate slider changes TTS speed; Sound volume slider changes earcon loudness (0 mutes).
 - [ ] Bind the hotkey to a combo already in use → inline conflict error names the conflict and suggests an alternative; app keeps working.
@@ -182,11 +182,11 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Enable "Pause wake word on battery", unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
 - [ ] (Packaged only) When an update finishes downloading, About + tray show "Restart to update {version}"; it never auto-restarts.
 
-## Performance measurement (Phase 8 / H8 — measured, not a hard CI gate)
+## Performance measurement (Phase 8 / H8: measured, not a hard CI gate)
 - [ ] Idle RSS: open Settings > Diagnostics > Resources after ~1 min idle; note main/worker/renderer RSS. If it grows >20% across a phase, record it in DECISIONS.md. (Boot budget boot_to_tray p95 < 2500ms is machine-checked by `pnpm --filter @apollo/desktop boot-bench`; measured 262ms.)
 
-## Windows platform QA (Phase 8 / H9 — CI builds Windows but can't drive the UI)
-- [ ] Hotkey: default Alt+Space vs the system window menu — confirm the conflict advice appears and pick Ctrl+Alt+Space.
+## Windows platform QA (Phase 8 / H9: CI builds Windows but can't drive the UI)
+- [ ] Hotkey: default Alt+Space vs the system window menu, confirm the conflict advice appears and pick Ctrl+Alt+Space.
 - [ ] Acrylic: the Quick Capture window shows the acrylic backdrop.
 - [ ] Notifications: timer/alarm/reminder fire native Windows notifications; clicking routes correctly.
 - [ ] Ringing overlay appears above fullscreen apps; sound plays; snooze/dismiss work.
@@ -207,20 +207,20 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Move web sessions to httpOnly cookies once deployed: localStorage refresh tokens are readable by any XSS on the origin (accepted for v1, recorded in DECISIONS).
 - [ ] Chrome extension: generate a real `icon128.png`, verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
 
-## Backend deployment (Phase 12 / L1 — BLOCKS managed sign-in)
+## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
 - [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and the provider keys ANTHROPIC/DEEPGRAM/BRAVE), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
-- [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet — a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
+- [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet, a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
 
-## Sign-in live pass (Phase 12 / L1.4 — needs a running backend)
+## Sign-in live pass (Phase 12 / L1.4: needs a running backend)
 - [ ] Create an account from Settings → Account: the form accepts a 10+ character password, rejects a short one inline, and lands signed in without any browser window opening.
 - [ ] Sign out, sign back in with the same credentials. Then try a wrong password: the message must not reveal whether the account exists.
 - [ ] Try an email that has no account: identical message and comparable response time to the wrong-password case.
 - [ ] Fail sign-in 8 times for one email: the 9th is refused with "try again in 15 minutes" even if the password is correct.
 - [ ] Sign up with an address that already exists: an opaque failure, never "this account already exists".
-- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, and is skippable — notes, calendar, and timers all work signed out.
+- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, and is skippable, notes, calendar, and timers all work signed out.
 - [ ] Check `~/Library/Application Support/@apollo/desktop/logs/apollo.log` after all of the above: no password appears anywhere in it.
 
-## Orb / control live-pass checklist (Phase 12 / L3.2 — needs a real desktop)
+## Orb / control live-pass checklist (Phase 12 / L3.2: needs a real desktop)
 - [ ] The orb is invisible at rest: launch, touch nothing, confirm no dot anywhere on screen. Say the wake word and confirm it appears without stealing focus from the app you were typing in.
 - [ ] Wake word still fires while hidden (this is the whole point of hidden ≠ muted).
 - [ ] Settings > orb idle mode "dot" brings back the always-present dot live, without a restart.
@@ -231,20 +231,20 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## API keys (app runs with Fake adapters until provided)
 - [ ] Anthropic API key: create at https://console.anthropic.com/settings/keys, then either set `ANTHROPIC_API_KEY` in `apollo/.env` or paste into Settings > Keys and press Test.
-  - [ ] After adding the key, run `pnpm eval` from the repo root — the 0.7 gate requires >= 90% pass rate (50 rows). The harness machinery is already self-verified; only the real-model run needs the key.
+  - [ ] After adding the key, run `pnpm eval` from the repo root, the 0.7 gate requires >= 90% pass rate (50 rows). The harness machinery is already self-verified; only the real-model run needs the key.
 - [ ] Deepgram API key (STT): https://console.deepgram.com/ → API Keys. Set `DEEPGRAM_API_KEY` in `.env` or Settings > Keys.
 - [ ] Picovoice access key (wake word): https://console.picovoice.ai/ → AccessKey. Set `PICOVOICE_ACCESS_KEY`. Optional: train a "Hey Apollo" keyword on the console and save as `apps/desktop/resources/hey_apollo.ppn` (until then the dev wake word is "jarvis").
 - [ ] Brave Search API key: https://api-dashboard.search.brave.com/ → set `BRAVE_API_KEY`.
 - [ ] Google OAuth client (Gmail, Phase 3): create an installed-app OAuth client at https://console.cloud.google.com/apis/credentials with scopes gmail.readonly and gmail.send; set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
-## Billing / plan management (audit — deferred, not dropped)
+## Billing / plan management (audit: deferred, not dropped)
 - [ ] The Account tab had a "Manage plan" string with no button and no billing
   surface behind it. Removed the dead copy rather than shipping a button that
   goes nowhere. Real plan management needs a payment provider and a billing
   portal URL the Account tab can open; decide the provider first.
 
 
-## Voice-first assistant (Part M — runs on fakes until real keys arrive)
+## Voice-first assistant (Part M: runs on fakes until real keys arrive)
 - [ ] Real keys, when ready: speech to text, cloud voice (Edge voice needs none, but the system voice is the fallback), wake word (Picovoice access key and a custom "Apollo" keyword file). Until then the fake adapters and the demo voice answer.
 - [ ] Say the wake word and a request out loud on a real microphone and speaker, once a key is in. Check the sphere reacts to your voice level and the answer boxes appear without covering the app underneath.
 - [ ] Windows: the system voice (System.Speech), click-through on the transparent orb window and the sphere's WebGL path are covered by tests and macOS screenshots only. Look at them on a Windows machine.
