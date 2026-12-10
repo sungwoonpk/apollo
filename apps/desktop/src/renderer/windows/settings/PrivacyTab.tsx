@@ -54,8 +54,6 @@ export function PrivacyTab(): React.JSX.Element {
       <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{STRINGS.settings.tabs.privacy}</h2>
 
       <DataSection settings={s} patch={patch} />
-      <ActionLogSection />
-
 
       <Row label={STRINGS.settings.privacy.history}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
@@ -63,28 +61,6 @@ export function PrivacyTab(): React.JSX.Element {
           <Toggle checked={settings.history.enabled} onChange={(v: boolean) => patch({ ...settings, history: { enabled: v } })} />
         </span>
       </Row>
-
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryIndex}</h3>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>{STRINGS.settings.privacy.memoryIndexWhat}</div>
-        {stats ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-            {stats.enabled
-              ? STRINGS.settings.privacy.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1))
-              : STRINGS.settings.privacy.memoryIndexDisabled}
-            {stats.pending > 0 ? ` · ${STRINGS.settings.privacy.memoryIndexPending(stats.pending)}` : ''}
-            <div style={{ color: 'var(--text-3)', marginTop: 2 }}>{STRINGS.settings.privacy.embedderState(stats.embedder)}</div>
-          </div>
-        ) : null}
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
-            {STRINGS.settings.privacy.rebuildIndex}
-          </button>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
-            {STRINGS.settings.privacy.clearIndex}
-          </button>
-        </div>
-      </section>
 
       <section style={{ margin: 'var(--sp-4) 0' }}>
         <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryFacts}</h3>
@@ -123,6 +99,32 @@ export function PrivacyTab(): React.JSX.Element {
         </button>
       </section>
 
+      <details style={{ marginTop: 'var(--sp-4)' }}>
+        <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' }}>
+          {STRINGS.settings.general.advanced}
+        </summary>
+      <ActionLogSection />
+      <section style={{ margin: 'var(--sp-4) 0' }}>
+        <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryIndex}</h3>
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>{STRINGS.settings.privacy.memoryIndexWhat}</div>
+        {stats ? (
+          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+            {stats.enabled
+              ? STRINGS.settings.privacy.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1))
+              : STRINGS.settings.privacy.memoryIndexDisabled}
+            {stats.pending > 0 ? ` · ${STRINGS.settings.privacy.memoryIndexPending(stats.pending)}` : ''}
+          </div>
+        ) : null}
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
+            {STRINGS.settings.privacy.rebuildIndex}
+          </button>
+          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
+            {STRINGS.settings.privacy.clearIndex}
+          </button>
+        </div>
+      </section>
+
       <section style={{ margin: 'var(--sp-4) 0' }}>
         <h3 style={sectionTitle}>{STRINGS.settings.privacy.egress}</h3>
         <ul style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', columns: 2, listStyle: 'none', padding: 0 }}>
@@ -131,6 +133,8 @@ export function PrivacyTab(): React.JSX.Element {
           ))}
         </ul>
       </section>
+
+      </details>
 
       <section style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--border)' }}>
         <h3 style={{ ...sectionTitle, color: 'var(--danger)' }}>{STRINGS.settings.privacy.wipe}</h3>

@@ -251,6 +251,7 @@ export const STRINGS = {
   },
 
   settings: {
+    appearance: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Auto' },
     customShortcut: 'Custom…',
     pressShortcut: 'Press your shortcut',
     // L5: 'account' (Apollo sign-in) is managed-only and first; 'keys' is
@@ -642,7 +643,7 @@ export const STRINGS = {
       signIn: 'Sign in',
       signedOut: 'Not signed in',
       signInPrompt: 'Sign in to use the assistant',
-      syncPrompt: 'Sign in to keep your settings',
+      syncPrompt: 'Sign in to sync',
       localProfile: 'This device',
       byokSubtitle: 'On this device',
       plan: (plan: string) => `${plan} plan`,

@@ -12,6 +12,7 @@ import { SettingsSchema, type Settings } from './settings';
 const s = SettingsSchema.shape;
 
 export const accountSetupSchema = z.object({
+  appearance: s.appearance.unwrap().optional(),
   profile: s.profile.unwrap().optional(),
   wake: s.wake.unwrap().optional(),
   tts: s.tts.unwrap().optional(),

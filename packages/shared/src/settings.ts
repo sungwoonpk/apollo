@@ -14,6 +14,8 @@ export type Feed = z.infer<typeof feedSchema>;
 export const orbEdgeSchema = z.enum(['left', 'right', 'top', 'bottom']);
 
 export const SettingsSchema = z.object({
+  /** Light, dark, or whatever the computer is set to. */
+  appearance: z.enum(['system', 'light', 'dark']).default('system'),
   // PART K: the palette hotkey is gone. Legacy stored `hotkey` values are
   // silently stripped by zod on parse and never re-registered (K1).
   orb: z

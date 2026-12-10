@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
-import { fmtRelative, STRINGS, type InvokeRes, type Settings } from '@apollo/shared';
+import { STRINGS, type Settings } from '@apollo/shared';
 import { InfoTip } from '../../components/InfoTip';
-import { EmptyState } from '../../components/EmptyState';
 import { Choice } from '../../components/Choice';
 import { numberOptions } from '../../lib/choices';
 
@@ -17,8 +16,6 @@ const RULE_META: Array<{ id: string; params: Array<{ key: string; label: string;
   ] },
   { id: 'weather_heads_up', params: [] },
 ];
-
-type Recent = InvokeRes<'proactive.recent'>;
 
 type ParamKind = 'minutes' | 'hour' | 'hours';
 
@@ -37,11 +34,9 @@ function paramOptions(kind: ParamKind) {
 export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
   const p = STRINGS.settings.proactive;
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [recent, setRecent] = useState<Recent>([]);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then(setSettings);
-    void window.apollo.call('proactive.recent', { limit: 10 }).then(setRecent);
   }, []);
 
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
@@ -90,11 +85,6 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
         </label>
       </Row>
 
-      <div style={{ margin: 'var(--sp-2) 0', display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-        {STRINGS.nudges.quietHeading}
-        <InfoTip text={STRINGS.nudges.quietExplanation} align="start" />
-      </div>
-
       {RULE_META.map((r) => (
         <div key={r.id} style={{ borderTop: '1px solid var(--border)', padding: 'var(--sp-3) 0' }}>
           <label style={{ ...toggleLabel, fontWeight: 500 }}>
@@ -118,19 +108,6 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
         </div>
       ))}
 
-      <h3 style={{ fontSize: 'var(--fs-title)', margin: 'var(--sp-5) 0 var(--sp-2)' }}>{p.recent}</h3>
-      {recent.length === 0 ? (
-        <EmptyState small text={p.noRecent} />
-      ) : (
-        recent.map((s) => (
-          <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--sp-1) 0', fontSize: 'var(--fs-caption)' }}>
-            <span style={{ color: 'var(--text-1)' }}>{s.title}</span>
-            <span style={{ color: 'var(--text-3)' }}>
-              {fmtRelative(s.createdAt)}{s.outcome ? ` · ${p.outcomeLabels[s.outcome] ?? s.outcome}` : ''}
-            </span>
-          </div>
-        ))
-      )}
     </div>
   );
 }

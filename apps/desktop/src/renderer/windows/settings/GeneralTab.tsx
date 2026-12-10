@@ -3,6 +3,7 @@ import { CAPTURE_SHORTCUTS } from '../../lib/choices';
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { ProfileTab } from './ProfileTab';
+import { AppearanceSwitch } from '../../components/AppearanceSwitch';
 import { STRINGS, orbEdgeSchema, type Settings } from '@apollo/shared';
 
 const EDGES = orbEdgeSchema.options;
@@ -25,17 +26,21 @@ export function GeneralTab(): React.JSX.Element {
     <div>
       <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{STRINGS.settings.tabs.general}</h2>
 
+      <Row label={STRINGS.settings.appearance.label}>
+        <AppearanceSwitch />
+      </Row>
       <Row label={STRINGS.settings.general.launchAtLogin}>
         <Toggle checked={settings.launchAtLogin} onChange={(v: boolean) => patch({ ...settings, launchAtLogin: v })} />
       </Row>
       <Row label={STRINGS.settings.general.defaultView}>
         <select
+          className="apollo-select"
           value={settings.workspace.defaultView}
           onChange={(e) => patch({ ...settings, workspace: { ...settings.workspace, defaultView: e.target.value as Settings['workspace']['defaultView'] } })}
           style={{ ...inputStyle, width: 160 }}
         >
-          <option value="chat">{STRINGS.workspace.nav.chat}</option>
           <option value="today">{STRINGS.workspace.nav.today}</option>
+          <option value="chat">{STRINGS.workspace.nav.chat}</option>
           <option value="calendar">{STRINGS.workspace.nav.calendar}</option>
           <option value="notes">{STRINGS.workspace.nav.notes}</option>
         </select>
@@ -52,6 +57,7 @@ export function GeneralTab(): React.JSX.Element {
         </summary>
       <Row label={STRINGS.settings.general.orbEdge}>
         <select
+          className="apollo-select"
           value={settings.orb.edge}
           onChange={(e) => patch({ ...settings, orb: { ...settings.orb, edge: e.target.value as Settings['orb']['edge'] } })}
           style={{ ...inputStyle, width: 160 }}
@@ -66,12 +72,6 @@ export function GeneralTab(): React.JSX.Element {
       <Row label={STRINGS.settings.general.openWorkspaceOnLaunch}>
         <Toggle checked={settings.workspace.openOnLaunch} onChange={(v: boolean) => patch({ ...settings, workspace: { ...settings.workspace, openOnLaunch: v } })} />
       </Row>
-      <Row label={STRINGS.settings.general.chatShowToolActivity}>
-        <Toggle checked={settings.chat.showToolActivity} onChange={(v: boolean) => patch({ ...settings, chat: { ...settings.chat, showToolActivity: v } })} />
-      </Row>
-      <Row label={STRINGS.settings.general.chatAutoScroll}>
-        <Toggle checked={settings.chat.autoScroll} onChange={(v: boolean) => patch({ ...settings, chat: { ...settings.chat, autoScroll: v } })} />
-      </Row>
       <Row label={STRINGS.settings.general.quickCaptureHotkey}>
         <ShortcutChoice
           value={settings.quickCapture.hotkey}
@@ -79,16 +79,6 @@ export function GeneralTab(): React.JSX.Element {
           onChange={(hotkey) => patch({ ...settings, quickCapture: { ...settings.quickCapture, hotkey } })}
           ariaLabel={STRINGS.settings.general.quickCaptureHotkey}
         />
-      </Row>
-      <Row label={STRINGS.settings.general.quickCaptureType}>
-        <select
-          value={settings.quickCapture.defaultType}
-          onChange={(e) => patch({ ...settings, quickCapture: { ...settings.quickCapture, defaultType: e.target.value as 'note' | 'todo' } })}
-          style={{ ...inputStyle, width: 160 }}
-        >
-          <option value="note">{STRINGS.quickCapture.chipNote}</option>
-          <option value="todo">{STRINGS.quickCapture.chipTodo}</option>
-        </select>
       </Row>
       </details>
 
@@ -115,6 +105,6 @@ const inputStyle: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-2)',
   border: '1px solid var(--border)',
   borderRadius: 'var(--radius-ctl)',
-  background: 'var(--surface)',
+  backgroundColor: 'var(--surface)',
   color: 'var(--text-1)',
 };

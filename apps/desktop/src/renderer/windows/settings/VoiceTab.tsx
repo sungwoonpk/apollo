@@ -83,15 +83,6 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
           ariaLabel={STRINGS.settings.voice.ttsRate} valueLabel={`${settings.voice.ttsRate.toFixed(2)}×`} width={160} />
       </Row>
 
-      <Row label={STRINGS.settings.voice.earconVolume}>
-        <Slider min={0} max={1} step={0.05} value={settings.voice.earconVolume}
-          onChange={(v) => patch({ ...settings, voice: { ...settings.voice, earconVolume: v } })}
-          ariaLabel={STRINGS.settings.voice.earconVolume} valueLabel={`${Math.round(settings.voice.earconVolume * 100)}%`} width={160} />
-      </Row>
-
-      <Row label={STRINGS.settings.voice.pauseWakeOnBattery}>
-        <Toggle checked={settings.voice.pauseWakeOnBattery} onChange={(v: boolean) => patch({ ...settings, voice: { ...settings.voice, pauseWakeOnBattery: v } })} />
-      </Row>
     </div>
   );
 }

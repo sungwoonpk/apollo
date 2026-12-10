@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences, nativeTheme } from 'electron';
 import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './security/permissions';
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, type AgentEvent, type Settings } from '@apollo/shared';
@@ -100,6 +100,11 @@ import { userInfo } from 'node:os';
 // PART K: second-instance/activate open the Workspace (the palette is gone);
 // boot() fills this in once settings-backed bounds are available.
 let openWorkspaceRef: (() => void) | null = null;
+
+// A screenshot run gets its own profile, so it neither touches nor is blocked by
+// an Apollo that is already open. Development builds only.
+const shotsProfile = !app.isPackaged && process.env['APOLLO_DEMO'] === '1' ? process.env['APOLLO_SHOTS'] : undefined;
+if (shotsProfile) app.setPath('userData', join(shotsProfile, '.profile'));
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -223,6 +228,7 @@ function boot(): void {
     onChange: (next, prev) => {
       applyFormat(next);
       accountSyncRef?.changed();
+      if (next.appearance !== prev.appearance) nativeTheme.themeSource = next.appearance;
       if (next.launchAtLogin !== prev.launchAtLogin) applyLoginItem(next.launchAtLogin);
       if (next.voice.pttHotkey !== prev.voice.pttHotkey || next.quickCapture.hotkey !== prev.quickCapture.hotkey) reRegisterHotkeys?.();
       if (next.wake.sensitivity !== prev.wake.sensitivity) workerHost.send({ t: 'setSensitivity', v: next.wake.sensitivity });
@@ -241,6 +247,7 @@ function boot(): void {
     },
   });
   applyFormat(settings.get()); // seed format context at boot
+  nativeTheme.themeSource = settings.get().appearance;
 
   // One-time: launch-at-login becomes default ON now that it is actually
   // wired. A stored false from the era when the toggle did nothing was noise,

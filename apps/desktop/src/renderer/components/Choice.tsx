@@ -29,8 +29,9 @@ export function Choice<T extends string | number>({
         if (picked) onChange(picked.value);
       }}
       style={{
-        fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) var(--sp-2)', width,
-        border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', color: 'var(--text-1)',
+        // Longhand padding and color: the shorthands would paint over .apollo-select's arrow.
+        fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) 26px var(--sp-1) var(--sp-2)', width,
+        border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', backgroundColor: 'var(--surface)', color: 'var(--text-1)',
       }}
     >
       {shown.map((o) => (

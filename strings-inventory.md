@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 661 (573 literal, 88 templated)
+Total user-facing strings: 665 (577 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -171,6 +171,10 @@ Total user-facing strings: 661 (573 literal, 88 templated)
 | `onboarding.byokKeysAction` | "Set up" |
 | `onboarding.dismiss` | "Dismiss" |
 | `onboarding.welcomeNote` | "Things you can ask Apollo\n\n• \"Set a timer for 10 minutes\"\n• \"What's the weather this weekend?\"\n• \"Put dentist on my calendar Tuesday at 3\"\n• \"Remind me to call mom tomorrow at 6\"\n• \"Take a note: the wifi password is hunter2\"\n• \"What did I say about the drone idea?\"\n• Paste a link and ask \"what does this say?\"\n\nThis is a normal note. Edit it or delete it whenever you like." |
+| `settings.appearance.label` | "Appearance" |
+| `settings.appearance.light` | "Light" |
+| `settings.appearance.dark` | "Dark" |
+| `settings.appearance.system` | "Auto" |
 | `settings.customShortcut` | "Custom…" |
 | `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
@@ -512,7 +516,7 @@ Total user-facing strings: 661 (573 literal, 88 templated)
 | `workspace.accountMenu.signIn` | "Sign in" |
 | `workspace.accountMenu.signedOut` | "Not signed in" |
 | `workspace.accountMenu.signInPrompt` | "Sign in to use the assistant" |
-| `workspace.accountMenu.syncPrompt` | "Sign in to keep your settings" |
+| `workspace.accountMenu.syncPrompt` | "Sign in to sync" |
 | `workspace.accountMenu.localProfile` | "This device" |
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
 | `workspace.accountMenu.plan` | _(template, 1 arg)_ |
