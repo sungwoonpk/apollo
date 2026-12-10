@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 665 (577 literal, 88 templated)
+Total user-facing strings: 673 (585 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -528,17 +528,25 @@ Total user-facing strings: 665 (577 literal, 88 templated)
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
 | `workspace.chat.modelPicker` | "Model" |
 | `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
-| `workspace.chat.composerPlaceholderHero` | "Tell Apollo what you need" |
+| `workspace.chat.tapToSpeak` | "Tap to speak" |
+| `workspace.chat.quick.add` | "Add a quick question" |
+| `workspace.chat.quick.edit` | "Edit quick questions" |
+| `workspace.chat.quick.done` | "Done editing" |
+| `workspace.chat.quick.nickname` | "Nickname *" |
+| `workspace.chat.quick.nicknamePlaceholder` | "My day" |
+| `workspace.chat.quick.question` | "Question *" |
+| `workspace.chat.quick.questionPlaceholder` | "What is on my calendar today, and what is the weather?" |
+| `workspace.chat.quick.errNickname` | "Give it a nickname." |
+| `workspace.chat.quick.errQuestion` | "Write the question." |
+| `workspace.chat.quick.save` | "Save" |
+| `workspace.chat.quick.cancel` | "Cancel" |
+| `workspace.chat.quick.remove` | "Delete" |
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |
 | `workspace.chat.sendHintEnter` | "Enter to send · Shift+Enter for a new line" |
 | `workspace.chat.sendHintModEnter` | _(template, 1 arg)_ |
 | `workspace.chat.newChat` | "New chat" |
 | `workspace.chat.emptyGreeting` | _(template, 1 arg)_ |
-| `workspace.chat.examples[0]` | "What's on my calendar tomorrow" |
-| `workspace.chat.examples[1]` | "Set a timer for 10 minutes" |
-| `workspace.chat.examples[2]` | "What's the weather" |
-| `workspace.chat.examples[3]` | "Note: " |
 | `workspace.chat.jumpToLatest` | "Jump to latest" |
 | `workspace.chat.showEarlier` | _(template, 1 arg)_ |
 | `workspace.chat.usedTools` | _(template, 1 arg)_ |

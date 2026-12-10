@@ -13,6 +13,15 @@ export type Feed = z.infer<typeof feedSchema>;
 
 export const orbEdgeSchema = z.enum(['left', 'right', 'top', 'bottom']);
 
+/** A question the person asks often. The chat shows the name; pressing it sends the prompt. */
+export const quickPromptSchema = z.object({
+  id: z.string().min(1).max(40),
+  name: z.string().trim().min(1).max(24),
+  prompt: z.string().trim().min(1).max(500),
+});
+export type QuickPrompt = z.infer<typeof quickPromptSchema>;
+export const MAX_QUICK_PROMPTS = 12;
+
 export const SettingsSchema = z.object({
   /** Light, dark, or whatever the computer is set to. */
   appearance: z.enum(['system', 'light', 'dark']).default('system'),
@@ -62,6 +71,7 @@ export const SettingsSchema = z.object({
       provider: llmProviderIdSchema.default('anthropic'),
       /** null = the provider's catalog default. */
       model: z.string().nullable().default(null),
+      quickPrompts: z.array(quickPromptSchema).max(MAX_QUICK_PROMPTS).default([]),
     })
     .prefault({}),
   // PART K: Workspace launch behavior (absorbs the legacy top-level openWorkspaceOnLaunch)

@@ -65,7 +65,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     logger: deps.logger
       ? {
           // L6: never log content or credentials.
-          redact: { paths: ['req.headers.authorization', 'req.body.system', 'req.body.messages', 'req.body.profile', 'req.body.skills', '*.refreshToken', '*.accessToken', '*.token'], remove: true },
+          redact: { paths: ['req.headers.authorization', 'req.body.system', 'req.body.messages', 'req.body.profile', 'req.body.skills', 'req.body.chat', '*.refreshToken', '*.accessToken', '*.token'], remove: true },
         }
       : false,
   });

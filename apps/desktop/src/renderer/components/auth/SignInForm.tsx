@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
+import { Icon } from '../Icon';
 
 /**
  * L1.4 sign-in, rendered in Apollo's own UI. Not a browser window and not an
@@ -100,7 +101,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
       </Field>
 
       <Field label={a.passwordLabel} error={showError('password')}>
-        <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
+        <div style={{ position: 'relative', display: 'flex' }}>
           <input
             type={reveal ? 'text' : 'password'}
             value={values.password}
@@ -108,15 +109,17 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
             onBlur={() => setTouched((t) => ({ ...t, password: true }))}
             placeholder={a.passwordPlaceholder}
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-            style={{ ...inputStyle, flex: 1, ...(showError('password') ? errorBorder : {}) }}
+            style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
             type="button"
             onClick={() => setReveal((r) => !r)}
             aria-pressed={reveal}
-            style={{ ...buttonStyle, whiteSpace: 'nowrap' }}
+            aria-label={reveal ? a.hidePassword : a.showPassword}
+            title={reveal ? a.hidePassword : a.showPassword}
+            style={revealStyle}
           >
-            {reveal ? a.hidePassword : a.showPassword}
+            <Icon name={reveal ? 'eyeOff' : 'eye'} size={16} />
           </button>
         </div>
         {mode === 'signUp' && !showError('password') ? (
@@ -167,6 +170,12 @@ function Field({ label, error, children }: { label: string; error?: string | nul
     </label>
   );
 }
+
+const revealStyle: React.CSSProperties = {
+  position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, padding: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', borderRadius: '50%',
+  background: 'transparent', color: 'var(--text-2)', cursor: 'pointer',
+};
 
 const inputStyle: React.CSSProperties = {
   width: '100%',

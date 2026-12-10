@@ -35,6 +35,12 @@
 }
 @keyframes apollo-hero-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
+/* The small sphere that leads each of Apollo's messages. */
+.apollo-mark {
+  width: 22px; height: 22px; flex-shrink: 0; margin-bottom: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #bfe0ff 0%, #5ea2ff 34%, #6a5cff 72%, #4136c8 100%);
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 

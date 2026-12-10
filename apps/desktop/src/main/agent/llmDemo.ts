@@ -78,7 +78,8 @@ function closing(results: Array<{ content: string; isError: boolean }>): FakeSte
   if (!first) return { text: 'Done.' };
   if (first.isError || first.content.startsWith('ERROR')) return { text: 'That did not work. Try rephrasing it.' };
   if (/^\d+\.\s/.test(first.content)) return { text: 'Here is what I found.' };
-  const line = first.content.split('\n')[0]?.trim() ?? '';
+  // Tool text carries notes meant for the model ("WARNING ..."); never show them.
+  const line = (first.content.split('\n')[0] ?? '').replace(/\s*WARNING\b.*$/, '').trim();
   // A list result ("1 event:" or "No events.") is shown as a card; do not echo its header.
   if (line.endsWith(':')) return { text: 'Here is your day.' };
   if (/^it's\b/i.test(line)) return { text: line };
