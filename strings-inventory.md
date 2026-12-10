@@ -140,8 +140,8 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
 | `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
-| `onboarding.permissionsTitle` | "Two permissions" |
-| `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac." |
+| `onboarding.permissionsTitle` | "Permissions" |
+| `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
 | `onboarding.accountTitle` | "Sign in to Apollo" |
 | `onboarding.accountBody` | "Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way." |
 | `onboarding.accountSignedIn` | "You're signed in." |

@@ -206,8 +206,8 @@ export const STRINGS = {
   onboarding: {
     welcomeTitle: 'Meet Apollo',
     welcomeBody: 'A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo.',
-    permissionsTitle: 'Two permissions',
-    permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac.',
+    permissionsTitle: 'Permissions',
+    permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window.',
     accountTitle: 'Sign in to Apollo',
     accountBody: 'Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way.',
     accountSignedIn: "You're signed in.",
