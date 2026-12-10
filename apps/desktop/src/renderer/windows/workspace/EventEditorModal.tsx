@@ -175,7 +175,7 @@ export function EventEditorModal({
       </Field>
 
       <Field label={e.reminder}>
-        <Choice value={reminderMin} options={numberOptions(REMINDERS, e.reminderChoice)} currentLabel={e.reminderChoice} onChange={setReminderMin} ariaLabel={e.reminder} width="100%" />
+        <Choice value={reminderMin} options={numberOptions(REMINDERS, e.reminderChoice)} currentLabel={e.reminderChoice} onChange={setReminderMin} ariaLabel={e.reminder} fieldStyle={input} />
       </Field>
 
       {saveError ? <ErrorLine text={saveError} /> : null}

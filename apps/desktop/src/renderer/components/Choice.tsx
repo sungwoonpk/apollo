@@ -9,6 +9,7 @@ export function Choice<T extends string | number>({
   ariaLabel,
   currentLabel,
   width = 220,
+  fieldStyle,
 }: {
   value: T;
   options: Option<T>[];
@@ -16,11 +17,13 @@ export function Choice<T extends string | number>({
   ariaLabel: string;
   currentLabel?: (value: T) => string;
   width?: number | string;
+  /** Looks like the other fields of a form instead of a compact settings row. */
+  fieldStyle?: React.CSSProperties;
 }): React.JSX.Element {
   const shown = withCurrent(options, value, currentLabel);
   return (
     <select
-      className="apollo-select"
+      className={fieldStyle ? undefined : 'apollo-select'}
       value={value}
       aria-label={ariaLabel}
       // The DOM hands back a string, so the typed value is looked up again.
@@ -28,7 +31,7 @@ export function Choice<T extends string | number>({
         const picked = shown.find((o) => String(o.value) === e.target.value);
         if (picked) onChange(picked.value);
       }}
-      style={{
+      style={fieldStyle ?? {
         // Longhand padding and color: the shorthands would paint over .apollo-select's arrow.
         fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) 26px var(--sp-1) var(--sp-2)', width,
         border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', backgroundColor: 'var(--surface)', color: 'var(--text-1)',
