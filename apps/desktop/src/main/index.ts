@@ -77,6 +77,7 @@ import { resolveModelChoice, availableModels, availableModelsSchema } from '@apo
 import { createBackendLlm } from './agent/llmBackend';
 import { createDemoFetch } from './net/demoFetch';
 import { createDemoLlm } from './agent/llmDemo';
+import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
 import { runSignInFlow } from './auth/signInFlow';
@@ -479,7 +480,7 @@ function boot(): void {
   );
 
   const orbWindow = createOrbWindow();
-  const orbController = createOrbController(orbWindow, { idleMode: () => settings.get().voice.orbIdleMode });
+  const orbController = createOrbController(orbWindow, { idleMode: () => settings.get().voice.orbIdleMode, hitTest: true });
   orbControllerRef = orbController;
 
   let lastBriefCard: CardPayload | null = null;
@@ -825,6 +826,7 @@ function boot(): void {
       refreshScreen(); // refresh for the NEXT turn's CONTEXT; non-blocking
     },
     ttsDrained: () => voiceController.ttsFinished(),
+    orbHit: (over) => orbController.setPointerOver(over),
     adapterStates: () => ({
       stt: useRealStt ? 'deepgram' : 'fake',
       tts: settings.get().adapters.tts === 'fake' ? 'fake' : 'edge',
@@ -1299,6 +1301,23 @@ function boot(): void {
           console.log(`SMOKE_FAIL ${e instanceof Error ? e.message : String(e)}`);
           app.exit(1);
         });
+    });
+  }
+
+  // Development only: render the windows to PNG files (see devShots.ts).
+  const shotsDir = process.env['APOLLO_SHOTS'];
+  if (demo && shotsDir) {
+    orbWindow.webContents.once('did-finish-load', () => {
+      void runDevShots({
+        outDir: shotsDir,
+        orb: orbWindow,
+        openWorkspace: (view) => {
+          openWorkspace({ view });
+          return getWorkspaceWindow()!;
+        },
+      })
+        .catch((e: unknown) => log(`dev shots failed: ${e instanceof Error ? e.message : String(e)}`))
+        .finally(() => app.exit(0));
     });
   }
 

@@ -23,7 +23,7 @@ export function secureWebPreferences(): Electron.WebPreferences {
 // PART K: the palette window is gone. Typing lives in the Workspace Chat tab;
 // the two remaining surfaces are the orb (voice) and the Workspace.
 
-const ORB_WIDTH = 420; // orb + panel
+const ORB_WIDTH = 580; // orb + the widest panel (Stage, 480)
 const ORB_HEIGHT = 640;
 
 let orb: BrowserWindow | null = null;

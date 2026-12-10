@@ -37,6 +37,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
       indexQueueDepth: 0,
     },
   },
+  'orb.hit': { req: { over: true }, res: { ok: true } },
   'tts.drained': { req: {}, res: { ok: true } },
   'debug.wake': { req: {}, res: { ok: true } },
   'debug.injectAudio': { req: { wavPath: '/tmp/fixture.wav' }, res: { ok: true } },

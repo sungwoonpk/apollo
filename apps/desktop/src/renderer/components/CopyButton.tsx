@@ -24,7 +24,7 @@ export function CopyButton({ text, style }: { text: string; style?: React.CSSPro
       aria-label={label}
       title={label}
       onClick={copy}
-      style={{ border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', color: copied ? 'var(--accent)' : 'var(--text-3)', ...style }}
+      style={{ border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', color: copied ? 'var(--accent)' : 'var(--text-2)', ...style }}
     >
       <Icon name="copy" size={14} />
     </button>

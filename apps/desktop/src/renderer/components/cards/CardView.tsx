@@ -67,8 +67,9 @@ export function CardShell({ children }: { children: React.ReactNode }): React.JS
       style={{
         padding: 'var(--sp-4)',
         borderRadius: 'var(--radius-card)',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
+        background: 'var(--material)',
+        backdropFilter: 'var(--material-blur)',
+        WebkitBackdropFilter: 'var(--material-blur)',
         boxShadow: 'var(--shadow-card)',
       }}
     >

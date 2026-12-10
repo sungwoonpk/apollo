@@ -79,6 +79,7 @@ export const invokeChannels = {
       indexQueueDepth: z.number(),
     }),
   },
+  'orb.hit': { req: z.object({ over: z.boolean() }), res: ackSchema }, // orb: pointer is over (or left) interactive content
   'tts.drained': { req: z.object({}), res: ackSchema },      // orb player → FSM "queue drained"
   'debug.wake': { req: z.object({}), res: ackSchema },       // dev only: drives FakeWake
   'debug.injectAudio': { req: z.object({ wavPath: z.string() }), res: ackSchema }, // dev only: A2.2a
