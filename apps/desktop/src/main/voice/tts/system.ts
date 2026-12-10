@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -36,13 +36,18 @@ const WINDOWS_SCRIPT =
 
 const defaultRun: NonNullable<SystemTtsDeps['run']> = (file, args, opts) =>
   new Promise((resolve, reject) => {
-    const child = execFile(
-      file,
-      args,
-      { env: { ...process.env, ...opts.env }, timeout: 20_000, windowsHide: true, ...(opts.signal ? { signal: opts.signal } : {}) },
-      (err) => (err ? reject(err) : resolve()),
-    );
-    if (opts.input !== undefined) child.stdin?.end(opts.input);
+    const child = spawn(file, args, {
+      env: { ...process.env, ...opts.env },
+      timeout: 20_000,
+      windowsHide: true,
+      stdio: ['pipe', 'ignore', 'ignore'],
+      ...(opts.signal ? { signal: opts.signal } : {}),
+    });
+    child.on('error', reject);
+    child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`${file} exited with code ${code}`))));
+    // The program may exit before it reads everything; that is reported by its exit code.
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end(opts.input ?? '');
   });
 
 export function createSystemTts(deps: SystemTtsDeps): TtsAdapter {
