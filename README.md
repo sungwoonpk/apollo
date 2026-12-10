@@ -1,6 +1,8 @@
 # Apollo
 
-Apollo is a voice-first assistant for macOS and Windows. Say its name, and a small sphere appears at the edge of the screen, listens, answers aloud and shows the result in floating boxes. There is no window behind them: the app you were using stays visible and clickable. A Workspace window adds the same conversation as text, a calendar, notes and a daily overview.
+A quiet assistant that lives at the edge of your screen. Talk to it, or type.
+
+Say "Hey Apollo" and a small sphere listens, answers aloud and shows the result in floating boxes over whatever you are doing, with no window behind them. Calendar, notes, timers, weather and quick answers are all in one place. For macOS and Windows.
 
 ![Apollo answering by voice](docs/images/orb.png)
 

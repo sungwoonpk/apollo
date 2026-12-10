@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 635 (552 literal, 83 templated)
+Total user-facing strings: 636 (553 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -94,6 +94,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `orbControls.openChat` | "Open chat" |
 | `orbControls.openApollo` | "Open Apollo" |
 | `orbControls.openInChat` | "Open in chat" |
+| `cards.dismiss` | "Dismiss" |
 | `cards.pin` | "Pin" |
 | `cards.unpin` | "Unpin" |
 | `cards.open` | "Open" |
@@ -138,7 +139,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `spoken.weatherForecast` | _(template, 5 args)_ |
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
-| `onboarding.welcomeBody` | "A quiet assistant that lives at the edge of your screen. Talk to it, or type." |
+| `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
 | `onboarding.permissionsTitle` | "Two permissions" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac." |
 | `onboarding.accountTitle` | "Sign in to Apollo" |
@@ -505,7 +506,7 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
 | `workspace.chat.modelPicker` | "Model" |
-| `workspace.chat.composerPlaceholder` | "Message Apollo…" |
+| `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
 | `workspace.chat.composerPlaceholderHero` | "Tell Apollo what you need" |
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |

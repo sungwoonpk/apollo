@@ -229,6 +229,7 @@ export function OrbSphere(p: OrbSphereProps): React.JSX.Element {
   return (
     <div
       role="button"
+      className="apollo-nowash"
       tabIndex={0}
       aria-label={p.ariaLabel}
       onPointerMove={onMove}

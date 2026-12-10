@@ -443,6 +443,14 @@ export function OrbApp(): React.JSX.Element {
                     <Icon name="pin" size={14} filled={c.pinned} />
                   </button>
                 )}
+                <button
+                  aria-label={STRINGS.cards.dismiss}
+                  title={STRINGS.cards.dismiss}
+                  onClick={() => setCards((cs) => cs.filter((x) => x.id !== c.id))}
+                  style={toolBtn(false)}
+                >
+                  <Icon name="close" size={14} />
+                </button>
               </div>
               {c.stage ? <StageCard card={c.card} spokenIndex={spokenIndex} /> : (
                 <CardShell>

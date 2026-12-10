@@ -222,6 +222,8 @@ button:not(:disabled):active::after, summary:active::after,
   opacity: 0.14;
   transition-duration: 60ms; /* press feels instant, release eases back */
 }
+/* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
+.apollo-nowash::after { display: none; }
 /* select is a replaced element and cannot render ::after, so it keeps a plain
  * background transition. */
 select {

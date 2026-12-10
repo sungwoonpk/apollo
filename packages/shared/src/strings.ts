@@ -152,6 +152,7 @@ export const STRINGS = {
   },
 
   cards: {
+    dismiss: 'Dismiss',
     pin: 'Pin',
     unpin: 'Unpin',
     open: 'Open',
@@ -204,7 +205,7 @@ export const STRINGS = {
 
   onboarding: {
     welcomeTitle: 'Meet Apollo',
-    welcomeBody: 'A quiet assistant that lives at the edge of your screen. Talk to it, or type.',
+    welcomeBody: 'A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo.',
     permissionsTitle: 'Two permissions',
     permissionsBody: 'Apollo needs the microphone to hear you, and accessibility to see the active window. Both stay on this Mac.',
     accountTitle: 'Sign in to Apollo',
@@ -638,7 +639,7 @@ export const STRINGS = {
     // PART K Chat tab (K2)
     chat: {
       modelPicker: 'Model',
-      composerPlaceholder: 'Message Apollo…',
+      composerPlaceholder: 'Ask Apollo…',
       composerPlaceholderHero: 'Tell Apollo what you need',
       send: 'Send',
       stop: 'Stop',
