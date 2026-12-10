@@ -750,14 +750,22 @@ export const STRINGS = {
       recWeekly: (weekday: string) => `Weekly on ${weekday}`,
       recWeekdays: 'Weekdays',
       recMonthly: (day: number) => `Monthly on day ${day}`,
-      recCustom: 'Custom (RRULE)',
+      recCustom: 'Custom days',
+      weekdayNames: { SU: 'Sunday', MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday' } as Record<string, string>,
       location: 'Location',
       notes: 'Notes',
-      reminder: 'Reminder (minutes before)',
+      reminder: 'Reminder',
+      reminderChoice: (min: number) => {
+        if (min < 0) return 'None';
+        if (min === 0) return 'At start time';
+        if (min % 1440 === 0) return min === 1440 ? '1 day before' : `${min / 1440} days before`;
+        if (min % 60 === 0) return min === 60 ? '1 hour before' : `${min / 60} hours before`;
+        return `${min} minutes before`;
+      },
       save: 'Save',
       delete: 'Delete',
       cancel: 'Cancel',
-      invalidRrule: 'That recurrence rule is not valid.',
+      invalidRrule: 'Pick at least one day.',
       invalidTime: 'Please enter a valid start and end time.',
       saveFailed: "Couldn't save the event.",
       readOnlyCalendar: 'That calendar is read-only, so its events cannot be added, changed, or moved here.',

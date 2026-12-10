@@ -15,7 +15,7 @@ export function Choice<T extends string | number>({
   onChange: (value: T) => void;
   ariaLabel: string;
   currentLabel?: (value: T) => string;
-  width?: number;
+  width?: number | string;
 }): React.JSX.Element {
   const shown = withCurrent(options, value, currentLabel);
   return (

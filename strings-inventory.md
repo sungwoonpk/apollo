@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 647 (561 literal, 86 templated)
+Total user-facing strings: 655 (568 literal, 87 templated)
 
 | key | copy |
 |-----|------|
@@ -609,14 +609,22 @@ Total user-facing strings: 647 (561 literal, 86 templated)
 | `workspace.editor.recWeekly` | _(template, 1 arg)_ |
 | `workspace.editor.recWeekdays` | "Weekdays" |
 | `workspace.editor.recMonthly` | _(template, 1 arg)_ |
-| `workspace.editor.recCustom` | "Custom (RRULE)" |
+| `workspace.editor.recCustom` | "Custom days" |
+| `workspace.editor.weekdayNames.SU` | "Sunday" |
+| `workspace.editor.weekdayNames.MO` | "Monday" |
+| `workspace.editor.weekdayNames.TU` | "Tuesday" |
+| `workspace.editor.weekdayNames.WE` | "Wednesday" |
+| `workspace.editor.weekdayNames.TH` | "Thursday" |
+| `workspace.editor.weekdayNames.FR` | "Friday" |
+| `workspace.editor.weekdayNames.SA` | "Saturday" |
 | `workspace.editor.location` | "Location" |
 | `workspace.editor.notes` | "Notes" |
-| `workspace.editor.reminder` | "Reminder (minutes before)" |
+| `workspace.editor.reminder` | "Reminder" |
+| `workspace.editor.reminderChoice` | _(template, 1 arg)_ |
 | `workspace.editor.save` | "Save" |
 | `workspace.editor.delete` | "Delete" |
 | `workspace.editor.cancel` | "Cancel" |
-| `workspace.editor.invalidRrule` | "That recurrence rule is not valid." |
+| `workspace.editor.invalidRrule` | "Pick at least one day." |
 | `workspace.editor.invalidTime` | "Please enter a valid start and end time." |
 | `workspace.editor.saveFailed` | "Couldn't save the event." |
 | `workspace.editor.readOnlyCalendar` | "That calendar is read-only, so its events cannot be added, changed, or moved here." |

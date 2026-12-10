@@ -5,7 +5,9 @@ import { Modal } from './Modal';
 import { Toggle } from '../../components/Toggle';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
 import { useSettings } from '../../lib/useLive';
-import { buildRRule, detectPreset, isValidRRule, type RecurrencePreset } from '../../lib/recurrence';
+import { buildRRule, detectPreset, isValidRRule, weekdayOf, weeklyDays, weeklyRule, type RecurrencePreset, type Weekday } from '../../lib/recurrence';
+import { Choice } from '../../components/Choice';
+import { numberOptions } from '../../lib/choices';
 
 export interface EditorInitial {
   id?: string;
@@ -38,6 +40,9 @@ export interface EditorResult {
   calendarId: string;
 }
 
+/** Minutes before the start; -1 is no reminder. */
+const REMINDERS = [-1, 0, 5, 10, 15, 30, 60, 120, 1440];
+
 const COMMON_TZS = [
   'America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York',
   'UTC', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney',
@@ -67,7 +72,7 @@ export function EventEditorModal({
   const [customRrule, setCustomRrule] = useState(preset === 'custom' ? (initial.rrule ?? '') : '');
   const [location, setLocation] = useState(initial.location);
   const [notes, setNotes] = useState(initial.notes);
-  const [reminderMin, setReminderMin] = useState<string>(initial.reminderMin?.toString() ?? '');
+  const [reminderMin, setReminderMin] = useState(initial.reminderMin ?? -1);
   const settings = useSettings();
   const calendars: CalendarCollection[] = settings?.calendars.active ?? calendarsSnapshot();
   const [calendarId, setCalendarId] = useState(initial.calendarId ?? settings?.calendars.defaultCalendarId ?? calendars[0]?.id ?? 'default');
@@ -96,7 +101,7 @@ export function EventEditorModal({
       rrule: buildRRule(preset, startIso, customRrule),
       location: location.trim(),
       notes: notes.trim(),
-      reminderMin: reminderMin.trim() ? Math.max(0, parseInt(reminderMin, 10) || 0) : null,
+      reminderMin: reminderMin < 0 ? null : reminderMin,
       calendarId,
     });
   };
@@ -135,7 +140,16 @@ export function EventEditorModal({
       </Field>
 
       <Field label={e.recurrence}>
-        <select value={preset} onChange={(ev) => setPreset(ev.target.value as RecurrencePreset)} style={input}>
+        <select
+          value={preset}
+          onChange={(ev) => {
+            const next = ev.target.value as RecurrencePreset;
+            // Start with the event's own day picked, so the choice is never empty.
+            if (next === 'custom' && !customRrule) setCustomRrule(weeklyRule([weekdayOf(startIso)]));
+            setPreset(next);
+          }}
+          style={input}
+        >
           <option value="none">{e.recNone}</option>
           <option value="daily">{e.recDaily}</option>
           <option value="weekly">{e.recWeekly(weekdayLabel)}</option>
@@ -145,10 +159,11 @@ export function EventEditorModal({
         </select>
       </Field>
       {preset === 'custom' ? (
-        <>
-          <input value={customRrule} onChange={(ev) => setCustomRrule(ev.target.value)} placeholder="FREQ=WEEKLY;BYDAY=MO,WE" style={input} />
-          {!customValid ? <ErrorLine text={e.invalidRrule} /> : null}
-        </>
+        // A rule that is not just days (every other week, say) shows no day picked and is kept unless one is.
+        <div style={{ marginBottom: 'var(--sp-3)' }}>
+          <DayPicker value={weeklyDays(customRrule) ?? []} sundayFirst={settings?.profile.weekStart !== 'monday'} onChange={(days) => setCustomRrule(weeklyRule(days))} />
+          {!customValid ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{e.invalidRrule}</div> : null}
+        </div>
       ) : null}
 
       <Field label={e.location}>
@@ -160,7 +175,7 @@ export function EventEditorModal({
       </Field>
 
       <Field label={e.reminder}>
-        <input type="number" min={0} value={reminderMin} onChange={(ev) => setReminderMin(ev.target.value)} style={{ ...input, width: 120 }} />
+        <Choice value={reminderMin} options={numberOptions(REMINDERS, e.reminderChoice)} currentLabel={e.reminderChoice} onChange={setReminderMin} ariaLabel={e.reminder} width="100%" />
       </Field>
 
       {saveError ? <ErrorLine text={saveError} /> : null}
@@ -177,6 +192,34 @@ export function EventEditorModal({
         </div>
       </div>
     </Modal>
+  );
+}
+
+function DayPicker({ value, sundayFirst, onChange }: { value: Weekday[]; sundayFirst: boolean; onChange: (days: Weekday[]) => void }): React.JSX.Element {
+  const week: Weekday[] = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  const shown: Weekday[] = sundayFirst ? ['SU', ...week.slice(0, 6)] : week;
+  return (
+    <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
+      {shown.map((day) => {
+        const on = value.includes(day);
+        const name = STRINGS.workspace.editor.weekdayNames[day] ?? day;
+        return (
+          <button
+            key={day}
+            type="button"
+            aria-label={name}
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((d) => d !== day) : [...value, day])}
+            style={{
+              width: 34, height: 34, padding: 0, borderRadius: '50%', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+              border: `1px solid ${on ? 'var(--accent)' : 'var(--border)'}`, background: on ? 'var(--accent)' : 'transparent', color: on ? '#fff' : 'var(--text-1)',
+            }}
+          >
+            {name.charAt(0)}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

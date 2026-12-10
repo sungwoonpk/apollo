@@ -12,6 +12,25 @@ const { RRule } = (rrulePkg as { default?: typeof rrulePkg }).default ?? rrulePk
 export type RecurrencePreset = 'none' | 'daily' | 'weekly' | 'weekdays' | 'monthly' | 'custom';
 
 const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const;
+export type Weekday = (typeof BYDAY)[number];
+
+/** The days of a plain "every week on these days" rule, or null for any other rule. */
+export function weeklyDays(rrule: string | null): Weekday[] | null {
+  const m = /^FREQ=WEEKLY;BYDAY=([A-Z,]+)$/.exec((rrule ?? '').trim().replace(/^RRULE:/i, '').toUpperCase());
+  if (!m) return null;
+  const days = m[1]!.split(',');
+  return days.every((d) => (BYDAY as readonly string[]).includes(d)) ? (days as Weekday[]) : null;
+}
+
+/** The rule for the picked days, in week order. Empty when no day is picked. */
+export function weeklyRule(days: Weekday[]): string {
+  const ordered = BYDAY.filter((d) => days.includes(d));
+  return ordered.length ? `FREQ=WEEKLY;BYDAY=${ordered.join(',')}` : '';
+}
+
+export function weekdayOf(startIso: string): Weekday {
+  return BYDAY[(DateTime.fromISO(startIso).weekday - 1 + 7) % 7] ?? 'MO';
+}
 
 /** RRULE string for a preset, given the event's start (for weekday/day-of-month). */
 export function buildRRule(preset: RecurrencePreset, startIso: string, customText = ''): string | null {
