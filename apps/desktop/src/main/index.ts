@@ -958,11 +958,12 @@ function boot(): void {
     },
     geocode: async (query, countryCode) => {
       // E6/E7 geocoding autocomplete through the egress-checked http client.
-      // When a country is chosen, over-fetch then filter to that country_code.
+      // The service narrows to the chosen country itself, so a small country's
+      // cities are not crowded out of the results by bigger namesakes elsewhere.
       try {
-        const count = countryCode ? 20 : 5;
+        const country = countryCode ? `&countryCode=${encodeURIComponent(countryCode.toUpperCase())}` : '';
         const data = (await http.getJson(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=${count}&language=en`,
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en${country}`,
         )) as { results?: Array<{ name: string; latitude: number; longitude: number; admin1?: string; country?: string; country_code?: string; timezone?: string }> };
         return (data.results ?? [])
           .filter((r) => !countryCode || (r.country_code ?? '').toUpperCase() === countryCode.toUpperCase())

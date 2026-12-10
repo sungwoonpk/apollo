@@ -159,7 +159,7 @@ Total user-facing strings: 638 (555 literal, 83 templated)
 | `onboarding.profileNamePlaceholder` | "What should Apollo call you?" |
 | `onboarding.profileHome` | "Location" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
-| `onboarding.wakeTitle` | "Hands-free" |
+| `onboarding.wakeTitle` | "Voice activation" |
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | "All set" |

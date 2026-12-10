@@ -1,3 +1,4 @@
+import { type AccountSetup } from '@apollo/shared';
 /**
  * L0.1 persistence boundary. Users + usage only — the backend is an inference
  * and identity proxy, never a store of user content (notes/events stay local on
@@ -97,6 +98,10 @@ export interface Store {
   /** Revoke every refresh token for a user (logout, or reuse-detection). */
   revokeUserRefresh(userId: string): Promise<void>;
 
+  /** The settings that follow an account between computers. null = never saved. */
+  getSetup(userId: string): Promise<AccountSetup | null>;
+  putSetup(userId: string, setup: AccountSetup, at: number): Promise<void>;
+
   /** Increments the period counter and returns the window AFTER the increment. */
   recordTurn(userId: string, limit: number, now: number): Promise<UsageWindow>;
   getUsage(userId: string, limit: number, now: number): Promise<UsageWindow>;
@@ -121,6 +126,7 @@ export function createMemoryStore(): Store {
   const byEmail = new Map<string, string>();
   const refresh = new Map<string, RefreshRecord>();
   const usage = new Map<string, number>(); // `${userId}:${period}` → turns
+  const setups = new Map<string, AccountSetup>();
 
   function revoke(userId: string): void {
     for (const [hash, rec] of refresh) if (rec.userId === userId) refresh.delete(hash);
@@ -216,6 +222,12 @@ export function createMemoryStore(): Store {
     },
     async revokeUserRefresh(userId) {
       revoke(userId);
+    },
+    async getSetup(userId) {
+      return setups.get(userId) ?? null;
+    },
+    async putSetup(userId, setup) {
+      setups.set(userId, setup);
     },
     async recordTurn(userId, limit, now) {
       const key = `${userId}:${periodKey(now)}`;

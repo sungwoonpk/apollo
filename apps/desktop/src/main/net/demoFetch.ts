@@ -10,7 +10,9 @@ export function createDemoFetch(now: () => Date = () => new Date()): typeof fetc
   return async (input) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     if (url.hostname === 'api.open-meteo.com') return json(forecast(now()));
-    if (url.hostname === 'geocoding-api.open-meteo.com') return json({ results: demoCities(url.searchParams.get('name') ?? '') });
+    if (url.hostname === 'geocoding-api.open-meteo.com') {
+      return json({ results: demoCities(url.searchParams.get('name') ?? '', url.searchParams.get('countryCode')) });
+    }
     // "Use my location" with no network: a made-up city, in this computer's own time zone.
     if (url.hostname === 'get.geojs.io') return json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
     const feed = FEEDS[url.hostname];
@@ -19,10 +21,47 @@ export function createDemoFetch(now: () => Date = () => new Date()): typeof fetc
   };
 }
 
-/** The demo knows no geography, so a search finds a city with the typed name. */
-function demoCities(query: string): unknown[] {
-  const name = query.trim().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
-  return name ? [{ name, latitude: 40, longitude: -74 }] : [];
+/** A short list standing in for the geocoding service: name, region, country, time zone, position. */
+const CITIES: ReadonlyArray<readonly [string, string, string, string, string, number, number]> = [
+  ['New York', 'New York', 'United States', 'US', 'America/New_York', 40.71, -74.01],
+  ['Newark', 'New Jersey', 'United States', 'US', 'America/New_York', 40.74, -74.17],
+  ['New Orleans', 'Louisiana', 'United States', 'US', 'America/Chicago', 29.95, -90.08],
+  ['New Haven', 'Connecticut', 'United States', 'US', 'America/New_York', 41.31, -72.92],
+  ['Columbus', 'Ohio', 'United States', 'US', 'America/New_York', 39.96, -83.0],
+  ['Cleveland', 'Ohio', 'United States', 'US', 'America/New_York', 41.5, -81.7],
+  ['Cincinnati', 'Ohio', 'United States', 'US', 'America/New_York', 39.1, -84.51],
+  ['Dayton', 'Ohio', 'United States', 'US', 'America/New_York', 39.76, -84.19],
+  ['Toledo', 'Ohio', 'United States', 'US', 'America/New_York', 41.66, -83.56],
+  ['Boston', 'Massachusetts', 'United States', 'US', 'America/New_York', 42.36, -71.06],
+  ['Washington', 'District of Columbia', 'United States', 'US', 'America/New_York', 38.9, -77.04],
+  ['Atlanta', 'Georgia', 'United States', 'US', 'America/New_York', 33.75, -84.39],
+  ['Miami', 'Florida', 'United States', 'US', 'America/New_York', 25.76, -80.19],
+  ['Chicago', 'Illinois', 'United States', 'US', 'America/Chicago', 41.88, -87.63],
+  ['Austin', 'Texas', 'United States', 'US', 'America/Chicago', 30.27, -97.74],
+  ['Dallas', 'Texas', 'United States', 'US', 'America/Chicago', 32.78, -96.8],
+  ['Houston', 'Texas', 'United States', 'US', 'America/Chicago', 29.76, -95.37],
+  ['Denver', 'Colorado', 'United States', 'US', 'America/Denver', 39.74, -104.99],
+  ['Seattle', 'Washington', 'United States', 'US', 'America/Los_Angeles', 47.61, -122.33],
+  ['San Francisco', 'California', 'United States', 'US', 'America/Los_Angeles', 37.77, -122.42],
+  ['Los Angeles', 'California', 'United States', 'US', 'America/Los_Angeles', 34.05, -118.24],
+  ['Toronto', 'Ontario', 'Canada', 'CA', 'America/Toronto', 43.65, -79.38],
+  ['Vancouver', 'British Columbia', 'Canada', 'CA', 'America/Vancouver', 49.28, -123.12],
+  ['London', 'England', 'United Kingdom', 'GB', 'Europe/London', 51.51, -0.13],
+  ['Paris', 'Île-de-France', 'France', 'FR', 'Europe/Paris', 48.86, 2.35],
+  ['Berlin', 'Berlin', 'Germany', 'DE', 'Europe/Berlin', 52.52, 13.41],
+  ['Seoul', 'Seoul', 'South Korea', 'KR', 'Asia/Seoul', 37.57, 126.98],
+  ['Busan', 'Busan', 'South Korea', 'KR', 'Asia/Seoul', 35.18, 129.08],
+  ['Tokyo', 'Tokyo', 'Japan', 'JP', 'Asia/Tokyo', 35.69, 139.69],
+  ['Sydney', 'New South Wales', 'Australia', 'AU', 'Australia/Sydney', -33.87, 151.21],
+];
+
+/** Cities that start with what was typed, in the chosen country, shaped like the real answer. */
+function demoCities(query: string, countryCode: string | null): unknown[] {
+  const typed = query.trim().toLowerCase();
+  if (!typed) return [];
+  return CITIES.filter(([name, , , code]) => name.toLowerCase().startsWith(typed) && (!countryCode || code === countryCode.toUpperCase())).map(
+    ([name, admin1, country, code, timezone, latitude, longitude]) => ({ name, admin1, country, country_code: code, timezone, latitude, longitude }),
+  );
 }
 
 function demoIpLocation(tz: string): unknown {

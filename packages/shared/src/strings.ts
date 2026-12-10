@@ -225,7 +225,7 @@ export const STRINGS = {
     profileNamePlaceholder: 'What should Apollo call you?',
     profileHome: 'Location',
     profileNameMissing: 'Please enter your name to continue.',
-    wakeTitle: 'Hands-free',
+    wakeTitle: 'Voice activation',
     wakeBody: 'Say "Hey Apollo" to wake it, or hold the hotkey to talk without a wake word.',
     wakeToggle: 'Enable wake word',
     doneTitle: 'All set',
