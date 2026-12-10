@@ -28,9 +28,10 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   info: (
     <>
-      <circle cx="8" cy="8" r="6.2" />
-      <path d="M8 7.2v3.6" />
-      <circle cx="8" cy="5" r="0.6" fill="currentColor" />
+      <circle cx="8" cy="8" r="6.5" strokeWidth="1.2" />
+      {/* The letter stays well inside the ring: thin, short, with room above and below. */}
+      <path d="M8 7.7v3" strokeWidth="1.2" />
+      <circle cx="8" cy="5.4" r="0.75" fill="currentColor" stroke="none" />
     </>
   ),
   skip: (
