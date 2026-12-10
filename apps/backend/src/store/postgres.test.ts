@@ -72,4 +72,12 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
     expect(rows[0]?.subject).toBe(`local:${id}`);
     expect((await signup(address())).statusCode).toBe(200);
   });
+
+  it('keeps one setup per account, replacing it on the next save', async () => {
+    const user = await store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' });
+    expect(await store.getSetup(user.id)).toBeNull();
+    await store.putSetup(user.id, { skills: [] }, 1);
+    await store.putSetup(user.id, { skills: [{ id: 's1', name: 'Short', prompt: 'Be brief.', enabled: true }] }, 2);
+    expect((await store.getSetup(user.id))?.skills).toHaveLength(1);
+  });
 });

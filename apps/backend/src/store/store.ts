@@ -1,8 +1,8 @@
 import { type AccountSetup } from '@apollo/shared';
 /**
- * L0.1 persistence boundary. Users + usage only — the backend is an inference
- * and identity proxy, never a store of user content (notes/events stay local on
- * the device). Abstracted so the test suite runs fully in-memory with no
+ * L0.1 persistence boundary: accounts, usage, each account's settings, and the
+ * web client's notes and events. The desktop app's notes, calendar and chats
+ * stay on the device. Abstracted so the test suite runs fully in-memory with no
  * Postgres, keeping the offline CI story intact.
  */
 export interface User {

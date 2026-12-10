@@ -651,3 +651,45 @@ describe('Phase 13.4 web content: notes + events', () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe('account setup: settings that follow a person between computers', () => {
+  const auth = (t: string) => ({ authorization: `Bearer ${t}` });
+  const account = async (app: ReturnType<typeof server>, email: string): Promise<string> =>
+    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'a long enough password' } })).json().accessToken;
+  const get = async (app: ReturnType<typeof server>, token: string) => (await app.inject({ method: 'GET', url: '/v1/setup', headers: auth(token) })).json();
+  const put = (app: ReturnType<typeof server>, token: string, payload: object) => app.inject({ method: 'PUT', url: '/v1/setup', headers: auth(token), payload });
+
+  it('a new account has none, and a saved one comes back on the next sign-in', async () => {
+    const app = server();
+    const first = await account(app, 'sam@x.dev');
+    expect(await get(app, first)).toEqual({ setup: null });
+    expect((await put(app, first, { profile: { name: 'Sam' }, wake: { enabled: false } })).statusCode).toBe(200);
+
+    const elsewhere = (await app.inject({ method: 'POST', url: '/auth/login', payload: { email: 'sam@x.dev', password: 'a long enough password' } })).json();
+    expect((await get(app, elsewhere.accessToken)).setup).toMatchObject({ profile: { name: 'Sam' }, wake: { enabled: false } });
+  });
+
+  it('stores only the listed settings', async () => {
+    const app = server();
+    const token = await account(app, 'sam@x.dev');
+    await put(app, token, { profile: { name: 'Sam', password: 'x' }, apiKey: 'sk-secret' });
+    expect(JSON.stringify(await get(app, token))).not.toContain('sk-secret');
+    expect((await get(app, token)).setup.profile).not.toHaveProperty('password');
+  });
+
+  it('is private to its account and needs a session', async () => {
+    const app = server();
+    const a = await account(app, 'a@x.dev');
+    const b = await account(app, 'b@x.dev');
+    await put(app, a, { profile: { name: 'A' } });
+    expect(await get(app, b)).toEqual({ setup: null });
+    expect((await app.inject({ method: 'GET', url: '/v1/setup' })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'PUT', url: '/v1/setup', payload: {} })).statusCode).toBe(401);
+  });
+
+  it('refuses values of the wrong shape', async () => {
+    const app = server();
+    const token = await account(app, 'sam@x.dev');
+    expect((await put(app, token, { profile: { units: 'furlongs' } })).statusCode).toBe(400);
+  });
+});
