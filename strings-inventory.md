@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 635 (552 literal, 83 templated)
+Total user-facing strings: 643 (560 literal, 83 templated)
 
 | key | copy |
 |-----|------|
@@ -141,6 +141,8 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `onboarding.welcomeTitle` | "Meet Apollo" |
 | `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
 | `onboarding.permissionsTitle` | "Permissions" |
+| `onboarding.permissionMic` | "Microphone" |
+| `onboarding.permissionAccessibility` | "Accessibility" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
 | `onboarding.accountTitle` | "Sign in to Apollo" |
 | `onboarding.accountBody` | "Signing in turns on the assistant. Notes, calendar, timers, and reminders all work without it, and stay on this device either way." |
@@ -159,11 +161,10 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `onboarding.profileHome` | "Location (optional)" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Hands-free" |
-| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word. Tune how sensitive the wake word is." |
+| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
-| `onboarding.wakeSensitivity` | "Sensitivity" |
-| `onboarding.tryTitle` | "Try it" |
-| `onboarding.tryBody` | "Say \"Hey Apollo\", or type in the Chat tab. Try \"set a timer for 5 minutes\" or \"what's the weather\"." |
+| `onboarding.doneTitle` | "All set" |
+| `onboarding.doneBody` | "Welcome. Ask Apollo anything and everything." |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |
@@ -308,6 +309,13 @@ Total user-facing strings: 635 (552 literal, 83 templated)
 | `settings.profile.namePlaceholder` | "What should Apollo call you?" |
 | `settings.profile.location` | "Location" |
 | `settings.profile.locationOptional` | "Location (optional)" |
+| `settings.profile.useMyLocation` | "Use my location" |
+| `settings.profile.locationConsent` | "Your internet address is sent to geojs.io to find your city." |
+| `settings.profile.allow` | "Allow" |
+| `settings.profile.notNow` | "Not now" |
+| `settings.profile.locating` | "Finding your location…" |
+| `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |
+| `settings.profile.orChooseCity` | "Or choose a city" |
 | `settings.profile.country` | "Country" |
 | `settings.profile.countryPlaceholder` | "Select a country…" |
 | `settings.profile.city` | "City" |

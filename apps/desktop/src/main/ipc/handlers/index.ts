@@ -39,6 +39,7 @@ export interface HandlerDeps {
   openSettings?: () => void;
   todayData?: () => Promise<InvokeRes<'workspace.today'>>;
   geocode?: (query: string, countryCode?: string) => Promise<InvokeRes<'geocode.search'>>;
+  detectLocation?: () => Promise<InvokeRes<'location.detect'>>;
   linkPreview?: (url: string) => Promise<InvokeRes<'link.preview'>>;
   googleConnect?: () => Promise<InvokeRes<'google.connect'>>;
   googleApplySelection?: (req: InvokeReq<'google.applySelection'>) => void;
@@ -119,6 +120,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       return { ok: true as const };
     },
     'workspace.today': async () => (deps.todayData ? deps.todayData() : { weather: null, brief: null, news: [] }),
+    'location.detect': async () => (deps.detectLocation ? deps.detectLocation() : { ok: false }),
     'geocode.search': async (req) => (deps.geocode ? deps.geocode(req.query, req.countryCode) : []),
     'link.preview': async (req) =>
       deps.linkPreview

@@ -10,13 +10,24 @@ export function createDemoFetch(now: () => Date = () => new Date()): typeof fetc
   return async (input) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     if (url.hostname === 'api.open-meteo.com') return json(forecast(now()));
-    if (url.hostname === 'geocoding-api.open-meteo.com') {
-      return json({ results: [{ name: 'San Francisco', admin1: 'California', latitude: 37.77, longitude: -122.42 }] });
-    }
+    if (url.hostname === 'geocoding-api.open-meteo.com') return json({ results: demoCities(url.searchParams.get('name') ?? '') });
+    // "Use my location" with no network: the city this computer's time zone is named after.
+    if (url.hostname === 'get.geojs.io') return json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
     const feed = FEEDS[url.hostname];
     if (feed) return new Response(rss(feed.title, feed.items, now()), { status: 200, headers: { 'content-type': 'application/rss+xml' } });
     return new Response('demo mode: no network', { status: 503 });
   };
+}
+
+/** The demo knows no geography, so a search finds a city with the typed name. */
+function demoCities(query: string): unknown[] {
+  const name = query.trim().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+  return name ? [{ name, latitude: 40, longitude: -74 }] : [];
+}
+
+function demoIpLocation(tz: string): unknown {
+  const city = (tz.split('/').pop() ?? 'UTC').replace(/_/g, ' ');
+  return { city, latitude: '40', longitude: '-74', timezone: tz };
 }
 
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });

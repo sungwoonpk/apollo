@@ -151,6 +151,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   'keys.info': { req: {}, res: [{ provider: 'anthropic', configured: true, last4: 'x123', setAt: 1 }] },
   'keys.remove': { req: { provider: 'anthropic' }, res: { ok: true } },
   'settings.open': { req: {}, res: { ok: true } },
+  'location.detect': { req: {}, res: { ok: true, place: { label: 'Boston, Massachusetts', lat: 42.36, lon: -71.06, tz: 'America/New_York' } } },
   'geocode.search': { req: { query: 'columbus', countryCode: 'US' }, res: [{ label: 'Columbus, Ohio, United States', city: 'Columbus', lat: 39.96, lon: -83, tz: 'America/New_York', countryCode: 'US' }] },
   'update.check': { req: {}, res: { status: 'none' } },
   'update.install': { req: {}, res: { ok: true } },

@@ -57,7 +57,7 @@ describe('no network egress during embed + recall (G8)', () => {
     indexer.stop();
   });
 
-  it('the runtime egress allowlist stays the C14.9 Google-family set (I7 adds only the Calendar API host)', () => {
+  it('the runtime egress allowlist is exactly this set (I7 added the Calendar API host, Part M the location lookup)', () => {
     // Embedding/recall (Part G) add no host. I7 adds www.googleapis.com (Google
     // Calendar API) — a first-party Google host, no wildcard, no arbitrary egress.
     // Compared as a sorted set: this asserts exact membership, which is the
@@ -70,6 +70,7 @@ describe('no network egress during embed + recall (G8)', () => {
       'api.open-meteo.com',
       'api.search.brave.com',
       'geocoding-api.open-meteo.com',
+      'get.geojs.io',
       'gmail.googleapis.com',
       'oauth2.googleapis.com',
       'speech.platform.bing.com',

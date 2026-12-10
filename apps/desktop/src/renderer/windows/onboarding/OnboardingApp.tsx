@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { SignInForm } from '../../components/auth/SignInForm';
-import { Slider } from '../../components/Slider';
 import { Toggle } from '../../components/Toggle';
 import { STRINGS, type KeyProvider, type AuthStatus } from '@apollo/shared';
-import { LocationPicker } from '../../components/LocationPicker';
+import { HomeLocation, type HomePlace } from '../../components/HomeLocation';
+import { PermissionButton } from '../../components/PermissionButton';
 
 const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
   { id: 'anthropic', required: true },
@@ -51,14 +51,14 @@ export function OnboardingApp(): React.JSX.Element {
           // with APOLLO_SHOW_KEYS.
           ...(showKeys ? [<Keys key="k" />] : []),
           <WakeWord key="wa" />,
-          <TryIt key="t" />,
+          <AllSet key="t" />,
         ]
       : [
           <Welcome key="w" />,
           <AccountStep key="a" />,
-          <Permissions key="p" />,
+          <Permissions key="p" askLocation />,
           <WakeWord key="wa" />,
-          <TryIt key="t" />,
+          <AllSet key="t" />,
         ];
 
   // H/E6 override: BYOK still requires a name before leaving its Profile step.
@@ -110,7 +110,25 @@ function Welcome(): React.JSX.Element {
   );
 }
 
-function Permissions(): React.JSX.Element {
+/** Managed sign-in has no profile step, so the location is asked here. */
+function LocationAsk(): React.JSX.Element {
+  const [home, setHome] = useState<HomePlace | null>(null);
+  useEffect(() => {
+    void window.apollo.call('settings.get', {}).then((s) => setHome(s.profile.homePlace));
+  }, []);
+  const save = (homePlace: HomePlace | null): void => {
+    setHome(homePlace);
+    void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, profile: { ...s.profile, homePlace } }));
+  };
+  return (
+    <div style={{ marginTop: 'var(--sp-4)' }}>
+      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</div>
+      <HomeLocation value={home} onChange={save} />
+    </div>
+  );
+}
+
+function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): React.JSX.Element {
   const [mic, setMic] = useState<boolean | null>(null);
   const [ax, setAx] = useState<boolean | null>(null);
   const request = (kind: 'mic' | 'accessibility', set: (v: boolean) => void): void => {
@@ -120,13 +138,10 @@ function Permissions(): React.JSX.Element {
     <Panel title={STRINGS.onboarding.permissionsTitle}>
       <p style={body}>{STRINGS.onboarding.permissionsBody}</p>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-3)' }}>
-        <button onClick={() => request('mic', setMic)} style={ghostButton}>
-          Microphone {mic === true ? '✓' : mic === false ? '✕' : ''}
-        </button>
-        <button onClick={() => request('accessibility', setAx)} style={ghostButton}>
-          Accessibility {ax === true ? '✓' : ax === false ? '✕' : ''}
-        </button>
+        <PermissionButton label={STRINGS.onboarding.permissionMic} granted={mic} onClick={() => request('mic', setMic)} />
+        <PermissionButton label={STRINGS.onboarding.permissionAccessibility} granted={ax} onClick={() => request('accessibility', setAx)} />
       </div>
+      {askLocation ? <LocationAsk /> : null}
     </Panel>
   );
 }
@@ -196,7 +211,7 @@ function Keys(): React.JSX.Element {
 
 function Profile({ onNameChange }: { onNameChange: (name: string) => void }): React.JSX.Element {
   const [name, setName] = useState('');
-  const [home, setHome] = useState<{ label: string } | null>(null);
+  const [home, setHome] = useState<HomePlace | null>(null);
 
   // Load current profile so re-running onboarding shows existing values.
   useEffect(() => {
@@ -231,31 +246,22 @@ function Profile({ onNameChange }: { onNameChange: (name: string) => void }): Re
         style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(name.trim() ? {} : { borderColor: 'var(--danger)' }) }}
       />
       <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</label>
-      {home ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>
-          <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{home.label}</span>
-          <button onClick={() => { setHome(null); persist({ homePlace: null }); }} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{STRINGS.settings.profile.clearHome}</button>
-        </div>
-      ) : null}
-      <LocationPicker onSelect={(place) => { const hp = { label: place.label, lat: place.lat, lon: place.lon, tz: place.tz }; setHome(hp); persist({ homePlace: hp }); }} />
+      <HomeLocation value={home} onChange={(hp) => { setHome(hp); persist({ homePlace: hp }); }} />
     </Panel>
   );
 }
 
 function WakeWord(): React.JSX.Element {
   const [enabled, setEnabled] = useState(true);
-  const [sensitivity, setSensitivity] = useState(0.5);
 
   useEffect(() => {
-    void window.apollo.call('settings.get', {}).then((s) => {
-      setEnabled(s.wake.enabled);
-      setSensitivity(s.wake.sensitivity);
-    });
+    void window.apollo.call('settings.get', {}).then((s) => setEnabled(s.wake.enabled));
   }, []);
 
-  const persist = (partial: { enabled?: boolean; sensitivity?: number }): void => {
+  const persist = (next: boolean): void => {
+    setEnabled(next);
     void window.apollo.call('settings.get', {}).then((s) => {
-      void window.apollo.call('settings.set', { ...s, wake: { ...s.wake, ...partial } });
+      void window.apollo.call('settings.set', { ...s, wake: { ...s.wake, enabled: next } });
     });
   };
 
@@ -264,34 +270,19 @@ function WakeWord(): React.JSX.Element {
       <p style={body}>{STRINGS.onboarding.wakeBody}</p>
       <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
         {STRINGS.onboarding.wakeToggle}
-        <Toggle checked={enabled} onChange={(v) => { setEnabled(v); persist({ enabled: v }); }} ariaLabel={STRINGS.onboarding.wakeToggle} />
+        <Toggle checked={enabled} onChange={persist} ariaLabel={STRINGS.onboarding.wakeToggle} />
       </label>
-      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.wakeSensitivity}</label>
-      <Slider
-        min={0}
-        max={1}
-        step={0.05}
-        value={sensitivity}
-        disabled={!enabled}
-        // Persist on release, not per frame: dragging fires continuously and
-        // each step would be a settings write.
-        onChange={(v) => {
-          setSensitivity(v);
-          persist({ sensitivity: v });
-        }}
-        ariaLabel={STRINGS.onboarding.wakeSensitivity}
-        valueLabel={sensitivity.toFixed(2)}
-        width={240}
-      />
     </Panel>
   );
 }
 
-function TryIt(): React.JSX.Element {
+function AllSet(): React.JSX.Element {
   return (
-    <Panel title={STRINGS.onboarding.tryTitle}>
-      <p style={body}>{STRINGS.onboarding.tryBody}</p>
-    </Panel>
+    <div style={{ textAlign: 'center', paddingTop: 'var(--sp-5)' }}>
+      <div className="apollo-hero-orb" aria-hidden="true" />
+      <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.4, margin: 'var(--sp-5) 0 var(--sp-3)' }}>{STRINGS.onboarding.doneTitle}</h1>
+      <p style={{ ...body, maxWidth: 340, margin: '0 auto' }}>{STRINGS.onboarding.doneBody}</p>
+    </div>
   );
 }
 

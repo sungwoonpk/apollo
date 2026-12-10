@@ -399,6 +399,11 @@ export const invokeChannels = {
   },
   'keys.remove': { req: z.object({ provider: keyProviderSchema }), res: ackSchema },
   'settings.open': { req: z.object({}), res: ackSchema }, // rail gear → settings window
+  // Approximate city from the internet address. Only called after the user agrees.
+  'location.detect': {
+    req: z.object({}),
+    res: z.object({ ok: z.boolean(), place: z.object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string() }).optional() }),
+  },
   'geocode.search': {
     req: z.object({ query: z.string().min(1), countryCode: z.string().length(2).optional() }),
     res: z.array(z.object({ label: z.string(), city: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), countryCode: z.string() })),

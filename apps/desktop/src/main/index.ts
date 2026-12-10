@@ -79,6 +79,7 @@ import { createAnthropicLlm } from './agent/llmAnthropic';
 import { resolveModelChoice, availableModels, availableModelsSchema } from '@apollo/shared';
 import { createBackendLlm } from './agent/llmBackend';
 import { createDemoFetch } from './net/demoFetch';
+import { IP_LOCATION_URL, parseIpLocation } from './net/ipLocation';
 import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
@@ -246,15 +247,9 @@ function boot(): void {
   }
   // Converge the OS login item with the setting at every boot.
   applyLoginItem(settings.get().launchAtLogin);
-  // Demo mode starts from a made-up profile so Home has a name, a place and weather.
-  if (demo && !settings.get().profile.homePlace) {
-    settings.patch({
-      profile: {
-        ...settings.get().profile,
-        name: 'Park',
-        homePlace: { label: 'San Francisco, California', lat: 37.77, lon: -122.42, tz: 'America/Los_Angeles' },
-      },
-    });
+  // Demo mode starts with a made-up name. It has no location until the user gives one.
+  if (demo && !settings.get().profile.name) {
+    settings.patch({ profile: { ...settings.get().profile, name: 'Park' } });
   }
   // Demo mode never reads real keys. The placeholder only makes the app report the
   // assistant as configured; it is never sent anywhere (see createDemoLlm).
@@ -952,6 +947,15 @@ function boot(): void {
     openWorkspace: (target) => openWorkspace(target),
     openSettings: () => openSettingsWindow(),
     todayData: () => todayProvider.get(),
+    detectLocation: async () => {
+      try {
+        const place = parseIpLocation(await http.getJson(IP_LOCATION_URL), Intl.DateTimeFormat().resolvedOptions().timeZone);
+        return place ? { ok: true, place } : { ok: false };
+      } catch (e) {
+        log(`location lookup failed: ${e instanceof Error ? e.message : String(e)}`);
+        return { ok: false };
+      }
+    },
     geocode: async (query, countryCode) => {
       // E6/E7 geocoding autocomplete through the egress-checked http client.
       // When a country is chosen, over-fetch then filter to that country_code.

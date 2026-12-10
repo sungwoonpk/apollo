@@ -17,6 +17,17 @@ describe('demo transport', () => {
     expect(xml).toContain('demo.invalid');
   });
 
+  it('finds the city that was typed, not a fixed one', async () => {
+    const res = await f('https://geocoding-api.open-meteo.com/v1/search?name=new%20york&count=5');
+    expect(((await res.json()) as { results: Array<{ name: string }> }).results.map((r) => r.name)).toEqual(['New York']);
+  });
+
+  it('answers the location lookup from the time zone', async () => {
+    const body = (await (await f('https://get.geojs.io/v1/ip/geo.json')).json()) as { city: string; timezone: string };
+    expect(body.timezone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(body.city.length).toBeGreaterThan(0);
+  });
+
   it('refuses everything else', async () => {
     expect((await f('https://example.com/')).status).toBe(503);
   });
