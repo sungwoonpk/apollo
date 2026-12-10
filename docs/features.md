@@ -21,6 +21,14 @@ What Apollo does and how the pieces behave.
   ("5 miles to km"), `time.world` ("what time is it in Tokyo"), `clipboard.read`
   and `clipboard.write` (asks first).
 
+## Accounts
+
+You can create an account in the first-run window or continue as a guest. The
+account stores your setup (name, city, appearance, voice, chat and nudge
+preferences, quick questions), so signing in on another computer skips the setup.
+Notes, calendar, conversations and keys never leave the computer. A change made
+while offline is sent the next time you are signed in and online.
+
 ## Two surfaces, one brain
 
 Apollo has exactly two ways in, both reading and writing the **same** local repos:
@@ -37,7 +45,8 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   schedule, weather and headlines, nothing else. **Chat** (Mod+2): the typed
   surface, with a message thread and streaming replies, inline cards,
   per-message copy/regenerate/edit/speak, a conversation sidebar with
-  rename/pin/delete, and dictation into the composer. **Calendar** (Mod+3):
+  rename/pin/delete, dictation into the composer, and **quick questions**: your
+  own frequent questions, each saved under a short nickname (up to 12). **Calendar** (Mod+3):
   Month / Week with drag create-move-resize / Agenda; recurring edits prompt
   *this event* vs *all events*. **Notes** (Mod+4): a block editor (headings,
   lists, checklists, tables), FTS search, autosave, pin, delete-with-undo.
@@ -77,7 +86,7 @@ the Workspace and available to voice instantly, and it works fully offline.
 
 Events belong to **local calendar collections**, managed in **Settings →
 Calendars**; new events land on your default calendar. Calendars are told apart
-by name and a neutral source dot, with no color picker. **Google Calendar sync**
+by name and a color you pick. **Google Calendar sync**
 is a strictly opt-in module (**Settings → Accounts → Connect Google Calendar**)
 that is completely inert until you enable it, no scopes requested, no background
 work, no UI beyond the connect entry. Once connected you pick which calendars to
@@ -126,7 +135,7 @@ omnisearch across Notes, Events, and Facts.
 
 Memory facts dedupe by meaning (a near-duplicate updates in place; a
 contradiction replaces and is undoable). Everything is controllable in
-**Settings → Privacy → Memory index** (live counts, size on disk, Rebuild,
+**Settings → Privacy → Advanced → Memory index** (live counts, size on disk, Rebuild,
 Clear); turning off conversation history immediately purges indexed chats.
 
 The model is fetched **only at build time** by `pnpm --filter @apollo/desktop

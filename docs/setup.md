@@ -18,8 +18,9 @@ pnpm dev            # launches the tray app (orb + Workspace)
 > If your shell sets `ELECTRON_RUN_AS_NODE` (some CI/agent shells do), unset it for
 > dev: `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
 
-On first run, a short onboarding (welcome, sign-in or profile, permissions, wake
-word, try it) walks you through the setup. Without any keys, Apollo still runs on
+On first run, a short onboarding (account or guest, permissions, voice
+activation, welcome) walks you through the setup. Signing in to an account that is
+already set up skips it. Without any keys, Apollo still runs on
 **Fake adapters**: timers, notes, calendar, reminders, the fast path, and local
 tools all work; features that need the assistant say it isn't set up yet until
 you provide a key (BYOK) or sign in (managed).
@@ -35,6 +36,10 @@ weather and headlines are built in. It only works in development builds. Try:
 "Schedule design review today at 2pm", "Remind me to call the dentist tomorrow at
 9am", "Note: plan the launch", "Add oat milk to my shopping list", "What's on my
 calendar tomorrow?".
+
+Demo mode has its own account service in memory. You can create any account, or
+sign in as `demo@apollo.app` with the password `apollo demo` to see a saved setup
+come back. Accounts are forgotten when the app quits.
 
 ## Accounts and modes
 

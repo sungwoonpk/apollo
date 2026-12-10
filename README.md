@@ -42,6 +42,10 @@ Apollo always asks before it deletes something, sends an email or changes your c
 
 If you would rather type, open Apollo and choose **Chat**. It is the same assistant and the same conversation.
 
+Ask something often? In Chat, press **Add a quick question**, give it a short nickname such as "My day", and from then on one press asks it.
+
+For light or dark mode, click your name at the bottom left of the window.
+
 ## The screens
 
 | Screen | What it is for |
@@ -70,13 +74,18 @@ APOLLO_DEMO=1 pnpm dev
 
 This opens a demo with sample data. It needs no account and no internet connection. To use Apollo with your own data, run `pnpm dev` instead and follow [the setup guide](docs/setup.md).
 
-The first time Apollo opens, it walks you through a few things: allowing the microphone, setting your city if you want local weather, and turning on "Hey Apollo".
+The first time Apollo opens, you can create an account or continue as a guest. It then walks you through a few things: allowing the microphone, setting your city if you want local weather, and turning on "Hey Apollo".
+
+An account saves your settings, so you set Apollo up once. Sign in on another computer and you go straight in. The online account service is not live yet, so for now accounts work only in the demo.
+
+<img src="docs/images/signup.png" alt="Creating an account" width="420">
 
 ## Your privacy
 
 - Your notes, calendar and conversations are stored on your own computer.
-- Apollo only connects to a short list of services. You can read the list in **Settings**, **Privacy**.
-- Your location is never guessed. Apollo asks first, or you can pick a city yourself.
+- If you sign in, your settings are also saved to your account: your name, city, preferences and quick questions.
+- Your location is never guessed. You can press **Use my location**, which sends your internet address to [geojs.io](https://www.geojs.io) to find your city, or pick a city yourself.
+- Apollo only connects to a short list of services. You can read the list in **Settings**, **Privacy**, **Advanced**.
 - A web page or an email cannot make Apollo do something on its own.
 
 ## If something goes wrong

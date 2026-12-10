@@ -1158,3 +1158,24 @@ M4 Design
 - A development screenshot harness (`APOLLO_DEMO=1 APOLLO_SHOTS=<dir>`) captures every surface through `webContents.capturePage`, which needs no screen-recording permission.
 
 Out of scope for Part M: anything that needs a real key, signing, deployment, or a new paid service.
+
+## PART N: Accounts that carry the setup, and a chat of our own (added 2026-12-10 at the owner's direction; extends Parts L and M)
+
+N1 Accounts
+- First run offers creating an account, signing in, or continuing as a guest.
+- The account stores a fixed subset of settings (`accountSetupSchema`) through `GET/PUT /v1/setup`. Notes, calendar, conversations, keys, window positions and device choices are never sent.
+- Signing in to an account with a saved setup applies it and opens the Workspace without onboarding.
+
+N2 Location
+- No default location. "Use my location" looks the city up from the internet address; picking a country and city works without it. The time zone abbreviation is shown next to the city.
+
+N3 Chat
+- Apollo's own look: the sphere greets a new chat, one pill composer at the bottom, bubbles led by a small sphere.
+- No built-in example prompts. The person saves their own quick questions with a nickname (`chat.quickPrompts`, at most 12).
+
+N4 Controls
+- Choose, do not type: shortcuts, voices, lead times and reminders are dropdowns, with a custom shortcut recorded by pressing it.
+- Light, Dark and Auto are switchable from the account menu and Settings, General.
+- Required fields are marked with an asterisk and block with a message under the field.
+
+Out of scope for Part N: deploying the backend, password reset, and handling the same email arriving from two sign-in providers.

@@ -249,3 +249,7 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Say the wake word and a request out loud on a real microphone and speaker, once a key is in. Check the sphere reacts to your voice level and the answer boxes appear without covering the app underneath.
 - [ ] Windows: the system voice (System.Speech), click-through on the transparent orb window and the sphere's WebGL path are covered by tests and macOS screenshots only. Look at them on a Windows machine.
 - [ ] Look at the sphere and the "i" tooltips on a real display in light and dark mode; the animation is subjective and cannot be proven by a test.
+
+## Accounts across computers (Part N)
+- [ ] Deploy the backend with a PostgreSQL database and set `APOLLO_BACKEND_URL` for the app. Until then accounts work only in demo mode. The backend's start-up currently requires provider keys.
+- [ ] After deploying: sign up on one computer, sign in on a second one and check that it opens straight into the app with the same name, city and quick questions.
