@@ -285,6 +285,8 @@ describe('L3.2 registry coverage', () => {
         if (!line.includes('apollo.call(')) continue;
         // settings.get is state the orb reads at mount, not a control dispatch.
         if (line.includes("'settings.get'")) continue;
+        // orb.hit reports where the pointer is so empty window area passes clicks through; it is not a control.
+        if (line.includes("'orb.hit'")) continue;
         if (line.includes('fireControl')) continue;
         offenders.push(`${f.split('/').slice(-2).join('/')}:${i + 1}`);
       }

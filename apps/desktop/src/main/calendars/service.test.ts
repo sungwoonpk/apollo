@@ -3,7 +3,7 @@ import { applyCalendarCrud, type CalendarsState } from './service';
 
 function base(): CalendarsState {
   return {
-    active: [{ id: 'default', name: 'Personal', color: '#0F766E', kind: 'local', readOnly: false }],
+    active: [{ id: 'default', name: 'Personal', color: '#007AFF', kind: 'local', readOnly: false }],
     defaultCalendarId: 'default',
   };
 }

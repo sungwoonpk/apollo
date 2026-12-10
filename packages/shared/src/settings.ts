@@ -189,7 +189,7 @@ export const SettingsSchema = z.object({
             readOnly: z.boolean().default(false),
           }),
         )
-        .default([{ id: 'default', name: 'Personal', color: '#0F766E', kind: 'local', readOnly: false }]),
+        .default([{ id: 'default', name: 'Personal', color: '#007AFF', kind: 'local', readOnly: false }]),
       defaultCalendarId: z.string().default('default'),
     })
     .prefault({}),
