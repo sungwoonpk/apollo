@@ -1,12 +1,13 @@
 # Apollo
 
-A desktop assistant for macOS and Windows. A small orb at the edge of the screen takes voice commands (wake word or push-to-talk), and a Workspace window offers the same conversation as text, alongside a calendar, notes and a daily overview.
+A voice-first desktop assistant for macOS and Windows. Say its name or hold the talk key, and a small sphere appears at the edge of the screen. It answers aloud and shows the result in floating boxes with no window behind them, so the app underneath stays visible and clickable. A Workspace window offers the same conversation as text, alongside a calendar, notes and a daily overview.
 
-![Apollo demo](docs/images/demo.gif?v=2)
+![Apollo answering by voice](docs/images/orb.png)
 
 ## Features
 
-- Voice and text share one conversation thread.
+- Voice and text share one conversation thread. Spoken answers use the system voice when no cloud voice is configured, so voice works offline.
+- Quick helpers: calculator, unit conversion, world clock and clipboard read and write.
 - Calendar with month, week and agenda views, recurring events, reminders, timers and alarms. Optional two-way Google Calendar sync.
 - Notes with full-text search, autosave and a quick-capture shortcut.
 - Today view with the day's schedule, weather and news headlines.
@@ -30,13 +31,16 @@ pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
 
-Demo mode runs on sample data and a scripted assistant. It needs no account and no API keys, and it is available in development builds only. Example requests:
+Demo mode runs on sample data and a scripted assistant. It needs no account and no API keys, and it is available in development builds only. It also speaks with the system voice and loops through a few spoken requests, so the voice path can be seen without a microphone. Example requests:
 
 - "Schedule design review today at 2pm"
 - "Remind me to call the dentist tomorrow at 9am"
 - "Note: plan the launch"
 - "What's on my calendar tomorrow?"
 - "Set a timer for 5 minutes"
+- "What's 15% of 240?"
+- "Convert 5 miles to km"
+- "What time is it in Tokyo?"
 
 Run `pnpm dev` without `APOLLO_DEMO` to start the regular app. Without provider keys it uses local adapters, so timers, notes, the calendar and reminders still work. If your shell sets `ELECTRON_RUN_AS_NODE`, start it with `env -u ELECTRON_RUN_AS_NODE pnpm dev`. Account setup, API keys and permissions are described in [docs/setup.md](docs/setup.md).
 

@@ -34,7 +34,9 @@ void main(){
   vec2 p = uv / R;
   float r = length(p);
 
-  float glow = exp(-max(r - 1.0, 0.0) * 5.0) * (0.3 + 0.55 * u_energy);
+  // The glow must reach zero before the canvas edge, or the square shows against the desktop.
+  float edge = 1.0 - smoothstep(0.62, 0.98, length(uv));
+  float glow = exp(-max(r - 1.0, 0.0) * 5.0) * (0.3 + 0.55 * u_energy) * edge;
   vec3 gcol = mix(vec3(0.25, 0.42, 1.0), vec3(0.62, 0.35, 1.0), 0.5 + 0.5 * sin(u_time * 0.5));
 
   vec3 col = vec3(0.0);

@@ -16,3 +16,7 @@
 Tests run under the Node ABI and dev/packaging under the Electron ABI; the
 `native-abi.mjs` script swaps `better-sqlite3`'s binary automatically via the
 `pretest`/`predev`/`prepackage` hooks.
+
+## Screenshots
+
+`APOLLO_DEMO=1 APOLLO_SHOTS=<dir> pnpm --filter @apollo/desktop dev` seeds sample data, captures the orb states, every Workspace view in light and dark (including the minimum window size), Settings, onboarding and Quick Capture through `webContents.capturePage`, then quits. It needs no screen-recording permission and exists only in development builds. Prefix the command with `env -u ELECTRON_RUN_AS_NODE` if your shell sets that variable.

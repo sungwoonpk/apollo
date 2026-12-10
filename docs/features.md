@@ -8,7 +8,18 @@ What Apollo does and how the pieces behave.
   keyword until a custom `resources/hey_apollo.ppn` is trained on the Picovoice
   console). **Push-to-talk** (the hotkey) always works with no wake engine.
 - TTS defaults to the keyless `msedge-tts` voice `en-US-JennyNeural`
-  (configurable in Settings → Voice).
+  (configurable in Settings → Voice). If that voice gives no audio within 6
+  seconds, or the network is down, the system voice (`say` on macOS, System.Speech
+  on Windows) speaks instead, so answers are always spoken.
+- **The orb window has no background.** Only the sphere and the answer boxes are
+  drawn, and clicks pass through every other pixel to the app underneath. The
+  sphere is a small WebGL glass sphere with flowing color, a highlight that follows
+  the pointer, a ripple on click and motion tied to the state and the microphone
+  level; clicking it starts a turn. Explanatory text elsewhere in the app sits
+  behind an "i" icon and shows as a small tooltip on hover.
+- **Quick helpers**: `math.calculate` ("what's 15% of 240"), `convert.units`
+  ("5 miles to km"), `time.world` ("what time is it in Tokyo"), `clipboard.read`
+  and `clipboard.write` (asks first).
 
 ## Two surfaces, one brain
 
