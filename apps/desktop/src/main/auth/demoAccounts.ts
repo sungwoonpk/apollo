@@ -1,0 +1,72 @@
+import { accountSetupSchema, defaultSettings, pickAccountSetup, type AccountSetup } from '@apollo/shared';
+
+/**
+ * Demo mode's account service: sign-up, sign-in and saved settings, held in
+ * memory and gone when the app quits. It lets the whole flow be tried with no
+ * server and no network. One account already exists with a finished setup, to
+ * show what signing in on a second computer looks like.
+ */
+export const DEMO_ACCOUNT = { email: 'demo@apollo.app', password: 'apollo demo' };
+
+interface Account {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  setup: AccountSetup | null;
+}
+
+export function createDemoAccountFetch(): typeof fetch {
+  const accounts = new Map<string, Account>();
+  const sessions = new Map<string, Account>(); // token → account
+
+  const base = defaultSettings();
+  accounts.set(DEMO_ACCOUNT.email, {
+    id: 'demo_1',
+    name: 'Alex',
+    ...DEMO_ACCOUNT,
+    setup: pickAccountSetup({
+      ...base,
+      profile: { ...base.profile, name: 'Alex', homePlace: { label: 'Columbus, Ohio, United States', lat: 39.96, lon: -83, tz: 'America/New_York' } },
+    }),
+  });
+
+  function session(a: Account): Response {
+    const token = `demo-token-${sessions.size + 1}`;
+    sessions.set(token, a);
+    return json({ accessToken: token, refreshToken: token, expiresIn: 3600, user: { id: a.id, name: a.name, email: a.email, plan: 'free' } });
+  }
+
+  return async (input, init) => {
+    const path = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).pathname;
+    const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, string>) : {};
+    const bearer = new Headers(init?.headers).get('authorization')?.replace('Bearer ', '') ?? '';
+    const email = (body['email'] ?? '').trim().toLowerCase();
+
+    if (path === '/auth/signup') {
+      if (accounts.has(email)) return json({ error: 'signup_failed' }, 409);
+      const a: Account = { id: `demo_${accounts.size + 1}`, name: body['name'] || email.split('@')[0] || 'there', email, password: body['password'] ?? '', setup: null };
+      accounts.set(email, a);
+      return session(a);
+    }
+    if (path === '/auth/login') {
+      const a = accounts.get(email);
+      return a && a.password === body['password'] ? session(a) : json({ error: 'invalid_credentials' }, 401);
+    }
+    if (path === '/auth/refresh') {
+      const a = sessions.get(body['refreshToken'] ?? '');
+      return a ? session(a) : json({ error: 'invalid_grant' }, 401);
+    }
+
+    const account = sessions.get(bearer);
+    if (!account) return json({ error: 'unauthorized' }, 401);
+    if (path === '/auth/logout') return json({ ok: true });
+    if (path === '/v1/setup') {
+      if (init?.method === 'PUT') account.setup = accountSetupSchema.parse(body);
+      return json(init?.method === 'PUT' ? { ok: true } : { setup: account.setup });
+    }
+    return json({ error: 'not_in_demo' }, 404);
+  };
+}
+
+const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
