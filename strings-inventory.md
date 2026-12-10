@@ -139,7 +139,7 @@ Total user-facing strings: 643 (560 literal, 83 templated)
 | `spoken.weatherForecast` | _(template, 5 args)_ |
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
-| `onboarding.welcomeBody` | "A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo." |
+| `onboarding.welcomeBody` | "Your own AI Assistant. Ask anything and everything." |
 | `onboarding.permissionsTitle` | "Permissions" |
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |

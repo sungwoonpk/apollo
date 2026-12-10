@@ -205,7 +205,7 @@ export const STRINGS = {
 
   onboarding: {
     welcomeTitle: 'Meet Apollo',
-    welcomeBody: 'A quiet assistant at the edge of your screen. Talk to it, or type. Ask Apollo.',
+    welcomeBody: 'Your own AI Assistant. Ask anything and everything.',
     permissionsTitle: 'Permissions',
     permissionMic: 'Microphone',
     permissionAccessibility: 'Accessibility',
