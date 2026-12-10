@@ -1163,6 +1163,7 @@ Out of scope for Part M: anything that needs a real key, signing, deployment, or
 
 N1 Accounts
 - First run offers creating an account, signing in, or continuing as a guest.
+- A new password needs at least 10 characters, an uppercase letter and a special character (`passwordProblem`, used by the form and the server). Sign-in does not check it.
 - The account stores a fixed subset of settings (`accountSetupSchema`) through `GET/PUT /v1/setup`. Notes, calendar, conversations, keys, window positions and device choices are never sent.
 - Signing in to an account with a saved setup applies it and opens the Workspace without onboarding.
 

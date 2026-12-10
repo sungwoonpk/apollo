@@ -3,18 +3,23 @@
  * net.fetch so weather and news fill in with made-up data and nothing leaves
  * the computer. The real parsing and rendering code still runs on these
  * responses. Any other URL answers 503, which the callers already handle.
+ *
+ * The one exception is "Use my location": a made-up city looks like a wrong
+ * answer, so when `locate` is given that single lookup goes to the real service.
  */
 import { DateTime } from 'luxon';
 
-export function createDemoFetch(now: () => Date = () => new Date()): typeof fetch {
-  return async (input) => {
+export function createDemoFetch(now: () => Date = () => new Date(), locate?: typeof fetch): typeof fetch {
+  return async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     if (url.hostname === 'api.open-meteo.com') return json(forecast(now()));
     if (url.hostname === 'geocoding-api.open-meteo.com') {
       return json({ results: demoCities(url.searchParams.get('name') ?? '', url.searchParams.get('countryCode')) });
     }
-    // "Use my location" with no network: a made-up city, in this computer's own time zone.
-    if (url.hostname === 'get.geojs.io') return json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    if (url.hostname === 'get.geojs.io') {
+      // Without `locate` (screenshots), a made-up city in this computer's own time zone.
+      return locate ? locate(input, init) : json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
+    }
     const feed = FEEDS[url.hostname];
     if (feed) return new Response(rss(feed.title, feed.items, now()), { status: 200, headers: { 'content-type': 'application/rss+xml' } });
     return new Response('demo mode: no network', { status: 503 });

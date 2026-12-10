@@ -89,7 +89,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: { name: string; emai
 const MESSAGES: Record<string, string> = {
   invalidCredentials: 'That email and password do not match.',
   emailTaken: 'That email cannot be used. Try signing in instead.',
-  weakPassword: 'Use at least 10 characters.',
+  weakPassword: 'Use at least 10 characters, with an uppercase letter and a special character.',
   tooManyAttempts: 'Too many attempts. Try again in 15 minutes.',
   network: 'Could not reach Apollo. Check your connection and try again.',
   malformed: 'Sign-in failed. Try again.',

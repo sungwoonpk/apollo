@@ -1,4 +1,5 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from 'node:crypto';
+import { passwordProblem, type PasswordProblem } from '@apollo/shared';
 
 /** promisify's overload resolution drops the options argument, so wrap by hand. */
 function scrypt(password: string, salt: Buffer, keylen: number, options: ScryptOptions): Promise<Buffer> {
@@ -64,22 +65,16 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-/**
- * Minimum viable password policy. Length dominates every other rule for
- * offline-guessing resistance, so this checks length and rejects the handful of
- * passwords that show up first in any credential-stuffing list, rather than
- * imposing character-class rules that push users toward "Password1!".
- */
-const COMMON = new Set([
-  'password', 'password1', 'password123', '12345678', '123456789', '1234567890',
-  'qwerty123', 'iloveyou', 'admin123', 'letmein1', 'welcome1', 'apollo123',
-]);
+const REASONS: Record<PasswordProblem, string> = {
+  rule: 'Use at least 10 characters, with an uppercase letter and a special character.',
+  tooLong: 'Use at most 200 characters.',
+  common: 'That password is too common.',
+};
 
+/** The server's side of the shared sign-up rule (`passwordProblem`). */
 export function validatePassword(password: string): { ok: true } | { ok: false; reason: string } {
-  if (password.length < 10) return { ok: false, reason: 'Use at least 10 characters.' };
-  if (password.length > 200) return { ok: false, reason: 'Use at most 200 characters.' };
-  if (COMMON.has(password.toLowerCase())) return { ok: false, reason: 'That password is too common.' };
-  return { ok: true };
+  const problem = passwordProblem(password);
+  return problem ? { ok: false, reason: REASONS[problem] } : { ok: true };
 }
 
 /** Emails are compared case-insensitively; store one canonical form. */

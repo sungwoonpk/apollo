@@ -73,7 +73,7 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
   const member = await open();
   await member.webContents.executeJavaScript(typeInto(a.namePlaceholder, 'Park'));
   await member.webContents.executeJavaScript(typeInto(a.emailPlaceholder, `park-${theme}@example.com`));
-  await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'a long demo password'));
+  await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'A long demo password!'));
   await sleep(300);
   await step(member, '8-signed-up', pressButton(a.createAccount));
   // The city list only shows when no location is set yet.

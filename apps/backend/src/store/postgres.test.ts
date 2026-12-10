@@ -18,7 +18,7 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
   let app: ReturnType<typeof buildServer>;
 
   const address = () => `user-${randomUUID()}@example.com`;
-  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'correct horse battery staple' } });
+  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'Correct horse battery staple!' } });
   const refresh = (refreshToken: string) => app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken } });
 
   beforeAll(async () => {

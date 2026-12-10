@@ -22,7 +22,7 @@ export function createDemoLlm(now: () => DateTime = () => DateTime.local()): Llm
 }
 
 const DEMO_REPLY =
-  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes, list items, quick math, unit conversions and world clocks. Nothing leaves this computer.';
+  'This is demo mode. I answer a few everyday requests from a script: timers, events, reminders, notes, list items, quick math, unit conversions and world clocks. Your messages stay on this computer.';
 
 const EVENT_WORD = /\b(meeting|lunch|dinner|breakfast|standup|call|appointment|dentist|review|event|coffee|sync|interview|class|session)\b/i;
 const CREATE_VERB = /\b(schedule|book|add|create|set up|put)\b/i;

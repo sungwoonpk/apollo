@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormValues } from './signInModel';
 
-const filled: FormValues = { email: 'sam@example.com', password: 'a good long password', name: 'Sam' };
+const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam' };
 
 describe('L1.4 sign-in form validation', () => {
   it('accepts a well-formed submission in both modes', () => {
@@ -20,7 +20,7 @@ describe('L1.4 sign-in form validation', () => {
     expect(validate({ ...filled, password: '' }, 'signUp').password).toBeTruthy();
   });
 
-  it('applies the length floor only when creating an account', () => {
+  it('applies the password rule only when creating an account', () => {
     // An existing account may predate the rule; enforcing it at sign-in would
     // lock those users out of their own data.
     const short = { ...filled, password: 'short' };

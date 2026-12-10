@@ -315,7 +315,10 @@ function boot(): void {
   });
   // H4: use Electron's net.fetch transport (system proxy, PAC, OS cert store) while
   // preserving the httpClient interface, breaker, and egress allowlist.
-  const http = createHttpClient({ egress, breaker: createBreaker(), fetchFn: demo ? createDemoFetch() : (url, init) => net.fetch(url as string, init), log });
+  const realFetch: typeof fetch = (url, init) => net.fetch(url as string, init);
+  // Screenshots must not show where the person taking them is, so they keep the made-up city.
+  const demoFetch = createDemoFetch(undefined, process.env['APOLLO_SHOTS'] ? undefined : realFetch);
+  const http = createHttpClient({ egress, breaker: createBreaker(), fetchFn: demo ? demoFetch : realFetch, log });
   // I4 user-link lane: the ONLY egress path that reaches arbitrary public hosts,
   // and only for user-provided links via link.read/link.preview. It replaces the
   // C14.9 allowlist with the SSRF guard; nothing else may use it.

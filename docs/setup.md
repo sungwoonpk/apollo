@@ -32,13 +32,14 @@ Chat tab to see a live card.
 
 `APOLLO_DEMO=1 pnpm dev` runs the whole app on made-up data with no accounts, no
 keys and no network. The database is in memory, the assistant is scripted, and
-weather and headlines are built in. It only works in development builds. Try:
+weather and headlines are built in. Only **Use my location** goes online, and only
+when you press it. It only works in development builds. Try:
 "Schedule design review today at 2pm", "Remind me to call the dentist tomorrow at
 9am", "Note: plan the launch", "Add oat milk to my shopping list", "What's on my
 calendar tomorrow?".
 
 Demo mode has its own account service in memory. You can create any account, or
-sign in as `demo@apollo.app` with the password `apollo demo` to see a saved setup
+sign in as `demo@apollo.app` with the password `Apollo demo!` to see a saved setup
 come back. Accounts are forgotten when the app quits.
 
 ## Accounts and modes

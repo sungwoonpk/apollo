@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 673 (585 literal, 88 templated)
+Total user-facing strings: 674 (586 literal, 88 templated)
 
 | key | copy |
 |-----|------|
@@ -162,7 +162,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | _(template, 1 arg)_ |
-| `onboarding.doneBody` | "I'm ready when you are." |
+| `onboarding.doneBody` | "Ask Apollo" |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |
@@ -248,11 +248,12 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
 | `settings.account.signUpBody` | "Set up once and your settings follow you. Notes and calendar stay on this device." |
-| `settings.account.passwordHint` | "At least 10 characters." |
+| `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
-| `settings.account.errPasswordShort` | "Use at least 10 characters." |
+| `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
+| `settings.account.errPasswordCommon` | "That password is too common." |
 | `settings.account.errInvalidCredentials` | "That email and password do not match." |
 | `settings.account.errEmailTaken` | "That email cannot be used. Try signing in instead." |
 | `settings.account.errTooManyAttempts` | "Too many attempts. Try again in 15 minutes." |

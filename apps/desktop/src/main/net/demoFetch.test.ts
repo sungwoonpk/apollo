@@ -37,6 +37,19 @@ describe('demo transport', () => {
     expect(body.city.length).toBeGreaterThan(0);
   });
 
+  it('asks the real service for the location when it is allowed to, and nothing else', async () => {
+    const asked: string[] = [];
+    const real: typeof fetch = async (input) => {
+      asked.push(String(input));
+      return new Response('{"city":"Springfield"}');
+    };
+    const live = createDemoFetch(undefined, real);
+    expect(await (await live('https://get.geojs.io/v1/ip/geo.json')).json()).toEqual({ city: 'Springfield' });
+    await live('https://api.open-meteo.com/v1/forecast?latitude=1&longitude=2');
+    await live('https://example.com/');
+    expect(asked).toEqual(['https://get.geojs.io/v1/ip/geo.json']);
+  });
+
   it('refuses everything else', async () => {
     expect((await f('https://example.com/')).status).toBe(503);
   });

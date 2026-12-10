@@ -6,7 +6,7 @@ import { accountSetupSchema, defaultSettings, pickAccountSetup, type AccountSetu
  * server and no network. One account already exists with a finished setup, to
  * show what signing in on a second computer looks like.
  */
-export const DEMO_ACCOUNT = { email: 'demo@apollo.app', password: 'apollo demo' };
+export const DEMO_ACCOUNT = { email: 'demo@apollo.app', password: 'Apollo demo!' };
 
 interface Account {
   id: string;

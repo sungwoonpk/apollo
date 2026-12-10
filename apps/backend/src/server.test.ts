@@ -333,7 +333,7 @@ describe('L7 SSE parser (shared contract, both sides)', () => {
 });
 
 describe('L1.4 in-app password sign-in', () => {
-  const CREDS = { email: 'New.User@Example.com', password: 'correct horse battery staple', name: 'Sam' };
+  const CREDS = { email: 'New.User@Example.com', password: 'Correct horse battery staple!', name: 'Sam' };
 
   async function signup(app: ReturnType<typeof server>, over: Record<string, unknown> = {}) {
     return app.inject({ method: 'POST', url: '/auth/signup', payload: { ...CREDS, ...over } });
@@ -580,8 +580,8 @@ describe('Phase 13 CORS for the web client', () => {
 
 describe('Phase 13.4 web content: notes + events', () => {
   async function twoUsers(app: ReturnType<typeof server>) {
-    const a = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'a@x.dev', password: 'password for a!' } })).json();
-    const b = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'b@x.dev', password: 'password for b!' } })).json();
+    const a = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'a@x.dev', password: 'Password for a!' } })).json();
+    const b = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'b@x.dev', password: 'Password for b!' } })).json();
     return { a: a.accessToken as string, b: b.accessToken as string };
   }
   const auth = (t: string) => ({ authorization: `Bearer ${t}` });
@@ -655,7 +655,7 @@ describe('Phase 13.4 web content: notes + events', () => {
 describe('account setup: settings that follow a person between computers', () => {
   const auth = (t: string) => ({ authorization: `Bearer ${t}` });
   const account = async (app: ReturnType<typeof server>, email: string): Promise<string> =>
-    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'a long enough password' } })).json().accessToken;
+    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'A long enough password!' } })).json().accessToken;
   const get = async (app: ReturnType<typeof server>, token: string) => (await app.inject({ method: 'GET', url: '/v1/setup', headers: auth(token) })).json();
   const put = (app: ReturnType<typeof server>, token: string, payload: object) => app.inject({ method: 'PUT', url: '/v1/setup', headers: auth(token), payload });
 
@@ -665,7 +665,7 @@ describe('account setup: settings that follow a person between computers', () =>
     expect(await get(app, first)).toEqual({ setup: null });
     expect((await put(app, first, { profile: { name: 'Sam' }, wake: { enabled: false } })).statusCode).toBe(200);
 
-    const elsewhere = (await app.inject({ method: 'POST', url: '/auth/login', payload: { email: 'sam@x.dev', password: 'a long enough password' } })).json();
+    const elsewhere = (await app.inject({ method: 'POST', url: '/auth/login', payload: { email: 'sam@x.dev', password: 'A long enough password!' } })).json();
     expect((await get(app, elsewhere.accessToken)).setup).toMatchObject({ profile: { name: 'Sam' }, wake: { enabled: false } });
   });
 
