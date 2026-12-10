@@ -242,3 +242,10 @@ model **once at build time** (it is never downloaded at runtime):
   surface behind it. Removed the dead copy rather than shipping a button that
   goes nowhere. Real plan management needs a payment provider and a billing
   portal URL the Account tab can open; decide the provider first.
+
+
+## Voice-first assistant (Part M — runs on fakes until real keys arrive)
+- [ ] Real keys, when ready: speech to text, cloud voice (Edge voice needs none, but the system voice is the fallback), wake word (Picovoice access key and a custom "Apollo" keyword file). Until then the fake adapters and the demo voice answer.
+- [ ] Say the wake word and a request out loud on a real microphone and speaker, once a key is in. Check the sphere reacts to your voice level and the answer boxes appear without covering the app underneath.
+- [ ] Windows: the system voice (System.Speech), click-through on the transparent orb window and the sphere's WebGL path are covered by tests and macOS screenshots only. Look at them on a Windows machine.
+- [ ] Look at the sphere and the "i" tooltips on a real display in light and dark mode; the animation is subjective and cannot be proven by a test.
