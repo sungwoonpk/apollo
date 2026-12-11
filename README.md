@@ -6,42 +6,40 @@
 
 <p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
-Apollo is an AI assistant. Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It stays out of the way until you call it.
+Apollo is an AI assistant. You can talk to it or type, and it helps with your calendar, reminders, notes, the weather and any quick questions you have.
 
 ## What Is Apollo?
 
-Everyday tasks usually mean switching between a calendar, a notes app, your email and a browser tab for the weather. The idea behind Apollo is that you just say what you need and it gets done.
+On a normal day you open your calendar, then your notes, then your email, then another tab just to check the weather. Apollo puts those in one place, so you can just ask for what you want.
 
-## Just Ask
+## How You Use It
 
-No commands to learn. Talk or type the way you would to a person.
+There are no commands to memorize. Say it however you'd normally say it.
 
-| You say | Apollo does it |
+| You say | Apollo |
 |---|---|
-| "Schedule a design review tomorrow at 10am" | Puts the event on your calendar |
-| "Remind me to call mom tonight" | Sets the reminder |
-| "What did I write about the launch?" | Finds your note |
+| "Schedule a design review tomorrow at 10am" | adds it to your calendar |
+| "Remind me to call mom tonight" | sets a reminder |
+| "What did I write about the launch?" | finds that note |
 
-## What It Does for You
+## Features
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move and cancel events just by asking. Connects to Google Calendar.</td>
-<td align="center" width="33%"><img src="docs/images/icons/reminder.svg" alt="" width="48"><br><b>Reminders</b><br>Reminders and timers, plus a heads-up before meetings and rain.</td>
-<td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes</b><br>Notes and checklists you can find later by describing them.</td>
+<td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move or cancel events by asking. It works with Google Calendar too.</td>
+<td align="center" width="33%"><img src="docs/images/icons/reminder.svg" alt="" width="48"><br><b>Reminders</b><br>Set reminders and timers. It'll also tell you when a meeting is coming up or rain is on the way.</td>
+<td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes</b><br>Write notes and checklists, and find them later even if you don't remember the exact words.</td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/images/icons/email.svg" alt="" width="48"><br><b>Email</b><br>Searches and reads your mail, and drafts replies for you.</td>
-<td align="center" width="33%"><img src="docs/images/icons/day.svg" alt="" width="48"><br><b>Your Day</b><br>Your schedule, the weather and the news in one place.</td>
-<td align="center" width="33%"><img src="docs/images/icons/answers.svg" alt="" width="48"><br><b>Quick Answers</b><br>Math, unit conversions, world time and web page summaries.</td>
+<td align="center" width="33%"><img src="docs/images/icons/email.svg" alt="" width="48"><br><b>Email</b><br>Search and read your email, or have it write a first draft of your reply.</td>
+<td align="center" width="33%"><img src="docs/images/icons/day.svg" alt="" width="48"><br><b>Your Day</b><br>See today's schedule, the weather and the news on one screen.</td>
+<td align="center" width="33%"><img src="docs/images/icons/answers.svg" alt="" width="48"><br><b>Quick Answers</b><br>Do some math, convert units, check the time in another city or get the gist of a web page.</td>
 </tr>
 </table>
 
-## You Stay in Control
+## Privacy
 
-- Apollo asks before it deletes anything or sends an email.
-- Your notes, calendar and conversations are stored on your own computer.
-- A web page or an email cannot trick Apollo into doing something on its own.
+Your notes, calendar and chats are saved on your own computer. Apollo checks with you before it deletes something or sends an email, so nothing happens behind your back.
 
 ## A Look Inside
 
@@ -55,7 +53,7 @@ No commands to learn. Talk or type the way you would to a person.
 
 ## Try It
 
-You need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. This opens a demo with sample data, with no account or keys:
+You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys.
 
 ```bash
 pnpm install
@@ -64,6 +62,6 @@ APOLLO_DEMO=1 pnpm dev
 
 ## For Developers
 
-Built with Electron, React and TypeScript, with a SQLite database on the device and a Fastify and PostgreSQL server for accounts.
+It's written in TypeScript with Electron and React. Your data lives in a SQLite database on your computer, and accounts run on a small Fastify and PostgreSQL server.
 
 [Setup](docs/setup.md) · [Features](docs/features.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md) · [Spec](SPEC.md) · [Still to do](HUMAN_TODO.md)
