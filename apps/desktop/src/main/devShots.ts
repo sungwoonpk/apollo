@@ -124,14 +124,31 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await new Promise((r) => setTimeout(r, 900));
     await window.apollo.call('chat.send', { text: "what's the weather", convId: a.id });
     await new Promise((r) => setTimeout(r, 1200));
-    return 'ok';
+    // A short chat of its own for the Chat picture: the voice shots keep adding to the first one.
+    const b = await window.apollo.call('conversations.new', {});
+    for (const q of quickPrompts) {
+      await window.apollo.call('chat.send', { text: q.prompt, convId: b.id });
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+    await window.apollo.call('notes.save', { content: 'Weekend in Chicago\\n\\nBook the train for Friday evening.\\nFind a hotel near the lake.\\nDinner reservation on Saturday.' });
+    return [a.id, b.id];
   })()`;
   orb.showInactive();
   await sleep(1500);
-  await orbCall(seed);
+  const [seededConv, pictureConv] = (await orbCall(seed)) as [string, string];
+  // The first theme's onboarding signs in, moves the location and starts a new
+  // chat. Put those back, so both themes picture the same thing.
+  const restore = `(async () => {
+    await window.apollo.call('auth.signOut', {});
+    await window.apollo.call('conversations.setActive', { id: ${JSON.stringify(seededConv)} });
+    const s = await window.apollo.call('settings.get', {});
+    await window.apollo.call('settings.set', { ...s, onboarded: true, profile: { ...s.profile, name: 'Park', homePlace: { label: 'Columbus, Ohio', lat: 39.96, lon: -83, tz: 'America/New_York' } } });
+    return 1;
+  })()`;
 
   for (const theme of ['light', 'dark'] as const) {
     nativeTheme.themeSource = theme;
+    await orbCall(restore);
     await sleep(400);
     // Transparency probe: with no wallpaper, the empty part of the orb window must have alpha 0.
     if (theme === 'light') {
@@ -177,6 +194,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     pushTo(orb.webContents, 'voice.state', { state: 'idle' });
     await sleep(300);
 
+    await orbCall(`window.apollo.call('conversations.setActive', { id: ${JSON.stringify(pictureConv)} })`);
     for (const view of ['chat', 'today', 'calendar', 'notes'] as const) {
       const win = deps.openWorkspace(view);
       if (view === 'notes') {
@@ -186,6 +204,13 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
         );
       }
       await sleep(1800);
+      if (view === 'notes') {
+        // Open a note, so the picture shows the editor and not an empty pane.
+        await win.webContents.executeJavaScript(
+          `[...document.querySelectorAll('button, [role="button"], li, div')].filter((e) => e.textContent.startsWith('Weekend in Chicago')).pop()?.click(); 0`,
+        );
+        await sleep(900);
+      }
       await save(win, deps.outDir, `${view}-${theme}`);
     }
 
