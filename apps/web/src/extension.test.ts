@@ -14,12 +14,21 @@ const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')) a
   host_permissions?: string[];
   content_scripts?: unknown[];
   background?: { service_worker?: string };
+  icons?: Record<string, string>;
 };
 
 describe('chrome extension manifest', () => {
   it('is MV3 with a service worker', () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.background?.service_worker).toBe('background.js');
+  });
+
+  it('ships every icon it names, at the stated size', () => {
+    // Chrome refuses to load an extension whose icon file is missing.
+    for (const [size, file] of Object.entries(manifest.icons ?? {})) {
+      const png = readFileSync(join(root, file));
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([Number(size), Number(size)]);
+    }
   });
 
   it('requests no host permissions and injects no content scripts', () => {
