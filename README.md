@@ -33,35 +33,13 @@ Apollo waits as a small round button at the edge of your screen. Call it with yo
 
 ## Screenshots
 
-### Home Page
-
-| Light | Dark |
-|---|---|
-| ![Home Page, light](docs/images/home.png) | ![Home Page, dark](docs/images/home-dark.png) |
-
-### Chat
-
-| Light | Dark |
-|---|---|
-| ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
-
-### Calendar
-
-| Light | Dark |
-|---|---|
-| ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
-
-### Notes
-
-| Light | Dark |
-|---|---|
-| ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
-
-### Settings
-
-| Light | Dark |
-|---|---|
-| ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
+| Screen | Light | Dark |
+|---|---|---|
+| **Home Page** | ![Home Page, light](docs/images/home.png) | ![Home Page, dark](docs/images/home-dark.png) |
+| **Chat** | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
+| **Calendar** | ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
+| **Notes** | ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
+| **Settings** | ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
 
 ## Try It
 
