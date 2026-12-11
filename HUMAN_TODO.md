@@ -10,7 +10,7 @@ running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; op
 - Thread feel: your bubbles on the right, Apollo's on the left beside a small sphere, streaming cursor,
   cards inline at full column width, auto-scroll + "Jump to latest" pill, the
   "Used: …" chip expansion, "Show N earlier" on long threads.
-- Composer: 1→8 row auto-grow, Enter vs Cmd/Ctrl+Enter hint line matches the setting,
+- Composer: 1→8 row auto-grow, the Send button's tooltip (Enter vs Cmd/Ctrl+Enter) matches the setting,
   up-arrow recall, Send↔Stop swap while streaming, mic button states (idle /
   listening pulse / disabled tooltip without a Deepgram key).
 - Sidebar: group headers, pinned section, inline rename, delete confirm, collapse.
@@ -175,10 +175,10 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## Voice/system manual QA (Phase 8 / H7: device + OS behaviors)
 - [ ] Settings > Capabilities > Voice: pick a non-default microphone and speaker; confirm capture/playback follow the choice; unplug the device and confirm Apollo falls back to system default with a one-time notice.
-- [ ] Speech rate slider changes TTS speed; Sound volume slider changes earcon loudness (0 mutes).
+- [ ] Speech rate slider changes TTS speed.
 - [ ] Bind the hotkey to a combo already in use → inline conflict error names the conflict and suggests an alternative; app keeps working.
 - [ ] Launch a second instance → the existing Workspace focuses and the second process exits.
-- [ ] Enable "Pause wake word on battery", unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
+- [ ] Pause wake word on battery (`voice.pauseWakeOnBattery`; there is no control for it in Settings): with it on, unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
 - [ ] (Packaged only) When an update finishes downloading, About + tray show "Restart to update {version}"; it never auto-restarts.
 
 ## Performance measurement (Phase 8 / H8: measured, not a hard CI gate)
@@ -207,7 +207,7 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Chrome extension: generate a real `icon128.png`, verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
 
 ## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
-- [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and the provider keys ANTHROPIC/DEEPGRAM/BRAVE), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
+- [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPGRAM_PROJECT_ID` and `BRAVE_API_KEY`), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
 - [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet, a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
 
 ## Sign-in live pass (Phase 12 / L1.4: needs a running backend)

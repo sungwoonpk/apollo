@@ -24,8 +24,8 @@ What Apollo does and how the pieces behave.
 ## Accounts
 
 You can create an account in the first-run window or continue as a guest. The
-account stores your setup (name, city, appearance, voice, chat and nudge
-preferences, quick questions), so signing in on another computer skips the setup.
+account stores your setup (name, city, appearance, voice, chat, nudge and Do Not
+Disturb preferences, quick questions, skills), so signing in on another computer skips the setup.
 Notes, calendar, conversations and keys never leave the computer. A change made
 while offline is sent the next time you are signed in and online.
 

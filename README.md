@@ -60,6 +60,6 @@ APOLLO_DEMO=1 pnpm dev
 
 ## For Developers
 
-It's written in TypeScript with Electron and React. Your data lives in a SQLite database on your computer, and accounts run on a small Fastify and PostgreSQL server.
+It's written in TypeScript with Electron and React. Your data lives in a SQLite database on your computer, and there's a small Fastify and PostgreSQL backend for accounts.
 
 [Setup](docs/setup.md) · [Features](docs/features.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md) · [Spec](SPEC.md) · [Still to do](HUMAN_TODO.md)
