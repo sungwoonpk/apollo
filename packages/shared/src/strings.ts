@@ -66,7 +66,7 @@ export const STRINGS = {
      *  capability, never a vendor or a settings screen the user may not have. */
     CAPABILITY_OFF: (capability: string) => `${capability} isn't available right now.`,
     /** Gmail is a user-connected account, so this one HAS a real action. */
-    ACCOUNT_NOT_CONNECTED: 'Connect your Google account in Settings > Accounts to use email.',
+    ACCOUNT_NOT_CONNECTED: 'Connect your Google account in Settings > Customize to use email.',
     OFFLINE: (unavailable: string, works: string) => `I'm offline, so I can't fetch ${unavailable}. ${works} still works.`,
     STT_DOWN: 'My hearing is acting up. You can keep typing to me.',
     TTS_DOWN: "I lost my voice for a moment; I'll answer as text and cards until it's back.",
@@ -76,7 +76,7 @@ export const STRINGS = {
     CANCELED: '',
     INTERNAL: 'Something went wrong on my end. Mind trying that again?',
     THROTTLED: 'That was too many requests at once. Give me a second.',
-    REAUTH_NEEDED: 'I need you to reconnect your Google account in Settings > Accounts.',
+    REAUTH_NEEDED: 'I need you to reconnect your Google account in Settings > Customize.',
     DB_CORRUPT: 'Your data file was damaged. I restored your most recent backup and kept the damaged copy aside.',
     DISK_FULL: "I can't save right now, your disk may be full. Free up some space and try again.",
     // L1: signed-out readiness is a sign-in prompt, never a keys message.
@@ -517,7 +517,7 @@ export const STRINGS = {
   },
 
   nudges: {
-    firstNudgeExplainer: "I'll occasionally surface things like this. You can tune or turn these off in Settings > Proactive.",
+    firstNudgeExplainer: "I'll occasionally surface things like this. You can tune or turn these off in Settings > Capabilities.",
     dismiss: 'Dismiss',
     snooze5: 'Snooze 5 min',
     openCalendar: 'Open calendar',
