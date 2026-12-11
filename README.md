@@ -20,15 +20,6 @@ No commands to learn. Talk or type the way you would to a person.
 | "Remind me to call mom tonight" | Sets the reminder |
 | "What did I write about the launch?" | Finds your note |
 
-## Always Within Reach
-
-Apollo waits as a small round button at the edge of your screen, out of the way until you need it.
-
-```mermaid
-flowchart LR
-  A(["Call it<br/>by voice or shortcut"]) --> B(["Ask<br/>speak or type"]) --> C(["Get it done<br/>spoken answer and a card"])
-```
-
 ## What It Does for You
 
 <table>
