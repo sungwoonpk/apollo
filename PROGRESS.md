@@ -338,3 +338,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - New chat design and user-defined quick questions in place of the example chips.
 - Dropdowns replace typed settings; light/dark switch in Settings; fewer settings.
 - Not verified: accounts against a deployed backend (none exists yet). The storage was tested against a local PostgreSQL.
+
+## 2026-12-10 Small fixes
+
+- The account server starts locally with no keys.
+- The Chrome extension has the icon its manifest names.
