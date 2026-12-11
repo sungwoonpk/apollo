@@ -101,5 +101,5 @@ describe.skipIf(process.platform !== 'win32')('the Windows probe on a real machi
     const res = await spawnRunner()('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', WINDOWS_PROBE]);
     expect(res.code).toBe(0);
     expect(res.stdout.trim()).toMatch(/^[1-7]$/);
-  });
+  }, 30_000); // a cold PowerShell on a busy runner can take longer than the 5 s default
 });
