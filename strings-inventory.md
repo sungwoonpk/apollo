@@ -155,7 +155,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.test` | "Test" |
 | `onboarding.profileTitle` | "A little about you" |
 | `onboarding.profileName` | "Name *" |
-| `onboarding.profileNamePlaceholder` | "What should Apollo call you?" |
 | `onboarding.profileHome` | "Location" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice activation" |
@@ -240,7 +239,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.passwordLabel` | "Password *" |
 | `settings.account.passwordPlaceholder` | "Your password" |
 | `settings.account.nameLabel` | "Name *" |
-| `settings.account.namePlaceholder` | "What should Apollo call you?" |
 | `settings.account.createAccount` | "Create account" |
 | `settings.account.creatingAccount` | "Creating your account…" |
 | `settings.account.haveAccount` | "Already have an account? Sign in" |
@@ -314,7 +312,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.profile.title` | "Your profile" |
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
-| `settings.profile.namePlaceholder` | "What should Apollo call you?" |
 | `settings.profile.location` | "Location" |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |
