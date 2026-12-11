@@ -4,6 +4,19 @@ Your own AI Assistant. Ask anything and everything.
 
 Apollo is an app for your computer (macOS and Windows). Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It stays out of the way until you call it.
 
+## What you can do
+
+| You can | Just say or type |
+|---|---|
+| See your day | "What's on my calendar today?" |
+| Schedule things | "Schedule design review tomorrow at 10am" |
+| Get reminded | "Remind me to call mom tonight" |
+| Take notes and make lists | "Add oat milk to my shopping list" |
+| Check the weather and news | "What's the weather?" |
+| Get quick answers | "What's 15% of 240?" |
+
+Apollo always asks before it deletes something or sends an email.
+
 ## Screenshots
 
 ### Home Page
