@@ -7,10 +7,10 @@ Everything else has been done or self-verified by the agent.
 Everything behavioral is covered by tests (shared thread, composer bindings, sidebar
 grouping, message actions, dictation, cleanup gates). What needs human eyes on a
 running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; open Chat from the rail):
-- Thread feel: user bubbles right / assistant plain left at 720px, streaming cursor,
+- Thread feel: your bubbles on the right, Apollo's on the left beside a small sphere, streaming cursor,
   cards inline at full column width, auto-scroll + "Jump to latest" pill, the
   "Used: …" chip expansion, "Show N earlier" on long threads.
-- Composer: 1→8 row auto-grow, Enter vs Cmd/Ctrl+Enter hint line matches the setting,
+- Composer: 1→8 row auto-grow, the Send button's tooltip (Enter vs Cmd/Ctrl+Enter) matches the setting,
   up-arrow recall, Send↔Stop swap while streaming, mic button states (idle /
   listening pulse / disabled tooltip without a Deepgram key).
 - Sidebar: group headers, pinned section, inline rename, delete confirm, collapse.
@@ -53,15 +53,15 @@ app boots (`SMOKE_OK`). Still needs you or a Windows runner:
 - Egress in the packaged app: observe that only the C14.9 allowlist hosts (+ www.googleapis.com) are ever contacted.
 
 ## Phase 10 / J6.4 copy & tone review (subjective)
-`strings-inventory.md` (generated, 638 strings) is the full inventory of user-facing copy. Give it a
+`strings-inventory.md` (generated, 673 strings) is the full inventory of user-facing copy. Give it a
 C10/C18 tone pass: sentence case, no corporate filler, present tense, warm-but-brief. Flag any stragglers
 that read as robotic or inconsistent. The centralization itself is enforced (all copy lives in strings.ts).
 
 ## Phase 10 / J6.5 accessibility checklist (keyboard + screen reader)
 Structural a11y is in place (aria-labels centralized, focus-visible, voice-state announced). Do a manual
 pass on each interactive surface:
-- **Keyboard-only traversal** of every window/overlay: Orb nudge/ring cards, Workspace (Today/
-  Calendar/Week/Agenda/Notes/Chats/Omnisearch), Settings (all tabs incl. Calendars/Accounts), Onboarding,
+- **Keyboard-only traversal** of every window/overlay: Orb nudge/ring cards, Workspace (Home/
+  Calendar/Week/Agenda/Notes/Chats/Omnisearch), Settings (all tabs), Onboarding,
   Quick Capture, the shortcuts help sheet, batch-confirm & sync-conflict cards. Tab order sane, no traps,
   Esc closes overlays.
 - **Screen-reader announcements**: voice state (listening/thinking/speaking/follow-up), alert ringing,
@@ -74,12 +74,11 @@ first-nudge explainer flag, keys-skipped banner, onboarding step indicator).
 Give these a human pass on a running app:
 - Shortcuts help sheet: press `?` or Cmd/Ctrl+/ in the Workspace, every binding shown matches actual
   behavior (they share the registry); scopes grouped Global/Workspace/Calendar/Notes/Voice.
-- Onboarding: run it fresh, "Step i of N" indicator (five steps in managed mode and in BYOK
-  without `APOLLO_SHOW_KEYS`), Back preserves entered values, finish lands on Home. In a BYOK
+- Onboarding: run it fresh, "Step i of N" indicator matches the number of steps, Back preserves entered values, finish lands on Home. In a BYOK
   build the dismissible "assistant isn't set up yet" banner appears in the Workspace.
 - First proactive nudge ever: the one-time explainer note appears above it, then never again.
 - Omnisearch: before typing shows recent notes; a no-match query offers "Create a note: …".
-- Empty states were re-copyedited on 2026-11-11 (BACKLOG I6): Chats, Today, news and Notes each
+- Empty states were re-copyedited on 2026-11-11 (BACKLOG I6): Chats, Home, news and Notes each
   say what to do next in one line. Give the wording a read.
 
 ## Phase 9 / I7 Google Calendar sync: live account required
@@ -89,8 +88,8 @@ What genuinely needs a human + a real Google account:
 - **Google client and consent.** Sign-in is wired (2026-12-07) but has only met a fake Google. In
   https://console.cloud.google.com/apis/credentials enable the Google Calendar API, add the
   `https://www.googleapis.com/auth/calendar` scope to the consent screen, create a **Desktop app** OAuth
-  client, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, then press Settings > Accounts >
-  Connect Google Calendar. Check that unticking the calendar permission on Google's screen reports a
+  client, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, then connect Google Calendar under
+  Settings > Customize > Connectors. Check that unticking the calendar permission on Google's screen reports a
   failed connect.
 - **Disconnect and Gmail.** Connect both, disconnect Calendar, then run an email request. Google may
   revoke every grant of one OAuth client together; if Gmail then asks you to reconnect, use a separate
@@ -117,7 +116,7 @@ human is look-and-feel only:
 - [ ] In Chat, type "set a timer for 5 minutes": the reply appears instantly (fast path) with a live countdown card; Cancel works.
 - [ ] Type "what time is it": template reply, no LLM.
 - [ ] Any other question shows the "The assistant isn't set up yet" copy until a key is added (BYOK) or you sign in (managed).
-- [ ] BYOK build only: Settings > Keys: paste each key, press Test, see a green "Key works." line. Values are write-only (field clears).
+- [ ] BYOK build with `APOLLO_SHOW_KEYS=1`: Settings > Keys: paste each key, press Test, see a green "Key works." line. Values are write-only (field clears).
 
 ## Live-audio checklist (Phase 2): requires a real room mic + speakers
 Everything the agent could automate is covered by `debug.injectAudio` (WAV → wake → listen → EOT),
@@ -143,7 +142,7 @@ automated tests + the boot smoke (wsRendered=true). What needs a human looking a
 - [ ] Calendar Week view: drag on empty space creates an event snapped to 15 min; drag a chip to move it; drag its bottom edge to resize. Confirm each persists and survives a reload.
 - [ ] Overlapping events in Week view tile side-by-side without gaps (lane layout).
 - [ ] Response Stage animations: brief/news/weather voice answers fade+rise in, rows stagger, weather temp counts up; the spoken-row accent bar tracks the sentence being read.
-- [ ] Dark mode: toggle OS appearance and confirm every Workspace surface (Today, Month/Week/Agenda, Notes, modals) reads correctly.
+- [ ] Dark mode: toggle OS appearance and confirm every Workspace surface (Home, Month/Week/Agenda, Notes, modals) reads correctly.
 - [ ] Reduced motion: enable "Reduce motion" and confirm Stage collapses to a plain fade and the waveform/scale transitions are disabled.
 
 ## Packaging & updates (code-signing / distribution: real accounts required)
@@ -172,18 +171,18 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Set a 1-minute timer; when it fires, the orb shows a ringing card (large label, elapsed counter), ring.wav loops, and the loop auto-stops after 60s while the card stays. Dismiss and Snooze (1/5/10m) both work; snooze re-fires after the chosen minutes.
 - [ ] Set an alarm; it rings until dismissed/snoozed, with the volume audibly stepping down every minute.
 - [ ] During the DND window, a fired timer/alarm shows the card + OS notification but plays no sound ("Silenced" note visible).
-- [ ] Clicking the OS notification focuses the ringing card (reminders open Workspace Today).
+- [ ] Clicking the OS notification focuses the ringing card (reminders open Home).
 
 ## Voice/system manual QA (Phase 8 / H7: device + OS behaviors)
-- [ ] Settings > Voice: pick a non-default microphone and speaker; confirm capture/playback follow the choice; unplug the device and confirm Apollo falls back to system default with a one-time notice.
-- [ ] Speech rate slider changes TTS speed; Sound volume slider changes earcon loudness (0 mutes).
+- [ ] Settings > Capabilities > Voice: pick a non-default microphone and speaker; confirm capture/playback follow the choice; unplug the device and confirm Apollo falls back to system default with a one-time notice.
+- [ ] Speech rate slider changes TTS speed.
 - [ ] Bind the hotkey to a combo already in use → inline conflict error names the conflict and suggests an alternative; app keeps working.
 - [ ] Launch a second instance → the existing Workspace focuses and the second process exits.
-- [ ] Enable "Pause wake word on battery", unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
+- [ ] Pause wake word on battery (`voice.pauseWakeOnBattery`; there is no control for it in Settings): with it on, unplug AC → wake word stops (PTT still works), orb shows the badge; replug → wake resumes.
 - [ ] (Packaged only) When an update finishes downloading, About + tray show "Restart to update {version}"; it never auto-restarts.
 
 ## Performance measurement (Phase 8 / H8: measured, not a hard CI gate)
-- [ ] Idle RSS: open Settings > Diagnostics > Resources after ~1 min idle; note main/worker/renderer RSS. If it grows >20% across a phase, record it in DECISIONS.md. (Boot budget boot_to_tray p95 < 2500ms is machine-checked by `pnpm --filter @apollo/desktop boot-bench`; measured 262ms.)
+- [ ] Idle RSS: with `APOLLO_SHOW_KEYS=1`, open Settings > About > Advanced > Resources after ~1 min idle; note main/worker/renderer RSS. If it grows >20% across a phase, record it in DECISIONS.md. (Boot budget boot_to_tray p95 < 2500ms is machine-checked by `pnpm --filter @apollo/desktop boot-bench`; measured 262ms.)
 
 ## Windows platform QA (Phase 8 / H9: CI builds Windows but can't drive the UI)
 - [ ] Hotkey: default Alt+Space vs the system window menu, confirm the conflict advice appears and pick Ctrl+Alt+Space.
@@ -208,31 +207,30 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Chrome extension: generate a real `icon128.png`, verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
 
 ## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
-- [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and the provider keys ANTHROPIC/DEEPGRAM/BRAVE), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
+- [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPGRAM_PROJECT_ID` and `BRAVE_API_KEY`), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
 - [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet, a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
 
 ## Sign-in live pass (Phase 12 / L1.4: needs a running backend)
-- [ ] Create an account from Settings → Account: the form accepts a 10+ character password, rejects a short one inline, and lands signed in without any browser window opening.
+- [ ] Create an account from Settings → Account: the form accepts a password of 10+ characters with an uppercase letter and a special character, rejects a weaker one inline, and lands signed in without any browser window opening.
 - [ ] Sign out, sign back in with the same credentials. Then try a wrong password: the message must not reveal whether the account exists.
 - [ ] Try an email that has no account: identical message and comparable response time to the wrong-password case.
 - [ ] Fail sign-in 8 times for one email: the 9th is refused with "try again in 15 minutes" even if the password is correct.
 - [ ] Sign up with an address that already exists: an opaque failure, never "this account already exists".
-- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, and is skippable, notes, calendar, and timers all work signed out.
+- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, with "Continue as a guest"; notes, calendar, and timers all work signed out.
 - [ ] Check `~/Library/Application Support/@apollo/desktop/logs/apollo.log` after all of the above: no password appears anywhere in it.
 
 ## Orb / control live-pass checklist (Phase 12 / L3.2: needs a real desktop)
 - [ ] The orb is invisible at rest: launch, touch nothing, confirm no dot anywhere on screen. Say the wake word and confirm it appears without stealing focus from the app you were typing in.
 - [ ] Wake word still fires while hidden (this is the whole point of hidden ≠ muted).
-- [ ] Settings > orb idle mode "dot" brings back the always-present dot live, without a restart.
 - [ ] During a long spoken reply press Skip: it jumps to the next sentence with no gap and no network traffic. Press Replay: the reply restarts from its first sentence, and no new turn appears in the conversation.
 - [ ] A reply over 6 sentences shows the "i of n" progress line.
 - [ ] Set a reminder for a minute out. When it fires, the orb shows a quiet card (no sound) with Done and Snooze; Done completes the reminder, Snooze (10/30/60 minutes) re-fires it after the chosen time, and closing the card without Done leaves it pending (AUDIT-controls.md, "the reminder gap is closed").
 - [ ] From an email draft card, press Send: the confirm card appears in the SAME conversation, openable from the sidebar.
 
 ## API keys (app runs with Fake adapters until provided)
-- [ ] Anthropic API key: create at https://console.anthropic.com/settings/keys, then either set `ANTHROPIC_API_KEY` in `apollo/.env` or paste into Settings > Keys and press Test.
+- [ ] Anthropic API key: create at https://console.anthropic.com/settings/keys, then either set `ANTHROPIC_API_KEY` in `apollo/.env` or paste into Settings > Keys (shown with `APOLLO_SHOW_KEYS=1`) and press Test.
   - [ ] After adding the key, run `pnpm eval` from the repo root, the 0.7 gate requires >= 90% pass rate (50 rows). The harness machinery is already self-verified; only the real-model run needs the key.
-- [ ] Deepgram API key (STT): https://console.deepgram.com/ → API Keys. Set `DEEPGRAM_API_KEY` in `.env` or Settings > Keys.
+- [ ] Deepgram API key (STT): https://console.deepgram.com/ → API Keys. Set `DEEPGRAM_API_KEY` in `.env`.
 - [ ] Picovoice access key (wake word): https://console.picovoice.ai/ → AccessKey. Set `PICOVOICE_ACCESS_KEY`. Optional: train a "Hey Apollo" keyword on the console and save as `apps/desktop/resources/hey_apollo.ppn` (until then the dev wake word is "jarvis").
 - [ ] Brave Search API key: https://api-dashboard.search.brave.com/ → set `BRAVE_API_KEY`.
 - [ ] Google OAuth client (Gmail, Phase 3): create an installed-app OAuth client at https://console.cloud.google.com/apis/credentials with scopes gmail.readonly and gmail.send; set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
