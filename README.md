@@ -12,7 +12,7 @@ On a normal day you open your calendar, then your notes, then your email, then a
 
 ## How You Use It
 
-There are no commands to memorize. Say it however you'd normally say it.
+Just say **"Hey Apollo"** and ask. You can also press a keyboard shortcut to start talking, or type if you'd rather stay quiet. There are no commands to memorize, so say it however you'd normally say it.
 
 | You say | Apollo |
 |---|---|
