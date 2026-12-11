@@ -1,28 +1,65 @@
-# Apollo
+<h1 align="center">Apollo</h1>
 
-Your own AI Assistant. Ask anything and everything.
+<p align="center"><b>Your own AI Assistant. Ask anything and everything.</b></p>
 
-Apollo is an app for your computer (macOS and Windows). Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It stays out of the way until you call it.
+<p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
-## Screenshots
+Apollo is an AI assistant for desktop. You can talk to it or type, and it helps with your calendar, reminders, notes, the weather and any quick questions you have.
 
-| Light | Dark |
+## What Is Apollo?
+
+On a normal day you open your calendar, then your notes, then your email, then another tab just to check the weather. Apollo puts those in one place, so you can just ask for what you want.
+
+## How You Use It
+
+Just say **"Hey Apollo"** and ask. You can also press a keyboard shortcut to start talking, or type if you'd rather stay quiet. There are no commands to memorize, so say it however you'd normally say it.
+
+| You say | Apollo |
 |---|---|
-| ![Home, light](docs/images/home.png) | ![Home, dark](docs/images/home-dark.png) |
-| ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
-| ![Calendar](docs/images/calendar.png) | ![Notes](docs/images/notes.png) |
+| "Schedule a design review tomorrow at 10am" | adds it to your calendar |
+| "Remind me to call mom tonight" | sets a reminder |
+| "What did I write about the launch?" | finds that note |
 
-## Try it
+## Features
 
-You need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. This opens a demo with sample data, with no account or keys:
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move or cancel events by asking. It works with Google Calendar too.</td>
+<td align="center" width="33%"><img src="docs/images/icons/reminder.svg" alt="" width="48"><br><b>Reminders</b><br>Set reminders and timers. It'll also tell you when a meeting is coming up or rain is on the way.</td>
+<td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes</b><br>Write notes and checklists, and find them later even if you don't remember the exact words.</td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/images/icons/email.svg" alt="" width="48"><br><b>Email</b><br>Search and read your email, or have it write a first draft of your reply.</td>
+<td align="center" width="33%"><img src="docs/images/icons/day.svg" alt="" width="48"><br><b>Your Day</b><br>See today's schedule, the weather and the news on one screen.</td>
+<td align="center" width="33%"><img src="docs/images/icons/answers.svg" alt="" width="48"><br><b>Quick Answers</b><br>Do some math, convert units, check the time in another city or get the gist of a web page.</td>
+</tr>
+</table>
+
+## Privacy
+
+Your notes, calendar and chats are saved on your own computer. Apollo checks with you before it deletes something or sends an email, so nothing happens behind your back.
+
+## A Look Inside
+
+| Screen | Light | Dark |
+|---|---|---|
+| **Home Page** | ![Home Page, light](docs/images/home.png) | ![Home Page, dark](docs/images/home-dark.png) |
+| **Chat** | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
+| **Calendar** | ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
+| **Notes** | ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
+| **Settings** | ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
+
+## Try It
+
+You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys.
 
 ```bash
 pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
 
-## For developers
+## For Developers
 
-Built with Electron, React and TypeScript, with a SQLite database on the device and a Fastify and PostgreSQL server for accounts.
+It's written in TypeScript with Electron and React. Your data lives in a SQLite database on your computer, and accounts run on a small Fastify and PostgreSQL server.
 
 [Setup](docs/setup.md) · [Features](docs/features.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Decisions](DECISIONS.md) · [Progress](PROGRESS.md) · [Spec](SPEC.md) · [Still to do](HUMAN_TODO.md)
