@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
-Apollo is an AI assistant. You can talk to it or type, and it helps with your calendar, reminders, notes, the weather and any quick questions you have.
+Apollo is an AI assistant for desktop. You can talk to it or type, and it helps with your calendar, reminders, notes, the weather and any quick questions you have.
 
 ## What Is Apollo?
 
