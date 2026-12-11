@@ -268,7 +268,6 @@ function Profile({ onNameChange, showNameError }: { onNameChange: (name: string)
         value={name}
         onChange={(e) => onNameEdit(e.target.value)}
         onBlur={() => persist({ name })}
-        placeholder={STRINGS.onboarding.profileNamePlaceholder}
         aria-invalid={showNameError}
         style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', ...(showNameError ? { borderColor: 'var(--danger)' } : {}) }}
       />
