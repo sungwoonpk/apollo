@@ -6,11 +6,11 @@
 
 <p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
-Apollo is an app for your computer (macOS and Windows). Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It stays out of the way until you call it.
+Apollo is my personal project: a desktop AI assistant for macOS and Windows. Talk to it or type, and it takes care of the small things: your calendar, reminders, notes, the weather and quick questions. It is not a released product, but you can [run the demo](#try-it) from the source code.
 
 ## What Is Apollo?
 
-Apollo is a personal AI assistant that lives on your desktop. Everyday tasks usually mean switching between a calendar, a notes app, your email and a browser tab for the weather. With Apollo, you just say what you need and it does it for you.
+Everyday tasks usually mean switching between a calendar, a notes app, your email and a browser tab for the weather. The idea behind Apollo is that you just say what you need and it gets done.
 
 ## Just Ask
 
