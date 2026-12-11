@@ -23,7 +23,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `errors.KEY_INVALID` | _(template, 1 arg)_ |
 | `errors.RATE_LIMITED` | "That service is busy right now. I'll be ready to retry in a moment." |
 | `errors.CAPABILITY_OFF` | _(template, 1 arg)_ |
-| `errors.ACCOUNT_NOT_CONNECTED` | "Connect your Google account in Settings > Accounts to use email." |
+| `errors.ACCOUNT_NOT_CONNECTED` | "Connect your Google account in Settings > Customize to use email." |
 | `errors.OFFLINE` | _(template, 2 args)_ |
 | `errors.STT_DOWN` | "My hearing is acting up. You can keep typing to me." |
 | `errors.TTS_DOWN` | "I lost my voice for a moment; I'll answer as text and cards until it's back." |
@@ -33,7 +33,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `errors.CANCELED` | "" |
 | `errors.INTERNAL` | "Something went wrong on my end. Mind trying that again?" |
 | `errors.THROTTLED` | "That was too many requests at once. Give me a second." |
-| `errors.REAUTH_NEEDED` | "I need you to reconnect your Google account in Settings > Accounts." |
+| `errors.REAUTH_NEEDED` | "I need you to reconnect your Google account in Settings > Customize." |
 | `errors.DB_CORRUPT` | "Your data file was damaged. I restored your most recent backup and kept the damaged copy aside." |
 | `errors.DISK_FULL` | "I can't save right now, your disk may be full. Free up some space and try again." |
 | `errors.AUTH_REQUIRED` | "Sign in to use Apollo’s assistant. Timers, notes, and your calendar keep working offline." |
@@ -423,7 +423,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `notifications.voiceDisabled` | "Voice is disabled after repeated audio errors. Text still works." |
 | `notifications.updateReady` | "An update is ready. It will apply on next launch." |
 | `fastPath.unsupportedAlternative` | _(template, 1 arg)_ |
-| `nudges.firstNudgeExplainer` | "I'll occasionally surface things like this. You can tune or turn these off in Settings > Proactive." |
+| `nudges.firstNudgeExplainer` | "I'll occasionally surface things like this. You can tune or turn these off in Settings > Capabilities." |
 | `nudges.dismiss` | "Dismiss" |
 | `nudges.snooze5` | "Snooze 5 min" |
 | `nudges.openCalendar` | "Open calendar" |

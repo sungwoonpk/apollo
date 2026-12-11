@@ -46,7 +46,7 @@ export function createWeatherTools(deps: WeatherToolDeps): ToolDef[] {
       if (!geo) return `ERROR could not find a place called "${place}"`;
     } else {
       const home = deps.getHome();
-      if (!home) return 'ERROR profile home location not set. Ask the user to set it in Settings > Profile.';
+      if (!home) return 'ERROR profile home location not set. Ask the user to set it in Settings > General.';
       geo = { name: home.label, lat: home.lat, lon: home.lon };
     }
     const units = deps.getUnits();
