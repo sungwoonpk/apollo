@@ -1,5 +1,3 @@
-<p align="center"><img src="apps/desktop/resources/icon.png" alt="Apollo icon" width="128"></p>
-
 <h1 align="center">Apollo</h1>
 
 <p align="center"><b>Your own AI Assistant. Ask anything and everything.</b></p>
