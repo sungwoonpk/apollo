@@ -6,11 +6,35 @@ Apollo is an app for your computer (macOS and Windows). Talk to it or type, and 
 
 ## Screenshots
 
+### Home Page
+
 | Light | Dark |
 |---|---|
-| ![Home, light](docs/images/home.png) | ![Home, dark](docs/images/home-dark.png) |
+| ![Home Page, light](docs/images/home.png) | ![Home Page, dark](docs/images/home-dark.png) |
+
+### Chat
+
+| Light | Dark |
+|---|---|
 | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
-| ![Calendar](docs/images/calendar.png) | ![Notes](docs/images/notes.png) |
+
+### Calendar
+
+| Light | Dark |
+|---|---|
+| ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
+
+### Notes
+
+| Light | Dark |
+|---|---|
+| ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
+
+### Settings
+
+| Light | Dark |
+|---|---|
+| ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
 
 ## Try it
 
