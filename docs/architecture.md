@@ -15,7 +15,7 @@ apollo/
                            taint + confirmation gates, system prompt, LLM adapters
       tools/               the tool catalog (calendar, timers, email, weather, brief, …)
                            + registry; every tool ships tests beside it
-      voice/               VoiceController FSM, Deepgram/Fake STT, edge/Fake TTS, chunker
+      voice/               VoiceController FSM, Deepgram/Fake STT, edge/system/Fake TTS, chunker
       db/                  better-sqlite3 connection, numbered migrations, repos (only SQL),
                            DataBus (live cross-surface sync)
       net/                 httpClient + egress allowlist + circuit breaker + offline probe
@@ -29,11 +29,15 @@ apollo/
       gcal/                opt-in Google Calendar sync engine (inert until enabled)
       notes/               list-note (checklist) helpers
       data/                export / import
-      workspace/           Today-view data provider (weather strip + news headlines)
+      workspace/           Home view data provider (weather strip + news headlines)
     src/audio-worker/      utilityProcess: wake adapters + Silero VAD
     src/preload/           the single typed window.apollo bridge
-    src/renderer/          orb, workspace (Chat/Today/Calendar/Notes), settings, onboarding, audio windows
+    src/renderer/          orb, workspace (Home/Chat/Calendar/Notes), settings, onboarding, audio windows
                            (React + zustand); lib/ holds pure calendar/stage/debounce logic
+  apps/backend/            Fastify + PostgreSQL server: accounts, synced settings, usage limits,
+                           model proxy (not deployed yet)
+  apps/web/                React web client that talks to the backend
+  apps/chrome-extension/   "Ask Apollo" right-click menu that opens the web client
   eval/                    golden.jsonl (agent eval), injection/ (prompt-injection suite)
 ```
 
@@ -57,7 +61,7 @@ apollo/
   via `spawn(shell:false)` (CI grep-gate enforces this).
 - Prompt-injection defense is structural (Tier 3 gate + taint + `<data>` wrapping)
   and covered by a 100%-required injection suite.
-- Network egress is restricted to a verbatim allowlist shown in Settings → Privacy.
+- Network egress is restricted to a verbatim allowlist shown in Settings → Privacy → Advanced.
 - Packaged builds flip Electron **fuses** (RunAsNode off, cookie encryption on,
   load-app-from-ASAR only, macOS ASAR integrity), verified in an afterPack hook
   that fails the build on any mismatch.

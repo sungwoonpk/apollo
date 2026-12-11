@@ -8,7 +8,7 @@ What Apollo does and how the pieces behave.
   keyword until a custom `resources/hey_apollo.ppn` is trained on the Picovoice
   console). **Push-to-talk** (the hotkey) always works with no wake engine.
 - TTS defaults to the keyless `msedge-tts` voice `en-US-JennyNeural`
-  (configurable in Settings → Voice). If that voice gives no audio within 6
+  (configurable in Settings → Capabilities → Voice). If that voice gives no audio within 6
   seconds, or the network is down, the system voice (`say` on macOS, System.Speech
   on Windows) speaks instead, so answers are always spoken.
 - **The orb window has no background.** Only the sphere and the answer boxes are
@@ -39,9 +39,9 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   and a best-effort accent bar on the line being spoken. **Copy**
   puts a Stage answer on the clipboard as plain text, and **Open in chat**
   deep-links a voice answer into its conversation so you can continue by typing;
-  the right-click menu offers **Open chat** and **Open Apollo** (Today).
+  the right-click menu offers **Open chat** and **Open Apollo** (Home).
 - **Workspace**: a full window (tray click, orb menu, `app.open`, or a card deep
-  link) with four views in rail order. **Today** (Mod+1): a greeting, today's
+  link) with four views in rail order. **Home** (Mod+1): a greeting, today's
   schedule, weather and headlines, nothing else. **Chat** (Mod+2): the typed
   surface, with a message thread and streaming replies, inline cards,
   per-message copy/regenerate/edit/speak, a conversation sidebar with
@@ -71,7 +71,7 @@ fullscreen, batching into one card, and **auto-tune** (if you dismiss a rule's
 nudges five times, it offers to turn that rule off). Time-sensitive nudges are
 exempt from the budget but still respect DND (delivered silently). Turn any rule
 on/off by voice ("stop reminding me about meetings") or in **Settings →
-Proactive**.
+Capabilities → Proactive nudges**.
 
 ## Quick Capture
 
@@ -85,9 +85,9 @@ the Workspace and available to voice instantly, and it works fully offline.
 ## Calendars & Google Calendar sync (opt-in)
 
 Events belong to **local calendar collections**, managed in **Settings →
-Calendars**; new events land on your default calendar. Calendars are told apart
+Capabilities → Calendars**; new events land on your default calendar. Calendars are told apart
 by name and a color you pick. **Google Calendar sync**
-is a strictly opt-in module (**Settings → Accounts → Connect Google Calendar**)
+is a strictly opt-in module (**Settings → Customize → Connectors**)
 that is completely inert until you enable it, no scopes requested, no background
 work, no UI beyond the connect entry. Once connected you pick which calendars to
 sync and the direction (read-only default, or two-way). Sync is incremental
@@ -96,8 +96,8 @@ RRULE/EXDATE model, converts timezones, and pushes two-way edits with etag
 preconditions; an etag conflict never overwrites silently, it surfaces a
 **Keep mine / theirs / both** card. Disconnecting asks whether to keep synced
 events as local copies or remove them, then revokes the scope. It reuses the
-existing Google hosts and safeStorage, no new secret store. The sync engine is
-and the sign-in tested against a fake Google only; neither has run against a real
+existing Google hosts and safeStorage, no new secret store. The sync engine and
+the sign-in are tested against a fake Google only; neither has run against a real
 account. Connecting needs your own Google OAuth client (see HUMAN_TODO).
 
 ## Links & lightweight web reading

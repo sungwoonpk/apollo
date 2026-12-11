@@ -69,11 +69,11 @@ it can no longer authenticate to and adds the backend and identity-provider
 hosts from config, so a self-hosted deployment is permitted by configuration
 rather than a hardcoded domain.
 
-### Keys (BYOK only: Settings → Keys, or a `.env` at the repo root)
+### Keys (BYOK only: a `.env` at the repo root, or Settings → Keys)
 
 Keys are stored write-only, encrypted with the OS keychain via Electron
-`safeStorage`; the renderer can set and test them but never read them. In
-managed mode this tab does not exist.
+`safeStorage`; the renderer can set and test them but never read them. The Keys
+tab is for developers and only appears when `APOLLO_SHOW_KEYS=1` is set.
 
 | Provider | Env var | Purpose | Required |
 |----------|---------|---------|----------|
