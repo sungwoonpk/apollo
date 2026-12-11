@@ -204,7 +204,7 @@ model **once at build time** (it is never downloaded at runtime):
 ## Web client + extension deployment (Phase 13, built; needs hosting)
 - [ ] Deploy `apps/web` (static; `pnpm --filter @apollo/web build`, `APOLLO_BACKEND_URL` baked at build) and set `APOLLO_WEB_ORIGIN` on the backend so CORS opens for exactly that origin.
 - [ ] Move web sessions to httpOnly cookies once deployed: localStorage refresh tokens are readable by any XSS on the origin (accepted for v1, recorded in DECISIONS).
-- [ ] Chrome extension: generate a real `icon128.png`, verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
+- [ ] Chrome extension: verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
 
 ## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
 - [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPGRAM_PROJECT_ID` and `BRAVE_API_KEY`), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
@@ -249,5 +249,5 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Look at the sphere and the "i" tooltips on a real display in light and dark mode; the animation is subjective and cannot be proven by a test.
 
 ## Accounts across computers (Part N)
-- [ ] Deploy the backend with a PostgreSQL database and set `APOLLO_BACKEND_URL` for the app. Until then accounts work only in demo mode. The backend's start-up currently requires provider keys.
+- [ ] Deploy the backend with a PostgreSQL database and set `APOLLO_BACKEND_URL` for the app. Until then accounts work only in demo mode or against a server on your own computer (docs/setup.md).
 - [ ] After deploying: sign up on one computer, sign in on a second one and check that it opens straight into the app with the same name, city and quick questions.

@@ -42,6 +42,24 @@ Demo mode has its own account service in memory. You can create any account, or
 sign in as `demo@apollo.app` with the password `Apollo demo!` to see a saved setup
 come back. Accounts are forgotten when the app quits.
 
+## Sign-in on your own computer
+
+The account server runs locally with no keys and no database. In one terminal:
+
+```bash
+pnpm --filter @apollo/backend dev
+```
+
+In another:
+
+```bash
+APOLLO_BACKEND_URL=http://localhost:8787 pnpm dev
+```
+
+Then create an account under **Settings → Account**. Accounts are forgotten when
+the server stops; set `DATABASE_URL` to a PostgreSQL database to keep them.
+Without provider keys, signing in works but the assistant cannot answer.
+
 ## Accounts and modes
 
 Apollo runs in one of two modes. Which one is active is decided at boot and
