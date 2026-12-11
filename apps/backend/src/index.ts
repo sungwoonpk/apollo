@@ -1,5 +1,5 @@
 import { buildServer, type IdentityProvider } from './server';
-import { createAnthropicProvider, createBraveProvider, createDeepgramProvider } from './lib/providers';
+import { readStartupKeys } from './lib/startup';
 import { createOpenAiProvider } from './lib/providersOpenAi';
 import { createGeminiProvider } from './lib/providersGoogle';
 import { createMemoryStore } from './store/store';
@@ -62,6 +62,11 @@ async function main(): Promise<void> {
     console.warn('DATABASE_URL unset: using the in-memory store (development only)');
   }
 
+  const keys = readStartupKeys(process.env);
+  if (keys.missing.length > 0) {
+    console.warn(`${keys.missing.join(', ')} unset: sign-in works, the features that need them do not`);
+  }
+
   // Optional providers: configured only when their key is present, so a
   // deployment can be Anthropic-only and /v1/models reports the truth.
   const openaiKey = process.env['OPENAI_API_KEY'];
@@ -70,14 +75,14 @@ async function main(): Promise<void> {
   const app = buildServer({
     store,
     identity: createOidcIdentity(),
-    llm: createAnthropicProvider(required('ANTHROPIC_API_KEY')),
+    llm: keys.llm,
     llmProviders: {
       ...(openaiKey ? { openai: createOpenAiProvider(openaiKey) } : {}),
       ...(googleKey ? { google: createGeminiProvider(googleKey) } : {}),
     },
-    stt: createDeepgramProvider(required('DEEPGRAM_API_KEY'), required('DEEPGRAM_PROJECT_ID')),
-    search: createBraveProvider(required('BRAVE_API_KEY')),
-    sessionSecret: new TextEncoder().encode(required('SESSION_SECRET')),
+    stt: keys.stt,
+    search: keys.search,
+    sessionSecret: keys.sessionSecret,
     ...(process.env['APOLLO_WEB_ORIGIN'] ? { webOrigin: process.env['APOLLO_WEB_ORIGIN'] } : {}),
     logger: true,
   });
