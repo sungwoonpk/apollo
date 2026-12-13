@@ -60,6 +60,9 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
 
   const switchMode = (): void => {
     setMode((m) => (m === 'signIn' ? 'signUp' : 'signIn'));
+    // Each form starts empty: what was typed for one is not carried to the other.
+    setValues(EMPTY_FORM);
+    setReveal(false);
     setFailure(null);
     setTouched({});
   };

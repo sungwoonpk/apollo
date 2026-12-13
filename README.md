@@ -1,6 +1,6 @@
 <h1 align="center">Apollo</h1>
 
-<p align="center"><b>Your own AI Assistant. Ask anything and everything.</b></p>
+<p align="center"><b>Your own AI Assistant. Ask anything.</b></p>
 
 <p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
