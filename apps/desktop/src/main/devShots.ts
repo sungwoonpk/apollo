@@ -41,6 +41,16 @@ const typeInto = (placeholder: string, value: string): string => `(() => {
   return true;
 })()`;
 
+/** Types into the name field, the only input without a type or placeholder. */
+const typeIntoName = (value: string): string => `(() => {
+  const input = document.querySelector('input:not([type]):not([placeholder])');
+  if (!input) return false;
+  input.focus();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`;
+
 /** Every first-run page: signing up, and carrying on without an account. */
 async function onboardingShots(outDir: string, theme: string): Promise<void> {
   const o = STRINGS.onboarding;
@@ -62,7 +72,7 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
   await step(guest, '2-account-missing', pressButton(a.createAccount));
   await step(guest, '3-name', pressButton(o.skipAccount));
   await step(guest, '4-name-missing', pressButton(o.next));
-  await guest.webContents.executeJavaScript(typeInto(o.profileNamePlaceholder, 'Park'));
+  await guest.webContents.executeJavaScript(typeIntoName('Park'));
   await sleep(300);
   await step(guest, '5-permissions', pressButton(o.next));
   await step(guest, '6-voice', pressButton(o.next));
@@ -71,7 +81,7 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
   await sleep(300);
 
   const member = await open();
-  await member.webContents.executeJavaScript(typeInto(a.namePlaceholder, 'Park'));
+  await member.webContents.executeJavaScript(typeIntoName('Park'));
   await member.webContents.executeJavaScript(typeInto(a.emailPlaceholder, `park-${theme}@example.com`));
   await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'A long demo password!'));
   await sleep(300);

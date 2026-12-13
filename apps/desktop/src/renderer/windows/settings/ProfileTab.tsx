@@ -29,7 +29,6 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
         <input
           value={prof.name}
           onChange={(e) => patch({ name: e.target.value.slice(0, 60) })}
-          placeholder={p.namePlaceholder}
           style={{ ...input, ...(prof.name.trim() ? {} : { borderColor: 'var(--danger)' }) }}
         />
       </Field>

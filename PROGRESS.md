@@ -343,3 +343,9 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - The account server starts locally with no keys.
 - The Chrome extension has the icon its manifest names.
+
+## 2026-12-11 Less text in the forms
+
+- The three name fields no longer have a hint inside them; the label above is enough.
+- The password rule moved behind an "i" next to the Password label on the sign-up form.
+- Not verified in a running window: the dev screenshot script was updated to find the name field without its hint but has not been run.

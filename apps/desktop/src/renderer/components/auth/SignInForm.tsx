@@ -3,6 +3,7 @@ import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
+import { InfoTip } from '../InfoTip';
 
 /**
  * L1.4 sign-in, rendered in Apollo's own UI. Not a browser window and not an
@@ -73,7 +74,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
           <input
             value={values.name}
             onChange={(e) => set({ name: e.target.value })}
-            placeholder={a.namePlaceholder}
             autoComplete="name"
             autoFocus
             style={{ ...inputStyle, ...(showError('name') ? errorBorder : {}) }}
@@ -94,7 +94,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
         />
       </Field>
 
-      <Field label={a.passwordLabel} error={showError('password')}>
+      <Field label={a.passwordLabel} info={mode === 'signUp' ? a.passwordHint : undefined} error={showError('password')}>
         <div style={{ position: 'relative', display: 'flex' }}>
           <input
             type={reveal ? 'text' : 'password'}
@@ -116,9 +116,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
             <Icon name={reveal ? 'eyeOff' : 'eye'} size={16} />
           </button>
         </div>
-        {mode === 'signUp' && !showError('password') ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginTop: 'var(--sp-1)' }}>{a.passwordHint}</div>
-        ) : null}
       </Field>
 
       {failure ? (
@@ -151,10 +148,13 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string | null; children: React.ReactNode }): React.JSX.Element {
+function Field({ label, info, error, children }: { label: string; info?: string; error?: string | null; children: React.ReactNode }): React.JSX.Element {
   return (
     <label style={{ display: 'block', marginBottom: 'var(--sp-3)' }}>
-      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{label}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>
+        {label}
+        {info ? <InfoTip text={info} align="start" /> : null}
+      </div>
       {children}
       {error ? (
         <div role="alert" style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)', marginTop: 'var(--sp-1)' }}>
