@@ -359,3 +359,9 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Removed the CORS settings (APOLLO_WEB_ORIGIN), the notes and events routes, their store methods and the web_notes and web_events tables. Account sign-in, settings sync and the model, speech and search routes are unchanged.
 - Re-checked the app: typecheck, lint, all tests, builds and a frozen-lockfile install pass, and the dev app ran through its 75-screen screenshot pass with no errors. Not run: the postgres job (no local database) and the live-model eval (no key).
+
+## 2026-12-11 Capitalized headings
+
+- Headings and section titles now use Title Case (for example "Voice Activation", "Quiet Hours", "Your Profile"). Buttons, labels and sentences are unchanged.
+- The last onboarding step says "Ask Apollo Anything" under the welcome line.
+- The Sign in item in the account menu has its own icon (an arrow going into the door), so it no longer looks like Sign out.

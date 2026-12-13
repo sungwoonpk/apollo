@@ -94,7 +94,7 @@ export function AccountMenu({ mode, accounts, onHelp }: { mode: 'managed' | 'byo
           ) : accounts ? (
             <>
               <div style={divider} />
-              <MenuItem icon="signOut" label={a.signIn} onClick={openSettings} />
+              <MenuItem icon="signIn" label={a.signIn} onClick={openSettings} />
             </>
           ) : null}
         </div>

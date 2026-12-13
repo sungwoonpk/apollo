@@ -80,7 +80,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `gcal.conflict.keepTheirs` | "Keep theirs" |
 | `gcal.conflict.keepBoth` | "Keep both" |
 | `gcal.conflict.resolved` | "Resolved." |
-| `shortcuts.title` | "Keyboard shortcuts" |
+| `shortcuts.title` | "Keyboard Shortcuts" |
 | `shortcuts.scopes.Global` | "Global" |
 | `shortcuts.scopes.Workspace` | "Workspace" |
 | `shortcuts.scopes.Calendar` | "Calendar" |
@@ -146,22 +146,22 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
 | `onboarding.skipAccount` | "Continue as a guest" |
 | `onboarding.signedInAs` | _(template, 1 arg)_ |
-| `onboarding.keysTitle` | "Set up the assistant" |
+| `onboarding.keysTitle` | "Set Up the Assistant" |
 | `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
 | `onboarding.next` | "Next" |
 | `onboarding.back` | "Back" |
 | `onboarding.skip` | "Skip" |
 | `onboarding.done` | "Finish" |
 | `onboarding.test` | "Test" |
-| `onboarding.profileTitle` | "A little about you" |
+| `onboarding.profileTitle` | "A Little About You" |
 | `onboarding.profileName` | "Name *" |
 | `onboarding.profileHome` | "Location" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
-| `onboarding.wakeTitle` | "Voice activation" |
+| `onboarding.wakeTitle` | "Voice Activation" |
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | _(template, 1 arg)_ |
-| `onboarding.doneBody` | "Ask Apollo" |
+| `onboarding.doneBody` | "Ask Apollo Anything" |
 | `onboarding.stepIndicator` | _(template, 2 args)_ |
 | `onboarding.sampleNote` | "Add a welcome note with example prompts" |
 | `onboarding.signInBanner` | "Sign in to use Apollo’s assistant." |
@@ -189,17 +189,17 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.search.resultsLabel` | "Search results" |
 | `settings.timeFocus.title` | "Time and Focus" |
 | `settings.timeFocus.subtitle` | "When Apollo may interrupt you, and when it should stay quiet." |
-| `settings.timeFocus.quietHours` | "Quiet hours" |
+| `settings.timeFocus.quietHours` | "Quiet Hours" |
 | `settings.timeFocus.quietHoursBody` | "Nudges stay silent and alerts do not speak during this window. Timers and alarms still ring." |
 | `settings.timeFocus.quietFrom` | "From" |
 | `settings.timeFocus.quietTo` | "To" |
-| `settings.timeFocus.breaks` | "Break reminders" |
+| `settings.timeFocus.breaks` | "Break Reminders" |
 | `settings.timeFocus.breaksBody` | "A quiet nudge to step away. Off by default, skipped during quiet hours, and never mid-conversation." |
 | `settings.timeFocus.breakEvery` | "Remind me every" |
 | `settings.timeFocus.breakOnlyActive` | "Only while I am using the computer" |
 | `settings.timeFocus.breakOnlyActiveHint` | "Skips the reminder if you have been away anyway." |
 | `settings.timeFocus.minutes` | _(template, 1 arg)_ |
-| `settings.timeFocus.dailyBrief` | "Daily brief" |
+| `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
 | `settings.timeFocus.followUp` | "Follow-up window" |
@@ -207,9 +207,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.capabilities.title` | "Capabilities" |
 | `settings.capabilities.subtitle` | "What Apollo is allowed to do, and how it talks." |
 | `settings.capabilities.voiceSection` | "Voice" |
-| `settings.capabilities.proactiveSection` | "Proactive nudges" |
+| `settings.capabilities.proactiveSection` | "Proactive Nudges" |
 | `settings.capabilities.calendarSection` | "Calendars" |
-| `settings.capabilities.filesSection` | "Files it may read" |
+| `settings.capabilities.filesSection` | "Files It May Read" |
 | `settings.capabilities.filesBody` | "Apollo can only search and read inside these folders." |
 | `settings.customize.title` | "Customize" |
 | `settings.customize.subtitle` | "Connect other services and tailor what Apollo can reach." |
@@ -228,7 +228,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.customize.connectorsBody` | "Accounts Apollo can read from, with your permission." |
 | `settings.customize.feeds` | "News sources" |
 | `settings.customize.feedsBody` | "The feeds behind your daily brief and news card." |
-| `settings.account.title` | "Your Apollo account" |
+| `settings.account.title` | "Your Apollo Account" |
 | `settings.account.signedInAs` | _(template, 1 arg)_ |
 | `settings.account.plan` | _(template, 1 arg)_ |
 | `settings.account.signIn` | "Sign in" |
@@ -282,7 +282,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.calendars.cannotDeleteDefault` | "The default calendar cannot be deleted." |
 | `settings.calendars.notFound` | "That calendar no longer exists." |
 | `settings.calendars.invalidReassign` | "Pick a different calendar to move those events to." |
-| `settings.proactive.title` | "Proactive nudges" |
+| `settings.proactive.title` | "Proactive Nudges" |
 | `settings.proactive.what` | "Short reminders Apollo shows on its own, like a meeting about to start or a task that is overdue." |
 | `settings.proactive.master` | "Let Apollo nudge me" |
 | `settings.proactive.maxPerDay` | "Maximum nudges per day" |
@@ -309,7 +309,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.general.resetOrbPosition` | "Reset orb position" |
 | `settings.general.quickCaptureHotkey` | "Quick Capture hotkey" |
 | `settings.general.quickCaptureType` | "Quick Capture default" |
-| `settings.profile.title` | "Your profile" |
+| `settings.profile.title` | "Your Profile" |
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
 | `settings.profile.location` | "Location" |
@@ -368,7 +368,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.accounts.reconnect` | "Reconnect" |
 | `settings.accounts.reauthBadge` | "Reconnect needed" |
 | `settings.accounts.connectedAs` | _(template, 1 arg)_ |
-| `settings.keys.title` | "API keys" |
+| `settings.keys.title` | "API Keys" |
 | `settings.keys.test` | "Test" |
 | `settings.keys.ok` | "Key works." |
 | `settings.keys.bad` | _(template, 1 arg)_ |
@@ -382,14 +382,14 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.keys.pastePlaceholder` | "Paste key (write-only)" |
 | `settings.privacy.history` | "Keep conversation history" |
 | `settings.privacy.historyHint` | "Turning this off also deletes indexed chats from semantic search." |
-| `settings.privacy.memoryFacts` | "Remembered facts" |
+| `settings.privacy.memoryFacts` | "Remembered Facts" |
 | `settings.privacy.egress` | "Apollo only ever talks to these hosts:" |
-| `settings.privacy.approvedDirs` | "Folders Apollo may search" |
+| `settings.privacy.approvedDirs` | "Folders Apollo May Search" |
 | `settings.privacy.addFolder` | "Add folder…" |
-| `settings.privacy.wipe` | "Wipe all data" |
+| `settings.privacy.wipe` | "Wipe All Data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
-| `settings.privacy.memoryIndex` | "Memory index" |
+| `settings.privacy.memoryIndex` | "Memory Index" |
 | `settings.privacy.memoryIndexWhat` | "Apollo can search your notes, past chats, and remembered facts by meaning. Indexing happens entirely on this device; nothing is uploaded." |
 | `settings.privacy.memoryIndexCounts` | _(template, 4 args)_ |
 | `settings.privacy.memoryIndexDisabled` | "Indexing is off. Rebuild to turn it back on." |
@@ -407,7 +407,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.privacy.import` | "Import…" |
 | `settings.privacy.exportDone` | _(template, 1 arg)_ |
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
-| `settings.privacy.actionLog` | "Action log" |
+| `settings.privacy.actionLog` | "Action Log" |
 | `settings.privacy.actionLogEmpty` | "Nothing yet." |
 | `settings.diagnostics.perf` | "Latency (ms)" |
 | `settings.diagnostics.adapters` | "Adapters" |
@@ -470,7 +470,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `quickCapture.savedNote` | "note" |
 | `quickCapture.savedTodo` | "to-do" |
 | `quickCapture.savedReminder` | "reminder" |
-| `recall.title` | "From your notes & memory" |
+| `recall.title` | "From Your Notes & Memory" |
 | `recall.empty` | "No matches in your notes, chats, or memory." |
 | `a11y.voiceState.idle` | "" |
 | `a11y.voiceState.waking` | "Waking" |
@@ -577,7 +577,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.groupOlder` | "Older" |
 | `workspace.chat.messageCount` | _(template, 1 arg)_ |
 | `workspace.greeting` | _(template, 2 args)_ |
-| `workspace.today.todaysEvents` | "Today's schedule" |
+| `workspace.today.todaysEvents` | "Today's Schedule" |
 | `workspace.today.weather` | "Weather" |
 | `workspace.today.news` | "Today's news" |
 | `workspace.today.refresh` | "Refresh" |
@@ -672,10 +672,10 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.omni.recent` | "Recent notes" |
 | `workspace.omni.empty` | "No matches." |
 | `workspace.omni.createNote` | _(template, 1 arg)_ |
-| `workspace.stage.morningBrief` | "Morning brief" |
+| `workspace.stage.morningBrief` | "Morning Brief" |
 | `workspace.stage.weatherIn` | _(template, 1 arg)_ |
-| `workspace.stage.news` | "Latest news" |
-| `workspace.stage.schedule` | "Your schedule" |
+| `workspace.stage.news` | "Latest News" |
+| `workspace.stage.schedule` | "Your Schedule" |
 | `workspace.stage.openInApollo` | "Open in Apollo" |
 | `workspace.stage.copy` | "Copy" |
 | `workspace.appOpened` | _(template, 1 arg)_ |
