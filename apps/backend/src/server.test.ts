@@ -544,111 +544,13 @@ describe('multi-provider dispatch', () => {
   });
 });
 
-describe('Phase 13 CORS for the web client', () => {
-  const ORIGIN = 'https://app.apollo.test';
-
-  it('without webOrigin configured there are no CORS headers at all', async () => {
+describe('no browser access', () => {
+  it('sends no CORS headers: only the desktop app talks to this server', async () => {
     const app = server();
-    const res = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: ORIGIN } });
+    const res = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: 'https://example.test' } });
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-  });
-
-  it('allows exactly the configured origin, and only that origin', async () => {
-    const app = server({ webOrigin: ORIGIN });
-    const ok = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: ORIGIN } });
-    expect(ok.headers['access-control-allow-origin']).toBe(ORIGIN);
-    // Any other origin gets nothing back, never an echo, never a wildcard.
-    const evil = await app.inject({ method: 'GET', url: '/healthz', headers: { origin: 'https://evil.example' } });
-    expect(evil.headers['access-control-allow-origin']).toBeUndefined();
-  });
-
-  it('answers preflight for the configured origin and refuses others', async () => {
-    const app = server({ webOrigin: ORIGIN });
-    const ok = await app.inject({ method: 'OPTIONS', url: '/v1/llm', headers: { origin: ORIGIN } });
-    expect(ok.statusCode).toBe(204);
-    expect(ok.headers['access-control-allow-headers']).toContain('authorization');
-    const evil = await app.inject({ method: 'OPTIONS', url: '/v1/llm', headers: { origin: 'https://evil.example' } });
-    expect(evil.statusCode).toBe(403);
-  });
-
-  it('CORS does not weaken auth: a cross-origin request still needs a session', async () => {
-    const app = server({ webOrigin: ORIGIN });
-    const res = await app.inject({ method: 'GET', url: '/v1/models', headers: { origin: ORIGIN } });
-    expect(res.statusCode).toBe(401);
-  });
-});
-
-describe('Phase 13.4 web content: notes + events', () => {
-  async function twoUsers(app: ReturnType<typeof server>) {
-    const a = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'a@x.dev', password: 'Password for a!' } })).json();
-    const b = (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email: 'b@x.dev', password: 'Password for b!' } })).json();
-    return { a: a.accessToken as string, b: b.accessToken as string };
-  }
-  const auth = (t: string) => ({ authorization: `Bearer ${t}` });
-
-  it('note CRUD round-trips for the owner', async () => {
-    const app = server();
-    const { a } = await twoUsers(app);
-    const put = await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(a), payload: { id: 'n1', title: 'Groceries', content: 'milk' } });
-    expect(put.statusCode).toBe(200);
-    const list = (await app.inject({ method: 'GET', url: '/v1/notes', headers: auth(a) })).json();
-    expect(list.notes).toHaveLength(1);
-    expect(list.notes[0]).toMatchObject({ id: 'n1', title: 'Groceries', content: 'milk', pinned: false });
-    const del = (await app.inject({ method: 'DELETE', url: '/v1/notes/n1', headers: auth(a) })).json();
-    expect(del.ok).toBe(true);
-    expect((await app.inject({ method: 'GET', url: '/v1/notes', headers: auth(a) })).json().notes).toHaveLength(0);
-  });
-
-  it('ISOLATION: user B can never read, overwrite, or delete user A content', async () => {
-    // The property the whole feature stands on.
-    const app = server();
-    const { a, b } = await twoUsers(app);
-    await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(a), payload: { id: 'n1', title: 'secret', content: 'A only' } });
-
-    expect((await app.inject({ method: 'GET', url: '/v1/notes', headers: auth(b) })).json().notes).toHaveLength(0);
-    // Same id, other account: must not clobber A's row.
-    await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(b), payload: { id: 'n1', title: 'hijack', content: 'B' } });
-    const aNotes = (await app.inject({ method: 'GET', url: '/v1/notes', headers: auth(a) })).json().notes;
-    expect(aNotes[0].content).toBe('A only');
-    expect((await app.inject({ method: 'DELETE', url: '/v1/notes/n1', headers: auth(b) })).json().ok).toBe(false);
-    expect((await app.inject({ method: 'GET', url: '/v1/notes', headers: auth(a) })).json().notes).toHaveLength(1);
-  });
-
-  it('events range-query and reject end-before-start', async () => {
-    const app = server();
-    const { a } = await twoUsers(app);
-    await app.inject({ method: 'PUT', url: '/v1/events', headers: auth(a), payload: { id: 'e1', title: 'Dentist', startIso: '2026-07-21T15:00:00Z', endIso: '2026-07-21T16:00:00Z' } });
-    await app.inject({ method: 'PUT', url: '/v1/events', headers: auth(a), payload: { id: 'e2', title: 'Far future', startIso: '2027-01-01T00:00:00Z', endIso: '2027-01-01T01:00:00Z' } });
-
-    const july = (await app.inject({ method: 'GET', url: '/v1/events?fromIso=2026-07-01&toIso=2026-08-01', headers: auth(a) })).json();
-    expect(july.events.map((e: { id: string }) => e.id)).toEqual(['e1']);
-
-    const bad = await app.inject({ method: 'PUT', url: '/v1/events', headers: auth(a), payload: { id: 'e3', title: 'x', startIso: '2026-07-22T10:00:00Z', endIso: '2026-07-22T09:00:00Z' } });
-    expect(bad.statusCode).toBe(400);
-  });
-
-  it('every content route requires a session', async () => {
-    const app = server();
-    for (const [method, url] of [['GET', '/v1/notes'], ['PUT', '/v1/notes'], ['DELETE', '/v1/notes/x'], ['GET', '/v1/events?fromIso=a&toIso=b'], ['PUT', '/v1/events'], ['DELETE', '/v1/events/x']] as const) {
-      expect((await app.inject({ method, url })).statusCode, `${method} ${url}`).toBe(401);
-    }
-  });
-
-  it('content writes never consume LLM quota', async () => {
-    const app = server();
-    const { a } = await twoUsers(app);
-    for (let i = 0; i < 5; i++) {
-      await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(a), payload: { id: `n${i}`, content: 'x' } });
-    }
-    const me = (await app.inject({ method: 'GET', url: '/v1/me', headers: auth(a) })).json();
-    expect(me.usage.used).toBe(0);
-  });
-
-  it('rejects an oversized note body', async () => {
-    const app = server();
-    const { a } = await twoUsers(app);
-    const res = await app.inject({ method: 'PUT', url: '/v1/notes', headers: auth(a), payload: { id: 'big', content: 'x'.repeat(100_001) } });
-    expect(res.statusCode).toBe(400);
+    const pre = await app.inject({ method: 'OPTIONS', url: '/v1/llm', headers: { origin: 'https://example.test' } });
+    expect(pre.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
 

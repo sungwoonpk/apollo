@@ -83,7 +83,6 @@ async function main(): Promise<void> {
     stt: keys.stt,
     search: keys.search,
     sessionSecret: keys.sessionSecret,
-    ...(process.env['APOLLO_WEB_ORIGIN'] ? { webOrigin: process.env['APOLLO_WEB_ORIGIN'] } : {}),
     logger: true,
   });
 

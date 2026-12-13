@@ -354,3 +354,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - apps/web and apps/chrome-extension are deleted. Only the desktop app and its account backend remain.
 - The backend still has the web-only parts (CORS for one web origin, notes and events routes). They are unused by the app and can go in a later cleanup.
+
+## 2026-12-11 Web-only backend code removed
+
+- Removed the CORS settings (APOLLO_WEB_ORIGIN), the notes and events routes, their store methods and the web_notes and web_events tables. Account sign-in, settings sync and the model, speech and search routes are unchanged.
+- Re-checked the app: typecheck, lint, all tests, builds and a frozen-lockfile install pass, and the dev app ran through its 75-screen screenshot pass with no errors. Not run: the postgres job (no local database) and the live-model eval (no key).

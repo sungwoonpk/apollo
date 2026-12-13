@@ -615,3 +615,7 @@ the undo gap.
 ## Web client and Chrome extension removed (2026-12-11)
 
 The user decided Apollo is the desktop app only. apps/web and apps/chrome-extension were deleted, with their HUMAN_TODO items and the architecture lines. The backend routes that served the web client were left in place to keep this change small.
+
+## Web-only backend code removed (2026-12-11)
+
+Follows the removal of the web client. The backend no longer has CORS for a web origin or the notes and events routes and tables. Nothing was deployed, so no data migration was needed.

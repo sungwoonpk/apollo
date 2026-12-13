@@ -19,8 +19,8 @@ import { EmailTakenError, periodResetIso, type Store, type User } from './store/
 
 /**
  * L0.1 Apollo backend: auth, inference proxying, metering, and what has to be
- * on a server to follow a person between computers (their settings, and the web
- * client's notes and events). Conversations are never stored, and no content is
+ * on a server to follow a person between computers (their settings).
+ * Conversations are never stored, and no content is
  * logged. Providers and the store are injected so the suite runs offline.
  */
 export interface IdentityProvider {
@@ -41,10 +41,6 @@ export interface ServerDeps {
   stt: SttProvider;
   search: SearchProvider;
   sessionSecret: Uint8Array;
-  /** Exact origin of the Apollo web client (e.g. https://app.apolloassistant.app).
-   *  Unset = no CORS headers at all, which is correct for a desktop-only
-   *  deployment: browsers cannot call the API and nothing else changes. */
-  webOrigin?: string;
   now?: () => number;
   logger?: boolean;
 }
@@ -71,35 +67,14 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   });
 
   // L6 standard web hardening headers (helmet-class, hand-rolled to avoid a dep).
-  app.addHook('onSend', async (req, reply, payload) => {
+  app.addHook('onSend', async (_req, reply, payload) => {
     reply.header('x-content-type-options', 'nosniff');
     reply.header('x-frame-options', 'DENY');
     reply.header('referrer-policy', 'no-referrer');
     reply.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
     reply.header('strict-transport-security', 'max-age=63072000; includeSubDomains');
-    // Phase 13 web client. One exact origin, never a wildcard and never an
-    // echo of the request Origin, echoing would grant every website on earth
-    // scripted access to a signed-in user's API.
-    if (deps.webOrigin && req.headers.origin === deps.webOrigin) {
-      reply.header('access-control-allow-origin', deps.webOrigin);
-      reply.header('vary', 'origin');
-    }
     return payload;
   });
-
-  if (deps.webOrigin) {
-    // Preflight for the JSON POSTs and the authorization header.
-    app.options('/*', async (req, reply) => {
-      if (req.headers.origin !== deps.webOrigin) return reply.code(403).send();
-      return reply
-        .header('access-control-allow-origin', deps.webOrigin)
-        .header('access-control-allow-methods', 'GET, POST, PUT, DELETE')
-        .header('access-control-allow-headers', 'authorization, content-type')
-        .header('access-control-max-age', '86400')
-        .code(204)
-        .send();
-    });
-  }
 
   /** Authenticates a request from the bearer session JWT. 401 on any failure. */
   async function requireUser(req: FastifyRequest, reply: FastifyReply): Promise<User | null> {
@@ -338,16 +313,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     return reply.send(availableModels(configured));
   });
 
-  // ---- Phase 13.4 web content: notes + calendar for the web client ----
-  // requireUser scopes every call; the store's userId parameter makes a
-  // cross-account read unrepresentable. Content routes never touch LLM quota.
-
-  const noteBody = z.object({
-    id: z.string().min(1).max(64),
-    title: z.string().max(200).default(''),
-    content: z.string().max(100_000).default(''),
-    pinned: z.boolean().default(false),
-  });
+  // ---- Account setup: the settings that follow a person between computers ----
 
   app.get('/v1/setup', async (req, reply) => {
     const user = await requireUser(req, reply);
@@ -363,61 +329,6 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
     await deps.store.putSetup(user.id, parsed.data, now());
     return reply.send({ ok: true });
-  });
-
-  app.get('/v1/notes', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    return reply.send({ notes: await deps.store.listNotes(user.id) });
-  });
-
-  app.put('/v1/notes', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    const parsed = noteBody.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
-    return reply.send({ note: await deps.store.upsertNote(user.id, { ...parsed.data, updatedAt: now() }) });
-  });
-
-  app.delete('/v1/notes/:id', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    const { id } = req.params as { id: string };
-    return reply.send({ ok: await deps.store.deleteNote(user.id, id) });
-  });
-
-  const eventBody = z.object({
-    id: z.string().min(1).max(64),
-    title: z.string().min(1).max(200),
-    startIso: z.string().min(1),
-    endIso: z.string().min(1),
-    allDay: z.boolean().default(false),
-    location: z.string().max(500).nullable().default(null),
-    notes: z.string().max(5000).nullable().default(null),
-  });
-
-  app.get('/v1/events', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    const q = z.object({ fromIso: z.string(), toIso: z.string() }).safeParse(req.query);
-    if (!q.success) return reply.code(400).send({ error: 'invalid_request' });
-    return reply.send({ events: await deps.store.listEvents(user.id, q.data.fromIso, q.data.toIso) });
-  });
-
-  app.put('/v1/events', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    const parsed = eventBody.safeParse(req.body);
-    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
-    if (parsed.data.endIso < parsed.data.startIso) return reply.code(400).send({ error: 'invalid_request' });
-    return reply.send({ event: await deps.store.upsertEvent(user.id, { ...parsed.data, updatedAt: now() }) });
-  });
-
-  app.delete('/v1/events/:id', async (req, reply) => {
-    const user = await requireUser(req, reply);
-    if (!user) return reply;
-    const { id } = req.params as { id: string };
-    return reply.send({ ok: await deps.store.deleteEvent(user.id, id) });
   });
 
   app.post('/v1/stt', async (req, reply) => {
