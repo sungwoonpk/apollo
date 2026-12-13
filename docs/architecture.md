@@ -36,8 +36,6 @@ apollo/
                            (React + zustand); lib/ holds pure calendar/stage/debounce logic
   apps/backend/            Fastify + PostgreSQL server: accounts, synced settings, usage limits,
                            model proxy (not deployed yet)
-  apps/web/                React web client that talks to the backend
-  apps/chrome-extension/   "Ask Apollo" right-click menu that opens the web client
   eval/                    golden.jsonl (agent eval), injection/ (prompt-injection suite)
 ```
 

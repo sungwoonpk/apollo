@@ -201,11 +201,6 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Run one tool-using turn per provider live (e.g. "set a timer for 5 minutes") and confirm the tool fires and the reply attributes correctly; the translation layer is fully unit-tested but the live wire format is verified in deployment only, like the Deepgram adapter.
 - [ ] Decide per-provider quota pricing: turns are metered identically today regardless of provider cost.
 
-## Web client + extension deployment (Phase 13, built; needs hosting)
-- [ ] Deploy `apps/web` (static; `pnpm --filter @apollo/web build`, `APOLLO_BACKEND_URL` baked at build) and set `APOLLO_WEB_ORIGIN` on the backend so CORS opens for exactly that origin.
-- [ ] Move web sessions to httpOnly cookies once deployed: localStorage refresh tokens are readable by any XSS on the origin (accepted for v1, recorded in DECISIONS).
-- [ ] Chrome extension: verify against the deployed web origin (edit `APOLLO_WEB` in background.js if self-hosting), then submit to the Chrome Web Store.
-
 ## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
 - [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPGRAM_PROJECT_ID` and `BRAVE_API_KEY`), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
 - [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet, a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).

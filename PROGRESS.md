@@ -349,3 +349,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - The three name fields no longer have a hint inside them; the label above is enough.
 - The password rule moved behind an "i" next to the Password label on the sign-up form.
 - Not verified in a running window: the dev screenshot script was updated to find the name field without its hint but has not been run.
+
+## 2026-12-11 Web client and Chrome extension removed
+
+- apps/web and apps/chrome-extension are deleted. Only the desktop app and its account backend remain.
+- The backend still has the web-only parts (CORS for one web origin, notes and events routes). They are unused by the app and can go in a later cleanup.
