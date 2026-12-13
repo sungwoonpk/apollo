@@ -139,7 +139,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `spoken.weatherForecast` | _(template, 5 args)_ |
 | `spoken.weatherNoHome` | "I don't have a home location yet. Set one in Settings, under Profile." |
 | `onboarding.welcomeTitle` | "Meet Apollo" |
-| `onboarding.welcomeBody` | "Your own AI Assistant. Ask anything and everything." |
+| `onboarding.welcomeBody` | "Your own AI Assistant. Ask anything." |
 | `onboarding.permissionsTitle` | "Permissions" |
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |
@@ -153,9 +153,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.skip` | "Skip" |
 | `onboarding.done` | "Finish" |
 | `onboarding.test` | "Test" |
-| `onboarding.profileTitle` | "A Little About You" |
+| `onboarding.profileTitle` | "About You" |
 | `onboarding.profileName` | "Name *" |
-| `onboarding.profileHome` | "Location" |
+| `onboarding.profileHome` | "Location (optional)" |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
 | `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
@@ -312,7 +312,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.profile.title` | "Your Profile" |
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
-| `settings.profile.location` | "Location" |
+| `settings.profile.location` | "Location (optional)" |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |
 | `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |

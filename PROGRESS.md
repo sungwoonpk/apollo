@@ -365,3 +365,4 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Headings and section titles now use Title Case (for example "Voice Activation", "Quiet Hours", "Your Profile"). Buttons, labels and sentences are unchanged.
 - The last onboarding step says "Ask Apollo Anything" under the welcome line.
 - The Sign in item in the account menu has its own icon (an arrow going into the door), so it no longer looks like Sign out.
+- Sign-in and sign-up forms start empty when you switch between them. The profile step is titled "About You" and Location is marked "(optional)". The tagline is "Your own AI Assistant. Ask anything."

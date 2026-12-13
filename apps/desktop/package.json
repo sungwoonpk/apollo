@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Apollo: your own AI Assistant. Ask anything and everything.",
+  "description": "Apollo: your own AI Assistant. Ask anything.",
   "author": "Apollo",
   "main": "out/main/index.js",
   "scripts": {
