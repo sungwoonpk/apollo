@@ -375,3 +375,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-11 City search in demo mode
 
 - In a demo run (APOLLO_DEMO=1) the city box used a 29 city stand-in, so Incheon and most places were missing. Outside the screenshot script it now asks the real city search (free, no key), the same as the normal app. Weather and news stay made up. The screenshot script keeps the short list so the pictures do not change.
+
+## 2026-12-11 Switching the sign-in form
+
+- Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
+- The dev screenshot script does a real click for this and saves sign-in-dialog-switched.

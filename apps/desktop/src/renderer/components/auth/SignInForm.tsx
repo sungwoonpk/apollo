@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
@@ -27,6 +27,16 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
+
+  // Switching forms moves focus to the new first field, which blurs the old one.
+  // That blur is not the person leaving the field, so it must not validate it.
+  const switching = useRef(false);
+  useEffect(() => {
+    switching.current = false;
+  }, [mode]);
+  const touch = (field: 'name' | 'email' | 'password'): void => {
+    if (!switching.current) setTouched((t) => ({ ...t, [field]: true }));
+  };
 
   const errors = validate(values, mode);
 
@@ -59,6 +69,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   };
 
   const switchMode = (): void => {
+    switching.current = true;
     setMode((m) => (m === 'signIn' ? 'signUp' : 'signIn'));
     // Each form starts empty: what was typed for one is not carried to the other.
     setValues(EMPTY_FORM);
@@ -89,7 +100,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
           type="email"
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
-          onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+          onBlur={() => touch('email')}
           placeholder={a.emailPlaceholder}
           autoComplete="username"
           autoFocus={mode === 'signIn'}
@@ -103,13 +114,14 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
             type={reveal ? 'text' : 'password'}
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
-            onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+            onBlur={() => touch('password')}
             placeholder={a.passwordPlaceholder}
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
             type="button"
+            onMouseDown={keepFocus}
             onClick={() => setReveal((r) => !r)}
             aria-pressed={reveal}
             aria-label={reveal ? a.hidePassword : a.showPassword}
@@ -143,13 +155,17 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
         >
           {busy ? (mode === 'signUp' ? a.creatingAccount : a.signingIn) : mode === 'signUp' ? a.createAccount : a.signIn}
         </button>
-        <button type="button" onClick={switchMode} style={linkButton}>
+        {/* Pressing here must not blur the field being typed in: the blur
+            validates it, the error pushes this button down, and the click is lost. */}
+        <button type="button" onMouseDown={keepFocus} onClick={switchMode} style={linkButton}>
           {mode === 'signUp' ? a.haveAccount : a.needAccount}
         </button>
       </div>
     </form>
   );
 }
+
+const keepFocus = (e: React.MouseEvent): void => e.preventDefault();
 
 function Field({ label, info, error, children }: { label: string; info?: string; error?: string | null; children: React.ReactNode }): React.JSX.Element {
   return (

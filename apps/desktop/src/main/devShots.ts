@@ -243,6 +243,18 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.accountMenu.signIn));
     await sleep(600);
     await save(fresh, deps.outDir, `sign-in-dialog-${theme}`);
+    // A real click on "Create an account" while the email field holds text: it
+    // must switch at once, with no error flashing first.
+    await fresh.webContents.executeJavaScript(typeInto(STRINGS.settings.account.emailPlaceholder, 'not an email'));
+    const at = (await fresh.webContents.executeJavaScript(`(() => {
+      const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent === ${JSON.stringify(STRINGS.settings.account.needAccount)});
+      const r = b.getBoundingClientRect();
+      return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
+    })()`)) as { x: number; y: number };
+    fresh.webContents.sendInputEvent({ type: 'mouseDown', ...at, button: 'left', clickCount: 1 });
+    fresh.webContents.sendInputEvent({ type: 'mouseUp', ...at, button: 'left', clickCount: 1 });
+    await sleep(600);
+    await save(fresh, deps.outDir, `sign-in-dialog-switched-${theme}`);
     await fresh.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
     // The smallest Workspace size must not break.
