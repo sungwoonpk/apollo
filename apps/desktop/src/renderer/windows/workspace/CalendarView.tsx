@@ -99,12 +99,14 @@ export function CalendarView({ settings, initialDateIso, openDay = false }: { se
   );
 }
 
+/** Years offered by the jump picker: the middle of the 1900s up to 2100. */
+const FIRST_YEAR = 1950;
+const LAST_YEAR = 2100;
+
 /**
- * Jump straight to a month and year. Month-at-a-time stepping meant a date like
- * 2001 was ~300 clicks away; typing the year is the only interaction that
- * scales. The year is a free text field rather than a bounded dropdown so both
- * distant past and future stay reachable, clamped to a range Luxon can
- * represent.
+ * Jump straight to a month and year. Month-at-a-time stepping meant a date far
+ * away was hundreds of clicks off, so both are picked from a list. The year
+ * list runs from 1950 to 2100 and always includes the year being shown.
  */
 function JumpToPicker({
   anchor,
@@ -116,7 +118,7 @@ function JumpToPicker({
   onClose: () => void;
 }): React.JSX.Element {
   const c = STRINGS.workspace.calendar;
-  const [year, setYear] = useState(String(anchor.year));
+  const [year, setYear] = useState(anchor.year);
   const [month, setMonth] = useState(anchor.month);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -135,12 +137,14 @@ function JumpToPicker({
     };
   }, [onClose]);
 
-  const parsedYear = Number(year);
-  const yearValid = Number.isInteger(parsedYear) && parsedYear >= 1 && parsedYear <= 9999;
+  const years = useMemo(() => {
+    const first = Math.min(FIRST_YEAR, anchor.year);
+    const last = Math.max(LAST_YEAR, anchor.year);
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  }, [anchor.year]);
 
   const go = (): void => {
-    if (!yearValid) return;
-    onPick(anchor.set({ year: parsedYear, month, day: 1 }));
+    onPick(anchor.set({ year, month, day: 1 }));
   };
 
   return (
@@ -151,28 +155,24 @@ function JumpToPicker({
           <select value={month} onChange={(e) => setMonth(Number(e.target.value))} style={jumpField} aria-label={c.month}>
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i + 1} value={i + 1}>
-                {fmtDate(DateTime.fromObject({ year: parsedYear || anchor.year, month: i + 1, day: 1 }).toMillis(), 'month')}
+                {fmtDate(DateTime.fromObject({ year, month: i + 1, day: 1 }).toMillis(), 'month')}
               </option>
             ))}
           </select>
         </label>
         <label style={{ width: 90 }}>
           <div style={jumpLabel}>{c.year}</div>
-          <input
-            value={year}
-            onChange={(e) => setYear(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') go();
-            }}
-            inputMode="numeric"
-            autoFocus
-            aria-label={c.year}
-            style={{ ...jumpField, ...(yearValid ? {} : { borderColor: 'var(--danger)' }) }}
-          />
+          <select value={year} onChange={(e) => setYear(Number(e.target.value))} style={jumpField} aria-label={c.year}>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
-        <button onClick={go} disabled={!yearValid} style={{ ...primary, opacity: yearValid ? 1 : 0.5 }}>
+        <button onClick={go} style={primary}>
           {c.jump}
         </button>
         <button onClick={() => onPick(DateTime.now())} style={ghost}>

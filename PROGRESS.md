@@ -417,3 +417,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - A deleted note now goes to a Trash, opened with the Trash button at the foot of the notes list. From there a note can be restored, or deleted for good (two presses), and the whole trash can be emptied the same way.
 - Notes in the trash are removed for good after 30 days, checked every time the app starts. An "i" next to the Trash title says so.
 - The Copy button is gone from the notes page.
+
+## 2026-12-14 Calendar year list
+
+- Jumping to a date from the calendar title now picks the year from a list (1950 to 2100) like the month, instead of typing it. A year outside that range that is already shown stays in the list.
