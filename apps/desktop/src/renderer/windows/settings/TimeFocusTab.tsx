@@ -62,8 +62,8 @@ export function TimeFocusTab(): React.JSX.Element {
         info={t.breaksBody}
         control={<Toggle checked={breaks.enabled} ariaLabel={t.breaks} onChange={(v) => patch({ ...settings, breaks: { ...breaks, enabled: v } })} />}
       >
-        <div style={{ opacity: breaks.enabled ? 1 : 0.5 }}>
-          <Row label={t.breakEvery}>
+        <div>
+          <Row label={t.breakEvery} dim={!breaks.enabled}>
             <Slider
               min={15}
               max={240}
@@ -170,10 +170,10 @@ export function Section({ title, info, control, children }: { title: string; inf
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+function Row({ label, dim = false, children }: { label: string; dim?: boolean; children: React.ReactNode }): React.JSX.Element {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0' }}>
-      <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: 'var(--text-1)', opacity: dim ? 0.5 : 1 }}>{label}</span>
       {children}
     </div>
   );

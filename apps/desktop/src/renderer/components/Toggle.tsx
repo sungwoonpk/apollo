@@ -32,7 +32,8 @@ export function Toggle({ checked, onChange, disabled = false, ariaLabel }: Toggl
         flexShrink: 0,
         width: W,
         height: H,
-        opacity: disabled ? 0.5 : 1,
+        // Never faded, even when disabled: a faded switch reads as "turned off"
+        // or broken. A disabled switch just shows its state and does not react.
       }}
     >
       <input
@@ -113,7 +114,8 @@ export function ToggleRow({
       }}
     >
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>
+        {/* Only the words soften when the row is unavailable, never the switch. */}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', color: 'var(--text-1)', opacity: disabled ? 0.5 : 1 }}>
           {label}
           {description ? <InfoTip text={description} align="start" /> : null}
         </span>
