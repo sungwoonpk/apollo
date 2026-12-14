@@ -402,3 +402,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-13 README intro
 
 - The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
+
+## 2026-12-14 Calendar year list
+
+- Jumping to a date from the calendar title now picks the year from a list (1950 to 2100) like the month, instead of typing it. A year outside that range that is already shown stays in the list.
