@@ -517,3 +517,6 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Fixed: a selected note row showed the red trash button through its see-through highlight; the button is now hidden until a row is swiped.
 - To Do: one + Add button replaces the row of names. It opens a small menu with the common folder names and "Custom", which shows a box and Add.
 - Trash: Empty Trash and Delete Forever now ask in a small window (Cancel or the red button) instead of changing the button to "Sure?".
+- Search (Cmd+K) now matches the typed words exactly, in notes and in To Do folders, instead of by meaning, so nothing unrelated is listed. The matching text is highlighted in the title and the preview.
+- A search result that is a To Do folder opens the To Do tab with that folder on the right; a note opens in Notes with the note on the right. To Do results carry a small "To Do" tag.
+- Sidebar entry renamed "Notes & To Do" so To Do is visible there.

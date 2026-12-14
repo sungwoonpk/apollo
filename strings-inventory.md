@@ -536,7 +536,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.nav.chat` | "Chat" |
 | `workspace.nav.today` | "Home" |
 | `workspace.nav.calendar` | "Calendar" |
-| `workspace.nav.notes` | "Notes" |
+| `workspace.nav.notes` | "Notes & To Do" |
 | `workspace.nav.settings` | "Settings" |
 | `workspace.nav.appName` | "Apollo" |
 | `workspace.nav.collapse` | "Hide Sidebar" |
@@ -725,8 +725,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.emptyEditor` | "No note selected." |
 | `workspace.notes.placeholder` | "Start writing…" |
 | `workspace.notes.previewFailed` | "Couldn't load a preview for that link." |
-| `workspace.omni.placeholder` | "Search notes, events, and memory…" |
-| `workspace.omni.notes` | "Notes" |
+| `workspace.omni.placeholder` | "Search notes, to-dos, events, and memory…" |
+| `workspace.omni.notes` | "Notes & To Do" |
+| `workspace.omni.todoTag` | "To Do" |
 | `workspace.omni.events` | "Events" |
 | `workspace.omni.facts` | "Facts" |
 | `workspace.omni.empty` | "No matches." |

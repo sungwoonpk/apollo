@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
+import { findNotes } from '../../notes/find';
 import { addItem, createFolder, folderItems, listFolders, removeItem, renameFolder, setItemChecked } from '../../notes/todos';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
@@ -190,6 +191,8 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
 
     'notes.list': (req: InvokeReq<'notes.list'>): InvokeRes<'notes.list'> =>
       repos.notes.list({ query: req.query, limit: req.limit }),
+
+    'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit),
 
     'notes.get': (req: InvokeReq<'notes.get'>): InvokeRes<'notes.get'> => {
       const n = repos.notes.get(req.id);

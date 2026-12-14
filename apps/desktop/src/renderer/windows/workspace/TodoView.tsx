@@ -53,11 +53,11 @@ export function NotesModeTabs({ mode, onChange }: { mode: NotesMode; onChange: (
  * To Do: folders on the left, the to-dos of the chosen folder on the right,
  * laid out like Notes. A folder is a note under the hood (see main/notes/todos.ts).
  */
-export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element {
+export function TodoView({ tabs, initialFolderId }: { tabs: React.ReactNode; initialFolderId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.folders', {}));
   const folders = data ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialFolderId ?? null);
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState<{ noteId: string; undoToken: string } | null>(null);
 

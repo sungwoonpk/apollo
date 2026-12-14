@@ -13,14 +13,15 @@ import { Modal } from './Modal';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
-export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.JSX.Element {
+export function NotesView({ initialNoteId, initialTodo = false }: { initialNoteId?: string; initialTodo?: boolean }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
-  const [mode, setMode] = useState<NotesMode>('notes');
+  // A search result that is a To Do folder opens in the To Do tab, with that folder shown.
+  const [mode, setMode] = useState<NotesMode>(initialTodo && initialNoteId ? 'todo' : 'notes');
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -70,7 +71,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     });
   };
 
-  if (mode === 'todo') return <TodoView tabs={<NotesModeTabs mode={mode} onChange={setMode} />} />;
+  if (mode === 'todo') return <TodoView initialFolderId={initialTodo ? initialNoteId : undefined} tabs={<NotesModeTabs mode={mode} onChange={setMode} />} />;
 
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
 
