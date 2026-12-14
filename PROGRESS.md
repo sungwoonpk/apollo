@@ -407,3 +407,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-13 README intro
 
 - The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
+
+## 2026-12-14 Privacy page, simpler
+
+- Same features, fewer things on screen at once: Chat History is one switch in its title row, remembered facts and approved folders are plain lists with a small round remove button, and backup, export and import sit together under Your Data (the backup list folds away).
+- Action Log, Memory Index and the host list stay behind Advanced. Wipe All Data folds away at the bottom and still needs ERASE typed.

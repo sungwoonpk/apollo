@@ -376,12 +376,15 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.keys.remove` | "Remove" |
 | `settings.keys.replace` | "Replace" |
 | `settings.keys.pastePlaceholder` | "Paste key (write-only)" |
-| `settings.privacy.history` | "Keep conversation history" |
+| `settings.privacy.intro` | "What Apollo keeps on this device, and how to remove it." |
+| `settings.privacy.noFacts` | "Nothing remembered yet." |
+| `settings.privacy.weeklyBackup` | "Weekly Auto-Backup" |
+| `settings.privacy.history` | "Keep Conversation History" |
 | `settings.privacy.historyHint` | "Turning this off also deletes indexed chats from semantic search." |
 | `settings.privacy.memoryFacts` | "Remembered Facts" |
-| `settings.privacy.egress` | "Apollo only ever talks to these hosts:" |
+| `settings.privacy.egress` | "Apollo Only Talks to These Hosts" |
 | `settings.privacy.approvedDirs` | "Folders Apollo May Search" |
-| `settings.privacy.addFolder` | "Add folder…" |
+| `settings.privacy.addFolder` | "Add Folder…" |
 | `settings.privacy.wipe` | "Wipe All Data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
@@ -390,16 +393,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.privacy.memoryIndexCounts` | _(template, 4 args)_ |
 | `settings.privacy.memoryIndexDisabled` | "Indexing is off. Rebuild to turn it back on." |
 | `settings.privacy.memoryIndexPending` | _(template, 1 arg)_ |
-| `settings.privacy.rebuildIndex` | "Rebuild index" |
-| `settings.privacy.clearIndex` | "Clear index" |
+| `settings.privacy.rebuildIndex` | "Rebuild Index" |
+| `settings.privacy.clearIndex` | "Clear Index" |
 | `settings.privacy.embedderState` | _(template, 1 arg)_ |
-| `settings.privacy.data` | "Data" |
-| `settings.privacy.backupNow` | "Back up now" |
+| `settings.privacy.data` | "Your Data" |
+| `settings.privacy.backupNow` | "Back Up Now" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |
 | `settings.privacy.export` | "Export…" |
-| `settings.privacy.exportWithChats` | "Include conversations" |
+| `settings.privacy.exportWithChats` | "Include Conversations in Export" |
 | `settings.privacy.import` | "Import…" |
 | `settings.privacy.exportDone` | _(template, 1 arg)_ |
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
