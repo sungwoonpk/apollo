@@ -1,3 +1,4 @@
+import { appendChecklistItemToDoc, EMPTY_DOC, readChecklistFromDoc } from '@apollo/shared';
 import { type NotesRepo } from '../db/repos/notes';
 
 /**
@@ -49,8 +50,9 @@ export function appendChecklistItem(notes: NotesRepo, text: string): { noteId: s
     const created = notes.save({ content: `${LIST_NOTE_TITLE}\n${formatTaskLine(item)}` });
     return { noteId: created.id, text: item, created: true };
   }
-  const next = `${existing.content.replace(/\s+$/, '')}\n${formatTaskLine(item)}`;
-  notes.update(existing.id, next);
+  // Through the document, not the plain-text mirror: the mirror has no checkbox lines once
+  // the note has been saved from the editor, and the document is what the editor shows.
+  notes.saveDoc(existing.id, appendChecklistItemToDoc(notes.getDoc(existing.id) ?? EMPTY_DOC, item));
   return { noteId: existing.id, text: item, created: false };
 }
 
@@ -58,8 +60,5 @@ export function appendChecklistItem(notes: NotesRepo, text: string): { noteId: s
 export function readChecklist(notes: NotesRepo): Array<{ checked: boolean; text: string }> {
   const note = findListNote(notes);
   if (!note) return [];
-  return note.content
-    .split('\n')
-    .map(parseTaskLine)
-    .filter((x): x is { checked: boolean; text: string } => x !== null);
+  return readChecklistFromDoc(notes.getDoc(note.id) ?? EMPTY_DOC).filter((i) => i.text !== '');
 }

@@ -318,6 +318,46 @@ export function readChecklistFromDoc(doc: NoteDoc): Array<{ checked: boolean; te
   return out;
 }
 
+/** Walks checklist items in the same order as readChecklistFromDoc, so an index means the same item in both. */
+function mapChecklist(doc: NoteDoc, visit: (item: DocNode, index: number) => DocNode | null): NoteDoc {
+  let index = 0;
+  const walk = (node: DocNode): DocNode | null => {
+    if (node.type === 'taskItem') return visit(node, index++);
+    if (!node.content) return node;
+    const next: DocNode[] = [];
+    for (const child of node.content) {
+      const out = walk(child);
+      if (out) next.push(out);
+    }
+    return { ...node, content: next };
+  };
+  return { type: 'doc', content: (doc.content ?? []).map(walk).filter((n): n is DocNode => n !== null) };
+}
+
+/** Sets one checklist item (by its place in readChecklistFromDoc) to checked or not; null when there is no such item. */
+export function setChecklistItemChecked(doc: NoteDoc, index: number, checked: boolean): NoteDoc | null {
+  let found = false;
+  const next = mapChecklist(doc, (item, i) => {
+    if (i !== index) return item;
+    found = true;
+    return { ...item, attrs: { ...(item.attrs ?? {}), checked } };
+  });
+  return found ? next : null;
+}
+
+/** Removes the last unchecked item with exactly this text (undo of an appended item); null when none matches. */
+export function removeLastChecklistItem(doc: NoteDoc, text: string): NoteDoc | null {
+  const items = readChecklistFromDoc(doc);
+  let target = -1;
+  items.forEach((it, i) => {
+    if (!it.checked && it.text === text.trim()) target = i;
+  });
+  if (target === -1) return null;
+  const next = mapChecklist(doc, (item, i) => (i === target ? null : item));
+  // A list left with no items goes away with them.
+  return { type: 'doc', content: (next.content ?? []).filter((n) => !(n.type === 'taskList' && (n.content ?? []).length === 0)) };
+}
+
 /** Title = first non-empty projected line, matching the pre-L4 derivation. */
 export function docTitle(doc: NoteDoc): string {
   const first = docToPlainText(doc).split('\n').find((l) => l.trim().length > 0);

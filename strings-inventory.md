@@ -667,6 +667,12 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.notesTab` | "Notes" |
+| `workspace.notes.todosTab` | "To Dos" |
+| `workspace.notes.todosInfo` | "Every checklist item from all your notes, in one place. Checking one here checks it in its note. New to-dos go to your To-dos note." |
+| `workspace.notes.todoAdd` | "Add a to-do" |
+| `workspace.notes.todosEmpty` | "Nothing left to do." |
+| `workspace.notes.todosDone` | _(template, 1 arg)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

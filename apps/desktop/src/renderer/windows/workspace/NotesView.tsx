@@ -7,6 +7,7 @@ import { NoteEditor } from '../../components/notes/NoteEditor';
 import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
+import { NotesModeTabs, TodosPane } from './TodosPane';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -17,6 +18,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
+  const [mode, setMode] = useState<'notes' | 'todos'>('notes');
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -57,12 +59,22 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     });
   };
 
+  if (mode === 'todos') {
+    return (
+      <TodosPane
+        tabs={<NotesModeTabs mode={mode} onChange={setMode} />}
+        onOpenNote={(id) => { setSelectedId(id); setMode('notes'); }}
+      />
+    );
+  }
+
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+          <NotesModeTabs mode={mode} onChange={setMode} />
           <input
             ref={searchRef}
             value={query}

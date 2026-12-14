@@ -260,6 +260,13 @@ export const invokeChannels = {
   'notes.purge': { req: z.object({ id: z.string() }), res: ackSchema },
   'notes.emptyTrash': { req: z.object({}), res: z.object({ removed: z.number() }) },
   'notes.pin': { req: z.object({ id: z.string(), pinned: z.boolean() }), res: ackSchema },
+  // To Dos view: the checklist items of every note, checked off and added from one place.
+  'notes.todos': {
+    req: z.object({}),
+    res: z.array(z.object({ noteId: z.string(), noteTitle: z.string(), index: z.number().int().min(0), text: z.string(), checked: z.boolean() })),
+  },
+  'notes.setTodo': { req: z.object({ noteId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
+  'notes.addTodo': { req: z.object({ text: z.string().trim().min(1).max(500) }), res: z.object({ noteId: z.string() }) },
   // L2: the standalone To-dos surface is removed; checklists live in notes.
   'undo.apply': { req: z.object({ undoToken: z.string() }), res: ackSchema }, // UI undo toasts
   // I3 global undo: last 10 undoable actions across all surfaces + a shortcut that undoes the newest.

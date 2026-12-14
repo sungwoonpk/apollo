@@ -23,6 +23,8 @@ const PER_MINUTE: Partial<Record<InvokeChannelName, number>> = {
   'notes.saveDoc': 120,
   'notes.delete': 120,
   'notes.pin': 120,
+  'notes.setTodo': 120,
+  'notes.addTodo': 120,
   'notes.restore': 120,
   'notes.purge': 120,
   'notes.emptyTrash': 120,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { STRINGS, type ToolDef } from '@apollo/shared';
+import { removeLastChecklistItem, STRINGS, type ToolDef } from '@apollo/shared';
 import { type Repos } from '../db/repos/index';
 
 /**
@@ -29,16 +29,9 @@ const INVERSES: Record<string, InverseFn> = {
       r.notes.softDelete(noteId);
       return 'removed the list';
     }
-    const note = r.notes.get(noteId);
-    if (note) {
-      const lines = note.content.split('\n');
-      const target = `- [ ] ${String(d['text'])}`;
-      const idx = lines.lastIndexOf(target);
-      if (idx !== -1) {
-        lines.splice(idx, 1);
-        r.notes.update(noteId, lines.join('\n'));
-      }
-    }
+    const doc = r.notes.getDoc(noteId);
+    const next = doc ? removeLastChecklistItem(doc, String(d['text'])) : null;
+    if (next) r.notes.saveDoc(noteId, next);
     return 'removed the list item';
   },
   'contact.add': (r, d) => {

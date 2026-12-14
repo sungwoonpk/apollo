@@ -472,3 +472,10 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Fixed: the Week, Agenda and Month views kept loading the week or month that was showing when they opened, so after moving to another week, or when a new event arrived, it did not appear. Every view now reloads for the period on screen and for each change.
 - The New calendar control in the event editor is now a round pill with a plus; the panel under it is a rounded card with the name, the colors, Cancel and Add.
+
+## 2026-12-14 To Dos in Notes
+
+- Notes has a Notes / To Dos switch. To Dos gathers every checklist item from all notes in one list, grouped by note (the To-dos note first). Tick one to check it in its note, click a note's name to open it, type in the box at the top to add one (it goes into the To-dos note, the same place voice and Quick Capture add to). Done items fold away under "Done".
+- There is no separate to-do data: items are read from the notes' own checklists, so nothing can drift apart. (The earlier standalone To-dos screen was removed for that reason.)
+- Fixed on the way: after a note was saved from the editor, "add to my list" and "what's on my list" worked on the old plain text and the new item did not show in the note. They now go through the note's document, so voice, Quick Capture, the list tool and To Dos all agree.
+- The Trash "i" says deleted notes are permanently deleted automatically after 30 days. The New event window is a little narrower.

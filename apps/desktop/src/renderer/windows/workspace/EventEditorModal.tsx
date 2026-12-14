@@ -108,7 +108,7 @@ export function EventEditorModal({
   };
 
   return (
-    <Modal onClose={onClose} width={460}>
+    <Modal onClose={onClose} width={400}>
       <h2 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-4)' }}>{e.title}</h2>
 
       <Field label={e.titleField}>
@@ -308,7 +308,7 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, whiteSpace: 'nowrap',
             padding: 'var(--sp-2) var(--sp-3)', borderRadius: 999, border: 'none', cursor: 'pointer',
-            background: 'var(--accent-soft)', color: 'var(--accent)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
+            background: 'var(--accent)', color: '#fff', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
           }}
         >
           <Icon name="plus" size={14} />

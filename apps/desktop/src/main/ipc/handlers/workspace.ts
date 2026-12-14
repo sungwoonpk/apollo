@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
+import { addTodo, listTodos, setTodoChecked } from '../../notes/todos';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
 /**
@@ -239,6 +240,15 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       for (const n of repos.notes.listTrash()) if (repos.notes.purge(n.id)) removed += 1;
       return { removed };
     },
+
+    'notes.todos': (): InvokeRes<'notes.todos'> => listTodos(repos.notes),
+
+    'notes.setTodo': (req: InvokeReq<'notes.setTodo'>): InvokeRes<'notes.setTodo'> => {
+      if (!setTodoChecked(repos.notes, req.noteId, req.index, req.checked)) throw new Error('to-do not found');
+      return { ok: true as const };
+    },
+
+    'notes.addTodo': (req: InvokeReq<'notes.addTodo'>): InvokeRes<'notes.addTodo'> => addTodo(repos.notes, req.text),
 
     'notes.pin': (req: InvokeReq<'notes.pin'>): InvokeRes<'notes.pin'> => {
       repos.notes.setPinned(req.id, req.pinned);

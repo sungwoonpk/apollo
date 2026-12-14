@@ -40,11 +40,20 @@ describe('appendChecklistItem', () => {
     expect(second.noteId).toBe(first.noteId); // same note, not a second one
 
     const note = repos.notes.get(first.noteId)!;
-    expect(note.content).toBe('To-dos\n- [ ] buy milk\n- [ ] file taxes');
+    // The second item went in through the document; the plain-text mirror carries the item text.
+    expect(note.content).toBe('To-dos\nbuy milk\nfile taxes');
     expect(readChecklist(repos.notes)).toEqual([
       { checked: false, text: 'buy milk' },
       { checked: false, text: 'file taxes' },
     ]);
+  });
+
+  it('keeps working after the list note has been saved from the editor', () => {
+    const first = appendChecklistItem(repos.notes, 'buy milk');
+    // The editor saves a document, after which the note's plain text has no "- [ ]" lines.
+    repos.notes.saveDoc(first.noteId, repos.notes.getDoc(first.noteId)!);
+    appendChecklistItem(repos.notes, 'file taxes');
+    expect(readChecklist(repos.notes).map((i) => i.text)).toEqual(['buy milk', 'file taxes']);
   });
 
   it('rejects an empty item', () => {
