@@ -456,3 +456,10 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Location (optional) has an "i": it says the place is used for local weather, the time zone and news from your country, and that it can stay empty. The city stays the choice, not a time zone name: a zone name like CST or IST is shared by several places and changes with daylight saving, and weather needs a place.
 - The voice step says which keys to hold (for example Option + Space on a Mac) instead of "the hotkey". The spoken mute message no longer mentions a hotkey.
 - The sidebar fold button shows only its icon; the name appears as a tooltip.
+
+## 2026-12-14 News by topic, open a story, notes slash menu
+
+- Home news shows one headline per topic about your country: Politics, Business, Tech, Sports, Entertainment and Health, each with its label. Without a location it shows the usual feeds as before.
+- A headline opens its story in the browser when clicked (it only fetched a summary before and showed nothing). Chat and voice cards already did this.
+- Voice: "open the second story", "open the sports news", "open news number 3". It opens from the list last shown on Home or read out, with no AI call. Without a news word ("open 1password") it still opens an app.
+- Notes: the "/" block menu now reads what is typed in the block instead of counting key presses. Typing "/d", deleting and typing "/" again no longer leaves a stale search that shows "No matching block".
