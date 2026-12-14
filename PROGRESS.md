@@ -463,3 +463,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - A "Forgot password?" link sits under the password field on the sign-in form. It asks for the email, then sends a 6-digit code that works for 15 minutes. The next screen takes the code and a new password and signs the person in. "Send a new code" and "Back to sign in" are on that screen. These links have no underline.
 - Backend: `POST /auth/password/forgot` always answers ok (it never says whether an address has an account) and allows 3 requests per 15 minutes per address. `POST /auth/password/reset` allows 5 wrong guesses, then the code is burned. A reset signs out every other device.
 - Demo mode accepts the code 123456 for any account.
+
+## 2026-12-14 One window title
+
+- Every Apollo window (main, first run, settings, quick capture and the two helper windows) is now titled just Apollo.

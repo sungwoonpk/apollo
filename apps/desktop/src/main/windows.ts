@@ -252,7 +252,7 @@ export function openSettingsWindow(): BrowserWindow {
     height: 520,
     resizable: false,
     fullscreenable: false,
-    title: 'Apollo Settings',
+    title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(settingsWin);
