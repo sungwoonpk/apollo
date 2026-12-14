@@ -3,7 +3,7 @@ import { availableModelsSchema } from './providerCatalog';
 import { agentEventSchema, messageSourceSchema } from './agent';
 import { voiceStateSchema } from './voice';
 import { SettingsSchema } from './settings';
-import { cardPayloadSchema, eventDTOSchema, noteListItemSchema, occurrenceDTOSchema, recallItemSchema, suggestionDTOSchema, weatherNowSchema } from './cards';
+import { cardPayloadSchema, eventDTOSchema, noteListItemSchema, occurrenceDTOSchema, recallItemSchema, suggestionDTOSchema, trashedNoteSchema, weatherNowSchema } from './cards';
 
 /** A calendar color: #RRGGBB. */
 const HEX_COLOR = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -253,6 +253,12 @@ export const invokeChannels = {
     res: z.object({ id: z.string(), content: z.string(), pinned: z.boolean(), updatedAt: z.number() }),
   },
   'notes.delete': { req: z.object({ id: z.string() }), res: z.object({ undoToken: z.string() }) },
+  // Trash: a deleted note can be restored until it is removed for good, by hand
+  // or after TRASH_RETENTION_DAYS.
+  'notes.trash': { req: z.object({}), res: z.array(trashedNoteSchema) },
+  'notes.restore': { req: z.object({ id: z.string() }), res: ackSchema },
+  'notes.purge': { req: z.object({ id: z.string() }), res: ackSchema },
+  'notes.emptyTrash': { req: z.object({}), res: z.object({ removed: z.number() }) },
   'notes.pin': { req: z.object({ id: z.string(), pinned: z.boolean() }), res: ackSchema },
   // L2: the standalone To-dos surface is removed; checklists live in notes.
   'undo.apply': { req: z.object({ undoToken: z.string() }), res: ackSchema }, // UI undo toasts

@@ -140,6 +140,42 @@ describe('alarms', () => {
   });
 });
 
+describe('notes trash', () => {
+  it('lists deleted notes, restores them, and removes them for good only from the trash', () => {
+    const keep = repos.notes.save({ content: 'Keep me' });
+    const gone = repos.notes.save({ content: 'Groceries\nmilk and eggs' });
+    expect(repos.notes.purge(gone.id)).toBe(false); // a live note is never purged
+
+    repos.notes.softDelete(gone.id);
+    const trash = repos.notes.listTrash();
+    expect(trash.map((t) => t.id)).toEqual([gone.id]);
+    expect(trash[0]).toMatchObject({ title: 'Groceries', snippet: 'milk and eggs' });
+
+    expect(repos.notes.restore(gone.id)).toBe(true);
+    expect(repos.notes.listTrash()).toHaveLength(0);
+    expect(repos.notes.list().map((n) => n.id).sort()).toEqual([keep.id, gone.id].sort());
+
+    repos.notes.softDelete(gone.id);
+    expect(repos.notes.purge(gone.id)).toBe(true);
+    expect(repos.notes.get(gone.id)).toBeNull();
+    expect(repos.notes.get(keep.id)).not.toBeNull();
+  });
+
+  it('removes only notes trashed before the cutoff', () => {
+    const old = repos.notes.save({ content: 'Old' });
+    const fresh = repos.notes.save({ content: 'Fresh' });
+    repos.notes.softDelete(old.id);
+    repos.notes.softDelete(fresh.id);
+    const raw = (id: string, at: number): void => { db.prepare('UPDATE notes SET deleted_at=? WHERE id=?').run(at, id); };
+    raw(old.id, Date.now() - 31 * 24 * 60 * 60 * 1000);
+    raw(fresh.id, Date.now() - 1000);
+
+    expect(repos.notes.purgeTrashedBefore(Date.now() - 30 * 24 * 60 * 60 * 1000)).toBe(1);
+    expect(repos.notes.get(old.id)).toBeNull();
+    expect(repos.notes.get(fresh.id)).not.toBeNull();
+  });
+});
+
 describe('notes FTS', () => {
   it('search returns snippets; update and soft delete stay in sync with the index', () => {
     repos.notes.save({ content: 'The wifi password for the cabin is hunter2' });

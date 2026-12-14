@@ -406,3 +406,9 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Notes page
 
 - The notes page no longer has a Copy button. Pin and Delete stay.
+
+## 2026-12-14 Notes trash
+
+- A deleted note now goes to a Trash, opened with the Trash button at the foot of the notes list. From there a note can be restored, or deleted for good (two presses), and the whole trash can be emptied the same way.
+- Notes in the trash are removed for good after 30 days, checked every time the app starts. An "i" next to the Trash title says so.
+- The Copy button is gone from the notes page.

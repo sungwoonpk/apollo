@@ -1,11 +1,12 @@
 import { Icon } from '../../components/Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { fmtRelative, STRINGS, type NoteListItem, type NoteDoc } from '@apollo/shared';
+import { fmtRelative, STRINGS, TRASH_RETENTION_DAYS, type NoteListItem, type NoteDoc, type TrashedNote } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { debounce, wordCount } from '../../lib/debounce';
 import { NoteEditor } from '../../components/notes/NoteEditor';
 import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
+import { InfoTip } from '../../components/InfoTip';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -15,6 +16,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [showTrash, setShowTrash] = useState(false);
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -55,6 +57,8 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     });
   };
 
+  if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
+
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
@@ -87,6 +91,12 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             </>
           )}
         </div>
+        <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)' }}>
+          <button onClick={() => setShowTrash(true)} style={trashBtn}>
+            <Icon name="trash" size={15} />
+            {n.trash}
+          </button>
+        </div>
       </aside>
 
       <main style={{ flex: 1, position: 'relative' }}>
@@ -118,6 +128,76 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
           onExpire={() => setToast(null)}
         />
       ) : null}
+    </div>
+  );
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Deleted notes: restore one, or remove it (or all of them) for good. */
+function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const { data: trashed, reload } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', {}));
+  // Removing for good takes two presses, so one slip cannot lose a note.
+  const [sure, setSure] = useState<string | null>(null);
+  const items = trashed ?? [];
+  const [now] = useState(() => Date.now());
+
+  const restore = (id: string): void => {
+    void window.apollo.call('notes.restore', { id }).then(reload);
+  };
+  const purge = (id: string): void => {
+    if (sure !== id) { setSure(id); return; }
+    setSure(null);
+    void window.apollo.call('notes.purge', { id }).then(reload);
+  };
+  const emptyAll = (): void => {
+    if (sure !== 'all') { setSure('all'); return; }
+    setSure(null);
+    void window.apollo.call('notes.emptyTrash', {}).then(reload);
+  };
+
+  return (
+    <div style={{ height: '100%', overflow: 'auto' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-3)' }}>
+          <h2 style={{ fontSize: 'var(--fs-display)', margin: 0, display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+            {n.trash}
+            <InfoTip text={n.trashInfo(TRASH_RETENTION_DAYS)} align="start" />
+          </h2>
+          <div style={{ flex: 1 }} />
+          {items.length > 0 ? (
+            <button onClick={emptyAll} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
+              {sure === 'all' ? n.emptyTrashSure : n.emptyTrash}
+            </button>
+          ) : null}
+          <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
+        </div>
+        {items.length === 0 ? (
+          <EmptyState text={n.trashEmpty} />
+        ) : (
+          items.map((note) => {
+            const left = Math.max(1, Math.ceil((note.deletedAt + TRASH_RETENTION_DAYS * DAY_MS - now) / DAY_MS));
+            return (
+              <div key={note.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {note.title || n.untitled}
+                  </div>
+                  <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {n.daysLeft(left)}
+                    {note.snippet ? ` · ${plainSnippet(note.snippet)}` : ''}
+                  </div>
+                </div>
+                <button onClick={() => restore(note.id)} style={toolBtn}>{n.restore}</button>
+                <button onClick={() => purge(note.id)} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
+                  {sure === note.id ? n.deleteForeverSure : n.deleteForever}
+                </button>
+              </div>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }
@@ -325,6 +405,11 @@ const searchInput: React.CSSProperties = {
 const newBtn: React.CSSProperties = {
   width: '100%', padding: 'var(--sp-2)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
   background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+};
+const trashBtn: React.CSSProperties = {
+  width: '100%', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
+  borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',
+  cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', textAlign: 'left',
 };
 const toolBtn: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',

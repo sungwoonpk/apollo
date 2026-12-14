@@ -45,6 +45,18 @@ export interface NoteListItem {
   id: string; title: string; snippet: string; updatedAt: number; pinned: boolean;
 }
 
+/** A deleted note waiting in the trash. */
+export interface TrashedNote {
+  id: string; title: string; snippet: string; deletedAt: number;
+}
+
+/** Days a deleted note stays in the trash before it is removed for good. */
+export const TRASH_RETENTION_DAYS = 30;
+
+export const trashedNoteSchema: z.ZodType<TrashedNote> = z.object({
+  id: z.string(), title: z.string(), snippet: z.string(), deletedAt: z.number(),
+});
+
 export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({
   id: z.string(), title: z.string(), snippet: z.string(), updatedAt: z.number(), pinned: z.boolean(),
 });
