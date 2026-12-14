@@ -304,7 +304,11 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await save(ws, deps.outDir, `editor-repeat-${theme}`);
     await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
-    // Settings tabs, onboarding and Quick Capture.
+    // Settings tabs, onboarding and Quick Capture. A calendar read from a link
+    // (made-up host, answered by the demo transport) is added just for these pictures.
+    const linked = (await ws.webContents.executeJavaScript(
+      `window.apollo.call('calendars.addIcs', { url: 'https://calendars.demo.invalid/team.ics' })`,
+    )) as { ok: boolean; id?: string };
     const settings = openSettingsWindow();
     await sleep(1500);
     const tabs = (await settings.webContents.executeJavaScript(
@@ -330,6 +334,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       }
     }
     settings.close();
+    if (linked.ok && linked.id) await ws.webContents.executeJavaScript(`window.apollo.call('calendars.crud', { op: 'delete', id: ${JSON.stringify(linked.id)} })`);
     await onboardingShots(deps.outDir, theme);
     const capture = openCaptureWindow();
     await sleep(1200);

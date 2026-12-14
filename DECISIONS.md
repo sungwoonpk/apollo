@@ -625,3 +625,13 @@ Follows the removal of the web client. The backend no longer has CORS for a web 
 - SPEC Part N listed password reset as out of scope. The owner asked for it directly ("Forgot password?도 만들어"), so this is an owner-directed override of that line, not added scope on our own.
 - Only a hash of the code is stored (sha256 of user id and code), with a 15-minute life, 5 guesses and a constant-time compare. The request endpoint answers the same for known and unknown addresses so it cannot be used to find accounts. Accounts that sign in through the identity provider are ignored.
 - Sending mail goes through a small `Mailer` interface. The only implementation is a development one that prints the code to the server's own output, and it is used only when no database is configured. A real mail service plugs in behind the same interface (HUMAN_TODO).
+
+## Calendars from a link (2026-12-14)
+
+The owner asked for calendars other than Google, and chose to start with the one that needs no key or account: an iCalendar (.ics) link, read-only. Outlook and iCloud with writing stay for later.
+
+- **A new guarded fetch lane, `net/icsFetch.ts`.** The pasted host is not on the allowlist, so like the link reader it uses the SSRF guard: https only (webcal becomes https), public addresses only, every redirect re-checked, 15 seconds and 5 MB at most. It is the only code that uses it. The hosts of added links are also listed in the egress host list, so the Privacy page still shows every host Apollo talks to.
+- **Events are copied into the local events table** with the calendar id `ics-...` and the link's own UID as `remoteId`, so search, the proactive rules and the agent see them like any other event. The calendar is `readOnly`, which the existing read-only checks already enforce.
+- **A moved single occurrence** becomes its own event (`UID#day`), and the repeating event skips that day.
+- **The link is stored in settings.** A private calendar link works like a password: anyone who has it can read the calendar. It stays on this computer; it is not part of the account setup that travels to the server.
+- **No own parser dependency.** A small reader covers what Apollo shows; an ICS file it cannot read in part (an unknown repeat rule) keeps the event and drops only that part.

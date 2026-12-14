@@ -467,3 +467,10 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 One window title
 
 - Every Apollo window (main, first run, settings, quick capture and the two helper windows) is now titled just Apollo.
+
+## 2026-12-14 Calendars from a link
+
+- Settings, Capabilities, Calendars has a new part, Calendar From a Link: paste the link a calendar app gives for sharing or subscribing (Apple, Outlook, Google, Naver, a school timetable, a holiday list) and its events show in the calendar. webcal:// links work too.
+- These calendars are read-only. Apollo re-reads each link a few seconds after start and every six hours, and the round arrow next to the title does it at once. A link that fails keeps the events it had. Removing the calendar removes its events.
+- Repeats, skipped days, moved single occurrences, all-day events, time zones and cancelled events are read. A Windows-style zone name falls back to the calendar's own zone.
+- Not tried against a real calendar link (no account here); the demo build serves a made-up Team Calendar from calendars.demo.invalid.
