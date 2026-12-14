@@ -4,6 +4,8 @@ import { Toggle } from '../../components/Toggle';
 import { STRINGS, type KeyProvider, type AuthStatus } from '@apollo/shared';
 import { HomeLocation, type HomePlace } from '../../components/HomeLocation';
 import { PermissionButton } from '../../components/PermissionButton';
+import { InfoTip } from '../../components/InfoTip';
+import { shortcutLabel } from '../../lib/choices';
 
 const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
   { id: 'anthropic', required: true },
@@ -127,7 +129,10 @@ function LocationAsk(): React.JSX.Element {
   };
   return (
     <div style={{ marginTop: 'var(--sp-4)' }}>
-      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>
+        {STRINGS.onboarding.profileHome}
+        <InfoTip text={STRINGS.onboarding.profileHomeInfo} align="start" />
+      </div>
       <HomeLocation value={home} onChange={save} />
     </div>
   );
@@ -274,7 +279,10 @@ function Profile({ onNameChange, showNameError }: { onNameChange: (name: string)
       {showNameError ? (
         <div role="alert" style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)', marginTop: 'var(--sp-1)' }}>{STRINGS.onboarding.profileNameMissing}</div>
       ) : null}
-      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.profileHome}</label>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-3) 0 var(--sp-1)' }}>
+        {STRINGS.onboarding.profileHome}
+        <InfoTip text={STRINGS.onboarding.profileHomeInfo} align="start" />
+      </div>
       <HomeLocation value={home} onChange={(hp) => { setHome(hp); persist({ homePlace: hp }); }} />
     </Panel>
   );
@@ -282,9 +290,13 @@ function Profile({ onNameChange, showNameError }: { onNameChange: (name: string)
 
 function WakeWord(): React.JSX.Element {
   const [enabled, setEnabled] = useState(true);
+  const [pttKey, setPttKey] = useState('');
 
   useEffect(() => {
-    void window.apollo.call('settings.get', {}).then((s) => setEnabled(s.wake.enabled));
+    void window.apollo.call('settings.get', {}).then((s) => {
+      setEnabled(s.wake.enabled);
+      setPttKey(shortcutLabel(s.voice.pttHotkey, navigator.platform.toUpperCase().includes('MAC')));
+    });
   }, []);
 
   const persist = (next: boolean): void => {
@@ -296,7 +308,7 @@ function WakeWord(): React.JSX.Element {
 
   return (
     <Panel title={STRINGS.onboarding.wakeTitle}>
-      <p style={body}>{STRINGS.onboarding.wakeBody}</p>
+      <p style={body}>{STRINGS.onboarding.wakeBody(pttKey)}</p>
       <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: 'var(--sp-3) 0', fontSize: 'var(--fs-body)' }}>
         {STRINGS.onboarding.wakeToggle}
         <Toggle checked={enabled} onChange={persist} ariaLabel={STRINGS.onboarding.wakeToggle} />

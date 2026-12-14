@@ -1014,14 +1014,15 @@ function boot(): void {
       // E6/E7 geocoding autocomplete through the egress-checked http client.
       // The service narrows to the chosen country itself, so a small country's
       // cities are not crowded out of the results by bigger namesakes elsewhere.
+      // Up to 100 come back (the service's limit); the list scrolls.
       try {
         const country = countryCode ? `&countryCode=${encodeURIComponent(countryCode.toUpperCase())}` : '';
         const data = (await http.getJson(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en${country}`,
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=100&language=en${country}`,
         )) as { results?: Array<{ name: string; latitude: number; longitude: number; admin1?: string; country?: string; country_code?: string; timezone?: string }> };
         return (data.results ?? [])
           .filter((r) => !countryCode || (r.country_code ?? '').toUpperCase() === countryCode.toUpperCase())
-          .slice(0, 8)
+          .slice(0, 100)
           .map((r) => ({
             label: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
             city: r.name,

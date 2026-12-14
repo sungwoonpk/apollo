@@ -121,7 +121,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `spoken.appOpened` | _(template, 1 arg)_ |
 | `spoken.appNotFound` | _(template, 1 arg)_ |
 | `spoken.volumeSet` | _(template, 1 arg)_ |
-| `spoken.muted` | "Muted. Tap the orb or press the hotkey when you need me." |
+| `spoken.muted` | "Muted. Tap the orb when you need me." |
 | `spoken.unmuted` | "I'm listening again." |
 | `spoken.stoppedTalking` | "Okay." |
 | `spoken.undone` | _(template, 1 arg)_ |
@@ -153,9 +153,10 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.profileTitle` | "About You" |
 | `onboarding.profileName` | "Name *" |
 | `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHomeInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
-| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
+| `onboarding.wakeBody(key)` | "Say \"Hey Apollo\", or hold {key} while you talk." |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | _(template, 1 arg)_ |
 | `onboarding.doneBody` | "Ask Apollo Anything" |
@@ -310,6 +311,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
 | `settings.profile.location` | "Location (optional)" |
+| `settings.profile.locationInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |
 | `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |

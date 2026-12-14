@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { debounce } from '../lib/debounce';
 import { createGeocodeCache, type GeoResult } from '../lib/geocode';
@@ -36,7 +36,10 @@ function CountryField({ value, onSelect, placeholder }: { value: Country | null;
   const [text, setText] = useState(value?.name ?? '');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const matches = useMemo(() => filterCountries(text, 8), [text]);
+  // Every country is reachable by scrolling; typing narrows the list.
+  // A country that is already chosen does not hide the others when the field is opened again.
+  const matches = useMemo(() => filterCountries(text === value?.name ? '' : text, COUNTRIES.length), [text, value]);
+  const byKey = useRef(false);
 
   const choose = (c: Country): void => {
     setText(c.name);
@@ -46,8 +49,8 @@ function CountryField({ value, onSelect, placeholder }: { value: Country | null;
 
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if (!open) return;
-    if (e.key === 'ArrowDown') { setActive((a) => Math.min(matches.length - 1, a + 1)); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { setActive((a) => Math.max(0, a - 1)); e.preventDefault(); }
+    if (e.key === 'ArrowDown') { byKey.current = true; setActive((a) => Math.min(matches.length - 1, a + 1)); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { byKey.current = true; setActive((a) => Math.max(0, a - 1)); e.preventDefault(); }
     else if (e.key === 'Enter') { const c = matches[active]; if (c) choose(c); e.preventDefault(); }
     else if (e.key === 'Escape') setOpen(false);
   };
@@ -58,7 +61,7 @@ function CountryField({ value, onSelect, placeholder }: { value: Country | null;
         value={text}
         onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0); }}
         onKeyDown={onKeyDown}
-        onFocus={() => setOpen(true)}
+        onFocus={(e) => { e.target.select(); setOpen(true); }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         placeholder={placeholder}
         style={input}
@@ -66,7 +69,12 @@ function CountryField({ value, onSelect, placeholder }: { value: Country | null;
       {open && matches.length > 0 ? (
         <ul style={dropdown}>
           {matches.map((c, i) => (
-            <li key={c.code} onMouseDown={() => choose(c)} onMouseEnter={() => setActive(i)} style={{ ...item, background: i === active ? 'var(--accent-soft)' : 'transparent' }}>
+            <li
+              key={c.code}
+              ref={(el) => { if (el && i === active && byKey.current) el.scrollIntoView({ block: 'nearest' }); }}
+              onMouseDown={() => choose(c)}
+              onMouseEnter={() => { byKey.current = false; setActive(i); }}
+              style={{ ...item, background: i === active ? 'var(--accent-soft)' : 'transparent' }}>
               {c.name}
             </li>
           ))}
@@ -89,6 +97,7 @@ function CityField({ country, onSelect, placeholder, disabledHint, noMatches }: 
   const [active, setActive] = useState(0);
   const [searched, setSearched] = useState(false);
   const [failed, setFailed] = useState(false);
+  const byKey = useRef(false);
 
   const cache = useMemo(() => createGeocodeCache((q, cc) => window.apollo.call('geocode.search', { query: q, ...(cc ? { countryCode: cc } : {}) })), []);
   const search = useMemo(
@@ -130,8 +139,8 @@ function CityField({ country, onSelect, placeholder, disabledHint, noMatches }: 
 
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if (!open) return;
-    if (e.key === 'ArrowDown') { setActive((a) => Math.min(results.length - 1, a + 1)); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { setActive((a) => Math.max(0, a - 1)); e.preventDefault(); }
+    if (e.key === 'ArrowDown') { byKey.current = true; setActive((a) => Math.min(results.length - 1, a + 1)); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { byKey.current = true; setActive((a) => Math.max(0, a - 1)); e.preventDefault(); }
     else if (e.key === 'Enter') { const r = results[active]; if (r) choose(r); e.preventDefault(); }
     else if (e.key === 'Escape') setOpen(false);
   };
@@ -152,7 +161,12 @@ function CityField({ country, onSelect, placeholder, disabledHint, noMatches }: 
         results.length > 0 ? (
           <ul style={dropdown}>
             {results.map((r, i) => (
-              <li key={`${r.lat},${r.lon}`} onMouseDown={() => choose(r)} onMouseEnter={() => setActive(i)} style={{ ...item, background: i === active ? 'var(--accent-soft)' : 'transparent' }}>
+              <li
+                key={`${r.lat},${r.lon}`}
+                ref={(el) => { if (el && i === active && byKey.current) el.scrollIntoView({ block: 'nearest' }); }}
+                onMouseDown={() => choose(r)}
+                onMouseEnter={() => { byKey.current = false; setActive(i); }}
+                style={{ ...item, background: i === active ? 'var(--accent-soft)' : 'transparent' }}>
                 {r.label}
               </li>
             ))}

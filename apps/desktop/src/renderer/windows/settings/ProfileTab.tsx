@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { HomeLocation } from '../../components/HomeLocation';
+import { InfoTip } from '../../components/InfoTip';
 
 /** E7 Profile tab: name, home location (autocomplete), units, time format, week start. */
 export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
@@ -33,7 +34,7 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
         />
       </Field>
 
-      <Field label={p.location}>
+      <Field label={p.location} info={p.locationInfo}>
         <HomeLocation value={prof.homePlace} onChange={(homePlace) => patch({ homePlace })} />
       </Field>
 
@@ -83,10 +84,13 @@ function Segmented({ options, value, onChange }: { options: Array<{ v: string; l
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+function Field({ label, info, children }: { label: string; info?: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <div style={{ marginBottom: 'var(--sp-4)' }}>
-      <label style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>{label}</label>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>
+        {label}
+        {info ? <InfoTip text={info} align="start" /> : null}
+      </label>
       {children}
     </div>
   );
