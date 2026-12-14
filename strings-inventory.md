@@ -380,7 +380,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.privacy.noFacts` | "Nothing remembered yet." |
 | `settings.privacy.weeklyBackup` | "Weekly Auto-Backup" |
 | `settings.privacy.history` | "Keep Conversation History" |
-| `settings.privacy.historyHint` | "Turning this off also deletes indexed chats from semantic search." |
+| `settings.privacy.historyHint` | "Lets Apollo remember your past chats so it can find them for you later. Turning this off also removes them from what Apollo can search." |
 | `settings.privacy.memoryFacts` | "Remembered Facts" |
 | `settings.privacy.egress` | "Apollo Only Talks to These Hosts" |
 | `settings.privacy.approvedDirs` | "Folders Apollo May Search" |
@@ -389,9 +389,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
 | `settings.privacy.memoryIndex` | "Memory Index" |
-| `settings.privacy.memoryIndexWhat` | "Apollo can search your notes, past chats, and remembered facts by meaning. Indexing happens entirely on this device; nothing is uploaded." |
+| `settings.privacy.memoryIndexWhat` | "Lets Apollo find things in your notes, past chats and remembered facts, even when you do not remember the exact words. This happens on this device and nothing is uploaded." |
 | `settings.privacy.memoryIndexCounts` | _(template, 4 args)_ |
-| `settings.privacy.memoryIndexDisabled` | "Indexing is off. Rebuild to turn it back on." |
+| `settings.privacy.memoryIndexDisabled` | "Search is off. Rebuild to turn it back on." |
 | `settings.privacy.memoryIndexPending` | _(template, 1 arg)_ |
 | `settings.privacy.rebuildIndex` | "Rebuild Index" |
 | `settings.privacy.clearIndex` | "Clear Index" |
@@ -521,7 +521,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chats.filter` | "Filter…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
-| `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
+| `workspace.chats.deleteConfirm` | "Delete this conversation and its messages?" |
 | `workspace.chat.modelPicker` | "Model" |
 | `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
 | `workspace.chat.tapToSpeak` | "Tap to speak" |

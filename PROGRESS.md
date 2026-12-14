@@ -412,3 +412,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Same features, fewer things on screen at once: Chat History is one switch in its title row, remembered facts and approved folders are plain lists with a small round remove button, and backup, export and import sit together under Your Data (the backup list folds away).
 - Action Log, Memory Index and the host list stay behind Advanced. Wipe All Data folds away at the bottom and still needs ERASE typed.
+
+## 2026-12-14 Plain words in Privacy
+
+- The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.

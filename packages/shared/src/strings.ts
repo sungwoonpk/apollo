@@ -469,7 +469,7 @@ export const STRINGS = {
       noFacts: 'Nothing remembered yet.',
       weeklyBackup: 'Weekly Auto-Backup',
       history: 'Keep Conversation History',
-      historyHint: 'Turning this off also deletes indexed chats from semantic search.',
+      historyHint: 'Lets Apollo remember your past chats so it can find them for you later. Turning this off also removes them from what Apollo can search.',
       memoryFacts: 'Remembered Facts',
       egress: 'Apollo Only Talks to These Hosts',
       approvedDirs: 'Folders Apollo May Search',
@@ -478,11 +478,11 @@ export const STRINGS = {
       wipeConfirmPrompt: 'Type ERASE to delete everything.',
       wipeConfirmWord: 'ERASE',
       memoryIndex: 'Memory Index',
-      memoryIndexWhat: 'Apollo can search your notes, past chats, and remembered facts by meaning. Indexing happens entirely on this device; nothing is uploaded.',
+      memoryIndexWhat: 'Lets Apollo find things in your notes, past chats and remembered facts, even when you do not remember the exact words. This happens on this device and nothing is uploaded.',
       memoryIndexCounts: (note: number, message: number, fact: number, mb: string) =>
-        `${note} notes, ${message} chats, ${fact} facts indexed · ${mb} MB on disk`,
-      memoryIndexDisabled: 'Indexing is off. Rebuild to turn it back on.',
-      memoryIndexPending: (n: number) => `${n} waiting to embed`,
+        `${note} notes, ${message} chats, ${fact} facts ready to search · ${mb} MB on disk`,
+      memoryIndexDisabled: 'Search is off. Rebuild to turn it back on.',
+      memoryIndexPending: (n: number) => `${n} still being prepared`,
       rebuildIndex: 'Rebuild Index',
       clearIndex: 'Clear Index',
       embedderState: (s: string) => `Embedder: ${s}`,
@@ -652,7 +652,7 @@ export const STRINGS = {
       filter: 'Filter…',
       empty: 'No conversations yet.',
       delete: 'Delete',
-      deleteConfirm: 'Delete this conversation and its indexed messages?',
+      deleteConfirm: 'Delete this conversation and its messages?',
     },
     // PART K Chat tab (K2)
     chat: {
