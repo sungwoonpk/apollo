@@ -1,4 +1,4 @@
-import { docToPlainText, newId, nowMs, parseDoc, truncateGraphemes, type NoteDoc, type NoteListItem } from '@apollo/shared';
+import { docToPlainText, newId, nowMs, parseDoc, truncateGraphemes, type NoteDoc, type NoteListItem, type TrashedNote } from '@apollo/shared';
 import { type Db } from '../connection';
 
 export interface NoteRow {
@@ -160,6 +160,21 @@ export function createNotesRepo(db: Db) {
     },
     restore(id: string): boolean {
       return db.prepare('UPDATE notes SET deleted_at=NULL, updated_at=? WHERE id=?').run(nowMs(), id).changes > 0;
+    },
+    /** The trash: deleted notes, most recently deleted first. */
+    listTrash(): TrashedNote[] {
+      return (db.prepare('SELECT * FROM notes WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC').all() as Raw[]).map((r) => {
+        const { title, snippet } = deriveTitleSnippet(r.content);
+        return { id: r.id, title, snippet, deletedAt: r.deleted_at as number };
+      });
+    },
+    /** Remove a trashed note for good. A note that is not in the trash is left alone. */
+    purge(id: string): boolean {
+      return db.prepare('DELETE FROM notes WHERE id=? AND deleted_at IS NOT NULL').run(id).changes > 0;
+    },
+    /** Remove every trashed note deleted before `cutoffMs`; returns how many went. */
+    purgeTrashedBefore(cutoffMs: number): number {
+      return db.prepare('DELETE FROM notes WHERE deleted_at IS NOT NULL AND deleted_at < ?').run(cutoffMs).changes;
     },
   };
 }

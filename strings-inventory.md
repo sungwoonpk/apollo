@@ -654,6 +654,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.unpin` | "Unpin" |
 | `workspace.notes.delete` | "Delete" |
 | `workspace.notes.deletedToast` | "Note deleted." |
+| `workspace.notes.trash` | "Trash" |
+| `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.trashEmpty` | "The trash is empty." |
+| `workspace.notes.trashBack` | "Back to Notes" |
+| `workspace.notes.restore` | "Restore" |
+| `workspace.notes.deleteForever` | "Delete Forever" |
+| `workspace.notes.deleteForeverSure` | "Sure? Delete Forever" |
+| `workspace.notes.emptyTrash` | "Empty Trash" |
+| `workspace.notes.emptyTrashSure` | "Sure? Empty Trash" |
+| `workspace.notes.daysLeft` | _(template, 1 arg)_ |
 | `workspace.notes.undo` | "Undo" |
 | `workspace.notes.empty` | "No notes yet." |
 | `workspace.notes.emptyEditor` | "No note selected." |

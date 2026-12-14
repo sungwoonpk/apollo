@@ -222,6 +222,24 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { undoToken };
     },
 
+    'notes.trash': (): InvokeRes<'notes.trash'> => repos.notes.listTrash(),
+
+    'notes.restore': (req: InvokeReq<'notes.restore'>): InvokeRes<'notes.restore'> => {
+      if (!repos.notes.restore(req.id)) throw new Error('note not found');
+      return { ok: true as const };
+    },
+
+    'notes.purge': (req: InvokeReq<'notes.purge'>): InvokeRes<'notes.purge'> => {
+      if (!repos.notes.purge(req.id)) throw new Error('note not found');
+      return { ok: true as const };
+    },
+
+    'notes.emptyTrash': (): InvokeRes<'notes.emptyTrash'> => {
+      let removed = 0;
+      for (const n of repos.notes.listTrash()) if (repos.notes.purge(n.id)) removed += 1;
+      return { removed };
+    },
+
     'notes.pin': (req: InvokeReq<'notes.pin'>): InvokeRes<'notes.pin'> => {
       repos.notes.setPinned(req.id, req.pinned);
       return { ok: true as const };
