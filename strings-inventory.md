@@ -519,7 +519,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.accountMenu.plan` | _(template, 1 arg)_ |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
-| `workspace.chats.filter` | "Filter conversations…" |
+| `workspace.chats.filter` | "Filter…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
