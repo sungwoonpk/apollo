@@ -131,6 +131,7 @@ describe('L6 mode-aware egress allowlist', () => {
       'https://api.open-meteo.com/v1/forecast',
       'https://geocoding-api.open-meteo.com/v1/search',
       'https://get.geojs.io/v1/ip/geo.json',
+      'https://news.google.com/rss/search',
       'https://gmail.googleapis.com/gmail/v1/users/me/messages',
       'https://www.googleapis.com/calendar/v3/calendars',
       'https://oauth2.googleapis.com/token',

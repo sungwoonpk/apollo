@@ -7,6 +7,8 @@ export interface HomePlace {
   lat: number;
   lon: number;
   tz: string;
+  /** Which country's news Home shows. */
+  country?: string;
 }
 
 /**
@@ -48,7 +50,7 @@ export function HomeLocation({ value, onChange }: { value: HomePlace | null; onC
       </button>
       {step === 'failed' ? <span role="alert" style={{ fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{p.locateFailed}</span> : null}
       <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{p.orChooseCity}</span>
-      <LocationPicker onSelect={(place) => onChange({ label: place.label, lat: place.lat, lon: place.lon, tz: place.tz })} />
+      <LocationPicker onSelect={(place) => onChange({ label: place.label, lat: place.lat, lon: place.lon, tz: place.tz, ...(place.country ? { country: place.country } : {}) })} />
     </div>
   );
 }

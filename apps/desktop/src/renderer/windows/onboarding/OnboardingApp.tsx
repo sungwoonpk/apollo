@@ -249,7 +249,7 @@ function Profile({ onNameChange, showNameError }: { onNameChange: (name: string)
     });
   }, [onNameChange]);
 
-  const persist = (partial: { name?: string; homePlace?: { label: string; lat: number; lon: number; tz: string } | null }): void => {
+  const persist = (partial: { name?: string; homePlace?: { label: string; lat: number; lon: number; tz: string; country?: string } | null }): void => {
     void window.apollo.call('settings.get', {}).then((s) => {
       void window.apollo.call('settings.set', { ...s, profile: { ...s.profile, ...partial } });
     });

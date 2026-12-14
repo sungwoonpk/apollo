@@ -375,3 +375,9 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-11 City search in demo mode
 
 - In a demo run (APOLLO_DEMO=1) the city box used a 29 city stand-in, so Incheon and most places were missing. Outside the screenshot script it now asks the real city search (free, no key), the same as the normal app. Weather and news stay made up. The screenshot script keeps the short list so the pictures do not change.
+
+## 2026-12-11 Country news, refresh icon, voice screen only for voice
+
+- Home news shows English headlines about the country of your location (a news search for the country name, last day), with the publisher split off the title. No location, or nothing found: the usual four feeds. The location now stores its country; Use my location and the city list both fill it. Existing saved locations show the usual feeds until the location is picked again. news.google.com joined the allowed hosts. The daily brief still uses the usual feeds.
+- The weather and news refresh buttons are a round arrow icon with a tooltip, not the word Refresh.
+- A question typed in Chat no longer brings up the voice screen. It appears for the wake word, push to talk and other spoken requests.

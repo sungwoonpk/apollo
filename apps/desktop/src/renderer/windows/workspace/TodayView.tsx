@@ -4,6 +4,7 @@ import { calendarColor, fmtDate, fmtHour, fmtTime, STRINGS, type InvokeRes, type
 import { useDataSync } from '../../lib/useLive';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
 import { EmptyState } from '../../components/EmptyState';
+import { Icon } from '../../components/Icon';
 
 type Today = InvokeRes<'workspace.today'>;
 
@@ -130,8 +131,8 @@ function Section({
           {title}
         </h2>
         {action ? (
-          <button onClick={action.onClick} style={linkButton}>
-            {action.label}
+          <button onClick={action.onClick} aria-label={action.label} title={action.label} style={iconButton}>
+            <Icon name="retry" size={14} />
           </button>
         ) : null}
       </div>
@@ -165,12 +166,12 @@ function Empty({ text }: { text: string }): React.JSX.Element {
   return <EmptyState text={text} />;
 }
 
-const linkButton: React.CSSProperties = {
+const iconButton: React.CSSProperties = {
+  display: 'flex',
   border: 'none',
   background: 'transparent',
-  color: 'var(--accent)',
+  color: 'var(--text-3)',
   cursor: 'pointer',
-  fontSize: 'var(--fs-caption)',
-  fontFamily: 'var(--font-sans)',
-  padding: 0,
+  borderRadius: '50%',
+  padding: 4,
 };
