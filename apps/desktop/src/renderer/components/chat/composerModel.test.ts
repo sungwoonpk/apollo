@@ -9,8 +9,8 @@ const key = (k: string, mods: Partial<{ shift: boolean; meta: boolean; ctrl: boo
   isComposing: mods.composing ?? false,
 });
 
-describe('K5 composer key bindings, sendOnEnter mode', () => {
-  const opts = { sendOnEnter: true, empty: false, recalling: false };
+describe('K5 composer key bindings', () => {
+  const opts = { empty: false, recalling: false };
   it('Enter sends, Shift+Enter newline, Mod+Enter newline', () => {
     expect(composerKeyAction(key('Enter'), opts)).toBe('send');
     expect(composerKeyAction(key('Enter', { shift: true }), opts)).toBe('newline');
@@ -21,22 +21,13 @@ describe('K5 composer key bindings, sendOnEnter mode', () => {
   });
 });
 
-describe('K5 composer key bindings, inverted mode', () => {
-  const opts = { sendOnEnter: false, empty: false, recalling: false };
-  it('Enter newline, Cmd/Ctrl+Enter sends', () => {
-    expect(composerKeyAction(key('Enter'), opts)).toBe('newline');
-    expect(composerKeyAction(key('Enter', { meta: true }), opts)).toBe('send');
-    expect(composerKeyAction(key('Enter', { ctrl: true }), opts)).toBe('send');
-  });
-});
-
 describe('K5 up-arrow history recall', () => {
   it('ArrowUp recalls only on an empty composer (or while already recalling)', () => {
-    expect(composerKeyAction(key('ArrowUp'), { sendOnEnter: true, empty: true, recalling: false })).toBe('historyPrev');
-    expect(composerKeyAction(key('ArrowUp'), { sendOnEnter: true, empty: false, recalling: false })).toBeNull();
-    expect(composerKeyAction(key('ArrowUp'), { sendOnEnter: true, empty: false, recalling: true })).toBe('historyPrev');
-    expect(composerKeyAction(key('ArrowDown'), { sendOnEnter: true, empty: false, recalling: true })).toBe('historyNext');
-    expect(composerKeyAction(key('ArrowDown'), { sendOnEnter: true, empty: true, recalling: false })).toBeNull();
+    expect(composerKeyAction(key('ArrowUp'), { empty: true, recalling: false })).toBe('historyPrev');
+    expect(composerKeyAction(key('ArrowUp'), { empty: false, recalling: false })).toBeNull();
+    expect(composerKeyAction(key('ArrowUp'), { empty: false, recalling: true })).toBe('historyPrev');
+    expect(composerKeyAction(key('ArrowDown'), { empty: false, recalling: true })).toBe('historyNext');
+    expect(composerKeyAction(key('ArrowDown'), { empty: true, recalling: false })).toBeNull();
   });
 
   it('steps newest-first, clamps at the oldest, and restores the draft walking forward', () => {

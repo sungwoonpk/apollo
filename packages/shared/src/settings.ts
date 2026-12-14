@@ -63,7 +63,6 @@ export const SettingsSchema = z.object({
   // PART K: Chat tab behavior
   chat: z
     .object({
-      sendOnEnter: z.boolean().default(true), // false = Cmd/Ctrl+Enter sends
       showToolActivity: z.boolean().default(true), // inline "Checking your calendar…" lines
       autoScroll: z.boolean().default(true),
       /** Which brain answers. Managed mode offers whatever the backend holds

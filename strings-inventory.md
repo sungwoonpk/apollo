@@ -295,11 +295,11 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
 | `settings.proactive.outcomeLabels.snoozed` | "snoozed" |
 | `settings.proactive.outcomeLabels.expired` | "expired" |
-| `settings.general.launchAtLogin` | "Launch at login" |
+| `settings.general.launchAtLogin` | "Open at Login" |
+| `settings.general.launchAtLoginInfo` | "Apollo starts by itself when you log in to your computer, so Hey Apollo works right away." |
 | `settings.general.advanced` | "Advanced" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
 | `settings.general.defaultView` | "Workspace opens to" |
-| `settings.general.chatSendOnEnter` | "Press Enter to send messages" |
 | `settings.general.chatShowToolActivity` | "Show tool activity in chat" |
 | `settings.general.chatAutoScroll` | "Chat follows new messages" |
 | `settings.general.resetOrbPosition` | "Reset orb position" |
@@ -535,7 +535,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |
 | `workspace.chat.sendHintEnter` | "Enter to send · Shift+Enter for a new line" |
-| `workspace.chat.sendHintModEnter` | _(template, 1 arg)_ |
 | `workspace.chat.newChat` | "New chat" |
 | `workspace.chat.emptyGreeting` | _(template, 1 arg)_ |
 | `workspace.chat.jumpToLatest` | "Jump to latest" |

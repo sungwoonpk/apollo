@@ -402,3 +402,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-13 README intro
 
 - The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
+
+## 2026-12-14 Enter always sends, Open at Login
+
+- The chat setting "Press Enter to send messages" is gone. Enter always sends and Shift+Enter adds a line. An old saved value is ignored.
+- "Launch at login" is now "Open at Login", with an "i" that says Apollo starts by itself when you log in so Hey Apollo works right away.
