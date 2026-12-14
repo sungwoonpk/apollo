@@ -386,3 +386,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
 - The dev screenshot script does a real click for this and saves sign-in-dialog-switched.
+
+## 2026-12-13 README intro
+
+- The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
