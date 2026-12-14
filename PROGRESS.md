@@ -481,3 +481,10 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - The Trash "i" says deleted notes are permanently deleted automatically after 30 days. The New event window is a little narrower.
 - Notes list: swipe a note to the left (drag, or two fingers on a trackpad) and a red trash button shows; pressing it moves the note to the Trash with the usual Undo. The Delete key on a focused note does the same. Pressing anywhere else closes it again.
 - Chat list: the whole highlighted row is the click target (the space around the title used to be dead), and the "..." button has a larger target.
+
+## 2026-12-14 To Do with folders (replaces the To Dos list above)
+
+- The tab is called To Do and is laid out like Notes: folders on the left in the same rows (swipe a folder to delete it to the Trash, with Undo), the folder's to-dos on the right.
+- New folder offers common names to tap (Work, School, Personal, Shopping, Home, Health, Travel, Finance, those already made are hidden) and a box for your own name. The folder name can be changed at the top of the right side.
+- Inside a folder: type to add a to-do, tick it and it gets a line through it and stays in place, a small x removes it. The folder row shows "2 of 5 done".
+- The older To-dos list that voice and Quick Capture add to shows up as a folder named To-dos.

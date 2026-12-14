@@ -260,13 +260,17 @@ export const invokeChannels = {
   'notes.purge': { req: z.object({ id: z.string() }), res: ackSchema },
   'notes.emptyTrash': { req: z.object({}), res: z.object({ removed: z.number() }) },
   'notes.pin': { req: z.object({ id: z.string(), pinned: z.boolean() }), res: ackSchema },
-  // To Dos view: the checklist items of every note, checked off and added from one place.
-  'notes.todos': {
-    req: z.object({}),
-    res: z.array(z.object({ noteId: z.string(), noteTitle: z.string(), index: z.number().int().min(0), text: z.string(), checked: z.boolean() })),
+  // To Do tab: folders of to-dos (notes under the hood, see main/notes/todos.ts).
+  'todos.folders': { req: z.object({}), res: z.array(z.object({ id: z.string(), title: z.string(), open: z.number().int(), done: z.number().int() })) },
+  'todos.items': {
+    req: z.object({ folderId: z.string() }),
+    res: z.array(z.object({ index: z.number().int().min(0), text: z.string(), checked: z.boolean() })),
   },
-  'notes.setTodo': { req: z.object({ noteId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
-  'notes.addTodo': { req: z.object({ text: z.string().trim().min(1).max(500) }), res: z.object({ noteId: z.string() }) },
+  'todos.createFolder': { req: z.object({ name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
+  'todos.renameFolder': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
+  'todos.addItem': { req: z.object({ folderId: z.string(), text: z.string().trim().min(1).max(500) }), res: ackSchema },
+  'todos.setItem': { req: z.object({ folderId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
+  'todos.removeItem': { req: z.object({ folderId: z.string(), index: z.number().int().min(0) }), res: ackSchema },
   // L2: the standalone To-dos surface is removed; checklists live in notes.
   'undo.apply': { req: z.object({ undoToken: z.string() }), res: ackSchema }, // UI undo toasts
   // I3 global undo: last 10 undoable actions across all surfaces + a shortcut that undoes the newest.

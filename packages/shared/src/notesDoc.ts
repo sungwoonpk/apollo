@@ -345,6 +345,13 @@ export function setChecklistItemChecked(doc: NoteDoc, index: number, checked: bo
   return found ? next : null;
 }
 
+/** Removes the checklist item at this index (as in readChecklistFromDoc); null when there is none. */
+export function removeChecklistItemAt(doc: NoteDoc, index: number): NoteDoc | null {
+  if (index < 0 || index >= readChecklistFromDoc(doc).length) return null;
+  const next = mapChecklist(doc, (item, i) => (i === index ? null : item));
+  return { type: 'doc', content: (next.content ?? []).filter((n) => !(n.type === 'taskList' && (n.content ?? []).length === 0)) };
+}
+
 /** Removes the last unchecked item with exactly this text (undo of an appended item); null when none matches. */
 export function removeLastChecklistItem(doc: NoteDoc, text: string): NoteDoc | null {
   const items = readChecklistFromDoc(doc);

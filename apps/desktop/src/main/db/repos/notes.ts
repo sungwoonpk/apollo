@@ -8,6 +8,10 @@ export interface NoteRow {
   createdAt: number; updatedAt: number; deletedAt: number | null;
 }
 
+/** Notes tagged this way are to-do folders: the To Do tab shows them, the Notes list does not. */
+export const TODO_FOLDER_TAG = 'todo-folder';
+const HIDDEN_TAG = `%"${TODO_FOLDER_TAG}"%`;
+
 export interface NoteHit { id: string; snippet: string; content: string }
 
 interface Raw {
@@ -116,6 +120,10 @@ export function createNotesRepo(db: Db) {
       db.prepare('UPDATE notes SET content=?, updated_at=? WHERE id=?').run(content, nowMs(), id);
       return get(id);
     },
+    /** Replaces a note's tags without counting as an edit. */
+    setTags(id: string, tags: string[]): boolean {
+      return db.prepare('UPDATE notes SET tags=? WHERE id=? AND deleted_at IS NULL').run(tags.length ? JSON.stringify(tags) : null, id).changes > 0;
+    },
     setPinned(id: string, pinned: boolean): boolean {
       return db.prepare('UPDATE notes SET pinned=?, updated_at=? WHERE id=? AND deleted_at IS NULL').run(pinned ? 1 : 0, nowMs(), id).changes > 0;
     },
@@ -129,16 +137,16 @@ export function createNotesRepo(db: Db) {
           db
             .prepare(
               `SELECT n.* FROM notes_fts JOIN notes n ON n.rowid = notes_fts.rowid
-               WHERE notes_fts MATCH ? AND n.deleted_at IS NULL
+               WHERE notes_fts MATCH ? AND n.deleted_at IS NULL AND (n.tags IS NULL OR n.tags NOT LIKE ?)
                ORDER BY n.pinned DESC, rank LIMIT ?`,
             )
-            .all(query, limit) as Raw[]
+            .all(query, HIDDEN_TAG, limit) as Raw[]
         ).map(toListItem);
       }
       return (
         db
-          .prepare('SELECT * FROM notes WHERE deleted_at IS NULL ORDER BY pinned DESC, updated_at DESC LIMIT ?')
-          .all(limit) as Raw[]
+          .prepare('SELECT * FROM notes WHERE deleted_at IS NULL AND (tags IS NULL OR tags NOT LIKE ?) ORDER BY pinned DESC, updated_at DESC LIMIT ?')
+          .all(HIDDEN_TAG, limit) as Raw[]
       ).map(toListItem);
     },
     search(q: string, limit = 10): NoteHit[] {

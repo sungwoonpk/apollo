@@ -668,11 +668,19 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
 | `workspace.notes.notesTab` | "Notes" |
-| `workspace.notes.todosTab` | "To Dos" |
-| `workspace.notes.todosInfo` | "Every checklist item from all your notes, in one place. Checking one here checks it in its note. New to-dos go to your To-dos note." |
+| `workspace.notes.todoTab` | "To Do" |
+| `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
+| `workspace.notes.todoNewFolder` | "New folder" |
+| `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
+| `workspace.notes.todoCustomName` | "Your own name" |
+| `workspace.notes.todoAddFolder` | "Add" |
+| `workspace.notes.todoNoFolders` | "No folders yet." |
+| `workspace.notes.todoPickFolder` | "Pick a folder." |
+| `workspace.notes.todoFolderName` | "Folder name" |
 | `workspace.notes.todoAdd` | "Add a to-do" |
-| `workspace.notes.todosEmpty` | "Nothing left to do." |
-| `workspace.notes.todosDone` | _(template, 1 arg)_ |
+| `workspace.notes.todoEmpty` | "Nothing here yet." |
+| `workspace.notes.todoRemove` | "Remove" |
+| `workspace.notes.todoProgress` | _(template, 2 args)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

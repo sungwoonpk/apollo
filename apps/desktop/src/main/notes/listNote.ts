@@ -1,5 +1,5 @@
 import { appendChecklistItemToDoc, EMPTY_DOC, readChecklistFromDoc } from '@apollo/shared';
-import { type NotesRepo } from '../db/repos/notes';
+import { deriveTitleSnippet, TODO_FOLDER_TAG, type NotesRepo } from '../db/repos/notes';
 
 /**
  * L2/L4.4: checklists replace the removed To-dos surface. "add X to my list"
@@ -29,10 +29,10 @@ export function formatTaskLine(text: string, checked = false): string {
 
 /** The note that acts as the user's list: first note whose title matches. */
 export function findListNote(notes: NotesRepo): { id: string; content: string } | null {
-  for (const n of notes.list({ limit: 200 })) {
-    if (n.title.trim().toLowerCase() === LIST_NOTE_TITLE.toLowerCase()) {
-      const full = notes.get(n.id);
-      if (full && !full.deletedAt) return { id: full.id, content: full.content };
+  // allFull, not list: the list leaves out to-do folders, and this note is one of them.
+  for (const full of notes.allFull()) {
+    if (deriveTitleSnippet(full.content).title.trim().toLowerCase() === LIST_NOTE_TITLE.toLowerCase()) {
+      return { id: full.id, content: full.content };
     }
   }
   return null;
@@ -42,12 +42,12 @@ export function findListNote(notes: NotesRepo): { id: string; content: string } 
  * Appends one checklist item to the list note, creating the note when absent.
  * Returns the note id and the appended text.
  */
-export function appendChecklistItem(notes: NotesRepo, text: string): { noteId: string; text: string; created: boolean } {
+export function appendChecklistItem(notes: NotesRepo, text: string, folderId?: string): { noteId: string; text: string; created: boolean } {
   const item = text.trim();
   if (!item) throw new Error('empty checklist item');
-  const existing = findListNote(notes);
+  const existing = folderId ? { id: folderId } : findListNote(notes);
   if (!existing) {
-    const created = notes.save({ content: `${LIST_NOTE_TITLE}\n${formatTaskLine(item)}` });
+    const created = notes.save({ content: `${LIST_NOTE_TITLE}\n${formatTaskLine(item)}`, tags: [TODO_FOLDER_TAG] });
     return { noteId: created.id, text: item, created: true };
   }
   // Through the document, not the plain-text mirror: the mirror has no checkbox lines once

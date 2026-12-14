@@ -121,7 +121,8 @@ describe('L4.4 note.appendChecklistItem tool', () => {
   it('appends to the same list note rather than creating another', async () => {
     await reg.execute('note.appendChecklistItem', { item: 'buy milk' }, makeCtx());
     await reg.execute('note.appendChecklistItem', { item: 'file taxes' }, makeCtx());
-    const listNotes = repos.notes.list({ limit: 20 }).filter((n) => n.title === 'To-dos');
+    // The list note is a To Do folder, so the Notes list does not show it.
+    const listNotes = repos.notes.allFull().filter((n) => n.content.startsWith('To-dos'));
     expect(listNotes).toHaveLength(1);
     const doc = repos.notes.getDoc(listNotes[0]!.id)!;
     expect(readChecklistFromDoc(doc).map((i) => i.text)).toEqual(['buy milk', 'file taxes']);
