@@ -831,7 +831,6 @@ export const STRINGS = {
       notesTab: 'Notes',
       todoTab: 'To Do',
       todoInfo: 'Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder.',
-      todoNewFolder: 'New folder',
       todoPresets: ['Work', 'School', 'Personal', 'Shopping', 'Home', 'Health', 'Travel', 'Finance'],
       todoCustomName: 'Your own name',
       todoAddFolder: 'Add',

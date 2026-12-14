@@ -698,7 +698,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.notesTab` | "Notes" |
 | `workspace.notes.todoTab` | "To Do" |
 | `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
-| `workspace.notes.todoNewFolder` | "New folder" |
 | `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
 | `workspace.notes.todoCustomName` | "Your own name" |
 | `workspace.notes.todoAddFolder` | "Add" |

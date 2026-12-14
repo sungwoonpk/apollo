@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, type NoteListItem } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
@@ -83,8 +83,13 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
           {tabs}
-          <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} style={newBtn}>{n.todoNewFolder}</button>
-          {creating ? <NewFolderPanel existing={folders.map((f) => f.title)} onCreate={create} onClose={() => setCreating(false)} /> : null}
+          <div style={{ position: 'relative' }}>
+            <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addMainBtn}>
+              <Icon name="plus" size={14} />
+              {n.todoAddFolder}
+            </button>
+            {creating ? <NewFolderMenu existing={folders.map((f) => f.title)} onCreate={create} onClose={() => setCreating(false)} /> : null}
+          </div>
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
           {folders.length === 0 ? (
@@ -122,39 +127,57 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
   );
 }
 
-/** Common folders to pick from, and a box for a name of your own. */
-function NewFolderPanel({ existing, onCreate, onClose }: { existing: string[]; onCreate: (name: string) => void; onClose: () => void }): React.JSX.Element {
+/** What the Add button opens: common folder names to pick, and a way to name one yourself. */
+function NewFolderMenu({ existing, onCreate, onClose }: { existing: string[]; onCreate: (name: string) => void; onClose: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
+  const [custom, setCustom] = useState(false);
   const [name, setName] = useState('');
+  const rootRef = useRef<HTMLDivElement>(null);
   const taken = new Set(existing.map((e) => e.trim().toLowerCase()));
   const presets = n.todoPresets.filter((p) => !taken.has(p.toLowerCase()));
+
+  // Pressing anywhere else, or Escape, puts it away.
+  useEffect(() => {
+    const away = (e: MouseEvent): void => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) onClose();
+    };
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('mousedown', away);
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('mousedown', away);
+      window.removeEventListener('keydown', key);
+    };
+  }, [onClose]);
+
   return (
-    <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
-      {presets.length > 0 ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' }}>
+    <div ref={rootRef} role="menu" style={menuCard}>
+      {!custom ? (
+        <>
           {presets.map((p) => (
-            <button key={p} type="button" onClick={() => onCreate(p)} style={chip}>{p}</button>
+            <button key={p} type="button" role="menuitem" onClick={() => onCreate(p)} style={menuItem}>{p}</button>
           ))}
+          <button type="button" role="menuitem" onClick={() => setCustom(true)} style={{ ...menuItem, color: 'var(--accent)', fontWeight: 500 }}>{n.todoCustomName}</button>
+        </>
+      ) : (
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-1)' }}>
+          <input
+            autoFocus
+            value={name}
+            maxLength={60}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); } }}
+            placeholder={n.todoCustomName}
+            aria-label={n.todoCustomName}
+            style={{ ...pillInput, flex: 1, minWidth: 0 }}
+          />
+          <button type="button" disabled={!name.trim()} onClick={() => onCreate(name.trim())} style={{ ...addBtn, opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default' }}>
+            {n.todoAddFolder}
+          </button>
         </div>
-      ) : null}
-      <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-        <input
-          autoFocus
-          value={name}
-          maxLength={60}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); }
-            else if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-          }}
-          placeholder={n.todoCustomName}
-          aria-label={n.todoCustomName}
-          style={{ ...pillInput, flex: 1, minWidth: 0 }}
-        />
-        <button type="button" disabled={!name.trim()} onClick={() => onCreate(name.trim())} style={{ ...addBtn, opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default' }}>
-          {n.todoAddFolder}
-        </button>
-      </div>
+      )}
     </div>
   );
 }
@@ -248,18 +271,23 @@ function FolderPane({ folder, onChanged }: { folder: Folder; onChanged: () => vo
   );
 }
 
-const newBtn: React.CSSProperties = {
-  width: '100%', padding: 'var(--sp-2)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+const addMainBtn: React.CSSProperties = {
+  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 'var(--sp-2)', borderRadius: 999,
+  border: 'none', background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
+};
+const menuCard: React.CSSProperties = {
+  position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 30, maxHeight: 320, overflowY: 'auto',
+  padding: 'var(--sp-1)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
+  display: 'flex', flexDirection: 'column',
+};
+const menuItem: React.CSSProperties = {
+  textAlign: 'left', border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
+  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 10, fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const pillInput: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-4)', border: '1px solid var(--border)', borderRadius: 999,
   background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
-};
-const chip: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 999, border: 'none', cursor: 'pointer',
-  background: 'var(--accent-soft)', color: 'var(--text-1)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const addBtn: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--accent)', color: '#fff',
