@@ -29,6 +29,8 @@ export function WorkspaceApp(): React.JSX.Element {
   const [navDateIso, setNavDateIso] = useState<string | undefined>(undefined);
   const [navNoteId, setNavNoteId] = useState<string | undefined>(undefined);
   const [navConvId, setNavConvId] = useState<string | undefined>(undefined);
+  // Counts every jump to a note or a day. Part of the view's key, so the jump lands even when that view is already open.
+  const [navTick, setNavTick] = useState(0);
   const [omniOpen, setOmniOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -167,9 +169,9 @@ export function WorkspaceApp(): React.JSX.Element {
         ) : view === 'today' ? (
           <TodayView settings={settings} onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }} />
         ) : view === 'calendar' ? (
-          <CalendarView settings={settings} initialDateIso={navDateIso} />
+          <CalendarView key={`calendar-${navTick}`} settings={settings} initialDateIso={navDateIso} openDay={navDateIso !== undefined} />
         ) : (
-          <NotesView initialNoteId={navNoteId} />
+          <NotesView key={`notes-${navTick}`} initialNoteId={navNoteId} />
         )}
       </main>
       </div>
@@ -193,6 +195,7 @@ export function WorkspaceApp(): React.JSX.Element {
           onNavigate={(t) => {
             if (t.view === 'notes') { setView('notes'); setNavNoteId(t.noteId); setNavDateIso(undefined); }
             else { setView('calendar'); setNavDateIso(t.dateIso); setNavNoteId(undefined); }
+            setNavTick((n) => n + 1);
           }}
         />
       ) : null}

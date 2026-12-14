@@ -812,9 +812,7 @@ export const STRINGS = {
       notes: 'Notes',
       events: 'Events',
       facts: 'Facts',
-      recent: 'Recent notes',
       empty: 'No matches.',
-      createNote: (q: string) => `Create a note: "${q}"`,
     },
     stage: {
       morningBrief: 'Morning Brief',
