@@ -421,3 +421,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Calendar year list
 
 - Jumping to a date from the calendar title now picks the year from a list (1950 to 2100) like the month, instead of typing it. A year outside that range that is already shown stays in the list.
+
+## 2026-12-14 Folding the sidebar
+
+- The sidebar (Home, Chat, Calendar, Notes) can be folded to icons only with a button above the account row, and opened again. It starts open, and the choice is kept for the next start.

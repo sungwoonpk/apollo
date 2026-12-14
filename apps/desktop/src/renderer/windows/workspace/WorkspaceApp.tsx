@@ -22,10 +22,21 @@ type View = 'chat' | 'today' | 'calendar' | 'notes';
 // Wide enough for icon + label. The rail was icon-only, so every destination
 // relied on a tooltip nobody hovers for.
 const RAIL_W = 168;
+// Folded: icons only.
+const RAIL_W_FOLDED = 60;
+const RAIL_FOLDED_KEY = 'apollo.railFolded';
 
 export function WorkspaceApp(): React.JSX.Element {
   useFormatInit();
   const [view, setView] = useState<View>('today'); // L2: Today is the default landing view
+  // Open by default; the choice is kept for the next start.
+  const [folded, setFolded] = useState<boolean>(() => window.localStorage.getItem(RAIL_FOLDED_KEY) === '1');
+  const toggleRail = (): void => {
+    setFolded((f) => {
+      window.localStorage.setItem(RAIL_FOLDED_KEY, f ? '0' : '1');
+      return !f;
+    });
+  };
   const [navDateIso, setNavDateIso] = useState<string | undefined>(undefined);
   const [navNoteId, setNavNoteId] = useState<string | undefined>(undefined);
   const [navConvId, setNavConvId] = useState<string | undefined>(undefined);
@@ -143,7 +154,7 @@ export function WorkspaceApp(): React.JSX.Element {
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <nav
         style={{
-          width: RAIL_W,
+          width: folded ? RAIL_W_FOLDED : RAIL_W,
           flexShrink: 0,
           borderRight: '1px solid var(--border)',
           display: 'flex',
@@ -153,15 +164,16 @@ export function WorkspaceApp(): React.JSX.Element {
           gap: 2,
         }}
       >
-        <RailButton label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
-        <RailButton label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
-        <RailButton label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
-        <RailButton label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
         <div style={{ flex: 1 }} />
+        <RailButton folded={folded} label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse} active={false} onClick={toggleRail} icon="sidebar" />
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
             buried at the bottom of a Settings tab. */}
-        <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} onSignIn={() => setSignInOpen(true)} />
+        <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} onSignIn={() => setSignInOpen(true)} compact={folded} />
       </nav>
       <main style={{ flex: 1, overflow: view === 'chat' ? 'hidden' : 'auto', display: view === 'chat' ? 'flex' : undefined }}>
         {view === 'chat' ? (
@@ -208,10 +220,12 @@ function isTyping(e: KeyboardEvent): boolean {
   return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
 }
 
-function RailButton({ label, icon, active, onClick }: { label: string; icon: IconName; active: boolean; onClick: () => void }): React.JSX.Element {
+function RailButton({ label, icon, active, onClick, folded }: { label: string; icon: IconName; active: boolean; onClick: () => void; folded: boolean }): React.JSX.Element {
   return (
     <button
       onClick={onClick}
+      title={folded ? label : undefined}
+      aria-label={label}
       aria-current={active ? 'page' : undefined}
       style={{
         width: '100%',
@@ -225,6 +239,7 @@ function RailButton({ label, icon, active, onClick }: { label: string; icon: Ico
         alignItems: 'center',
         gap: 'var(--sp-2)',
         padding: '0 var(--sp-2)',
+        justifyContent: folded ? 'center' : undefined,
         textAlign: 'left',
         fontFamily: 'var(--font-sans)',
         fontSize: 'var(--fs-body)',
@@ -234,7 +249,7 @@ function RailButton({ label, icon, active, onClick }: { label: string; icon: Ico
       <span style={{ width: 20, display: 'flex', justifyContent: 'center', flexShrink: 0 }} aria-hidden="true">
         <Icon name={icon} size={17} />
       </span>
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+      {folded ? null : <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>}
     </button>
   );
 }

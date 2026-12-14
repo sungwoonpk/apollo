@@ -105,7 +105,7 @@ describe('L5 settings surface (12.3)', () => {
 describe('L2 rail, Today, and To-dos removal (12.4)', () => {
   it('the rail lists Today first, then Chat, Calendar, Notes', () => {
     const src = readFileSync(join(REPO, 'apps/desktop/src/renderer/windows/workspace/WorkspaceApp.tsx'), 'utf8');
-    const order = [...src.matchAll(/<RailButton\s+label=\{STRINGS\.workspace\.nav\.(\w+)\}/g)].map((m) => m[1]);
+    const order = [...src.matchAll(/<RailButton\s+folded=\{folded\}\s+label=\{STRINGS\.workspace\.nav\.(\w+)\}/g)].map((m) => m[1]);
     // Settings is no longer a rail button: it moved into the account menu at
     // the foot of the rail, alongside Log out. The nav order itself is
     // unchanged, which is what L2.4 pinned.

@@ -501,6 +501,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.nav.calendar` | "Calendar" |
 | `workspace.nav.notes` | "Notes" |
 | `workspace.nav.settings` | "Settings" |
+| `workspace.nav.collapse` | "Hide Sidebar" |
+| `workspace.nav.expand` | "Show Sidebar" |
 | `workspace.accountMenu.trigger` | "Account and settings" |
 | `workspace.accountMenu.settings` | "Settings" |
 | `workspace.accountMenu.settingsShortcut` | "⌘," |

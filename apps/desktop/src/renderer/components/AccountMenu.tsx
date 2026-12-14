@@ -17,7 +17,7 @@ interface AuthUser {
   plan: string;
 }
 
-export function AccountMenu({ mode, accounts, onHelp, onSignIn }: { mode: 'managed' | 'byok'; accounts: boolean; onHelp: () => void; onSignIn: () => void }): React.JSX.Element {
+export function AccountMenu({ mode, accounts, onHelp, onSignIn, compact = false }: { mode: 'managed' | 'byok'; accounts: boolean; onHelp: () => void; onSignIn: () => void; /** Show only the avatar, for the folded sidebar. */ compact?: boolean }): React.JSX.Element {
   const a = STRINGS.workspace.accountMenu;
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<AuthStatus>('signedOut');
@@ -118,6 +118,7 @@ export function AccountMenu({ mode, accounts, onHelp, onSignIn }: { mode: 'manag
           gap: 'var(--sp-2)',
           width: '100%',
           padding: 'var(--sp-1) var(--sp-2)',
+          justifyContent: compact ? 'center' : undefined,
           border: 'none',
           borderRadius: 'var(--radius-ctl)',
           background: open ? 'var(--accent-soft)' : 'transparent',
@@ -129,14 +130,14 @@ export function AccountMenu({ mode, accounts, onHelp, onSignIn }: { mode: 'manag
         <span style={avatar} aria-hidden="true">
           {initial}
         </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
+        {compact ? null : <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {primary}
           </span>
           <span style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {secondary}
           </span>
-        </span>
+        </span>}
       </button>
     </div>
   );
@@ -188,7 +189,6 @@ const panel: React.CSSProperties = {
   position: 'absolute',
   bottom: '100%',
   left: 0,
-  right: 0,
   minWidth: 220,
   marginBottom: 'var(--sp-1)',
   background: 'var(--surface)',
