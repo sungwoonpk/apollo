@@ -11,7 +11,7 @@ export const feedSchema = z.object({
 });
 export type Feed = z.infer<typeof feedSchema>;
 
-export const orbEdgeSchema = z.enum(['left', 'right', 'top', 'bottom']);
+export const orbEdgeSchema = z.enum(['left', 'right']);
 
 /** A question the person asks often. The chat shows the name; pressing it sends the prompt. */
 export const quickPromptSchema = z.object({
@@ -29,7 +29,8 @@ export const SettingsSchema = z.object({
   // silently stripped by zod on parse and never re-registered (K1).
   orb: z
     .object({
-      edge: orbEdgeSchema.default('right'),
+      // An older build also allowed top and bottom; those become the right edge.
+      edge: orbEdgeSchema.default('right').catch('right'),
       // per-display fraction (0..1) along the docked edge, keyed by display id
       positions: z.record(z.string(), z.number().min(0).max(1)).prefault({}),
     })

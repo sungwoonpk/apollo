@@ -179,6 +179,19 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     // Orb with a reply card on screen right after the last turn.
     await save(orb, deps.outDir, `orb-card-${theme}`);
 
+    // The same card with the voice screen on the left side of the screen, and the
+    // card's buttons (move and close) shown by hovering it.
+    const setEdge = (edge: string): Promise<unknown> =>
+      orbCall(`window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, orb: { ...s.orb, edge: ${JSON.stringify(edge)} } }))`);
+    await setEdge('left');
+    await sleep(500);
+    const cardAt = (await orbCall(`(() => { const r = document.querySelector('.apollo-card')?.getBoundingClientRect(); return r ? { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) } : null; })()`)) as { x: number; y: number } | null;
+    if (cardAt) orb.webContents.sendInputEvent({ type: 'mouseMove', ...cardAt });
+    await sleep(400);
+    await save(orb, deps.outDir, `orb-left-${theme}`);
+    await setEdge('right');
+    await sleep(400);
+
     // Orb listening with a live transcript. A new question clears the previous cards.
     pushTo(orb.webContents, 'voice.state', { state: 'listening' });
     pushTo(orb.webContents, 'voice.partial', { transcript: "What's the weather like tomorrow", rms: 0.05 });

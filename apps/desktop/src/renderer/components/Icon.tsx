@@ -10,7 +10,7 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'signIn' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'moveLeft' | 'moveRight' | 'signIn' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   mic: (
@@ -138,6 +138,20 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <circle cx="8" cy="8" r="6.2" />
       <path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.3" />
       <path d="M8 11.6h.01" />
+    </>
+  ),
+  moveLeft: (
+    <>
+      <path d="M13.5 8H4.2" />
+      <path d="M7.6 4.6 4.2 8l3.4 3.4" />
+      <path d="M2.5 3.5v9" />
+    </>
+  ),
+  moveRight: (
+    <>
+      <path d="M2.5 8h9.3" />
+      <path d="M8.4 4.6 11.8 8l-3.4 3.4" />
+      <path d="M13.5 3.5v9" />
     </>
   ),
   signIn: (

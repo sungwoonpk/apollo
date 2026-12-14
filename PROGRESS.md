@@ -376,3 +376,10 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
 - The dev screenshot script does a real click for this and saves sign-in-dialog-switched.
+
+## 2026-12-11 Voice screen trimmed, movable to the left
+
+- The voice screen can sit on the left or right edge. The card buttons are now just "move to the other side" and close (Pin, Open in chat and Copy are gone). Settings, Capabilities, Voice has a "Voice screen side" choice. The old Orb edge option (with top and bottom, and which did nothing) is removed; saved top or bottom values become right.
+- Spoken commands can be addressed to Apollo: "Stop Apollo", "Undo Apollo", "Repeat that Apollo", "Try again Apollo", "New conversation Apollo". The bare words still work. The shortcuts help lists the addressed forms, and lists the wake word as "Hey Apollo".
+- The quick question form has no example text inside its fields.
+- The stop, skip and replay buttons under the orb while it speaks are unchanged. Not checked live: moving the window between sides with a second display, and spoken commands (unit tests only).

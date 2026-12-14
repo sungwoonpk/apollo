@@ -6,8 +6,7 @@ import { Icon } from '../../components/Icon';
 import { StageCard } from '../../components/StageCard';
 import { NudgeCard, NudgeGroupCard } from '../../components/NudgeCard';
 import { RingingCard, type RingingAlert } from '../../components/RingingCard';
-import { CopyButton } from '../../components/CopyButton';
-import { cardCopyText, isStageCard } from '../../lib/stage';
+import { isStageCard } from '../../lib/stage';
 import { fireControl } from '../../lib/controlDispatch';
 import { CancelWindowBar } from '../../components/ConfirmBar';
 import { enqueueTtsChunk, playbackProgress, playEarcon, replayFromStart, setEarconVolume, skipSentence, stopPlayback } from '../../lib/audioPlayer';
@@ -18,7 +17,6 @@ type OrbState = Extract<VoiceState, 'idle' | 'thinking' | 'speaking' | 'listenin
 interface PanelCard {
   id: string;
   card: CardPayload;
-  pinned: boolean;
   stage: boolean;
 }
 
@@ -48,6 +46,7 @@ export function OrbApp(): React.JSX.Element {
   const [nudges, setNudges] = useState<NudgePanel[]>([]);
   const [ringing, setRinging] = useState<RingingAlert[]>([]);
   const [earconVol, setEarconVol] = useState(0.7);
+  const [edge, setEdge] = useState<'left' | 'right'>('right');
   const [nudgeDot, setNudgeDot] = useState(false); // F3: small accent dot on the idle orb
   const [firstNudgeNote, setFirstNudgeNote] = useState(false); // I6 one-time proactivity explainer
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,12 +64,12 @@ export function OrbApp(): React.JSX.Element {
   useEffect(() => {
     const armDismiss = (): void => {
       if (dismissTimer.current) clearTimeout(dismissTimer.current);
-      const anyStage = cardsRef.current.some((c) => c.stage && !c.pinned);
+      const anyStage = cardsRef.current.some((c) => c.stage);
       dismissTimer.current = setTimeout(() => {
         if (hoveringRef.current) {
           armDismiss(); // hovered: try again later
         } else {
-          setCards((cs) => cs.filter((c) => c.pinned));
+          setCards([]);
         }
       }, anyStage ? STAGE_DISMISS_MS : AUTO_DISMISS_MS);
     };
@@ -92,7 +91,7 @@ export function OrbApp(): React.JSX.Element {
           setActivity(null);
           break;
         case 'card':
-          setCards((cs) => [...cs, { id: newId(), card: e.card, pinned: false, stage: isStageCard(e.card, voiceTurnRef.current ? 'voice' : 'text') }].slice(-6));
+          setCards((cs) => [...cs, { id: newId(), card: e.card, stage: isStageCard(e.card, voiceTurnRef.current ? 'voice' : 'text') }].slice(-6));
           break;
         case 'cancelWindow':
           setCancelWindow({ endsAt: Date.now() + e.ms });
@@ -111,8 +110,8 @@ export function OrbApp(): React.JSX.Element {
     const offVoice = window.apollo.on('voice.state', ({ state: vs }) => {
       setState(vs as OrbState);
       if (vs === 'listening' || vs === 'thinking' || vs === 'speaking') voiceTurnRef.current = true;
-      // A new question starts clean: results from the last one make way, pinned cards stay.
-      if (vs === 'listening') setCards((cs) => cs.filter((c) => c.pinned));
+      // A new question starts clean: results from the last one make way.
+      if (vs === 'listening') setCards([]);
       if (vs === 'listening') void playEarcon('wake');
       else if (vs === 'error') void playEarcon('error');
       if (vs !== 'listening') setCaption('');
@@ -146,8 +145,8 @@ export function OrbApp(): React.JSX.Element {
     const offRingStop = window.apollo.on('alert.stop', ({ id }) => {
       setRinging((rs) => rs.filter((r) => r.id !== id));
     });
-    void window.apollo.call('settings.get', {}).then((s) => { setEarconVolume(s.voice.earconVolume); setEarconVol(s.voice.earconVolume); });
-    const offSettings = window.apollo.on('settings.changed', (s) => { setEarconVolume(s.voice.earconVolume); setEarconVol(s.voice.earconVolume); });
+    void window.apollo.call('settings.get', {}).then((s) => { setEarconVolume(s.voice.earconVolume); setEarconVol(s.voice.earconVolume); setEdge(s.orb.edge); });
+    const offSettings = window.apollo.on('settings.changed', (s) => { setEarconVolume(s.voice.earconVolume); setEarconVol(s.voice.earconVolume); setEdge(s.orb.edge); });
     return () => {
       offAgent();
       offVoice();
@@ -176,6 +175,10 @@ export function OrbApp(): React.JSX.Element {
   };
 
   const active = state !== 'idle' || cards.length > 0 || nudges.length > 0;
+  // Which side of the screen the voice screen sits on: the panels open toward the middle of the screen.
+  const left = edge === 'left';
+  const side = edge;
+  const gapToOrb: React.CSSProperties = left ? { marginLeft: 'var(--sp-3)' } : { marginRight: 'var(--sp-3)' };
   const orbSize = active ? 36 : 11;
 
   // The window is a fixed transparent rectangle. Only the orb and the panels take
@@ -200,7 +203,7 @@ export function OrbApp(): React.JSX.Element {
     <div
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      style={{ display: 'flex', flexDirection: 'row-reverse', alignItems: 'flex-start', height: '100vh', padding: 'var(--sp-2)' }}
+      style={{ display: 'flex', flexDirection: left ? 'row' : 'row-reverse', alignItems: 'flex-start', height: '100vh', padding: 'var(--sp-2)' }}
     >
       <div
         aria-live="polite"
@@ -212,7 +215,7 @@ export function OrbApp(): React.JSX.Element {
       {/* orb, docked toward the screen edge (right) */}
       <div {...hitProps} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 40 }}>
         {orbMenu ? (
-          <div className="apollo-glass" style={{ position: 'absolute', bottom: '100%', right: 0, zIndex: 5, width: 'max-content', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 'var(--sp-1)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
+          <div className="apollo-glass" style={{ position: 'absolute', bottom: '100%', [side]: 0, zIndex: 5, width: 'max-content', display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 'var(--sp-1)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
             <button
               onClick={() => { setOrbMenu(false); void fireControl('orb.menu.openChat', { convId }); }}
               style={{ border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', padding: 'var(--sp-1) var(--sp-3)', textAlign: 'left' }}
@@ -253,11 +256,11 @@ export function OrbApp(): React.JSX.Element {
           ) : null}
         </div>
         {state === 'thinking' && activity && cards.length === 0 ? (
-          <div className="apollo-glass" style={{ position: 'absolute', right: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
+          <div className="apollo-glass" style={{ position: 'absolute', [side === 'right' ? 'left' : 'right']: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
             {activity}
           </div>
         ) : null}
-        <div style={{ position: 'absolute', top: '100%', right: 0, zIndex: 4, paddingTop: 'var(--sp-3)', width: 'max-content', maxWidth: 260, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        <div style={{ position: 'absolute', top: '100%', [side]: 0, zIndex: 4, paddingTop: 'var(--sp-3)', width: 'max-content', maxWidth: 260, display: 'flex', flexDirection: 'column', alignItems: left ? 'flex-start' : 'flex-end' }}>
         {state === 'listening' && caption ? (
           <div
             style={{
@@ -267,7 +270,7 @@ export function OrbApp(): React.JSX.Element {
               color: 'var(--text-1)',
               borderRadius: 18,
               padding: 'var(--sp-2) var(--sp-3)',
-              textAlign: 'right',
+              textAlign: left ? 'left' : 'right',
             }}
             className="apollo-glass"
           >
@@ -344,7 +347,7 @@ export function OrbApp(): React.JSX.Element {
           border-radius: 999px; opacity: 0; transform: translateY(3px); pointer-events: none;
           transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
         }
-        .apollo-card:hover .apollo-card-tools, .apollo-card:focus-within .apollo-card-tools, .apollo-card-tools[data-on='true'] {
+        .apollo-card:hover .apollo-card-tools, .apollo-card:focus-within .apollo-card-tools {
           opacity: 1; transform: none; pointer-events: auto;
         }
         .apollo-glass {
@@ -365,7 +368,7 @@ export function OrbApp(): React.JSX.Element {
 
       {/* H6 ringing overlays (Stage width): timers + alarms, above everything else */}
       {ringing.length > 0 ? (
-        <div {...hitProps} style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
+        <div {...hitProps} style={{ width: 480, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', ...gapToOrb }}>
           {ringing.map((a) => (
             <CardShell key={a.id}>
               <RingingCard
@@ -384,7 +387,7 @@ export function OrbApp(): React.JSX.Element {
 
       {/* proactive nudge panels (F3): quiet, dismissible, above the reply cards */}
       {nudges.length > 0 ? (
-        <div {...hitProps} style={{ width: 380, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', marginRight: 'var(--sp-3)' }}>
+        <div {...hitProps} style={{ width: 380, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', ...gapToOrb }}>
           {firstNudgeNote ? (
             <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: 'var(--sp-3)', display: 'flex', gap: 'var(--sp-2)', alignItems: 'flex-start' }}>
               <span style={{ flex: 1 }}>{STRINGS.nudges.firstNudgeExplainer}</span>
@@ -414,7 +417,7 @@ export function OrbApp(): React.JSX.Element {
             maxHeight: cards.some((c) => c.stage) ? '70vh' : '60vh',
             overflowY: 'auto',
             padding: '12px 24px 28px 24px',
-            margin: '-12px -12px -28px -24px',
+            margin: left ? '-12px -24px -28px -12px' : '-12px -12px -28px -24px',
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--sp-3)',
@@ -431,18 +434,15 @@ export function OrbApp(): React.JSX.Element {
           ) : null}
           {cards.map((c) => (
             <div key={c.id} className="apollo-card" style={{ position: 'relative' }}>
-              <div className="apollo-card-tools apollo-glass" data-on={c.pinned}>
-                {c.stage ? null : <CopyButton text={cardCopyText(c.card)} style={{ padding: 3, borderRadius: 8 }} />}
-                <OpenInChatButton convId={convId} />
-                {c.stage ? null : (
-                  <button
-                    aria-label={c.pinned ? STRINGS.cards.unpin : STRINGS.cards.pin}
-                    onClick={() => setCards((cs) => cs.map((x) => (x.id === c.id ? { ...x, pinned: !x.pinned } : x)))}
-                    style={toolBtn(c.pinned)}
-                  >
-                    <Icon name="pin" size={14} filled={c.pinned} />
-                  </button>
-                )}
+              <div className="apollo-card-tools apollo-glass">
+                <button
+                  aria-label={left ? STRINGS.orbControls.moveRight : STRINGS.orbControls.moveLeft}
+                  title={left ? STRINGS.orbControls.moveRight : STRINGS.orbControls.moveLeft}
+                  onClick={() => void window.apollo.call('settings.get', {}).then((cur) => window.apollo.call('settings.set', { ...cur, orb: { ...cur.orb, edge: left ? 'right' : 'left' } }))}
+                  style={toolBtn(false)}
+                >
+                  <Icon name={left ? 'moveRight' : 'moveLeft'} size={14} />
+                </button>
                 <button
                   aria-label={STRINGS.cards.dismiss}
                   title={STRINGS.cards.dismiss}
@@ -462,21 +462,6 @@ export function OrbApp(): React.JSX.Element {
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** K3: continue a voice answer by typing. Deep-links to the turn's conversation. */
-function OpenInChatButton({ convId }: { convId: string | null }): React.JSX.Element | null {
-  if (!convId) return null;
-  return (
-    <button
-      aria-label={STRINGS.orbControls.openInChat}
-      title={STRINGS.orbControls.openInChat}
-      onClick={() => void fireControl('card.openInChat', { convId })}
-      style={toolBtn(false)}
-    >
-      <Icon name="chat" size={14} />
-    </button>
   );
 }
 
