@@ -439,3 +439,12 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - The follow-up window is now an Off/On switch. When it is on, a slider picks how many seconds (1 to 15). Turning it back on returns to the last length chosen.
 - Native parts follow the theme (`color-scheme`), so the clock icon in the Daily Brief time field is white in dark mode.
+
+## 2026-12-14 Privacy page, simpler
+
+- Same features, fewer things on screen at once: Chat History is one switch in its title row, remembered facts and approved folders are plain lists with a small round remove button, and backup, export and import sit together under Your Data (the backup list folds away).
+- Action Log, Memory Index and the host list stay behind Advanced. Wipe All Data folds away at the bottom and still needs ERASE typed.
+
+## 2026-12-14 Plain words in Privacy
+
+- The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.
