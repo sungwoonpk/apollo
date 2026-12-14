@@ -372,6 +372,21 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Sign in in the account menu, and the Sign in button in the banner, open a small sign-in sheet over the current window instead of Settings. It closes on its own after signing in, and with Escape, the close button or a click outside it.
 - The dev screenshot script captures it as sign-in-dialog. Not tried: signing in through it against a running server.
 
+## 2026-12-11 Softer orb, shorter filter
+
+- The orb (chat empty state and the speaking orb) has a much weaker white highlight and a thinner light rim.
+- The conversation filter box says "Filter…".
+
+## 2026-12-11 City search in demo mode
+
+- In a demo run (APOLLO_DEMO=1) the city box used a 29 city stand-in, so Incheon and most places were missing. Outside the screenshot script it now asks the real city search (free, no key), the same as the normal app. Weather and news stay made up. The screenshot script keeps the short list so the pictures do not change.
+
+## 2026-12-11 Country news, refresh icon, voice screen only for voice
+
+- Home news shows English headlines about the country of your location (a news search for the country name, last day), with the publisher split off the title. No location, or nothing found: the usual four feeds. The location now stores its country; Use my location and the city list both fill it. Existing saved locations show the usual feeds until the location is picked again. news.google.com joined the allowed hosts. The daily brief still uses the usual feeds.
+- The weather and news refresh buttons are a round arrow icon with a tooltip, not the word Refresh.
+- A question typed in Chat no longer brings up the voice screen. It appears for the wake word, push to talk and other spoken requests.
+
 ## 2026-12-11 Switching the sign-in form
 
 - Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
@@ -383,3 +398,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Spoken commands can be addressed to Apollo: "Stop Apollo", "Undo Apollo", "Repeat that Apollo", "Try again Apollo", "New conversation Apollo". The bare words still work. The shortcuts help lists the addressed forms, and lists the wake word as "Hey Apollo".
 - The quick question form has no example text inside its fields.
 - The stop, skip and replay buttons under the orb while it speaks are unchanged. Not checked live: moving the window between sides with a second display, and spoken commands (unit tests only).
+
+## 2026-12-13 README intro
+
+- The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.

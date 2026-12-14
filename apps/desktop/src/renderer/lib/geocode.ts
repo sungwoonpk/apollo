@@ -5,6 +5,8 @@ export interface GeoResult {
   lon: number;
   tz: string;
   countryCode: string;
+  /** The country's name, for the news about it. */
+  country?: string;
 }
 
 /**

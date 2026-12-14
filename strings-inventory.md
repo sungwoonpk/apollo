@@ -515,7 +515,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.accountMenu.plan` | _(template, 1 arg)_ |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
-| `workspace.chats.filter` | "Filter conversations…" |
+| `workspace.chats.filter` | "Filter…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
@@ -573,7 +573,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.greeting` | _(template, 2 args)_ |
 | `workspace.today.todaysEvents` | "Today's Schedule" |
 | `workspace.today.weather` | "Weather" |
-| `workspace.today.news` | "Today's news" |
+| `workspace.today.news` | "Today's News" |
 | `workspace.today.refresh` | "Refresh" |
 | `workspace.today.emptyEvents` | "Nothing scheduled today." |
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |

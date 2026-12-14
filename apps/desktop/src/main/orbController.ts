@@ -23,6 +23,28 @@ import { type AgentEvent, type VoiceState } from '@apollo/shared';
  */
 const LINGER_MS = 8_000;
 
+/**
+ * The orb belongs to voice. A question typed in Chat answers in Chat, so its
+ * turn must not bring the orb up. `voice` says whether the turn that is
+ * starting came from the wake word, push to talk or another spoken request.
+ * Returns whether the orb should hear about this event.
+ */
+export function createOrbTurnGate(): (e: AgentEvent, voice: boolean) => boolean {
+  let open = false;
+  return (e, voice) => {
+    if (e.type === 'turnStart') {
+      open = voice;
+      return voice;
+    }
+    if (e.type === 'done' || e.type === 'error') {
+      const was = open;
+      open = false;
+      return was;
+    }
+    return true;
+  };
+}
+
 /** The slice of BrowserWindow we use, so the controller is testable without Electron. */
 export interface OrbWindowLike {
   isDestroyed(): boolean;

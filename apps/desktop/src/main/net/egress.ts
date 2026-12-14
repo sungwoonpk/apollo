@@ -17,6 +17,7 @@ const COMMON_HOSTS: readonly string[] = [
   'api.open-meteo.com', // keyless weather
   'geocoding-api.open-meteo.com',
   'get.geojs.io', // approximate city from the IP address, only when the user asks
+  'news.google.com', // headlines about the country of the user's location, nothing else is sent
   'gmail.googleapis.com', // the user's own Google connection, not an Apollo provider
   'www.googleapis.com', // I7 Google Calendar API (calendar/v3)
   'oauth2.googleapis.com',

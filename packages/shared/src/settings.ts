@@ -147,7 +147,7 @@ export const SettingsSchema = z.object({
     .object({
       name: z.string().max(60).default(''), // '' allowed; prompt falls back
       homePlace: z
-        .object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string() })
+        .object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), country: z.string().optional() })
         .nullable()
         .default(null),
       units: z.enum(['imperial', 'metric']).default('imperial'),
