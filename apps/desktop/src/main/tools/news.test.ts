@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDb, type Db } from '../db/connection';
 import { migrate } from '../db/migrate';
 import { createRepos, type Repos } from '../db/repos/index';
-import { canonicalUrl, createNewsTool, fetchHeadlines } from './news';
+import { canonicalUrl, countryNewsUrl, createNewsTool, fetchHeadlines } from './news';
 import { createRegistry, type Registry } from './registry';
 import { makeCtx } from './registry.test';
 import type { HttpClient } from '../net/httpClient';
@@ -159,6 +159,41 @@ describe('fetchHeadlines (Today news)', () => {
       5,
     );
     expect(out).toEqual([{ title: 'Fine', source: 'OK', url: 'https://ok.example/1' }]);
+  });
+
+  it('with a country asks for English news about it and splits off the publisher', async () => {
+    repos.feeds.seed([{ url: 'https://a.example/feed', category: 'news' }]);
+    const asked: string[] = [];
+    const out = await fetchHeadlines(
+      {
+        http: http(async (url) => {
+          asked.push(url);
+          return rss('"South Korea when:1d" - Google News', [{ title: 'Exports rise in May - Reuters', link: 'https://news.google.com/rss/articles/x', date: 'Sun, 08 Nov 2026 01:00:00 GMT' }]);
+        }),
+        feeds: repos.feeds,
+      },
+      5,
+      'South Korea',
+    );
+    expect(out).toEqual([{ title: 'Exports rise in May', source: 'Reuters', url: 'https://news.google.com/rss/articles/x' }]);
+    expect(asked).toEqual([countryNewsUrl('South Korea')]);
+    expect(countryNewsUrl('South Korea')).toBe('https://news.google.com/rss/search?q=South%20Korea%20when%3A1d&hl=en-US&gl=US&ceid=US:en');
+  });
+
+  it('falls back to the usual feeds when the country news is empty or down', async () => {
+    repos.feeds.seed([{ url: 'https://a.example/feed', category: 'news' }]);
+    const out = await fetchHeadlines(
+      {
+        http: http(async (url) => {
+          if (url.includes('news.google.com')) throw new Error('blocked');
+          return rss('A', [{ title: 'Local story', link: 'https://a.example/1', date: 'Sun, 08 Nov 2026 01:00:00 GMT' }]);
+        }),
+        feeds: repos.feeds,
+      },
+      5,
+      'France',
+    );
+    expect(out).toEqual([{ title: 'Local story', source: 'A', url: 'https://a.example/1' }]);
   });
 
   it('is empty when every feed fails', async () => {

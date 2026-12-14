@@ -72,6 +72,7 @@ describe('no network egress during embed + recall (G8)', () => {
       'geocoding-api.open-meteo.com',
       'get.geojs.io',
       'gmail.googleapis.com',
+      'news.google.com',
       'oauth2.googleapis.com',
       'speech.platform.bing.com',
       'www.googleapis.com',

@@ -716,7 +716,7 @@ export const STRINGS = {
     today: {
       todaysEvents: "Today's Schedule",
       weather: 'Weather',
-      news: "Today's news",
+      news: "Today's News",
       refresh: 'Refresh',
       emptyEvents: 'Nothing scheduled today.',
       emptyWeather: 'Add your location to see the weather.',

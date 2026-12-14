@@ -406,11 +406,11 @@ export const invokeChannels = {
   // Approximate city from the internet address. Only called after the user agrees.
   'location.detect': {
     req: z.object({}),
-    res: z.object({ ok: z.boolean(), place: z.object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string() }).optional() }),
+    res: z.object({ ok: z.boolean(), place: z.object({ label: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), country: z.string().optional() }).optional() }),
   },
   'geocode.search': {
     req: z.object({ query: z.string().min(1), countryCode: z.string().length(2).optional() }),
-    res: z.array(z.object({ label: z.string(), city: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), countryCode: z.string() })),
+    res: z.array(z.object({ label: z.string(), city: z.string(), lat: z.number(), lon: z.number(), tz: z.string(), countryCode: z.string(), country: z.string().optional() })),
   },
   'update.check': { req: z.object({}), res: z.object({ status: z.enum(['checking', 'available', 'none', 'disabled']), version: z.string().optional() }) },
   'update.install': { req: z.object({}), res: ackSchema }, // H7 quit + install (only when ready)

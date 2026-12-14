@@ -579,7 +579,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.greeting` | _(template, 2 args)_ |
 | `workspace.today.todaysEvents` | "Today's Schedule" |
 | `workspace.today.weather` | "Weather" |
-| `workspace.today.news` | "Today's news" |
+| `workspace.today.news` | "Today's News" |
 | `workspace.today.refresh` | "Refresh" |
 | `workspace.today.emptyEvents` | "Nothing scheduled today." |
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |

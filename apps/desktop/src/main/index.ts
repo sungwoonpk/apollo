@@ -6,7 +6,7 @@ import { createTray, getTray } from './tray';
 import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
 import { createTodayProvider } from './workspace/today';
 import { type CardPayload, type WorkspaceNavigate } from '@apollo/shared';
-import { createOrbController, type OrbController } from './orbController';
+import { createOrbController, createOrbTurnGate, type OrbController } from './orbController';
 import { createWorkerHost } from './voice/workerHost';
 import { createVoiceController } from './voice/voiceController';
 import { createTtsPipeline } from './voice/tts/pipeline';
@@ -534,7 +534,7 @@ function boot(): void {
     getHome: () => settings.get().profile.homePlace,
     getUnits: () => settings.get().profile.units,
     getLatestBrief: () => lastBriefCard,
-    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5),
+    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country),
   });
 
   // E3 Workspace: single instance, bounds persisted in the settings blob under a
@@ -567,8 +567,9 @@ function boot(): void {
     }
   }
 
+  const orbTurnGate = createOrbTurnGate();
   function emitToAll(event: AgentEvent): void {
-    orbController.onAgentEvent(event);
+    if (orbTurnGate(event, voiceTurnActive)) orbController.onAgentEvent(event);
     if (voiceTurnActive && event.type === 'token') ttsPipeline.feedToken(event.text);
     if (event.type === 'card' && event.card.kind === 'brief') lastBriefCard = event.card; // E3.1 latest brief
     if (event.type === 'turnStart') activeTurns += 1;
@@ -1025,6 +1026,7 @@ function boot(): void {
             lon: r.longitude,
             tz: r.timezone ?? 'auto',
             countryCode: (r.country_code ?? '').toUpperCase(),
+            ...(r.country ? { country: r.country } : {}),
           }));
       } catch (e) {
         // Rethrow rather than returning []: an empty array is indistinguishable

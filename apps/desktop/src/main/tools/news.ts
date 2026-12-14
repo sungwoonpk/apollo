@@ -99,11 +99,30 @@ function newestUnique(items: FeedItem[], limit: number): FeedItem[] {
 export async function fetchHeadlines(
   deps: Pick<NewsToolDeps, 'http' | 'feeds'>,
   limit: number,
+  country?: string,
 ): Promise<Array<{ title: string; source: string; url: string }>> {
+  // With a location, Home shows English news about that country. If that comes
+  // back empty (offline, blocked), it falls through to the usual feeds.
+  if (country?.trim()) {
+    const { items } = await loadFeedItems(deps, [{ url: countryNewsUrl(country) }]);
+    const found = newestUnique(items, limit).map(({ title, source, url }) => splitPublisher({ title, source, url }));
+    if (found.length > 0) return found;
+  }
   const feeds = deps.feeds.list({ enabledOnly: true });
   if (feeds.length === 0) return [];
   const { items } = await loadFeedItems(deps, feeds);
   return newestUnique(items, limit).map(({ title, source, url }) => ({ title, source, url }));
+}
+
+/** English headlines about a country from the last day, newest first. */
+export function countryNewsUrl(country: string): string {
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(`${country.trim()} when:1d`)}&hl=en-US&gl=US&ceid=US:en`;
+}
+
+/** The feed puts the publisher at the end of each title: "Headline - Publisher". */
+function splitPublisher(h: { title: string; source: string; url: string }): { title: string; source: string; url: string } {
+  const i = h.title.lastIndexOf(' - ');
+  return i > 0 ? { title: h.title.slice(0, i), source: h.title.slice(i + 3), url: h.url } : h;
 }
 
 /** Canonical URL for dedupe: lowercase host, no query/fragment, no trailing slash. */

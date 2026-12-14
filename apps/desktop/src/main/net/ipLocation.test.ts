@@ -5,7 +5,7 @@ const body = { city: 'Boston', region: 'Massachusetts', country: 'United States'
 
 describe('IP location', () => {
   it('reads the city, the string coordinates and the time zone', () => {
-    expect(parseIpLocation(body, 'UTC')).toEqual({ label: 'Boston, Massachusetts', lat: 42.36, lon: -71.06, tz: 'America/New_York' });
+    expect(parseIpLocation(body, 'UTC')).toEqual({ label: 'Boston, Massachusetts', lat: 42.36, lon: -71.06, tz: 'America/New_York', country: 'United States' });
   });
 
   it('names the country when there is no separate region', () => {
