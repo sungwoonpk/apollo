@@ -13,7 +13,7 @@ export interface TodayDeps {
   getUnits: () => 'imperial' | 'metric';
   getLatestBrief: () => CardPayload | null;
   /** L2: top headlines for the Today news section (feed items, no LLM). */
-  getNews?: () => Promise<Array<{ title: string; source: string; url: string }>>;
+  getNews?: () => Promise<Array<{ title: string; source: string; url: string; topic?: string }>>;
   now?: () => number;
 }
 

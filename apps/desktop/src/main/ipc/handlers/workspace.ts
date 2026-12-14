@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
+import { addItem, createFolder, folderItems, listFolders, removeItem, renameFolder, setItemChecked } from '../../notes/todos';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
 /**
@@ -238,6 +239,32 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       let removed = 0;
       for (const n of repos.notes.listTrash()) if (repos.notes.purge(n.id)) removed += 1;
       return { removed };
+    },
+
+    'todos.folders': (): InvokeRes<'todos.folders'> => listFolders(repos.notes),
+
+    'todos.items': (req: InvokeReq<'todos.items'>): InvokeRes<'todos.items'> => folderItems(repos.notes, req.folderId) ?? [],
+
+    'todos.createFolder': (req: InvokeReq<'todos.createFolder'>): InvokeRes<'todos.createFolder'> => createFolder(repos.notes, req.name),
+
+    'todos.renameFolder': (req: InvokeReq<'todos.renameFolder'>): InvokeRes<'todos.renameFolder'> => {
+      if (!renameFolder(repos.notes, req.id, req.name)) throw new Error('folder not found');
+      return { ok: true as const };
+    },
+
+    'todos.addItem': (req: InvokeReq<'todos.addItem'>): InvokeRes<'todos.addItem'> => {
+      if (!addItem(repos.notes, req.folderId, req.text)) throw new Error('folder not found');
+      return { ok: true as const };
+    },
+
+    'todos.setItem': (req: InvokeReq<'todos.setItem'>): InvokeRes<'todos.setItem'> => {
+      if (!setItemChecked(repos.notes, req.folderId, req.index, req.checked)) throw new Error('to-do not found');
+      return { ok: true as const };
+    },
+
+    'todos.removeItem': (req: InvokeReq<'todos.removeItem'>): InvokeRes<'todos.removeItem'> => {
+      if (!removeItem(repos.notes, req.folderId, req.index)) throw new Error('to-do not found');
+      return { ok: true as const };
     },
 
     'notes.pin': (req: InvokeReq<'notes.pin'>): InvokeRes<'notes.pin'> => {

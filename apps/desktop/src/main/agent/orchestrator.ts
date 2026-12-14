@@ -44,6 +44,8 @@ export interface OrchestratorDeps {
   now?: () => number;
   confirmTtlMs?: number;
   cancelWindowMs?: number;
+  /** "Open the second story": the headlines most recently shown, and a way to open a link in the browser. */
+  news?: { latest: () => Array<{ title: string; url: string; topic?: string }>; open: (url: string) => void };
   voiceHooks?: { setMuted?: (on: boolean) => void; stopTts?: () => void };
   log?: (msg: string) => void;
 }
@@ -488,6 +490,22 @@ export function createOrchestrator(deps: OrchestratorDeps) {
       }
       case 'dateToday': {
         finish(STRINGS.spoken.dateToday(fmtDate(now(), 'full', { tz: deps.tz() })));
+        return true;
+      }
+      case 'openNews': {
+        if (!deps.news) return false;
+        const items = deps.news.latest();
+        if (items.length === 0) {
+          finish(STRINGS.spoken.newsNone);
+          return true;
+        }
+        const pick = 'index' in hit.pick ? items[hit.pick.index - 1] : items.find((i) => i.topic === (hit.pick as { topic: string }).topic);
+        if (!pick) {
+          finish(STRINGS.spoken.newsNotFound);
+          return true;
+        }
+        deps.news.open(pick.url);
+        finish(STRINGS.spoken.newsOpened(pick.title));
         return true;
       }
       case 'openApp': {

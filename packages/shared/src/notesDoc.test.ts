@@ -9,6 +9,8 @@ import {
   parseDoc,
   plainTextToDoc,
   readChecklistFromDoc,
+  removeLastChecklistItem,
+  setChecklistItemChecked,
   type NoteDoc,
 } from './notesDoc';
 
@@ -263,5 +265,32 @@ describe('L4.4 title/body split', () => {
     const doc = joinTitle('Quarterly report', { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'draft' }] }] });
     expect(docToPlainText(doc)).toContain('Quarterly report');
     expect(docTitle(doc)).toBe('Quarterly report');
+  });
+});
+
+describe('checklist check and remove by position', () => {
+  const two = (): NoteDoc => appendChecklistItemToDoc(appendChecklistItemToDoc({ type: 'doc', content: [p('Groceries')] }, 'buy milk'), 'file taxes');
+
+  it('checks and unchecks the item at an index, leaving the rest alone', () => {
+    const checked = setChecklistItemChecked(two(), 1, true)!;
+    expect(readChecklistFromDoc(checked)).toEqual([{ checked: false, text: 'buy milk' }, { checked: true, text: 'file taxes' }]);
+    const back = setChecklistItemChecked(checked, 1, false)!;
+    expect(readChecklistFromDoc(back).map((i) => i.checked)).toEqual([false, false]);
+    expect(docToPlainText(checked)).toContain('Groceries');
+  });
+
+  it('does not change the original document and returns null for a missing item', () => {
+    const doc = two();
+    setChecklistItemChecked(doc, 0, true);
+    expect(readChecklistFromDoc(doc)[0]!.checked).toBe(false);
+    expect(setChecklistItemChecked(doc, 5, true)).toBeNull();
+  });
+
+  it('removes the last unchecked item with that text, and the list with its last item', () => {
+    const one = removeLastChecklistItem(two(), 'file taxes')!;
+    expect(readChecklistFromDoc(one).map((i) => i.text)).toEqual(['buy milk']);
+    const none = removeLastChecklistItem(one, 'buy milk')!;
+    expect(none.content.map((n) => n.type)).toEqual(['paragraph']);
+    expect(removeLastChecklistItem(none, 'buy milk')).toBeNull();
   });
 });

@@ -92,20 +92,50 @@ function newestUnique(items: FeedItem[], limit: number): FeedItem[] {
     .slice(0, limit);
 }
 
+/** The topics Home shows, one headline each, in this order. The words are the common ones. */
+export const HOME_TOPICS: ReadonlyArray<{ label: string; query: string }> = [
+  { label: 'Politics', query: 'politics' },
+  { label: 'Business', query: 'business' },
+  { label: 'Tech', query: 'technology' },
+  { label: 'Sports', query: 'sports' },
+  { label: 'Entertainment', query: 'entertainment' },
+  { label: 'Health', query: 'health' },
+];
+
+export interface Headline {
+  title: string;
+  source: string;
+  url: string;
+  /** Which topic this headline stands for (only when the news is about the person's country). */
+  topic?: string;
+}
+
 /**
- * Today view headlines: title, source and link from the enabled feeds. No LLM
- * and no summaries, so opening Home costs nothing beyond the feed requests.
+ * Today view headlines: title, source and link. No LLM and no summaries, so
+ * opening Home costs nothing beyond the feed requests.
+ *
+ * With a location, Home shows one English headline per topic about that
+ * country (Politics, Business, ...). If that comes back empty (offline,
+ * blocked), it falls through to the usual feeds, at most `limit` of them.
  */
 export async function fetchHeadlines(
   deps: Pick<NewsToolDeps, 'http' | 'feeds'>,
   limit: number,
   country?: string,
-): Promise<Array<{ title: string; source: string; url: string }>> {
-  // With a location, Home shows English news about that country. If that comes
-  // back empty (offline, blocked), it falls through to the usual feeds.
+): Promise<Headline[]> {
   if (country?.trim()) {
-    const { items } = await loadFeedItems(deps, [{ url: countryNewsUrl(country) }]);
-    const found = newestUnique(items, limit).map(({ title, source, url }) => splitPublisher({ title, source, url }));
+    const perTopic = await Promise.all(
+      HOME_TOPICS.map(async (t) => ({ topic: t.label, items: newestUnique((await loadFeedItems(deps, [{ url: topicNewsUrl(country, t.query) }])).items, 5) })),
+    );
+    // A story that fits two topics is shown once; the later topic takes its next one.
+    const used = new Set<string>();
+    const found: Headline[] = [];
+    for (const { topic, items } of perTopic) {
+      const pick = items.find((it) => !used.has(canonicalUrl(it.url)));
+      if (!pick) continue;
+      used.add(canonicalUrl(pick.url));
+      found.push({ ...splitPublisher({ title: pick.title, source: pick.source, url: pick.url }), topic });
+    }
     if (found.length > 0) return found;
   }
   const feeds = deps.feeds.list({ enabledOnly: true });
@@ -117,6 +147,11 @@ export async function fetchHeadlines(
 /** English headlines about a country from the last day, newest first. */
 export function countryNewsUrl(country: string): string {
   return `https://news.google.com/rss/search?q=${encodeURIComponent(`${country.trim()} when:1d`)}&hl=en-US&gl=US&ceid=US:en`;
+}
+
+/** English headlines about one topic in a country from the last day, newest first. */
+export function topicNewsUrl(country: string, topicQuery: string): string {
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(`${country.trim()} ${topicQuery} when:1d`)}&hl=en-US&gl=US&ceid=US:en`;
 }
 
 /** The feed puts the publisher at the end of each title: "Headline - Publisher". */

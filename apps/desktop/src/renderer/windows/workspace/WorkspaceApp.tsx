@@ -164,12 +164,24 @@ export function WorkspaceApp(): React.JSX.Element {
           gap: 2,
         }}
       >
+        {/* The app's name in the middle with the fold button at the left; folded, only the button stays. */}
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 38, marginBottom: 'var(--sp-2)' }}>
+          <button
+            type="button"
+            onClick={toggleRail}
+            aria-label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
+            title={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
+            style={{ position: folded ? 'static' : 'absolute', left: 0, width: 28, height: 28, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <Icon name="sidebar" size={17} />
+          </button>
+          {folded ? null : <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
+        </div>
         <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
         <div style={{ flex: 1 }} />
-        <RailButton folded={folded} label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse} active={false} onClick={toggleRail} icon="sidebar" />
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
             buried at the bottom of a Settings tab. */}

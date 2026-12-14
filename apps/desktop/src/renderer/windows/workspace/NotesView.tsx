@@ -1,12 +1,15 @@
 import { Icon } from '../../components/Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { fmtRelative, STRINGS, TRASH_RETENTION_DAYS, type NoteListItem, type NoteDoc, type TrashedNote } from '@apollo/shared';
+import { STRINGS, TRASH_RETENTION_DAYS, type NoteListItem, type NoteDoc, type TrashedNote } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { debounce, wordCount } from '../../lib/debounce';
 import { NoteEditor } from '../../components/notes/NoteEditor';
 import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
+import { NotesModeTabs, TodoView, type NotesMode } from './TodoView';
+import { NoteRow, UndoToast } from './NoteRow';
+import { Modal } from './Modal';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -17,6 +20,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
+  const [mode, setMode] = useState<NotesMode>('notes');
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -50,6 +54,15 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const pinned = (notes ?? []).filter((x) => x.pinned);
   const unpinned = (notes ?? []).filter((x) => !x.pinned);
 
+  // Deleting from the list works like deleting in the editor: to the Trash, with Undo.
+  const deleteFromList = (id: string): void => {
+    void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
+      setToast({ noteId: id, undoToken });
+      if (selectedId === id) setSelectedId(null);
+      reload();
+    });
+  };
+
   const createNote = (): void => {
     void window.apollo.call('notes.save', { content: '' }).then((saved) => {
       setSelectedId(saved.id);
@@ -57,12 +70,15 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     });
   };
 
+  if (mode === 'todo') return <TodoView tabs={<NotesModeTabs mode={mode} onChange={setMode} />} />;
+
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+          <NotesModeTabs mode={mode} onChange={setMode} />
           <input
             ref={searchRef}
             value={query}
@@ -81,12 +97,12 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                 <>
                   <SectionLabel text={n.pinned} />
                   {pinned.map((note) => (
-                    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} />
+                    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
                   ))}
                 </>
               ) : null}
               {unpinned.map((note) => (
-                <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} />
+                <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
               ))}
             </>
           )}
@@ -138,23 +154,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data: trashed, reload } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', {}));
-  // Removing for good takes two presses, so one slip cannot lose a note.
-  const [sure, setSure] = useState<string | null>(null);
+  // Removing for good asks first, in a window of its own, so one slip cannot lose a note.
+  const [asking, setAsking] = useState<{ kind: 'one'; id: string } | { kind: 'all' } | null>(null);
   const items = trashed ?? [];
   const [now] = useState(() => Date.now());
 
   const restore = (id: string): void => {
     void window.apollo.call('notes.restore', { id }).then(reload);
   };
-  const purge = (id: string): void => {
-    if (sure !== id) { setSure(id); return; }
-    setSure(null);
-    void window.apollo.call('notes.purge', { id }).then(reload);
-  };
-  const emptyAll = (): void => {
-    if (sure !== 'all') { setSure('all'); return; }
-    setSure(null);
-    void window.apollo.call('notes.emptyTrash', {}).then(reload);
+  const confirmed = (): void => {
+    const a = asking;
+    setAsking(null);
+    if (a?.kind === 'one') void window.apollo.call('notes.purge', { id: a.id }).then(reload);
+    else if (a?.kind === 'all') void window.apollo.call('notes.emptyTrash', {}).then(reload);
   };
 
   return (
@@ -167,9 +179,7 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
           </h2>
           <div style={{ flex: 1 }} />
           {items.length > 0 ? (
-            <button onClick={emptyAll} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
-              {sure === 'all' ? n.emptyTrashSure : n.emptyTrash}
-            </button>
+            <button onClick={() => setAsking({ kind: 'all' })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.emptyTrash}</button>
           ) : null}
           <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
         </div>
@@ -190,14 +200,26 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
                   </div>
                 </div>
                 <button onClick={() => restore(note.id)} style={toolBtn}>{n.restore}</button>
-                <button onClick={() => purge(note.id)} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
-                  {sure === note.id ? n.deleteForeverSure : n.deleteForever}
-                </button>
+                <button onClick={() => setAsking({ kind: 'one', id: note.id })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.deleteForever}</button>
               </div>
             );
           })
         )}
       </div>
+      {asking ? (
+        <Modal onClose={() => setAsking(null)} width={380}>
+          <h2 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)' }}>{asking.kind === 'all' ? n.emptyTrashTitle : n.deleteForeverTitle}</h2>
+          <p style={{ margin: '0 0 var(--sp-4)', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>
+            {asking.kind === 'all' ? n.emptyTrashBody(items.length) : n.deleteForeverBody}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-2)' }}>
+            <button autoFocus onClick={() => setAsking(null)} style={{ ...toolBtn, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)', fontSize: 'var(--fs-body)' }}>{n.cancel}</button>
+            <button onClick={confirmed} style={{ padding: 'var(--sp-1) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--danger)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)' }}>
+              {asking.kind === 'all' ? n.emptyTrash : n.deleteForever}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
     </div>
   );
 }
@@ -346,50 +368,6 @@ function LinkPreviewRow({ url }: { url: string }): React.JSX.Element {
       ) : null}
       {state === 'error' ? <div style={{ color: 'var(--text-3)', marginTop: 'var(--sp-1)' }}>{STRINGS.workspace.notes.previewFailed}</div> : null}
     </div>
-  );
-}
-
-function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }): React.JSX.Element {
-  useEffect(() => {
-    const t = setTimeout(onExpire, 5000);
-    return () => clearTimeout(t);
-  }, [onExpire]);
-  return (
-    <div style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
-      <span style={{ fontSize: 'var(--fs-body)' }}>{STRINGS.workspace.notes.deletedToast}</span>
-      <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
-        {STRINGS.workspace.notes.undo}
-      </button>
-    </div>
-  );
-}
-
-function NoteRow({ note, active, onClick }: { note: NoteListItem; active: boolean; onClick: () => void }): React.JSX.Element {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)', marginBottom: 2,
-        borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer',
-        background: active ? 'var(--accent-soft)' : 'transparent',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-        {/* A pinned note has to read as pinned wherever it appears, not only by
-            sitting under the Pinned heading, search results mix both. */}
-        {note.pinned ? (
-          <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
-            <Icon name="pin" size={12} filled />
-          </span>
-        ) : null}
-        <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {note.title || STRINGS.workspace.notes.untitled}
-        </div>
-      </div>
-      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
-      </div>
-    </button>
   );
 }
 

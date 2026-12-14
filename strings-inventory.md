@@ -119,9 +119,12 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `spoken.timeNow` | _(template, 1 arg)_ |
 | `spoken.dateToday` | _(template, 1 arg)_ |
 | `spoken.appOpened` | _(template, 1 arg)_ |
+| `spoken.newsOpened` | _(template, 1 arg)_ |
+| `spoken.newsNone` | "Ask me for the news first, then I can open a story." |
+| `spoken.newsNotFound` | "I couldn't find that story in the news I showed you." |
 | `spoken.appNotFound` | _(template, 1 arg)_ |
 | `spoken.volumeSet` | _(template, 1 arg)_ |
-| `spoken.muted` | "Muted. Tap the orb or press the hotkey when you need me." |
+| `spoken.muted` | "Muted. Tap the orb when you need me." |
 | `spoken.unmuted` | "I'm listening again." |
 | `spoken.stoppedTalking` | "Okay." |
 | `spoken.undone` | _(template, 1 arg)_ |
@@ -152,9 +155,10 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.profileTitle` | "About You" |
 | `onboarding.profileName` | "Name *" |
 | `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHomeInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
-| `onboarding.wakeBody` | "Say \"Hey Apollo\" to wake it, or hold the hotkey to talk without a wake word." |
+| `onboarding.wakeBody(key)` | "Say \"Hey Apollo\", or hold {key} while you talk." |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | _(template, 1 arg)_ |
 | `onboarding.doneBody` | "Ask Apollo Anything" |
@@ -338,6 +342,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
 | `settings.profile.location` | "Location (optional)" |
+| `settings.profile.locationInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |
 | `settings.profile.locateFailed` | "Couldn't find your location. Choose a city instead." |
@@ -533,6 +538,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.nav.calendar` | "Calendar" |
 | `workspace.nav.notes` | "Notes" |
 | `workspace.nav.settings` | "Settings" |
+| `workspace.nav.appName` | "Apollo" |
 | `workspace.nav.collapse` | "Hide Sidebar" |
 | `workspace.nav.expand` | "Show Sidebar" |
 | `workspace.accountMenu.trigger` | "Account and settings" |
@@ -689,13 +695,30 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.notesTab` | "Notes" |
+| `workspace.notes.todoTab` | "To Do" |
+| `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
+| `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
+| `workspace.notes.todoCustomName` | "Custom" |
+| `workspace.notes.todoCreateFailed` | "Couldn't add that folder. Restart Apollo and try again." |
+| `workspace.notes.todoAddFolder` | "Add" |
+| `workspace.notes.todoNoFolders` | "No folders yet." |
+| `workspace.notes.todoPickFolder` | "Pick a folder." |
+| `workspace.notes.todoFolderName` | "Folder name" |
+| `workspace.notes.todoAdd` | "Add a to-do" |
+| `workspace.notes.todoEmpty` | "Nothing here yet." |
+| `workspace.notes.todoRemove` | "Remove" |
+| `workspace.notes.todoProgress` | _(template, 2 args)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |
 | `workspace.notes.deleteForever` | "Delete Forever" |
-| `workspace.notes.deleteForeverSure` | "Sure? Delete Forever" |
+| `workspace.notes.deleteForeverTitle` | "Delete This Note Forever?" |
+| `workspace.notes.deleteForeverBody` | "It cannot be restored." |
 | `workspace.notes.emptyTrash` | "Empty Trash" |
-| `workspace.notes.emptyTrashSure` | "Sure? Empty Trash" |
+| `workspace.notes.emptyTrashTitle` | "Empty the Trash?" |
+| `workspace.notes.emptyTrashBody` | _(template, 1 arg)_ |
+| `workspace.notes.cancel` | "Cancel" |
 | `workspace.notes.daysLeft` | _(template, 1 arg)_ |
 | `workspace.notes.undo` | "Undo" |
 | `workspace.notes.empty` | "No notes yet." |

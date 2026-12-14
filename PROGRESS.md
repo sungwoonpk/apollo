@@ -449,6 +449,46 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.
 
+## 2026-12-14 City list, Location tip, voice text, sidebar icon
+
+- The country list now scrolls through every country (it showed only the first 8 before). Opening it again after a pick shows all countries, not just the chosen one.
+- City search returns up to 100 matches instead of 8 and the list scrolls. The demo build knows about 110 well-known cities in about 40 countries (the real service knows far more).
+- Location (optional) has an "i": it says the place is used for local weather, the time zone and news from your country, and that it can stay empty. The city stays the choice, not a time zone name: a zone name like CST or IST is shared by several places and changes with daylight saving, and weather needs a place.
+- The voice step says which keys to hold (for example Option + Space on a Mac) instead of "the hotkey". The spoken mute message no longer mentions a hotkey.
+- The sidebar fold button shows only its icon; the name appears as a tooltip.
+
+## 2026-12-14 News by topic, open a story, notes slash menu
+
+- Home news shows one headline per topic about your country: Politics, Business, Tech, Sports, Entertainment and Health, each with its label. Without a location it shows the usual feeds as before.
+- A headline opens its story in the browser when clicked (it only fetched a summary before and showed nothing). Chat and voice cards already did this.
+- Voice: "open the second story", "open the sports news", "open news number 3". It opens from the list last shown on Home or read out, with no AI call. Without a news word ("open 1password") it still opens an app.
+- Notes: the "/" block menu now reads what is typed in the block instead of counting key presses. Typing "/d", deleting and typing "/" again no longer leaves a stale search that shows "No matching block".
+
+## 2026-12-14 Sidebar header
+
+- The sidebar starts with a header row: the fold button on the left and the name Apollo centered (a little larger), above Home. Folded, only the button shows. The fold button no longer sits at the bottom.
+
+## 2026-12-14 Events in Week and Agenda, New calendar look
+
+- Fixed: the Week, Agenda and Month views kept loading the week or month that was showing when they opened, so after moving to another week, or when a new event arrived, it did not appear. Every view now reloads for the period on screen and for each change.
+- The New calendar control in the event editor is now a round pill with a plus; the panel under it is a rounded card with the name, the colors, Cancel and Add.
+
+## 2026-12-14 To Dos in Notes
+
+- Notes has a Notes / To Dos switch. To Dos gathers every checklist item from all notes in one list, grouped by note (the To-dos note first). Tick one to check it in its note, click a note's name to open it, type in the box at the top to add one (it goes into the To-dos note, the same place voice and Quick Capture add to). Done items fold away under "Done".
+- There is no separate to-do data: items are read from the notes' own checklists, so nothing can drift apart. (The earlier standalone To-dos screen was removed for that reason.)
+- Fixed on the way: after a note was saved from the editor, "add to my list" and "what's on my list" worked on the old plain text and the new item did not show in the note. They now go through the note's document, so voice, Quick Capture, the list tool and To Dos all agree.
+- The Trash "i" says deleted notes are permanently deleted automatically after 30 days. The New event window is a little narrower.
+- Notes list: swipe a note to the left (drag, or two fingers on a trackpad) and a red trash button shows; pressing it moves the note to the Trash with the usual Undo. The Delete key on a focused note does the same. Pressing anywhere else closes it again.
+- Chat list: the whole highlighted row is the click target (the space around the title used to be dead), and the "..." button has a larger target.
+
+## 2026-12-14 To Do with folders (replaces the To Dos list above)
+
+- The tab is called To Do and is laid out like Notes: folders on the left in the same rows (swipe a folder to delete it to the Trash, with Undo), the folder's to-dos on the right.
+- New folder offers common names to tap (Work, School, Personal, Shopping, Home, Health, Travel, Finance, those already made are hidden) and a box for your own name. The folder name can be changed at the top of the right side.
+- Inside a folder: type to add a to-do, tick it and it gets a line through it and stays in place, a small x removes it. The folder row shows "2 of 5 done".
+- The older To-dos list that voice and Quick Capture add to shows up as a folder named To-dos.
+
 ## 2026-12-14 Sign-in screen
 
 - The sign-in form is titled Welcome Back and the sign-up form Welcome to Apollo. Sign in is the first one shown, also on the first-run screen.
@@ -474,3 +514,6 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - These calendars are read-only. Apollo re-reads each link a few seconds after start and every six hours, and the round arrow next to the title does it at once. A link that fails keeps the events it had. Removing the calendar removes its events.
 - Repeats, skipped days, moved single occurrences, all-day events, time zones and cancelled events are read. A Windows-style zone name falls back to the calendar's own zone.
 - Not tried against a real calendar link (no account here); the demo build serves a made-up Team Calendar from calendars.demo.invalid.
+- Fixed: a selected note row showed the red trash button through its see-through highlight; the button is now hidden until a row is swiped.
+- To Do: one + Add button replaces the row of names. It opens a small menu with the common folder names and "Custom", which shows a box and Add.
+- Trash: Empty Trash and Delete Forever now ask in a small window (Cancel or the red button) instead of changing the button to "Sure?".

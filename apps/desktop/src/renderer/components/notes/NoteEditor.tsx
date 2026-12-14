@@ -122,6 +122,24 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
     return q ? BLOCK_COMMANDS.filter((c) => c.label.toLowerCase().includes(q)) : BLOCK_COMMANDS;
   }, [slashQuery]);
 
+  // The menu follows the text in the block, not the keys pressed: deleting a letter,
+  // or typing "/" again, can never leave the search out of step with what is on screen.
+  useEffect(() => {
+    if (!editor || !slashOpen) return;
+    const follow = (): void => {
+      const text = editor.state.selection.$from.parent.textContent;
+      if (text.startsWith('/')) setSlashQuery(text.slice(1));
+      else {
+        setSlashOpen(false);
+        setSlashQuery('');
+      }
+    };
+    editor.on('update', follow);
+    return () => {
+      editor.off('update', follow);
+    };
+  }, [editor, slashOpen]);
+
   if (!editor) return <div style={{ color: 'var(--text-3)' }}>…</div>;
 
   const onKeyDown = (ev: React.KeyboardEvent): void => {
@@ -136,10 +154,6 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
           runCommand(first);
           ev.preventDefault();
         }
-      } else if (ev.key === 'Backspace' && slashQuery === '') {
-        setSlashOpen(false);
-      } else if (ev.key.length === 1) {
-        setSlashQuery((q) => q + ev.key);
       }
       return;
     }
@@ -151,12 +165,9 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
   };
 
   const runCommand = (cmd: BlockCommand): void => {
-    // Remove the "/query" the user typed before applying the block.
-    const drop = slashQuery.length + 1;
-    if (drop > 0) {
-      const to = editor.state.selection.from;
-      editor.chain().focus().deleteRange({ from: Math.max(0, to - drop), to }).run();
-    }
+    // Remove the whole "/query" typed in this block before applying the block type.
+    const { $from } = editor.state.selection;
+    if ($from.parent.textContent.startsWith('/')) editor.chain().focus().deleteRange({ from: $from.start(), to: $from.end() }).run();
     cmd.run(editor);
     setSlashOpen(false);
     setSlashQuery('');

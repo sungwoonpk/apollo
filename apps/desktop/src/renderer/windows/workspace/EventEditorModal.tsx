@@ -4,6 +4,7 @@ import { calendarsSnapshot, CALENDAR_PALETTE, fmtDateIso, STRINGS, type Calendar
 import { Modal } from './Modal';
 import { Toggle } from '../../components/Toggle';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
+import { Icon } from '../../components/Icon';
 import { useSettings } from '../../lib/useLive';
 import { buildRRule, detectPreset, isValidRRule, weekdayOf, weeklyDays, weeklyRule, type RecurrencePreset, type Weekday } from '../../lib/recurrence';
 import { Choice } from '../../components/Choice';
@@ -107,7 +108,7 @@ export function EventEditorModal({
   };
 
   return (
-    <Modal onClose={onClose} width={460}>
+    <Modal onClose={onClose} width={400}>
       <h2 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-4)' }}>{e.title}</h2>
 
       <Field label={e.titleField}>
@@ -295,12 +296,22 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
           onClick={() => { setRecoloring((r) => !r); setAdding(false); }}
           style={{ width: 20, height: 20, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, background: current?.color ?? 'var(--accent)' }}
         />
-        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={input}>
+        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={{ ...input, borderRadius: 999, padding: 'var(--sp-2) var(--sp-4)' }}>
           {calendars.map((c) => (
             <option key={c.id} value={c.id}>{c.name}{c.readOnly ? ` (${e.readOnly})` : ''}</option>
           ))}
         </select>
-        <button type="button" onClick={startAdding} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap', padding: 'var(--sp-1)' }}>
+        <button
+          type="button"
+          onClick={startAdding}
+          aria-expanded={adding}
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, whiteSpace: 'nowrap',
+            padding: 'var(--sp-2) var(--sp-3)', borderRadius: 999, border: 'none', cursor: 'pointer',
+            background: 'var(--accent)', color: '#fff', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
+          }}
+        >
+          <Icon name="plus" size={14} />
           {e.newCalendar}
         </button>
       </div>
@@ -313,19 +324,23 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
         </div>
       ) : null}
       {adding ? (
-        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
-          <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-            <input
-              autoFocus
-              value={name}
-              onChange={(ev) => setName(ev.target.value)}
-              onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } }}
-              placeholder={e.calendarName}
-              style={input}
-            />
-            <button type="button" onClick={add} disabled={!name.trim()} style={{ ...primary, opacity: name.trim() ? 1 : 0.5, whiteSpace: 'nowrap' }}>{e.addCalendar}</button>
-          </div>
+        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)' }}>
+          <input
+            autoFocus
+            value={name}
+            onChange={(ev) => setName(ev.target.value)}
+            onKeyDown={(ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); add(); }
+              else if (ev.key === 'Escape') { ev.stopPropagation(); setAdding(false); }
+            }}
+            placeholder={e.calendarName}
+            style={{ ...input, borderRadius: 999, padding: 'var(--sp-2) var(--sp-4)' }}
+          />
           <CalendarSwatches value={newColor} onPick={setNewColor} />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-2)' }}>
+            <button type="button" onClick={() => setAdding(false)} style={{ ...ghost, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)' }}>{e.cancel}</button>
+            <button type="button" onClick={add} disabled={!name.trim()} style={{ ...primary, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)', opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>{e.addCalendar}</button>
+          </div>
         </div>
       ) : null}
     </Field>

@@ -620,6 +620,11 @@ The user decided Apollo is the desktop app only. apps/web and apps/chrome-extens
 
 Follows the removal of the web client. The backend no longer has CORS for a web origin or the notes and events routes and tables. Nothing was deployed, so no data migration was needed.
 
+## To Do folders are tagged notes (2026-12-14)
+
+- The owner asked for folders in To Do (common ones to pick, custom names, to-dos inside). A folder is a note tagged `todo-folder`: its title is the folder name and its checklist items are the to-dos. The Notes list and its search leave tagged notes out; everything else (voice, Quick Capture, search, recall, export, Trash and Undo) already works on notes, so there is no second store that can drift apart. This keeps the reason the standalone To-dos screen was removed earlier.
+- Cost: a folder cannot hold anything but a flat list of to-dos, and a folder's to-dos are found by their place in the note, not by an id of their own.
+
 ## Forgot password (2026-12-14)
 
 - SPEC Part N listed password reset as out of scope. The owner asked for it directly ("Forgot password?도 만들어"), so this is an owner-directed override of that line, not added scope on our own.

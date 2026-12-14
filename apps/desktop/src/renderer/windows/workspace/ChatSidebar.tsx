@@ -116,7 +116,8 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       // and left the pill visibly clipped at the bottom.
                       background: c.id === activeConvId ? 'var(--surface-2)' : 'transparent',
                       borderRadius: 999,
-                      padding: 'var(--sp-1) 0',
+                      // No padding here: the room around the title belongs to the row
+                      // button, so the whole highlighted row is what you can click.
                       marginBottom: 2,
                     }}
                   >
@@ -153,7 +154,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                           tabIndex={0}
                           aria-label={s.rowMenu}
                           onClick={(e) => { e.stopPropagation(); setMenuFor(menuFor === c.id ? null : c.id); }}
-                          style={{ color: 'var(--text-3)', padding: '0 var(--sp-1)' }}
+                          style={{ color: 'var(--text-3)', width: 28, height: 28, margin: '-4px -6px -4px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', flexShrink: 0 }}
                         >
                           ⋯
                         </span>
@@ -209,7 +210,7 @@ const groupLabelStyle: React.CSSProperties = {
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', width: '100%', alignItems: 'center', gap: 'var(--sp-1)',
-  border: 'none', cursor: 'pointer', padding: '2px var(--sp-3)', borderRadius: 999,
+  border: 'none', cursor: 'pointer', padding: 'var(--sp-2) var(--sp-3)', minHeight: 36, boxSizing: 'border-box', borderRadius: 999,
   color: 'var(--text-1)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', background: 'transparent',
 };
 

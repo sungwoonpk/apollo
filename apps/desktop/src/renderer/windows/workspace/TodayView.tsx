@@ -22,7 +22,7 @@ export function TodayView({ settings, onOpenCalendar }: { settings: Settings | n
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
 
-  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }));
+  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
   const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
 
   return (
@@ -104,8 +104,10 @@ function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: ()
       action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}
     >
       {items.map((n) => (
-        <Row key={n.url} onClick={() => void window.apollo.call('link.preview', { url: n.url })}>
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</span>
+        // A headline opens its story in the browser (windows.ts sends https links to the system browser).
+        <Row key={n.url} href={n.url}>
+          {n.topic ? <span style={{ color: 'var(--accent)', fontSize: 'var(--fs-caption)', fontWeight: 600, flexShrink: 0, width: 96 }}>{n.topic}</span> : null}
+          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</span>
           <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)' }}>{n.source}</span>
         </Row>
       ))}
@@ -141,24 +143,28 @@ function Section({
   );
 }
 
-function Row({ children, onClick }: { children: React.ReactNode; onClick?: () => void }): React.JSX.Element {
+function Row({ children, onClick, href }: { children: React.ReactNode; onClick?: () => void; href?: string }): React.JSX.Element {
+  const Tag = href ? 'a' : 'div';
   return (
-    <div
+    <Tag
+      {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
       onClick={onClick}
       style={{
+        color: 'inherit',
+        textDecoration: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: 'var(--sp-2) var(--sp-3)',
         borderRadius: 'var(--radius-ctl)',
-        cursor: onClick ? 'pointer' : 'default',
+        cursor: onClick || href ? 'pointer' : 'default',
         background: 'var(--surface)',
         border: '1px solid var(--border)',
         marginBottom: 'var(--sp-1)',
       }}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 

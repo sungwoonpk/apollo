@@ -555,12 +555,22 @@ function boot(): void {
   orbControllerRef = orbController;
 
   let lastBriefCard: CardPayload | null = null;
+  // The headlines on screen or just read out, so "open the second story" means what the person sees.
+  let recentNews: Array<{ title: string; url: string; topic?: string }> = [];
+  const rememberNews = (card: CardPayload): void => {
+    if (card.kind === 'newsList') recentNews = card.items.map((i) => ({ title: i.title, url: i.url }));
+    else if (card.kind === 'brief') card.sections.forEach(rememberNews);
+  };
   const todayProvider = createTodayProvider({
     http,
     getHome: () => settings.get().profile.homePlace,
     getUnits: () => settings.get().profile.units,
     getLatestBrief: () => lastBriefCard,
-    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country),
+    getNews: async () => {
+      const news = await fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country);
+      if (news.length > 0) recentNews = news;
+      return news;
+    },
   });
 
   // E3 Workspace: single instance, bounds persisted in the settings blob under a
@@ -638,7 +648,11 @@ function boot(): void {
     repos,
     llm,
     systemPrompt: () => applySkills(buildSystemPrompt(userInfo().username || 'the user'), settings.get().skills),
-    emit: emitToAll,
+    emit: (e) => {
+      if (e.type === 'card') rememberNews(e.card);
+      emitToAll(e);
+    },
+    news: { latest: () => recentNews, open: (url) => { if (url.startsWith('https://')) void shell.openExternal(url); } },
     tz: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     historyEnabled: () => settings.get().history.enabled,
     onNewConversation: () => conversationManager.startNew(), // H5
@@ -1037,14 +1051,15 @@ function boot(): void {
       // E6/E7 geocoding autocomplete through the egress-checked http client.
       // The service narrows to the chosen country itself, so a small country's
       // cities are not crowded out of the results by bigger namesakes elsewhere.
+      // Up to 100 come back (the service's limit); the list scrolls.
       try {
         const country = countryCode ? `&countryCode=${encodeURIComponent(countryCode.toUpperCase())}` : '';
         const data = (await http.getJson(
-          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en${country}`,
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=100&language=en${country}`,
         )) as { results?: Array<{ name: string; latitude: number; longitude: number; admin1?: string; country?: string; country_code?: string; timezone?: string }> };
         return (data.results ?? [])
           .filter((r) => !countryCode || (r.country_code ?? '').toUpperCase() === countryCode.toUpperCase())
-          .slice(0, 8)
+          .slice(0, 100)
           .map((r) => ({
             label: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
             city: r.name,

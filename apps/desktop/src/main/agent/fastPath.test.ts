@@ -73,6 +73,18 @@ describe('H5 repeat + new-conversation fast path', () => {
     expect(matchFastPath('open apollo')).toEqual({ kind: 'openApp', app: 'apollo' });
   });
 
+  it('matches opening a headline by position or by topic', () => {
+    expect(matchFastPath('open the first story')).toEqual({ kind: 'openNews', pick: { index: 1 } });
+    expect(matchFastPath('Open the second news.')).toEqual({ kind: 'openNews', pick: { index: 2 } });
+    expect(matchFastPath('open news number 3')).toEqual({ kind: 'openNews', pick: { index: 3 } });
+    expect(matchFastPath('open the top headline')).toEqual({ kind: 'openNews', pick: { index: 1 } });
+    expect(matchFastPath('Apollo, open the sports news')).toEqual({ kind: 'openNews', pick: { topic: 'Sports' } });
+    expect(matchFastPath('open the technology story')).toEqual({ kind: 'openNews', pick: { topic: 'Tech' } });
+    // Without a news word it is still an app.
+    expect(matchFastPath('open 1password')).toEqual({ kind: 'openApp', app: '1password' });
+    expect(matchFastPath('open sports')).toEqual({ kind: 'openApp', app: 'sports' });
+  });
+
   it('matches undo phrasings (I3)', () => {
     expect(matchFastPath('undo')).toEqual({ kind: 'undo' });
     expect(matchFastPath('undo that')).toEqual({ kind: 'undo' });
