@@ -141,7 +141,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
-| `onboarding.skipAccount` | "Continue as a guest" |
 | `onboarding.signedInAs` | _(template, 1 arg)_ |
 | `onboarding.keysTitle` | "Set Up the Assistant" |
 | `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
@@ -233,14 +232,18 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
 | `settings.account.emailLabel` | "Email *" |
-| `settings.account.emailPlaceholder` | "you@example.com" |
 | `settings.account.passwordLabel` | "Password *" |
-| `settings.account.passwordPlaceholder` | "Your password" |
 | `settings.account.nameLabel` | "Name *" |
 | `settings.account.createAccount` | "Create account" |
 | `settings.account.creatingAccount` | "Creating your account…" |
-| `settings.account.haveAccount` | "Already have an account? Sign in" |
-| `settings.account.needAccount` | "New here? Create an account" |
+| `settings.account.welcomeBack` | "Welcome Back" |
+| `settings.account.welcomeToApollo` | "Welcome to Apollo" |
+| `settings.account.or` | "or" |
+| `settings.account.continueWithGoogle` | "Continue with Google" |
+| `settings.account.haveAccountText` | "Already have an account?" |
+| `settings.account.signInLink` | "Sign in" |
+| `settings.account.needAccountText` | "Don't have an account?" |
+| `settings.account.signUpLink` | "Sign up" |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |

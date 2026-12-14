@@ -13,9 +13,13 @@ import { InfoTip } from '../InfoTip';
  * it is never written to settings, never logged, and never sent to any host
  * but the backend.
  */
-export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDone }: {
+export function SignInForm({ busy, initialMode = 'signIn', welcome = false, heading = false, subtitle, onDone }: {
   busy: boolean;
   initialMode?: FormMode;
+  /** Show the title that names the form: Welcome Back when signing in, Welcome to Apollo when signing up. */
+  heading?: boolean;
+  /** A line under that title. */
+  subtitle?: string;
   /** The first-run layout: no explanation, one wide button. */
   welcome?: boolean;
   /** restored: the account's setup came with the sign-in, so there is nothing left to ask. */
@@ -83,6 +87,12 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
 
   return (
     <form onSubmit={submit} noValidate>
+      {heading ? (
+        <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : a.welcomeBack}</h2>
+          {subtitle ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
+        </div>
+      ) : null}
       {mode === 'signUp' ? (
         <Field label={a.nameLabel} error={showError('name')}>
           <input
@@ -101,7 +111,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
           onBlur={() => touch('email')}
-          placeholder={a.emailPlaceholder}
           autoComplete="username"
           autoFocus={mode === 'signIn'}
           style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
@@ -115,7 +124,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
             onBlur={() => touch('password')}
-            placeholder={a.passwordPlaceholder}
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
@@ -155,10 +163,28 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
         >
           {busy ? (mode === 'signUp' ? a.creatingAccount : a.signingIn) : mode === 'signUp' ? a.createAccount : a.signIn}
         </button>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', margin: 'var(--sp-4) 0', color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>
+        <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+        {a.or}
+        <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+      </div>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void window.apollo.call('auth.signIn', {})}
+        style={{ ...buttonStyle, width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 }}
+      >
+        {a.continueWithGoogle}
+      </button>
+
+      <div style={{ textAlign: 'center', marginTop: 'var(--sp-4)', fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+        {mode === 'signUp' ? a.haveAccountText : a.needAccountText}{' '}
         {/* Pressing here must not blur the field being typed in: the blur
             validates it, the error pushes this button down, and the click is lost. */}
         <button type="button" onMouseDown={keepFocus} onClick={switchMode} style={linkButton}>
-          {mode === 'signUp' ? a.haveAccount : a.needAccount}
+          {mode === 'signUp' ? a.signInLink : a.signUpLink}
         </button>
       </div>
     </form>
@@ -211,4 +237,5 @@ const linkButton: React.CSSProperties = {
   fontSize: 'var(--fs-caption)',
   fontFamily: 'var(--font-sans)',
   padding: 0,
+  textDecoration: 'underline',
 };

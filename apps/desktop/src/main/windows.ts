@@ -120,7 +120,7 @@ export function createOnboardingWindow(): BrowserWindow {
     height: 640,
     resizable: false,
     fullscreenable: false,
-    title: 'Welcome to Apollo',
+    title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(onboardingWin);

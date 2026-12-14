@@ -448,3 +448,12 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Plain words in Privacy
 
 - The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.
+
+## 2026-12-14 Sign-in screen
+
+- The sign-in form is titled Welcome Back and the sign-up form Welcome to Apollo. Sign in is the first one shown, also on the first-run screen.
+- Under the main button: "or", Continue with Google, then "Don't have an account? Sign up" (or "Already have an account? Sign in") with the link underlined. Continue with Google starts the same browser sign-in as before; it works once the real login service is set up (see HUMAN_TODO).
+- The fields no longer have example or hint text (Your password, you@example.com).
+- "Continue as a guest" is gone from the first-run screen for now: an account is needed to carry on.
+- The window title of the first-run screen is Apollo, so it no longer says Welcome to Apollo over a Welcome Back form.
+- Signing in to an account with no saved setup now greets by the account's name.

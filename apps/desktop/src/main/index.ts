@@ -1081,6 +1081,9 @@ function boot(): void {
       const result = await authSession.signInWithPassword(email, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
+      // An account that has no saved setup yet still has a name: greet by it.
+      const accountName = authSession.state().user?.name;
+      if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
       // Waits for the saved setup, so the screen knows whether there is anything left to ask.
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },

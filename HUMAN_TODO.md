@@ -246,3 +246,4 @@ model **once at build time** (it is never downloaded at runtime):
 ## Accounts across computers (Part N)
 - [ ] Deploy the backend with a PostgreSQL database and set `APOLLO_BACKEND_URL` for the app. Until then accounts work only in demo mode or against a server on your own computer (docs/setup.md).
 - [ ] After deploying: sign up on one computer, sign in on a second one and check that it opens straight into the app with the same name, city and quick questions.
+- [ ] "Continue with Google" on the sign-in form calls the browser sign-in (`auth.signIn`, OIDC). It needs the real identity provider set up with Google as a login option and its client id in the app's environment; until then the button opens whatever `APOLLO_OIDC_AUTHORIZE_URL` points to.
