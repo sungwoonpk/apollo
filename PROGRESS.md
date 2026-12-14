@@ -366,3 +366,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - The last onboarding step says "Ask Apollo Anything" under the welcome line.
 - The Sign in item in the account menu has its own icon (an arrow going into the door), so it no longer looks like Sign out.
 - Sign-in and sign-up forms start empty when you switch between them. The profile step is titled "About You" and Location is marked "(optional)". The tagline is "Your own AI Assistant. Ask anything."
+
+## 2026-12-11 Sign in over the current window
+
+- Sign in in the account menu, and the Sign in button in the banner, open a small sign-in sheet over the current window instead of Settings. It closes on its own after signing in, and with Escape, the close button or a click outside it.
+- The dev screenshot script captures it as sign-in-dialog. Not tried: signing in through it against a running server.

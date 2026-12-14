@@ -9,6 +9,7 @@ import { NotesView } from './NotesView';
 import { ChatView } from './ChatView';
 import { OmniSearch } from './OmniSearch';
 import { ShortcutsHelp } from './ShortcutsHelp';
+import { SignInDialog } from '../../components/auth/SignInDialog';
 
 /** Match a keyboard event against a registered shortcut id (single source, I6). */
 function isShortcut(id: string, e: KeyboardEvent): boolean {
@@ -30,6 +31,8 @@ export function WorkspaceApp(): React.JSX.Element {
   const [navConvId, setNavConvId] = useState<string | undefined>(undefined);
   const [omniOpen, setOmniOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const closeSignIn = useCallback(() => setSignInOpen(false), []);
   const [undoToast, setUndoToast] = useState<string | null>(null);
   const [mode, setMode] = useState<'managed' | 'byok'>('managed');
   const [showKeys, setShowKeys] = useState(false);
@@ -126,7 +129,7 @@ export function WorkspaceApp(): React.JSX.Element {
               screen is hidden, so it appears only when that screen exists. */}
           {readiness.kind === 'signInRequired' || showKeys ? (
             <button
-              onClick={() => void window.apollo.call('settings.open', {})}
+              onClick={() => (readiness.kind === 'signInRequired' ? setSignInOpen(true) : void window.apollo.call('settings.open', {}))}
               style={{ border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text-1)', borderRadius: 'var(--radius-ctl)', padding: '1px var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)' }}
             >
               {readiness.kind === 'signInRequired' ? STRINGS.onboarding.signInAction : STRINGS.onboarding.byokKeysAction}
@@ -156,7 +159,7 @@ export function WorkspaceApp(): React.JSX.Element {
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
             buried at the bottom of a Settings tab. */}
-        <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} />
+        <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} onSignIn={() => setSignInOpen(true)} />
       </nav>
       <main style={{ flex: 1, overflow: view === 'chat' ? 'hidden' : 'auto', display: view === 'chat' ? 'flex' : undefined }}>
         {view === 'chat' ? (
@@ -183,6 +186,7 @@ export function WorkspaceApp(): React.JSX.Element {
         </div>
       ) : null}
       {helpOpen ? <ShortcutsHelp onClose={() => setHelpOpen(false)} /> : null}
+      {signInOpen ? <SignInDialog onClose={closeSignIn} /> : null}
       {omniOpen ? (
         <OmniSearch
           onClose={() => setOmniOpen(false)}
