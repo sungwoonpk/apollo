@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml"><img src="https://github.com/sungwoonpk/apollo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
-Apollo is a personal project, built for my own daily use and not a product for sale. I made it to make my everyday tasks easier: it is an AI assistant for the desktop that I can talk to or type to, and it helps with my calendar, reminders, notes, the weather and any quick questions.
+Apollo is a personal project, built for my own daily use. I made it to make my everyday tasks easier: it is an AI assistant for the desktop that I can talk to or type to, and it helps with my calendar, reminders, notes, the weather and any quick questions.
 
 ## What Is Apollo?
 
