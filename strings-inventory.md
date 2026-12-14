@@ -669,9 +669,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.omni.notes` | "Notes" |
 | `workspace.omni.events` | "Events" |
 | `workspace.omni.facts` | "Facts" |
-| `workspace.omni.recent` | "Recent notes" |
 | `workspace.omni.empty` | "No matches." |
-| `workspace.omni.createNote` | _(template, 1 arg)_ |
 | `workspace.stage.morningBrief` | "Morning Brief" |
 | `workspace.stage.weatherIn` | _(template, 1 arg)_ |
 | `workspace.stage.news` | "Latest News" |

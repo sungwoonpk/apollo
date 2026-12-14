@@ -376,3 +376,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
 - The dev screenshot script does a real click for this and saves sign-in-dialog-switched.
+
+## 2026-12-13 Search (Cmd+K)
+
+- The empty search no longer lists recent notes and no longer offers "Create a note"; it is a search for the whole app.
+- Picking a result opens that note or that day of the calendar, also when that view is already open. The day opens with its list of events.

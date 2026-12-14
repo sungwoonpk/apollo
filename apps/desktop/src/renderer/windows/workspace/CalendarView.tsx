@@ -13,7 +13,7 @@ import { EmptyState } from '../../components/EmptyState';
 
 type SubTab = 'month' | 'week' | 'agenda';
 
-export function CalendarView({ settings, initialDateIso }: { settings: Settings | null; initialDateIso?: string }): React.JSX.Element {
+export function CalendarView({ settings, initialDateIso, openDay = false }: { settings: Settings | null; initialDateIso?: string; /** Open that day's list of events at once, as a search result does. */ openDay?: boolean }): React.JSX.Element {
   const [sub, setSub] = useState<SubTab>('month');
   const [jumpOpen, setJumpOpen] = useState(false);
   const [creating, setCreating] = useState<EditorInitial | null>(null);
@@ -84,7 +84,7 @@ export function CalendarView({ settings, initialDateIso }: { settings: Settings 
 
       <div style={{ flex: 1, overflow: 'auto' }}>
         {sub === 'month' ? (
-          <MonthView anchor={anchor} weekStart={weekStart} localTz={localTz} onNavigateWeek={(iso) => { setAnchor(DateTime.fromISO(iso)); setSub('week'); }} />
+          <MonthView anchor={anchor} weekStart={weekStart} localTz={localTz} initialDayIso={openDay ? initialDateIso : undefined} onNavigateWeek={(iso) => { setAnchor(DateTime.fromISO(iso)); setSub('week'); }} />
         ) : sub === 'week' ? (
           <WeekView anchor={anchor} localTz={localTz} />
         ) : (
@@ -187,11 +187,14 @@ function MonthView({
   anchor,
   weekStart,
   localTz,
+  initialDayIso,
   onNavigateWeek,
 }: {
   anchor: DateTime;
   weekStart: 'monday' | 'sunday';
   localTz: string;
+  /** Day whose event list opens at once. */
+  initialDayIso?: string;
   onNavigateWeek: (iso: string) => void;
 }): React.JSX.Element {
   const c = STRINGS.workspace.calendar;
@@ -216,7 +219,7 @@ function MonthView({
     return map;
   }, [occ]);
 
-  const [dayPanel, setDayPanel] = useState<string | null>(null);
+  const [dayPanel, setDayPanel] = useState<string | null>(initialDayIso ?? null);
   const [editor, setEditor] = useState<EditorState | null>(null);
 
   return (
