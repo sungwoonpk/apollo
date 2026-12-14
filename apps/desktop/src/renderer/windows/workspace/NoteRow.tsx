@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { fmtRelative, STRINGS, type NoteListItem } from '@apollo/shared';
 import { Icon } from '../../components/Icon';
 import { plainSnippet } from '../../lib/snippet';
+import { Highlight } from '../../components/Highlight';
 
 /** The toast with Undo that follows a delete. */
 export function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }): React.JSX.Element {
@@ -25,7 +26,7 @@ const SWIPE_REVEAL = 64;
  * A note in the list. Swipe it left (drag, or two fingers on a trackpad) and a
  * trash button appears under it; pressing that moves the note to the Trash.
  */
-export function NoteRow({ note, active, onClick, onDelete }: { note: NoteListItem; active: boolean; onClick: () => void; onDelete: () => void }): React.JSX.Element {
+export function NoteRow({ note, active, onClick, onDelete, highlight = '' }: { note: NoteListItem; active: boolean; onClick: () => void; onDelete: () => void; highlight?: string }): React.JSX.Element {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -124,11 +125,11 @@ export function NoteRow({ note, active, onClick, onDelete }: { note: NoteListIte
             </span>
           ) : null}
           <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {note.title || STRINGS.workspace.notes.untitled}
+            <Highlight text={note.title || STRINGS.workspace.notes.untitled} query={highlight} />
           </div>
         </div>
         <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
+          {highlight ? <Highlight text={plainSnippet(note.snippet ?? '')} query={highlight} /> : plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
         </div>
       </button>
     </div>

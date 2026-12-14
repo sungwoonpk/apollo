@@ -7,21 +7,19 @@ import { NoteEditor } from '../../components/notes/NoteEditor';
 import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
-import { NotesModeTabs, TodoView, type NotesMode } from './TodoView';
 import { NoteRow, UndoToast } from './NoteRow';
 import { Modal } from './Modal';
+import { paneNewBtn, paneSearchInput } from './paneStyles';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
-export function NotesView({ initialNoteId, initialTodo = false }: { initialNoteId?: string; initialTodo?: boolean }): React.JSX.Element {
+export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
-  // A search result that is a To Do folder opens in the To Do tab, with that folder shown.
-  const [mode, setMode] = useState<NotesMode>(initialTodo && initialNoteId ? 'todo' : 'notes');
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -71,23 +69,20 @@ export function NotesView({ initialNoteId, initialTodo = false }: { initialNoteI
     });
   };
 
-  if (mode === 'todo') return <TodoView initialFolderId={initialTodo ? initialNoteId : undefined} tabs={<NotesModeTabs mode={mode} onChange={setMode} />} />;
-
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
-          <NotesModeTabs mode={mode} onChange={setMode} />
           <input
             ref={searchRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={n.searchPlaceholder}
-            style={searchInput}
+            style={paneSearchInput}
           />
-          <button onClick={createNote} style={{ ...newBtn, marginTop: 'var(--sp-2)' }}>{n.newNote}</button>
+          <button onClick={createNote} style={{ ...paneNewBtn, marginTop: 'var(--sp-2)' }}>{n.newNote}</button>
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
           {(notes ?? []).length === 0 ? (
@@ -376,15 +371,6 @@ function SectionLabel({ text }: { text: string }): React.JSX.Element {
   return <div style={{ fontSize: 'var(--fs-caption)', textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-3)', padding: 'var(--sp-2) var(--sp-3) var(--sp-1)' }}>{text}</div>;
 }
 
-const searchInput: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
-};
-const newBtn: React.CSSProperties = {
-  width: '100%', padding: 'var(--sp-2)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
 const trashBtn: React.CSSProperties = {
   width: '100%', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
   borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',

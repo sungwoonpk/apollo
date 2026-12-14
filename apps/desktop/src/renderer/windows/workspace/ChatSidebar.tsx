@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
+import { paneNewBtn, paneSearchInput } from './paneStyles';
 
 export type { ConversationSummary };
 
@@ -187,21 +188,14 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   );
 }
 
-const newChatStyle: React.CSSProperties = {
-  flex: 1, border: 'none', background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 600,
-  borderRadius: 999, padding: 'var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
+const newChatStyle: React.CSSProperties = { ...paneNewBtn, flex: 1, width: 'auto' };
 
 const iconBtn: React.CSSProperties = {
   width: 32, height: 32, border: 'none', background: 'transparent', color: 'var(--text-2)',
   borderRadius: '50%', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', flexShrink: 0,
 };
 
-const filterStyle: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)',
-  padding: 'var(--sp-2) var(--sp-3)', border: 'none', borderRadius: 999,
-  background: 'var(--surface-2)', color: 'var(--text-1)', outline: 'none',
-};
+const filterStyle: React.CSSProperties = paneSearchInput;
 
 const groupLabelStyle: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-2) var(--sp-1)', fontSize: 10, color: 'var(--text-3)',

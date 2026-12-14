@@ -6,6 +6,7 @@ import { useFormatInit, useNavigate, useSettings } from '../../lib/useLive';
 import { TodayView } from './TodayView';
 import { CalendarView } from './CalendarView';
 import { NotesView } from './NotesView';
+import { TodoView } from './TodoView';
 import { ChatView } from './ChatView';
 import { OmniSearch } from './OmniSearch';
 import { ShortcutsHelp } from './ShortcutsHelp';
@@ -17,7 +18,7 @@ function isShortcut(id: string, e: KeyboardEvent): boolean {
   return !!b && matchesBinding(b, e);
 }
 
-type View = 'chat' | 'today' | 'calendar' | 'notes';
+type View = 'chat' | 'today' | 'calendar' | 'notes' | 'todo';
 
 // Wide enough for icon + label. The rail was icon-only, so every destination
 // relied on a tooltip nobody hovers for.
@@ -39,7 +40,6 @@ export function WorkspaceApp(): React.JSX.Element {
   };
   const [navDateIso, setNavDateIso] = useState<string | undefined>(undefined);
   const [navNoteId, setNavNoteId] = useState<string | undefined>(undefined);
-  const [navTodo, setNavTodo] = useState(false);
   const [navConvId, setNavConvId] = useState<string | undefined>(undefined);
   // Counts every jump to a note or a day. Part of the view's key, so the jump lands even when that view is already open.
   const [navTick, setNavTick] = useState(0);
@@ -101,7 +101,6 @@ export function WorkspaceApp(): React.JSX.Element {
     setView(v);
     setNavDateIso(dateIso);
     setNavNoteId(noteId);
-    setNavTodo(false);
     setNavConvId(convId);
   });
 
@@ -183,6 +182,7 @@ export function WorkspaceApp(): React.JSX.Element {
         <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.todo} active={view === 'todo'} onClick={() => go('todo')} icon="checklist" />
         <div style={{ flex: 1 }} />
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
@@ -196,8 +196,10 @@ export function WorkspaceApp(): React.JSX.Element {
           <TodayView settings={settings} onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }} />
         ) : view === 'calendar' ? (
           <CalendarView key={`calendar-${navTick}`} settings={settings} initialDateIso={navDateIso} openDay={navDateIso !== undefined} />
+        ) : view === 'todo' ? (
+          <TodoView key={`todo-${navTick}`} initialFolderId={navNoteId} />
         ) : (
-          <NotesView key={`notes-${navTick}`} initialNoteId={navNoteId} initialTodo={navTodo} />
+          <NotesView key={`notes-${navTick}`} initialNoteId={navNoteId} />
         )}
       </main>
       </div>
@@ -219,7 +221,7 @@ export function WorkspaceApp(): React.JSX.Element {
         <OmniSearch
           onClose={() => setOmniOpen(false)}
           onNavigate={(t) => {
-            if (t.view === 'notes') { setView('notes'); setNavNoteId(t.noteId); setNavTodo(t.todo); setNavDateIso(undefined); }
+            if (t.view === 'notes') { setView(t.todo ? 'todo' : 'notes'); setNavNoteId(t.noteId); setNavDateIso(undefined); }
             else { setView('calendar'); setNavDateIso(t.dateIso); setNavNoteId(undefined); }
             setNavTick((n) => n + 1);
           }}

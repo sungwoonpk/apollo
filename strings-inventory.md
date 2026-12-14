@@ -536,7 +536,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.nav.chat` | "Chat" |
 | `workspace.nav.today` | "Home" |
 | `workspace.nav.calendar` | "Calendar" |
-| `workspace.nav.notes` | "Notes & To Do" |
+| `workspace.nav.notes` | "Notes" |
+| `workspace.nav.todo` | "To Do" |
 | `workspace.nav.settings` | "Settings" |
 | `workspace.nav.appName` | "Apollo" |
 | `workspace.nav.collapse` | "Hide Sidebar" |
@@ -680,6 +681,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.blockMenu` | "Insert a block" |
 | `workspace.notes.blockMenuEmpty` | "No matching block" |
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
+| `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
 | `workspace.notes.newNote` | "New note" |
 | `workspace.notes.pinned` | "Pinned" |
 | `workspace.notes.titlePlaceholder` | "Untitled" |
@@ -695,8 +697,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
-| `workspace.notes.notesTab` | "Notes" |
-| `workspace.notes.todoTab` | "To Do" |
 | `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
 | `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
 | `workspace.notes.todoCustomName` | "Custom" |
