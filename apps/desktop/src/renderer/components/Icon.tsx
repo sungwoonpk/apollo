@@ -10,7 +10,7 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'moveLeft' | 'moveRight' | 'signIn' | 'signOut' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'moveLeft' | 'moveRight' | 'signIn' | 'signOut' | 'sidebar' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   mic: (
