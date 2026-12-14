@@ -6,6 +6,7 @@ export type FastPathIntent =
   | { kind: 'timer'; seconds: number }
   | { kind: 'timeNow' }
   | { kind: 'dateToday' }
+  | { kind: 'openNews'; pick: { index: number } | { topic: string } }
   | { kind: 'openApp'; app: string }
   | { kind: 'volume'; op: 'up' | 'down' | 'set'; value?: number }
   | { kind: 'mute'; on: boolean }
@@ -41,6 +42,39 @@ const UNIT_SECONDS: Record<string, number> = {
   minute: 60, minutes: 60, min: 60, mins: 60, m: 60,
   hour: 3600, hours: 3600, hr: 3600, hrs: 3600, h: 3600,
 };
+
+const ORDINALS: Record<string, number> = {
+  first: 1, '1st': 1, one: 1, top: 1, latest: 1,
+  second: 2, '2nd': 2, two: 2,
+  third: 3, '3rd': 3, three: 3,
+  fourth: 4, '4th': 4, four: 4,
+  fifth: 5, '5th': 5, five: 5,
+  sixth: 6, '6th': 6, six: 6,
+};
+const TOPIC_WORDS: Record<string, string> = {
+  politics: 'Politics', political: 'Politics',
+  business: 'Business', economy: 'Business', finance: 'Business',
+  tech: 'Tech', technology: 'Tech',
+  sports: 'Sports', sport: 'Sports',
+  entertainment: 'Entertainment',
+  health: 'Health',
+};
+
+/** "open the first story" / "open the sports news" / "open news number 3". Needs a news word so "open 1password" still opens an app. */
+function openNewsPick(c: string): { index: number } | { topic: string } | null {
+  const verb = '(?:open|read|show|go to)(?: me)?(?: the)?';
+  const noun = '(?:news|story|stories|headline|article)';
+  const byIndex = c.match(new RegExp(`^${verb} (first|second|third|fourth|fifth|sixth|1st|2nd|3rd|4th|5th|6th|top|latest|\\d) ${noun}(?: link)?$`)) ??
+    c.match(new RegExp(`^${verb} ${noun}(?: number)? (one|two|three|four|five|six|\\d)$`));
+  if (byIndex) {
+    const raw = byIndex[1] as string;
+    const index = /^\d$/.test(raw) ? parseInt(raw, 10) : ORDINALS[raw];
+    return index && index > 0 ? { index } : null;
+  }
+  const byTopic = c.match(new RegExp(`^${verb} (politics|political|business|economy|finance|tech|technology|sports?|entertainment|health) ${noun}$`));
+  if (byTopic) return { topic: TOPIC_WORDS[byTopic[1] as string] as string };
+  return null;
+}
 
 export function matchFastPath(text: string): FastPathIntent | null {
   const t = normalizeUtterance(text);
@@ -82,6 +116,12 @@ export function matchFastPath(text: string): FastPathIntent | null {
 
   if (/^what(?:'?s| is) (?:today'?s date|the date(?: today)?)$/.test(t) || /^what day is (?:it|today)$/.test(t)) {
     return { kind: 'dateToday' };
+  }
+
+  // Open a headline from the news just shown: "open the second story", "open the sports news".
+  {
+    const n = openNewsPick(c);
+    if (n) return { kind: 'openNews', pick: n };
   }
 
   {

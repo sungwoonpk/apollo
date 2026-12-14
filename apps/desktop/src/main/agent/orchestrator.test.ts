@@ -80,7 +80,7 @@ const fakeReadLink: ToolDef<z.ZodType<{ url: string }>> = {
   },
 };
 
-function setup(script: FakeStep[], opts: { confirmTtlMs?: number; cancelWindowMs?: number } = {}): { orch: Orchestrator; llm: FakeLlm } {
+function setup(script: FakeStep[], opts: { confirmTtlMs?: number; cancelWindowMs?: number; news?: Parameters<typeof createOrchestrator>[0]['news'] } = {}): { orch: Orchestrator; llm: FakeLlm } {
   db = openDb(':memory:');
   migrate(db);
   repos = createRepos(db);
@@ -107,6 +107,7 @@ function setup(script: FakeStep[], opts: { confirmTtlMs?: number; cancelWindowMs
     historyEnabled: () => true,
     confirmTtlMs: opts.confirmTtlMs ?? 120_000,
     cancelWindowMs: opts.cancelWindowMs ?? 5000,
+    ...(opts.news ? { news: opts.news } : {}),
   });
   return { orch, llm };
 }
@@ -499,6 +500,30 @@ describe('fast path inside the orchestrator', () => {
     expect(cardEvent?.card.kind).toBe('brief');
     expect(tokensText().length).toBeGreaterThan(0); // spoken paragraph
     expect(types()).toContain('done');
+  });
+
+  it('"open the second story" opens that headline in the browser with no LLM call', async () => {
+    const opened: string[] = [];
+    const items = [
+      { title: 'Vote passes', url: 'https://a.example/1', topic: 'Politics' },
+      { title: 'Team wins', url: 'https://a.example/2', topic: 'Sports' },
+    ];
+    const { orch, llm } = setup([{ text: 'SHOULD NEVER BE CALLED' }], { news: { latest: () => items, open: (u) => opened.push(u) } });
+    await say(orch, 'open the second story');
+    expect(opened).toEqual(['https://a.example/2']);
+    expect(tokensText()).toBe('Opening Team wins.');
+    await say(orch, 'open the politics news');
+    expect(opened).toEqual(['https://a.example/2', 'https://a.example/1']);
+    await say(orch, 'open the health news');
+    expect(opened).toHaveLength(2);
+    expect(tokensText()).toContain("couldn't find that story");
+    expect(llm.requests).toHaveLength(0);
+  });
+
+  it('says to ask for the news first when no headlines were shown', async () => {
+    const { orch } = setup([{ text: 'x' }], { news: { latest: () => [], open: () => undefined } });
+    await say(orch, 'open the first story');
+    expect(tokensText()).toBe('Ask me for the news first, then I can open a story.');
   });
 
   it('records perf spans for fast path and llm turns', async () => {

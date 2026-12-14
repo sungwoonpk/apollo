@@ -119,6 +119,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `spoken.timeNow` | _(template, 1 arg)_ |
 | `spoken.dateToday` | _(template, 1 arg)_ |
 | `spoken.appOpened` | _(template, 1 arg)_ |
+| `spoken.newsOpened` | _(template, 1 arg)_ |
+| `spoken.newsNone` | "Ask me for the news first, then I can open a story." |
+| `spoken.newsNotFound` | "I couldn't find that story in the news I showed you." |
 | `spoken.appNotFound` | _(template, 1 arg)_ |
 | `spoken.volumeSet` | _(template, 1 arg)_ |
 | `spoken.muted` | "Muted. Tap the orb when you need me." |

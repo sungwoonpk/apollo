@@ -532,12 +532,22 @@ function boot(): void {
   orbControllerRef = orbController;
 
   let lastBriefCard: CardPayload | null = null;
+  // The headlines on screen or just read out, so "open the second story" means what the person sees.
+  let recentNews: Array<{ title: string; url: string; topic?: string }> = [];
+  const rememberNews = (card: CardPayload): void => {
+    if (card.kind === 'newsList') recentNews = card.items.map((i) => ({ title: i.title, url: i.url }));
+    else if (card.kind === 'brief') card.sections.forEach(rememberNews);
+  };
   const todayProvider = createTodayProvider({
     http,
     getHome: () => settings.get().profile.homePlace,
     getUnits: () => settings.get().profile.units,
     getLatestBrief: () => lastBriefCard,
-    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country),
+    getNews: async () => {
+      const news = await fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country);
+      if (news.length > 0) recentNews = news;
+      return news;
+    },
   });
 
   // E3 Workspace: single instance, bounds persisted in the settings blob under a
@@ -615,7 +625,11 @@ function boot(): void {
     repos,
     llm,
     systemPrompt: () => applySkills(buildSystemPrompt(userInfo().username || 'the user'), settings.get().skills),
-    emit: emitToAll,
+    emit: (e) => {
+      if (e.type === 'card') rememberNews(e.card);
+      emitToAll(e);
+    },
+    news: { latest: () => recentNews, open: (url) => { if (url.startsWith('https://')) void shell.openExternal(url); } },
     tz: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     historyEnabled: () => settings.get().history.enabled,
     onNewConversation: () => conversationManager.startNew(), // H5

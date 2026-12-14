@@ -437,7 +437,7 @@ export const invokeChannels = {
         .nullable(),
       brief: cardPayloadSchema.nullable(),
       // L2: Today shows today's news as its last section.
-      news: z.array(z.object({ title: z.string(), source: z.string(), url: z.string() })).default([]),
+      news: z.array(z.object({ title: z.string(), source: z.string(), url: z.string(), topic: z.string().optional() })).default([]),
     }),
   },
 } as const satisfies Record<string, ChannelDef>;
