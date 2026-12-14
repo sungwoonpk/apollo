@@ -515,4 +515,5 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Repeats, skipped days, moved single occurrences, all-day events, time zones and cancelled events are read. A Windows-style zone name falls back to the calendar's own zone.
 - Not tried against a real calendar link (no account here); the demo build serves a made-up Team Calendar from calendars.demo.invalid.
 - Fixed: a selected note row showed the red trash button through its see-through highlight; the button is now hidden until a row is swiped.
-- To Do: one + Add button replaces the row of names. It opens a small menu with the common folder names and "Your own name", which shows a box and Add.
+- To Do: one + Add button replaces the row of names. It opens a small menu with the common folder names and "Custom", which shows a box and Add.
+- Trash: Empty Trash and Delete Forever now ask in a small window (Cancel or the red button) instead of changing the button to "Sure?".

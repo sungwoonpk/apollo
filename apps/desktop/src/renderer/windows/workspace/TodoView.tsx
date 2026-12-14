@@ -64,12 +64,21 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
   // Something is always open when there is something to open.
   const selected = folders.find((f) => f.id === selectedId) ?? folders[0] ?? null;
 
+  const [failed, setFailed] = useState(false);
   const create = (name: string): void => {
-    void window.apollo.call('todos.createFolder', { name }).then(({ id }) => {
-      setCreating(false);
-      setSelectedId(id);
-      reload();
-    });
+    setFailed(false);
+    void window.apollo
+      .call('todos.createFolder', { name })
+      .then(({ id }) => {
+        setCreating(false);
+        setSelectedId(id);
+        reload();
+      })
+      // Say so rather than leave the menu looking dead.
+      .catch(() => {
+        setCreating(false);
+        setFailed(true);
+      });
   };
   const remove = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
@@ -88,6 +97,7 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
               <Icon name="plus" size={14} />
               {n.todoAddFolder}
             </button>
+            {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
             {creating ? <NewFolderMenu existing={folders.map((f) => f.title)} onCreate={create} onClose={() => setCreating(false)} /> : null}
           </div>
         </div>

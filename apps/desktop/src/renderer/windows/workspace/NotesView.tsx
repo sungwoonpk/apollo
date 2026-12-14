@@ -9,6 +9,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
 import { NotesModeTabs, TodoView, type NotesMode } from './TodoView';
 import { NoteRow, UndoToast } from './NoteRow';
+import { Modal } from './Modal';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -153,23 +154,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data: trashed, reload } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', {}));
-  // Removing for good takes two presses, so one slip cannot lose a note.
-  const [sure, setSure] = useState<string | null>(null);
+  // Removing for good asks first, in a window of its own, so one slip cannot lose a note.
+  const [asking, setAsking] = useState<{ kind: 'one'; id: string } | { kind: 'all' } | null>(null);
   const items = trashed ?? [];
   const [now] = useState(() => Date.now());
 
   const restore = (id: string): void => {
     void window.apollo.call('notes.restore', { id }).then(reload);
   };
-  const purge = (id: string): void => {
-    if (sure !== id) { setSure(id); return; }
-    setSure(null);
-    void window.apollo.call('notes.purge', { id }).then(reload);
-  };
-  const emptyAll = (): void => {
-    if (sure !== 'all') { setSure('all'); return; }
-    setSure(null);
-    void window.apollo.call('notes.emptyTrash', {}).then(reload);
+  const confirmed = (): void => {
+    const a = asking;
+    setAsking(null);
+    if (a?.kind === 'one') void window.apollo.call('notes.purge', { id: a.id }).then(reload);
+    else if (a?.kind === 'all') void window.apollo.call('notes.emptyTrash', {}).then(reload);
   };
 
   return (
@@ -182,9 +179,7 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
           </h2>
           <div style={{ flex: 1 }} />
           {items.length > 0 ? (
-            <button onClick={emptyAll} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
-              {sure === 'all' ? n.emptyTrashSure : n.emptyTrash}
-            </button>
+            <button onClick={() => setAsking({ kind: 'all' })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.emptyTrash}</button>
           ) : null}
           <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
         </div>
@@ -205,14 +200,26 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
                   </div>
                 </div>
                 <button onClick={() => restore(note.id)} style={toolBtn}>{n.restore}</button>
-                <button onClick={() => purge(note.id)} onBlur={() => setSure(null)} style={{ ...toolBtn, color: 'var(--danger)' }}>
-                  {sure === note.id ? n.deleteForeverSure : n.deleteForever}
-                </button>
+                <button onClick={() => setAsking({ kind: 'one', id: note.id })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.deleteForever}</button>
               </div>
             );
           })
         )}
       </div>
+      {asking ? (
+        <Modal onClose={() => setAsking(null)} width={380}>
+          <h2 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)' }}>{asking.kind === 'all' ? n.emptyTrashTitle : n.deleteForeverTitle}</h2>
+          <p style={{ margin: '0 0 var(--sp-4)', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>
+            {asking.kind === 'all' ? n.emptyTrashBody(items.length) : n.deleteForeverBody}
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-2)' }}>
+            <button autoFocus onClick={() => setAsking(null)} style={{ ...toolBtn, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)', fontSize: 'var(--fs-body)' }}>{n.cancel}</button>
+            <button onClick={confirmed} style={{ padding: 'var(--sp-1) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--danger)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)' }}>
+              {asking.kind === 'all' ? n.emptyTrash : n.deleteForever}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
     </div>
   );
 }

@@ -699,7 +699,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.todoTab` | "To Do" |
 | `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
 | `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
-| `workspace.notes.todoCustomName` | "Your own name" |
+| `workspace.notes.todoCustomName` | "Custom" |
+| `workspace.notes.todoCreateFailed` | "Couldn't add that folder. Restart Apollo and try again." |
 | `workspace.notes.todoAddFolder` | "Add" |
 | `workspace.notes.todoNoFolders` | "No folders yet." |
 | `workspace.notes.todoPickFolder` | "Pick a folder." |
@@ -712,9 +713,12 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |
 | `workspace.notes.deleteForever` | "Delete Forever" |
-| `workspace.notes.deleteForeverSure` | "Sure? Delete Forever" |
+| `workspace.notes.deleteForeverTitle` | "Delete This Note Forever?" |
+| `workspace.notes.deleteForeverBody` | "It cannot be restored." |
 | `workspace.notes.emptyTrash` | "Empty Trash" |
-| `workspace.notes.emptyTrashSure` | "Sure? Empty Trash" |
+| `workspace.notes.emptyTrashTitle` | "Empty the Trash?" |
+| `workspace.notes.emptyTrashBody` | _(template, 1 arg)_ |
+| `workspace.notes.cancel` | "Cancel" |
 | `workspace.notes.daysLeft` | _(template, 1 arg)_ |
 | `workspace.notes.undo` | "Undo" |
 | `workspace.notes.empty` | "No notes yet." |
