@@ -271,6 +271,18 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.calendars.delete` | "Delete" |
 | `settings.calendars.googleBadge` | "Google" |
 | `settings.calendars.readOnlyBadge` | "read-only" |
+| `settings.calendars.linkBadge` | "Link" |
+| `settings.calendars.linkTitle` | "Calendar From a Link" |
+| `settings.calendars.linkInfo` | "Paste the link a calendar app gives you to share or subscribe to it (it often ends in .ics). Apollo shows those events and checks the link again every few hours. It cannot change them." |
+| `settings.calendars.linkPlaceholder` | "Paste a calendar link" |
+| `settings.calendars.linkAdd` | "Add" |
+| `settings.calendars.linkAdding` | "Adding…" |
+| `settings.calendars.linkRefresh` | "Check Links Again" |
+| `settings.calendars.linkErrors.invalidUrl` | "That does not look like a calendar link." |
+| `settings.calendars.linkErrors.unreachable` | "Apollo could not open that link." |
+| `settings.calendars.linkErrors.notCalendar` | "That link is not a calendar." |
+| `settings.calendars.linkErrors.tooLarge` | "That calendar is too large." |
+| `settings.calendars.linkErrors.already` | "That calendar is already added." |
 | `settings.calendars.deleteHasEvents` | _(template, 1 arg)_ |
 | `settings.calendars.reassignConfirm` | "Move and delete" |
 | `settings.calendars.cancel` | "Cancel" |

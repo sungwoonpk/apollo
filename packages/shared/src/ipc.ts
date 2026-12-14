@@ -233,6 +233,18 @@ export const invokeChannels = {
       eventCount: z.number().optional(),
     }),
   },
+  // A calendar read from a link (.ics). It is read-only: Apollo shows the events
+  // and re-reads the link now and then, it never writes back.
+  'calendars.addIcs': {
+    req: z.object({ url: z.string().min(1).max(2000), name: z.string().max(100).optional() }),
+    res: z.object({
+      ok: z.boolean(),
+      id: z.string().optional(),
+      count: z.number().optional(),
+      error: z.enum(['invalidUrl', 'unreachable', 'notCalendar', 'tooLarge', 'already']).optional(),
+    }),
+  },
+  'calendars.refreshIcs': { req: z.object({}), res: z.object({ ok: z.boolean(), calendars: z.number(), events: z.number() }) },
   'notes.list': {
     req: z.object({ query: z.string().optional(), limit: z.number().int().positive().max(200).default(50) }),
     res: z.array(noteListItemSchema),
@@ -278,13 +290,13 @@ export const invokeChannels = {
     res: z.object({
       ok: z.boolean(),
       calendars: z
-        .array(z.object({ id: z.string(), name: z.string(), color: z.string(), kind: z.enum(['local', 'google']), readOnly: z.boolean() }))
+        .array(z.object({ id: z.string(), name: z.string(), color: z.string(), kind: z.enum(['local', 'google', 'ics']), readOnly: z.boolean() }))
         .optional(),
     }),
   },
   'google.applySelection': {
     req: z.object({
-      calendars: z.array(z.object({ id: z.string(), name: z.string(), color: z.string(), kind: z.enum(['local', 'google']), readOnly: z.boolean() })),
+      calendars: z.array(z.object({ id: z.string(), name: z.string(), color: z.string(), kind: z.enum(['local', 'google', 'ics']), readOnly: z.boolean() })),
       direction: z.enum(['read-only', 'two-way']),
     }),
     res: ackSchema,

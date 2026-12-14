@@ -4,6 +4,7 @@ import { type Repos } from '../../db/repos/index';
 import { buildWorkspaceHandlers } from './workspace';
 import { createChatActions } from '../../agent/chatActions';
 import { applyCalendarCrud } from '../../calendars/service';
+import { type IcsCalendars } from '../../calendars/icsCalendars';
 import { newId, shortcutList, STRINGS, type InvokeReq, type InvokeRes } from '@apollo/shared';
 import { type SettingsService } from '../../settingsService';
 import { type Secrets } from '../../security/secrets';
@@ -47,6 +48,8 @@ export interface HandlerDeps {
   googleDisconnect?: (keepLocal: boolean) => Promise<void>;
   googleSync?: () => Promise<InvokeRes<'google.sync'>>;
   googleResolveConflict?: (req: InvokeReq<'google.resolveConflict'>) => void;
+  /** Calendars read from a link (.ics). */
+  ics?: IcsCalendars;
   /** I7: true for a calendar that cannot take local events. */
   isReadOnlyCalendar?: (calendarId: string) => boolean;
   /** K2 "Speak this": read a message aloud through the TTS pipeline. */
@@ -322,7 +325,13 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       for (const gone of existing) deps.repos.feeds.remove(gone);
       return { ok: true as const };
     },
+    'calendars.addIcs': async (req) => {
+      if (!deps.ics) return { ok: false, error: 'unreachable' as const };
+      return deps.ics.add(req);
+    },
+    'calendars.refreshIcs': async () => (deps.ics ? deps.ics.refreshAll() : { ok: true, calendars: 0, events: 0 }),
     'calendars.crud': (req) => {
+      if (req.op === 'delete') deps.ics?.removeEvents(req.id); // a linked calendar's events go with it
       const cur = deps.settings.get();
       const { state, result } = applyCalendarCrud(
         { active: cur.calendars.active, defaultCalendarId: cur.calendars.defaultCalendarId },

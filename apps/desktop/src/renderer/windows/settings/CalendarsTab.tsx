@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { STRINGS, type CalendarCollection } from '@apollo/shared';
 import { useSettings } from '../../lib/useLive';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
+import { InfoTip } from '../../components/InfoTip';
+import { Icon } from '../../components/Icon';
 
 /**
  * I1 local calendar collections manager: create, rename, recolor, set default,
@@ -15,6 +17,9 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   const [reassignTo, setReassignTo] = useState<string>('default');
   const [error, setError] = useState<string | null>(null);
   const [colorFor, setColorFor] = useState<string | null>(null);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
   const calendars = settings.calendars.active;
@@ -35,6 +40,20 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
         }
       }
     });
+
+  const addLink = (): void => {
+    if (linkBusy || !linkUrl.trim()) return;
+    setLinkBusy(true);
+    setLinkError(null);
+    void window.apollo
+      .call('calendars.addIcs', { url: linkUrl.trim() })
+      .then((r) => {
+        if (r.ok) setLinkUrl('');
+        else setLinkError(c.linkErrors[r.error ?? ''] ?? c.genericError);
+      })
+      .catch(() => setLinkError(c.genericError))
+      .finally(() => setLinkBusy(false));
+  };
 
   return (
     <div style={{ maxWidth: 480 }}>
@@ -57,10 +76,11 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
               disabled={cal.kind === 'google' && cal.readOnly}
             />
             {cal.kind === 'google' ? <Badge text={c.googleBadge} /> : null}
-            {cal.readOnly ? <Badge text={c.readOnlyBadge} /> : null}
+            {cal.kind === 'ics' ? <Badge text={c.linkBadge} /> : null}
+            {cal.readOnly && cal.kind !== 'ics' ? <Badge text={c.readOnlyBadge} /> : null}
             {cal.id === defaultId ? (
               <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--accent)' }}>{c.isDefault}</span>
-            ) : (
+            ) : cal.readOnly ? null : (
               <button onClick={() => void crud({ op: 'setDefault', id: cal.id })} style={linkBtn}>{c.makeDefault}</button>
             )}
             {cal.id !== 'default' ? (
@@ -95,6 +115,39 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
       </div>
 
       {error ? <div style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{error}</div> : null}
+
+      <div style={{ marginTop: 'var(--sp-5)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', marginBottom: 'var(--sp-2)' }}>
+          <h3 style={{ fontSize: 'var(--fs-title)', margin: 0 }}>{c.linkTitle}</h3>
+          <InfoTip text={c.linkInfo} align="start" />
+          <div style={{ flex: 1 }} />
+          {calendars.some((x) => x.kind === 'ics') ? (
+            <button
+              className="apollo-x"
+              onClick={() => void window.apollo.call('calendars.refreshIcs', {})}
+              aria-label={c.linkRefresh}
+              title={c.linkRefresh}
+              style={{ width: 26, height: 26, borderRadius: '50%', border: 'none', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Icon name="retry" size={14} />
+            </button>
+          ) : null}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <input
+            value={linkUrl}
+            onChange={(e) => { setLinkUrl(e.target.value); setLinkError(null); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') addLink(); }}
+            placeholder={c.linkPlaceholder}
+            aria-label={c.linkTitle}
+            style={{ ...input, flex: 1 }}
+          />
+          <button onClick={addLink} disabled={linkBusy || !linkUrl.trim()} style={{ ...primary, opacity: linkBusy || !linkUrl.trim() ? 0.5 : 1 }}>
+            {linkBusy ? c.linkAdding : c.linkAdd}
+          </button>
+        </div>
+        {linkError ? <div style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{linkError}</div> : null}
+      </div>
 
       {deleting ? (
         <div style={{ marginTop: 'var(--sp-4)', padding: 'var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', background: 'var(--surface)' }}>

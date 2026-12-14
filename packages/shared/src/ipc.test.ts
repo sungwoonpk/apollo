@@ -92,6 +92,8 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   'notes.saveDoc': { req: { id: 'n1', doc: { type: 'doc', content: [{ type: 'paragraph' }] } }, res: { id: 'n1', content: '', updatedAt: 1 } },
   'notes.delete': { req: { id: 'n1' }, res: { undoToken: 'u1' } },
   'notes.pin': { req: { id: 'n1', pinned: true }, res: { ok: true } },
+  'calendars.addIcs': { req: { url: 'https://example.com/a.ics' }, res: { ok: true, id: 'ics-1', count: 3 } },
+  'calendars.refreshIcs': { req: {}, res: { ok: true, calendars: 1, events: 3 } },
   'notes.trash': { req: {}, res: [{ id: 'n1', title: 'Groceries', snippet: 'milk', deletedAt: 1 }] },
   'notes.restore': { req: { id: 'n1' }, res: { ok: true } },
   'notes.purge': { req: { id: 'n1' }, res: { ok: true } },
