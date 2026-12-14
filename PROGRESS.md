@@ -430,3 +430,12 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - The chat setting "Press Enter to send messages" is gone. Enter always sends and Shift+Enter adds a line. An old saved value is ignored.
 - "Launch at login" is now "Open at Login", with an "i" that says Apollo starts by itself when you log in so Hey Apollo works right away.
+
+## 2026-12-14 Switches are never faded
+
+- A switch that is unavailable (for example under Break Reminders while they are off) is no longer faded, so it does not look like it is turned off. Only its label and the slider next to it soften.
+
+## 2026-12-14 Follow-up window and dark clock icon
+
+- The follow-up window is now an Off/On switch. When it is on, a slider picks how many seconds (1 to 15). Turning it back on returns to the last length chosen.
+- Native parts follow the theme (`color-scheme`), so the clock icon in the Daily Brief time field is white in dark mode.

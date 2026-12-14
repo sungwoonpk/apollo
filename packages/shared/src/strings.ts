@@ -287,6 +287,7 @@ export const STRINGS = {
       dailyBriefBody: 'The morning summary of your day.',
       briefTime: 'Deliver at',
       followUp: 'Follow-up window',
+      followUpFor: 'Keep listening for',
       followUpBody: 'How long Apollo keeps listening after it answers, so you can reply without the wake word.',
     },
     capabilities: {

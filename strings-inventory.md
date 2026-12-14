@@ -199,6 +199,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
+| `settings.timeFocus.followUpFor` | "Keep listening for" |
 | `settings.timeFocus.followUp` | "Follow-up window" |
 | `settings.timeFocus.followUpBody` | "How long Apollo keeps listening after it answers, so you can reply without the wake word." |
 | `settings.capabilities.title` | "Capabilities" |
