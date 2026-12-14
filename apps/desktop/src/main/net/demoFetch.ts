@@ -4,9 +4,10 @@
  * the computer. The real parsing and rendering code still runs on these
  * responses. Any other URL answers 503, which the callers already handle.
  *
- * The exception is where the person is: "Use my location" and the city search.
- * A made-up city, or a list that stops at 29 cities, looks like a wrong answer,
- * so when `locate` is given those two lookups go to the real service (free, no key).
+ * The exception is where the person is: "Use my location", the city search and
+ * the news about their country. A made-up city, a list that stops at 29 cities or
+ * made-up national news looks like a wrong answer, so when `locate` is given those
+ * lookups go to the real services (free, no key).
  */
 import { DateTime } from 'luxon';
 
@@ -19,6 +20,7 @@ export function createDemoFetch(now: () => Date = () => new Date(), locate?: typ
       if (locate) return locate(input, init);
       return json({ results: demoCities(url.searchParams.get('name') ?? '', url.searchParams.get('countryCode')) });
     }
+    if (url.hostname === 'news.google.com' && locate) return locate(input, init);
     if (url.hostname === 'get.geojs.io') {
       // Without `locate` (screenshots), a made-up city in this computer's own time zone.
       return locate ? locate(input, init) : json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));

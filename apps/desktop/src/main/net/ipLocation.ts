@@ -23,5 +23,6 @@ export function parseIpLocation(body: unknown, fallbackTz: string): DetectedPlac
   if (!city) return null;
   const region = text('region');
   const label = [city, region && region !== city ? region : text('country')].filter(Boolean).join(', ');
-  return { label, lat, lon, tz: text('timezone') || fallbackTz };
+  const country = text('country');
+  return { label, lat, lon, tz: text('timezone') || fallbackTz, ...(country ? { country } : {}) };
 }

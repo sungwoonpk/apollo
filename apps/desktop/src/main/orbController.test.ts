@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createOrbController, type OrbIdleMode, type OrbWindowLike } from './orbController';
+import { createOrbController, createOrbTurnGate, type OrbIdleMode, type OrbWindowLike } from './orbController';
 
 /**
  * L3.1: the orb must be INVISIBLE when idle by default, appearing only on wake
@@ -215,3 +215,28 @@ describe('hit testing', () => {
   });
 });
 
+
+describe('the orb is for voice turns only', () => {
+  const start = { type: 'turnStart', turnId: 't', convId: 'c' } as const;
+  const done = { type: 'done', turnId: 't' } as const;
+
+  it('a typed turn never reaches the orb, start or end', () => {
+    const gate = createOrbTurnGate();
+    expect(gate(start, false)).toBe(false);
+    expect(gate(done, false)).toBe(false);
+  });
+
+  it('a spoken turn reaches the orb from start to end', () => {
+    const gate = createOrbTurnGate();
+    expect(gate(start, true)).toBe(true);
+    expect(gate(done, false)).toBe(true);
+  });
+
+  it('a typed turn after a spoken one is quiet again', () => {
+    const gate = createOrbTurnGate();
+    gate(start, true);
+    gate(done, false);
+    expect(gate(start, false)).toBe(false);
+    expect(gate(done, false)).toBe(false);
+  });
+});
