@@ -648,7 +648,7 @@ export const STRINGS = {
     undo: { undid: (label: string) => `Undid: ${label}`, nothing: 'Nothing to undo' },
     // K2: the Chat sidebar (the H5.5 read-only Chats view is superseded by PART K)
     chats: {
-      filter: 'Filter conversations…',
+      filter: 'Filter…',
       empty: 'No conversations yet.',
       delete: 'Delete',
       deleteConfirm: 'Delete this conversation and its indexed messages?',

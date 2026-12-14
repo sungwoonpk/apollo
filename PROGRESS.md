@@ -371,3 +371,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Sign in in the account menu, and the Sign in button in the banner, open a small sign-in sheet over the current window instead of Settings. It closes on its own after signing in, and with Escape, the close button or a click outside it.
 - The dev screenshot script captures it as sign-in-dialog. Not tried: signing in through it against a running server.
+
+## 2026-12-11 Softer orb, shorter filter
+
+- The orb (chat empty state and the speaking orb) has a much weaker white highlight and a thinner light rim.
+- The conversation filter box says "Filter…".
