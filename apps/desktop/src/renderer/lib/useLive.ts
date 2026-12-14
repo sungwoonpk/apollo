@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { configureCalendars, configureFormat, type DataChanged, type Settings } from '@apollo/shared';
 
 /**
@@ -59,7 +59,10 @@ export function useDataSync<T>(
   const key = entities.join(',');
   const depsKey = deps.map(String).join('|');
   const loadRef = useRef(load);
-  loadRef.current = load;
+  // Kept current after every render, before the effects below read it.
+  useLayoutEffect(() => {
+    loadRef.current = load;
+  });
   // A monotonically increasing tick forces reloads; the effect owns all reads.
   const [tick, setTick] = useState(0);
 
