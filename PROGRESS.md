@@ -522,3 +522,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Notes and To Do are two separate sidebar entries; the Notes / To Do tab switch inside Notes is gone.
 - To Do has its own search box: it lists only the folders with the typed words in their name or a to-do, and highlights them.
 - Sidebar tops are now one look in Chat, Notes and To Do: the same search box and the same New / Add button (shared paneStyles.ts, taken from New note).
+
+## 2026-12-14 Continue with Google contrast
+
+- The Continue with Google button is outlined with normal text color instead of a pale blue pill, so it can be seen on the page and in the sign-in window, in light and dark.
