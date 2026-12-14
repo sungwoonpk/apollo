@@ -371,3 +371,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 - Sign in in the account menu, and the Sign in button in the banner, open a small sign-in sheet over the current window instead of Settings. It closes on its own after signing in, and with Escape, the close button or a click outside it.
 - The dev screenshot script captures it as sign-in-dialog. Not tried: signing in through it against a running server.
+
+## 2026-12-11 Switching the sign-in form
+
+- Pressing "Create an account" or "Sign in" while a field holds text switches at once, with no "Enter a valid email address" error. The cause was the blur of the old field, from the focus moving to the new first field.
+- The dev screenshot script does a real click for this and saves sign-in-dialog-switched.
