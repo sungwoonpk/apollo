@@ -164,12 +164,24 @@ export function WorkspaceApp(): React.JSX.Element {
           gap: 2,
         }}
       >
+        {/* The app's name with the fold button to its left; folded, only the button stays. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', height: 38, marginBottom: 'var(--sp-2)', paddingLeft: 'calc(var(--sp-2) - 4px)', justifyContent: folded ? 'center' : undefined }}>
+          <button
+            type="button"
+            onClick={toggleRail}
+            aria-label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
+            title={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
+            style={{ width: 28, height: 28, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          >
+            <Icon name="sidebar" size={17} />
+          </button>
+          {folded ? null : <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, letterSpacing: -0.2, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
+        </div>
         <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
         <div style={{ flex: 1 }} />
-        <RailButton folded={folded} label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse} active={false} onClick={toggleRail} icon="sidebar" iconOnly />
         {/* The account row replaces the gear: Settings and Log out both live in
             its menu, so signing out is one click from anywhere rather than
             buried at the bottom of a Settings tab. */}
@@ -220,12 +232,11 @@ function isTyping(e: KeyboardEvent): boolean {
   return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
 }
 
-/** iconOnly: never print the label, only the icon; the name stays as a tooltip and for screen readers. */
-function RailButton({ label, icon, active, onClick, folded, iconOnly = false }: { label: string; icon: IconName; active: boolean; onClick: () => void; folded: boolean; iconOnly?: boolean }): React.JSX.Element {
+function RailButton({ label, icon, active, onClick, folded }: { label: string; icon: IconName; active: boolean; onClick: () => void; folded: boolean }): React.JSX.Element {
   return (
     <button
       onClick={onClick}
-      title={folded || iconOnly ? label : undefined}
+      title={folded ? label : undefined}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       style={{
@@ -250,7 +261,7 @@ function RailButton({ label, icon, active, onClick, folded, iconOnly = false }: 
       <span style={{ width: 20, display: 'flex', justifyContent: 'center', flexShrink: 0 }} aria-hidden="true">
         <Icon name={icon} size={17} />
       </span>
-      {folded || iconOnly ? null : <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>}
+      {folded ? null : <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>}
     </button>
   );
 }

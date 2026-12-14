@@ -463,3 +463,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - A headline opens its story in the browser when clicked (it only fetched a summary before and showed nothing). Chat and voice cards already did this.
 - Voice: "open the second story", "open the sports news", "open news number 3". It opens from the list last shown on Home or read out, with no AI call. Without a news word ("open 1password") it still opens an app.
 - Notes: the "/" block menu now reads what is typed in the block instead of counting key presses. Typing "/d", deleting and typing "/" again no longer leaves a stale search that shows "No matching block".
+
+## 2026-12-14 Sidebar header
+
+- The sidebar starts with a header row: the fold button on the left and the name Apollo next to it, above Home. Folded, only the button shows. The fold button no longer sits at the bottom.
