@@ -1,5 +1,5 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { hashPassword, normalizeEmail, validatePassword, verifyPassword } from './lib/password';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@apollo/shared';
 import { createAuth, ACCESS_TTL_SEC, type Auth } from './lib/auth';
 import { type LlmProvider, type SearchProvider, type SttProvider } from './lib/providers';
+import { type Mailer } from './lib/mailer';
 import { EmailTakenError, periodResetIso, type Store, type User } from './store/store';
 
 /**
@@ -41,6 +42,8 @@ export interface ServerDeps {
   stt: SttProvider;
   search: SearchProvider;
   sessionSecret: Uint8Array;
+  /** Sends the forgotten-password code. Without one, the request is accepted and nothing is sent. */
+  mailer?: Mailer;
   now?: () => number;
   logger?: boolean;
 }
@@ -234,6 +237,78 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       noteFailure(email);
       return reply.code(401).send({ error: 'invalid_credentials' });
     }
+    attempts.delete(email);
+    return reply.send(await issueSession(user));
+  });
+
+  // ---- Forgotten password ----
+  //
+  // A six-digit code goes to the address on the account, and the code plus a new
+  // password sets it. Asking never reveals whether an address has an account,
+  // a code works once and expires, a few wrong guesses burn it, and a reset
+  // signs the account out everywhere.
+
+  const RESET_TTL_MS = 15 * 60_000;
+  const RESET_MAX_GUESSES = 5;
+  const RESET_MAX_REQUESTS = 3;
+  const resetRequests = new Map<string, { count: number; until: number }>();
+
+  const hashCode = (code: string, userId: string): string => createHash('sha256').update(`${userId}:${code}`).digest('hex');
+
+  app.post('/auth/password/forgot', async (req, reply) => {
+    const parsed = z.object({ email: z.string().email().max(254) }).safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
+    const email = normalizeEmail(parsed.data.email);
+
+    const at = now();
+    const rec = resetRequests.get(email);
+    if (rec && at <= rec.until && rec.count >= RESET_MAX_REQUESTS) return reply.code(429).send({ error: 'too_many_attempts' });
+    resetRequests.set(email, !rec || at > rec.until ? { count: 1, until: at + LOCKOUT_MS } : { count: rec.count + 1, until: rec.until });
+
+    const user = await deps.store.getUserByEmail(email);
+    // An account that signs in through a provider has no password to reset.
+    if (user?.passwordHash) {
+      const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+      await deps.store.putPasswordReset(user.id, { codeHash: hashCode(code, user.id), expiresAt: at + RESET_TTL_MS });
+      if (deps.mailer) {
+        try {
+          await deps.mailer.sendPasswordResetCode(user.email, code);
+        } catch (e) {
+          req.log.error({ err: e instanceof Error ? e.message : String(e) }, 'password reset mail failed');
+        }
+      } else {
+        req.log.warn('password reset asked for, but no mailer is set up');
+      }
+    }
+    // The same answer whether or not the address has an account.
+    return reply.send({ ok: true });
+  });
+
+  app.post('/auth/password/reset', async (req, reply) => {
+    const parsed = z
+      .object({ email: z.string().email().max(254), code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) })
+      .safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
+    const email = normalizeEmail(parsed.data.email);
+    const policy = validatePassword(parsed.data.password);
+    if (!policy.ok) return reply.code(400).send({ error: 'weak_password', message: policy.reason });
+
+    const user = await deps.store.getUserByEmail(email);
+    const rec = user ? await deps.store.getPasswordReset(user.id) : null;
+    if (!user || !rec || now() > rec.expiresAt) return reply.code(400).send({ error: 'invalid_code' });
+
+    const guesses = await deps.store.notePasswordResetAttempt(user.id);
+    if (guesses > RESET_MAX_GUESSES) {
+      await deps.store.deletePasswordReset(user.id);
+      return reply.code(400).send({ error: 'invalid_code' });
+    }
+    const given = Buffer.from(hashCode(parsed.data.code, user.id));
+    const wanted = Buffer.from(rec.codeHash);
+    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return reply.code(400).send({ error: 'invalid_code' });
+
+    await deps.store.setPasswordHash(user.id, await hashPassword(parsed.data.password));
+    await deps.store.deletePasswordReset(user.id);
+    await deps.store.revokeUserRefresh(user.id); // signed out everywhere, then signed in here
     attempts.delete(email);
     return reply.send(await issueSession(user));
   });

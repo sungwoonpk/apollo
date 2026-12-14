@@ -60,6 +60,14 @@ export interface Store {
   /** Revoke every refresh token for a user (logout, or reuse-detection). */
   revokeUserRefresh(userId: string): Promise<void>;
 
+  /** A forgotten-password code: only its hash is kept, and a new request replaces the old one. */
+  putPasswordReset(userId: string, rec: { codeHash: string; expiresAt: number }): Promise<void>;
+  getPasswordReset(userId: string): Promise<{ codeHash: string; expiresAt: number; attempts: number } | null>;
+  /** Counts one wrong guess and returns how many there have been. */
+  notePasswordResetAttempt(userId: string): Promise<number>;
+  deletePasswordReset(userId: string): Promise<void>;
+  setPasswordHash(userId: string, passwordHash: string): Promise<void>;
+
   /** The settings that follow an account between computers. null = never saved. */
   getSetup(userId: string): Promise<AccountSetup | null>;
   putSetup(userId: string, setup: AccountSetup, at: number): Promise<void>;
@@ -87,6 +95,7 @@ export function createMemoryStore(): Store {
   const refresh = new Map<string, RefreshRecord>();
   const usage = new Map<string, number>(); // `${userId}:${period}` → turns
   const setups = new Map<string, AccountSetup>();
+  const resets = new Map<string, { codeHash: string; expiresAt: number; attempts: number }>();
 
   function revoke(userId: string): void {
     for (const [hash, rec] of refresh) if (rec.userId === userId) refresh.delete(hash);
@@ -146,6 +155,25 @@ export function createMemoryStore(): Store {
     },
     async revokeUserRefresh(userId) {
       revoke(userId);
+    },
+    async putPasswordReset(userId, rec) {
+      resets.set(userId, { ...rec, attempts: 0 });
+    },
+    async getPasswordReset(userId) {
+      return resets.get(userId) ?? null;
+    },
+    async notePasswordResetAttempt(userId) {
+      const r = resets.get(userId);
+      if (!r) return 0;
+      r.attempts += 1;
+      return r.attempts;
+    },
+    async deletePasswordReset(userId) {
+      resets.delete(userId);
+    },
+    async setPasswordHash(userId, passwordHash) {
+      const u = users.get(userId);
+      if (u) users.set(userId, { ...u, passwordHash });
     },
     async getSetup(userId) {
       return setups.get(userId) ?? null;

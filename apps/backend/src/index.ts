@@ -3,6 +3,7 @@ import { readStartupKeys } from './lib/startup';
 import { createOpenAiProvider } from './lib/providersOpenAi';
 import { createGeminiProvider } from './lib/providersGoogle';
 import { createMemoryStore } from './store/store';
+import { createLogMailer } from './lib/mailer';
 import { createPostgresStore } from './store/postgres';
 
 /**
@@ -83,6 +84,9 @@ async function main(): Promise<void> {
     stt: keys.stt,
     search: keys.search,
     sessionSecret: keys.sessionSecret,
+    // With no database this is a development run: the reset code is written to this output.
+    // A deployment has to give the server a real Mailer (see HUMAN_TODO).
+    ...(databaseUrl ? {} : { mailer: createLogMailer() }),
     logger: true,
   });
 

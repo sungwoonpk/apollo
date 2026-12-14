@@ -7,6 +7,8 @@ import { accountSetupSchema, defaultSettings, pickAccountSetup, type AccountSetu
  * show what signing in on a second computer looks like.
  */
 export const DEMO_ACCOUNT = { email: 'demo@apollo.app', password: 'Apollo demo!' };
+/** In demo mode no mail is sent; every reset uses this fixed code. */
+export const DEMO_RESET_CODE = '123456';
 
 interface Account {
   id: string;
@@ -52,6 +54,13 @@ export function createDemoAccountFetch(): typeof fetch {
     if (path === '/auth/login') {
       const a = accounts.get(email);
       return a && a.password === body['password'] ? session(a) : json({ error: 'invalid_credentials' }, 401);
+    }
+    if (path === '/auth/password/forgot') return json({ ok: true });
+    if (path === '/auth/password/reset') {
+      const a = accounts.get(email);
+      if (!a || body['code'] !== DEMO_RESET_CODE) return json({ error: 'invalid_code' }, 400);
+      a.password = body['password'] ?? a.password;
+      return session(a);
     }
     if (path === '/auth/refresh') {
       const a = sessions.get(body['refreshToken'] ?? '');

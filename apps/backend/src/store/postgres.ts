@@ -34,6 +34,12 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   rotated_at BIGINT
 );
 CREATE INDEX IF NOT EXISTS idx_refresh_user ON refresh_tokens(user_id);
+CREATE TABLE IF NOT EXISTS password_resets (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS account_setups (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   setup JSONB NOT NULL,
@@ -160,6 +166,34 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
         await insertRefresh(client, next);
         return true;
       });
+    },
+    async putPasswordReset(userId, rec) {
+      await pool.query(
+        `INSERT INTO password_resets(user_id, code_hash, expires_at, attempts) VALUES ($1,$2,$3,0)
+         ON CONFLICT (user_id) DO UPDATE SET code_hash=$2, expires_at=$3, attempts=0`,
+        [userId, rec.codeHash, rec.expiresAt],
+      );
+    },
+    async getPasswordReset(userId) {
+      const { rows } = await pool.query<{ code_hash: string; expires_at: string; attempts: number }>(
+        'SELECT code_hash, expires_at, attempts FROM password_resets WHERE user_id=$1',
+        [userId],
+      );
+      const r = rows[0];
+      return r ? { codeHash: r.code_hash, expiresAt: Number(r.expires_at), attempts: r.attempts } : null;
+    },
+    async notePasswordResetAttempt(userId) {
+      const { rows } = await pool.query<{ attempts: number }>(
+        'UPDATE password_resets SET attempts = attempts + 1 WHERE user_id=$1 RETURNING attempts',
+        [userId],
+      );
+      return rows[0]?.attempts ?? 0;
+    },
+    async deletePasswordReset(userId) {
+      await pool.query('DELETE FROM password_resets WHERE user_id=$1', [userId]);
+    },
+    async setPasswordHash(userId, passwordHash) {
+      await pool.query('UPDATE users SET password_hash=$2 WHERE id=$1', [userId, passwordHash]);
     },
     async getSetup(userId) {
       const r = await pool.query<{ setup: unknown }>('SELECT setup FROM account_setups WHERE user_id=$1', [userId]);

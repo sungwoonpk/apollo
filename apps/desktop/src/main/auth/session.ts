@@ -43,6 +43,7 @@ function errorCodeFor(status: number, body: { error?: string }): string {
   if (status === 429) return 'tooManyAttempts';
   if (status === 409) return 'emailTaken';
   if (body.error === 'weak_password') return 'weakPassword';
+  if (body.error === 'invalid_code') return 'invalidCode';
   if (status === 400) return 'invalidRequest';
   return 'invalidCredentials';
 }
@@ -174,17 +175,19 @@ export function createSession(deps: SessionDeps) {
     async signInWithPassword(
       email: string,
       password: string,
-      opts: { signUp?: boolean; name?: string } = {},
+      opts: { signUp?: boolean; name?: string; resetCode?: string } = {},
     ): Promise<{ ok: boolean; error?: string }> {
       if (status === 'signingIn') return { ok: false, error: 'busy' };
       status = 'signingIn';
       user = undefined;
       emit();
       try {
-        const res = await deps.fetchFn(`${deps.baseUrl}${opts.signUp ? '/auth/signup' : '/auth/login'}`, {
+        // A reset carries the emailed code with the new password; the answer is a session like a sign-in.
+        const path = opts.resetCode ? '/auth/password/reset' : opts.signUp ? '/auth/signup' : '/auth/login';
+        const res = await deps.fetchFn(`${deps.baseUrl}${path}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email, password, ...(opts.name ? { name: opts.name } : {}) }),
+          body: JSON.stringify({ email, password, ...(opts.name ? { name: opts.name } : {}), ...(opts.resetCode ? { code: opts.resetCode } : {}) }),
         });
         if (!res.ok) {
           setSignedOut();
@@ -202,6 +205,24 @@ export function createSession(deps: SessionDeps) {
       } catch (e) {
         deps.log?.(`password sign-in failed (network): ${e instanceof Error ? e.message : String(e)}`);
         setSignedOut();
+        return { ok: false, error: 'network' };
+      }
+    },
+
+    /** Asks for a forgotten-password code to be mailed. The answer never says whether the address has an account. */
+    async requestPasswordReset(email: string): Promise<{ ok: boolean; error?: string }> {
+      try {
+        const res = await deps.fetchFn(`${deps.baseUrl}/auth/password/forgot`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        if (res.ok) return { ok: true };
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        deps.log?.(`password reset request rejected: ${res.status} ${body.error ?? ''}`);
+        return { ok: false, error: errorCodeFor(res.status, body) };
+      } catch (e) {
+        deps.log?.(`password reset request failed (network): ${e instanceof Error ? e.message : String(e)}`);
         return { ok: false, error: 'network' };
       }
     },

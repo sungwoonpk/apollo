@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormValues } from './signInModel';
 
-const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam' };
+const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam', code: '123456' };
 
 describe('L1.4 sign-in form validation', () => {
   it('accepts a well-formed submission in both modes', () => {
@@ -33,6 +33,27 @@ describe('L1.4 sign-in form validation', () => {
   });
 });
 
+describe('forgotten password forms', () => {
+  it('asks only for a valid email when requesting a code', () => {
+    expect(validate({ ...EMPTY_FORM, email: 'sam@example.com' }, 'forgot')).toEqual({});
+    expect(validate(EMPTY_FORM, 'forgot').email).toBeTruthy();
+    expect(validate(EMPTY_FORM, 'forgot').password).toBeUndefined();
+  });
+
+  it('needs a six digit code and a password that meets the rule to reset', () => {
+    expect(validate(filled, 'reset')).toEqual({});
+    for (const code of ['', '12345', '1234567', 'abcdef', '12 456']) {
+      expect(validate({ ...filled, code }, 'reset').code).toBeTruthy();
+    }
+    expect(validate({ ...filled, password: 'short' }, 'reset').password).toBeTruthy();
+  });
+
+  it('trims the code for submission and maps a wrong code to its own message', () => {
+    expect(forSubmit({ ...filled, code: ' 123456 ' }).code).toBe('123456');
+    expect(errorMessage('invalidCode')).not.toBe(errorMessage('somethingElse'));
+  });
+});
+
 describe('L1.4 submit gating', () => {
   it('blocks an empty form and unblocks a valid one', () => {
     expect(canSubmit(EMPTY_FORM, 'signIn', false)).toBe(false);
@@ -46,7 +67,7 @@ describe('L1.4 submit gating', () => {
 
 describe('L1.4 submission shaping', () => {
   it('trims the email and the name but never the password', () => {
-    const out = forSubmit({ email: '  Sam@Example.com ', password: '  pad  ded  ', name: '  Sam  ' });
+    const out = forSubmit({ email: '  Sam@Example.com ', password: '  pad  ded  ', name: '  Sam  ', code: '' });
     expect(out.email).toBe('Sam@Example.com');
     expect(out.name).toBe('Sam');
     // Leading/trailing spaces are legitimate password characters; trimming them

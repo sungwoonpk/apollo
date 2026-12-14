@@ -25,7 +25,6 @@ export function OnboardingApp(): React.JSX.Element {
   const [profileName, setProfileName] = useState('');
   const [accounts, setAccounts] = useState<boolean | null>(null);
   const [showKeys, setShowKeys] = useState(false);
-  const [guest, setGuest] = useState(false);
   const [triedWithoutName, setTriedWithoutName] = useState(false);
 
   useEffect(() => {
@@ -43,10 +42,11 @@ export function OnboardingApp(): React.JSX.Element {
   // Nothing is drawn until the first screen is known, so it never swaps under the user.
   if (accounts === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
 
-  const askName = !accounts || guest;
+  // With accounts, the name comes from the account; Profile asks only when there are none.
+  const askName = !accounts;
   const steps = [
     accounts ? (
-      <AccountStep key="a" onSignedUp={() => { setGuest(false); setStep(1); }} onSkip={() => { setGuest(true); setStep(1); }} />
+      <AccountStep key="a" onSignedUp={() => setStep(1)} />
     ) : (
       <Welcome key="w" />
     ),
@@ -154,9 +154,9 @@ function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): R
 /**
  * The first screen where there are accounts: create one, or sign in to one.
  * The form is the same one Settings uses, so there is one sign-in implementation.
- * It can be skipped: notes, calendar and timers all work without an account.
+ * There is no way to carry on without an account for now.
  */
-function AccountStep({ onSignedUp, onSkip }: { onSignedUp: () => void; onSkip: () => void }): React.JSX.Element {
+function AccountStep({ onSignedUp }: { onSignedUp: () => void }): React.JSX.Element {
   const [status, setStatus] = useState<AuthStatus>('signedOut');
   const [email, setEmail] = useState('');
   useEffect(() => {
@@ -171,10 +171,8 @@ function AccountStep({ onSignedUp, onSkip }: { onSignedUp: () => void; onSkip: (
   }, []);
   return (
     <div style={{ maxWidth: 340, margin: '0 auto' }}>
-      <div style={{ textAlign: 'center' }}>
+      <div style={{ textAlign: 'center', marginBottom: 'var(--sp-3)' }}>
         <div className="apollo-hero-orb" aria-hidden="true" style={{ width: 52, height: 52, margin: '0 auto' }} />
-        <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 'var(--sp-3) 0 var(--sp-1)' }}>{STRINGS.onboarding.welcomeTitle}</h1>
-        <p style={{ ...body, margin: '0 0 var(--sp-4)' }}>{STRINGS.onboarding.welcomeBody}</p>
       </div>
       {status === 'signedIn' ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--sp-3)' }}>
@@ -184,12 +182,7 @@ function AccountStep({ onSignedUp, onSkip }: { onSignedUp: () => void; onSkip: (
       ) : (
         <>
           {/* A restored account closes this window from main; anything else carries on with setup. */}
-          <SignInForm busy={status === 'signingIn'} initialMode="signUp" welcome onDone={({ restored }) => { if (!restored) onSignedUp(); }} />
-          <div style={{ textAlign: 'center', marginTop: 'var(--sp-3)' }}>
-            <button onClick={onSkip} style={{ border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)' }}>
-              {STRINGS.onboarding.skipAccount}
-            </button>
-          </div>
+          <SignInForm busy={status === 'signingIn'} welcome heading subtitle={STRINGS.onboarding.welcomeBody} onDone={({ restored }) => { if (!restored) onSignedUp(); }} />
         </>
       )}
     </div>

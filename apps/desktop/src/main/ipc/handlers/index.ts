@@ -4,6 +4,7 @@ import { type Repos } from '../../db/repos/index';
 import { buildWorkspaceHandlers } from './workspace';
 import { createChatActions } from '../../agent/chatActions';
 import { applyCalendarCrud } from '../../calendars/service';
+import { type IcsCalendars } from '../../calendars/icsCalendars';
 import { newId, shortcutList, STRINGS, type InvokeReq, type InvokeRes } from '@apollo/shared';
 import { type SettingsService } from '../../settingsService';
 import { type Secrets } from '../../security/secrets';
@@ -47,6 +48,8 @@ export interface HandlerDeps {
   googleDisconnect?: (keepLocal: boolean) => Promise<void>;
   googleSync?: () => Promise<InvokeRes<'google.sync'>>;
   googleResolveConflict?: (req: InvokeReq<'google.resolveConflict'>) => void;
+  /** Calendars read from a link (.ics). */
+  ics?: IcsCalendars;
   /** I7: true for a calendar that cannot take local events. */
   isReadOnlyCalendar?: (calendarId: string) => boolean;
   /** K2 "Speak this": read a message aloud through the TTS pipeline. */
@@ -61,6 +64,8 @@ export interface HandlerDeps {
   authUsage?: () => Promise<InvokeRes<'auth.usage'>>;
   authPasswordSignIn?: (email: string, password: string) => Promise<InvokeRes<'auth.signInWithPassword'>>;
   authPasswordSignUp?: (email: string, password: string, name?: string) => Promise<InvokeRes<'auth.signUpWithPassword'>>;
+  authRequestPasswordReset?: (email: string) => Promise<InvokeRes<'auth.requestPasswordReset'>>;
+  authResetPassword?: (email: string, code: string, password: string) => Promise<InvokeRes<'auth.resetPassword'>>;
   appMode?: () => 'managed' | 'byok';
   accountsAvailable?: () => boolean;
   showKeys?: () => boolean;
@@ -228,6 +233,8 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
     // stored, echoed, or logged here. Only the outcome comes back.
     'auth.signInWithPassword': async (req) =>
       (await deps.authPasswordSignIn?.(req.email, req.password)) ?? { ok: false, error: 'unavailable' },
+    'auth.requestPasswordReset': async (req) => (await deps.authRequestPasswordReset?.(req.email)) ?? { ok: false, error: 'unavailable' },
+    'auth.resetPassword': async (req) => (await deps.authResetPassword?.(req.email, req.code, req.password)) ?? { ok: false, error: 'unavailable' },
     'auth.signUpWithPassword': async (req) =>
       (await deps.authPasswordSignUp?.(req.email, req.password, req.name)) ?? { ok: false, error: 'unavailable' },
     'auth.usage': async () => (deps.authUsage ? deps.authUsage() : { used: 0, limit: 0, resetIso: '' }),
@@ -322,7 +329,13 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       for (const gone of existing) deps.repos.feeds.remove(gone);
       return { ok: true as const };
     },
+    'calendars.addIcs': async (req) => {
+      if (!deps.ics) return { ok: false, error: 'unreachable' as const };
+      return deps.ics.add(req);
+    },
+    'calendars.refreshIcs': async () => (deps.ics ? deps.ics.refreshAll() : { ok: true, calendars: 0, events: 0 }),
     'calendars.crud': (req) => {
+      if (req.op === 'delete') deps.ics?.removeEvents(req.id); // a linked calendar's events go with it
       const cur = deps.settings.get();
       const { state, result } = applyCalendarCrud(
         { active: cur.calendars.active, defaultCalendarId: cur.calendars.defaultCalendarId },

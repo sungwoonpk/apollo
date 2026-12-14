@@ -13,9 +13,13 @@ import { InfoTip } from '../InfoTip';
  * it is never written to settings, never logged, and never sent to any host
  * but the backend.
  */
-export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDone }: {
+export function SignInForm({ busy, initialMode = 'signIn', welcome = false, heading = false, subtitle, onDone }: {
   busy: boolean;
   initialMode?: FormMode;
+  /** Show the title that names the form: Welcome Back when signing in, Welcome to Apollo when signing up. */
+  heading?: boolean;
+  /** A line under that title. */
+  subtitle?: string;
   /** The first-run layout: no explanation, one wide button. */
   welcome?: boolean;
   /** restored: the account's setup came with the sign-in, so there is nothing left to ask. */
@@ -24,9 +28,13 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   const a = STRINGS.settings.account;
   const [mode, setMode] = useState<FormMode>(initialMode);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
-  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean; code?: boolean }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
+  const [sending, setSending] = useState(false); // a forgot-password request is in flight
+  const [notice, setNotice] = useState<string | null>(null);
+  const working = busy || sending;
+  const recovering = mode === 'forgot' || mode === 'reset';
 
   // Switching forms moves focus to the new first field, which blurs the old one.
   // That blur is not the person leaving the field, so it must not validate it.
@@ -34,7 +42,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   useEffect(() => {
     switching.current = false;
   }, [mode]);
-  const touch = (field: 'name' | 'email' | 'password'): void => {
+  const touch = (field: 'name' | 'email' | 'password' | 'code'): void => {
     if (!switching.current) setTouched((t) => ({ ...t, [field]: true }));
   };
 
@@ -48,15 +56,30 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
     // The button stays pressable, so pressing it early says what is missing.
-    if (!canSubmit(values, mode, busy)) {
-      setTouched({ name: true, email: true, password: true });
+    if (!canSubmit(values, mode, working)) {
+      setTouched({ name: true, email: true, password: true, code: true });
       return;
     }
-    const { email, password, name } = forSubmit(values);
+    const { email, password, name, code } = forSubmit(values);
+    if (mode === 'forgot') {
+      setSending(true);
+      void window.apollo.call('auth.requestPasswordReset', { email }).then((res) => {
+        setSending(false);
+        if (!res.ok) {
+          setFailure(errorMessage(res.error));
+          return;
+        }
+        // The answer is the same whether or not the address has an account, so this says nothing about that.
+        goTo('reset', { email, notice: a.codeSent });
+      });
+      return;
+    }
     const call =
       mode === 'signUp'
         ? window.apollo.call('auth.signUpWithPassword', { email, password, ...(name ? { name } : {}) })
-        : window.apollo.call('auth.signInWithPassword', { email, password });
+        : mode === 'reset'
+          ? window.apollo.call('auth.resetPassword', { email, code, password })
+          : window.apollo.call('auth.signInWithPassword', { email, password });
     void call.then((res) => {
       if (res.ok) {
         // Drop the credential from memory as soon as it is no longer needed.
@@ -68,21 +91,29 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
     });
   };
 
-  const switchMode = (): void => {
+  const goTo = (next: FormMode, keep?: { email: string; notice?: string }): void => {
     switching.current = true;
-    setMode((m) => (m === 'signIn' ? 'signUp' : 'signIn'));
+    setMode(next);
     // Each form starts empty: what was typed for one is not carried to the other.
-    setValues(EMPTY_FORM);
+    setValues({ ...EMPTY_FORM, email: keep?.email ?? '' });
     setReveal(false);
     setFailure(null);
+    setNotice(keep?.notice ?? null);
     setTouched({});
   };
+  const switchMode = (): void => goTo(mode === 'signIn' ? 'signUp' : 'signIn');
 
-  const showError = (field: 'name' | 'email' | 'password'): string | null =>
+  const showError = (field: 'name' | 'email' | 'password' | 'code'): string | null =>
     touched[field] && errors[field] ? (errors[field] as string) : null;
 
   return (
     <form onSubmit={submit} noValidate>
+      {heading ? (
+        <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
+          {subtitle ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
+        </div>
+      ) : null}
       {mode === 'signUp' ? (
         <Field label={a.nameLabel} error={showError('name')}>
           <input
@@ -101,22 +132,40 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
           onBlur={() => touch('email')}
-          placeholder={a.emailPlaceholder}
           autoComplete="username"
-          autoFocus={mode === 'signIn'}
+          autoFocus={mode === 'signIn' || mode === 'forgot'}
           style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
         />
       </Field>
 
-      <Field label={a.passwordLabel} info={mode === 'signUp' ? a.passwordHint : undefined} error={showError('password')}>
+      {notice ? (
+        <p role="status" style={{ margin: '0 0 var(--sp-3)', fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{notice}</p>
+      ) : null}
+
+      {mode === 'reset' ? (
+        <Field label={a.codeLabel} error={showError('code')}>
+          <input
+            value={values.code}
+            onChange={(e) => set({ code: e.target.value })}
+            onBlur={() => touch('code')}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            autoFocus
+            style={{ ...inputStyle, letterSpacing: 4, ...(showError('code') ? errorBorder : {}) }}
+          />
+        </Field>
+      ) : null}
+
+      {mode !== 'forgot' ? (
+      <Field label={a.passwordLabel} info={mode === 'signUp' || mode === 'reset' ? a.passwordHint : undefined} error={showError('password')}>
         <div style={{ position: 'relative', display: 'flex' }}>
           <input
             type={reveal ? 'text' : 'password'}
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
             onBlur={() => touch('password')}
-            placeholder={a.passwordPlaceholder}
-            autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
+            autoComplete={mode === 'signUp' || mode === 'reset' ? 'new-password' : 'current-password'}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
@@ -132,6 +181,15 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
           </button>
         </div>
       </Field>
+      ) : null}
+
+      {mode === 'signIn' ? (
+        <div style={{ textAlign: 'right', margin: 'calc(-1 * var(--sp-1)) 0 var(--sp-3)', fontSize: 'var(--fs-caption)' }}>
+          <button type="button" onMouseDown={keepFocus} onClick={() => goTo('forgot', { email: values.email.trim() })} style={plainLinkButton}>
+            {a.forgotPassword}
+          </button>
+        </div>
+      ) : null}
 
       {failure ? (
         <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginBottom: 'var(--sp-3)' }}>
@@ -142,27 +200,77 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, onDo
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', ...(welcome ? { flexDirection: 'column' } : {}) }}>
         <button
           type="submit"
-          disabled={busy}
+          disabled={working}
           style={{
             ...buttonStyle,
             background: 'var(--accent)',
             color: '#fff',
             borderColor: 'var(--accent)',
-            opacity: busy ? 0.6 : 1,
-            cursor: busy ? 'default' : 'pointer',
+            opacity: working ? 0.6 : 1,
+            cursor: working ? 'default' : 'pointer',
             ...(welcome ? { width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)' } : {}),
           }}
         >
-          {busy ? (mode === 'signUp' ? a.creatingAccount : a.signingIn) : mode === 'signUp' ? a.createAccount : a.signIn}
+          {submitLabel(mode, working)}
         </button>
+      </div>
+
+      {recovering ? (
+        <div style={{ textAlign: 'center', marginTop: 'var(--sp-4)', fontSize: 'var(--fs-caption)' }}>
+          {mode === 'reset' ? (
+            <>
+              <button type="button" onMouseDown={keepFocus} onClick={() => goTo('forgot', { email: values.email.trim() })} style={plainLinkButton}>
+                {a.resendCode}
+              </button>
+              {' · '}
+            </>
+          ) : null}
+          <button type="button" onMouseDown={keepFocus} onClick={() => goTo('signIn')} style={plainLinkButton}>
+            {a.backToSignIn}
+          </button>
+        </div>
+      ) : (
+      <>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', margin: 'var(--sp-4) 0', color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>
+        <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+        {a.or}
+        <span style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+      </div>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void window.apollo.call('auth.signIn', {})}
+        style={{ ...buttonStyle, width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 }}
+      >
+        {a.continueWithGoogle}
+      </button>
+
+      <div style={{ textAlign: 'center', marginTop: 'var(--sp-4)', fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+        {mode === 'signUp' ? a.haveAccountText : a.needAccountText}{' '}
         {/* Pressing here must not blur the field being typed in: the blur
             validates it, the error pushes this button down, and the click is lost. */}
         <button type="button" onMouseDown={keepFocus} onClick={switchMode} style={linkButton}>
-          {mode === 'signUp' ? a.haveAccount : a.needAccount}
+          {mode === 'signUp' ? a.signInLink : a.signUpLink}
         </button>
       </div>
+      </>
+      )}
     </form>
   );
+}
+
+function submitLabel(mode: FormMode, working: boolean): string {
+  const a = STRINGS.settings.account;
+  switch (mode) {
+    case 'signUp':
+      return working ? a.creatingAccount : a.createAccount;
+    case 'forgot':
+      return working ? a.sendingCode : a.sendCode;
+    case 'reset':
+      return working ? a.resettingPassword : a.resetPassword;
+    default:
+      return working ? a.signingIn : a.signIn;
+  }
 }
 
 const keepFocus = (e: React.MouseEvent): void => e.preventDefault();
@@ -211,4 +319,8 @@ const linkButton: React.CSSProperties = {
   fontSize: 'var(--fs-caption)',
   fontFamily: 'var(--font-sans)',
   padding: 0,
+  textDecoration: 'underline',
 };
+
+/** The links that only move between steps of recovery: same look, no underline. */
+const plainLinkButton: React.CSSProperties = { ...linkButton, textDecoration: 'none' };

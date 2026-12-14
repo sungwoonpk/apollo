@@ -36,7 +36,7 @@ export interface CrudCtx {
 const DEFAULT_ID = 'default';
 
 /** The first palette color no calendar uses yet; once all are taken, the palette repeats. */
-function nextColor(active: CalendarCollection[]): string {
+export function nextColor(active: CalendarCollection[]): string {
   const used = new Set(active.map((c) => c.color.toLowerCase()));
   return CALENDAR_PALETTE.find((c) => !used.has(c.toLowerCase())) ?? CALENDAR_PALETTE[active.length % CALENDAR_PALETTE.length]!;
 }

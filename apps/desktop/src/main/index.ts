@@ -28,6 +28,8 @@ import { createRepos } from './db/repos/index';
 import { createSettingsService } from './settingsService';
 import { createSecrets, createKeyTester, safeStorageCodec } from './security/secrets';
 import { createEgressPolicy } from './net/egress';
+import { createIcsFetcher } from './net/icsFetch';
+import { createIcsCalendars } from './calendars/icsCalendars';
 import { createBreaker } from './net/breaker';
 import { createHttpClient } from './net/httpClient';
 import { createRegistry } from './tools/registry';
@@ -311,7 +313,17 @@ function boot(): void {
   // L6: the allowlist follows the mode. A managed build must not retain the
   // ability to reach Anthropic or Brave directly, it has no key for them, and
   // an allowlist entry is what a bug or an injected URL would try to exploit.
-  const egress = createEgressPolicy(() => repos.feeds.list().map((f) => new URL(f.url).hostname), {
+  /** Hosts of calendars read from a link, so the host list in Privacy tells the whole story. */
+  function icsHosts(): string[] {
+    return settings.get().calendars.active.flatMap((c) => {
+      try {
+        return c.kind === 'ics' && c.url ? [new URL(c.url).hostname] : [];
+      } catch {
+        return [];
+      }
+    });
+  }
+  const egress = createEgressPolicy(() => [...repos.feeds.list().map((f) => new URL(f.url).hostname), ...icsHosts()], {
     mode: () => appMode,
     hosts: { backendBaseUrl: config.backendBaseUrl, oidcAuthorizeUrl: config.oidcAuthorizeUrl },
     ...(app.isPackaged ? {} : { localBackendUrl: config.backendBaseUrl }),
@@ -326,6 +338,17 @@ function boot(): void {
   // and only for user-provided links via link.read/link.preview. It replaces the
   // C14.9 allowlist with the SSRF guard; nothing else may use it.
   const linkReader = createLinkReader({ fetchFn: (url, init) => net.fetch(url as string, init) as unknown as Promise<Response>, log });
+  // Calendars read from a link (.ics): their own guarded lane, like the link reader
+  // (public https hosts only, every redirect checked, size and time capped).
+  const icsFetch = createIcsFetcher({
+    fetchFn: demo ? demoFetch : (url, init) => net.fetch(url as string, init) as unknown as Promise<Response>,
+    ...(demo ? { resolver: async () => ['93.184.216.34'] } : {}),
+    log,
+  });
+  const icsCalendars = createIcsCalendars({ repos, settings, fetchIcs: icsFetch, localZone: Intl.DateTimeFormat().resolvedOptions().timeZone, log });
+  // Read the links again shortly after start and every six hours; a link that fails keeps what it had.
+  setTimeout(() => void icsCalendars.refreshAll(), 15_000).unref();
+  setInterval(() => void icsCalendars.refreshAll(), 6 * 60 * 60 * 1000).unref();
 
   // H6 ringing overlay: push to the orb + OS notification. DND suppresses sound only.
   function ringAlert(kind: 'timer' | 'alarm', id: string, label: string | null, body: string): void {
@@ -1056,6 +1079,7 @@ function boot(): void {
     googleSync: () => gcal.sync(),
     googleResolveConflict: (req) => gcal.resolveConflict(req.eventId, req.choice),
     isReadOnlyCalendar: (calendarId) => isReadOnlyCalendar(settings.get(), calendarId),
+    ics: icsCalendars,
     // K2 "Speak this": a typed conversation can be listened to on demand.
     speakText: (text) => {
       ttsPipeline.beginTurn();
@@ -1081,7 +1105,19 @@ function boot(): void {
       const result = await authSession.signInWithPassword(email, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
+      // An account that has no saved setup yet still has a name: greet by it.
+      const accountName = authSession.state().user?.name;
+      if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
       // Waits for the saved setup, so the screen knows whether there is anything left to ask.
+      return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
+    },
+    authRequestPasswordReset: (email) => authSession.requestPasswordReset(email),
+    authResetPassword: async (email, code, password) => {
+      const result = await authSession.signInWithPassword(email, password, { resetCode: code });
+      const userId = authSession.state().user?.id;
+      if (!result.ok || !userId) return result;
+      const accountName = authSession.state().user?.name;
+      if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },
     authPasswordSignUp: async (email, password, name) => {

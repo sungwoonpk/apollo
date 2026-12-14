@@ -448,3 +448,29 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Plain words in Privacy
 
 - The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.
+
+## 2026-12-14 Sign-in screen
+
+- The sign-in form is titled Welcome Back and the sign-up form Welcome to Apollo. Sign in is the first one shown, also on the first-run screen.
+- Under the main button: "or", Continue with Google, then "Don't have an account? Sign up" (or "Already have an account? Sign in") with the link underlined. Continue with Google starts the same browser sign-in as before; it works once the real login service is set up (see HUMAN_TODO).
+- The fields no longer have example or hint text (Your password, you@example.com).
+- "Continue as a guest" is gone from the first-run screen for now: an account is needed to carry on.
+- The window title of the first-run screen is Apollo, so it no longer says Welcome to Apollo over a Welcome Back form.
+- Signing in to an account with no saved setup now greets by the account's name.
+
+## 2026-12-14 Forgot password
+
+- A "Forgot password?" link sits under the password field on the sign-in form. It asks for the email, then sends a 6-digit code that works for 15 minutes. The next screen takes the code and a new password and signs the person in. "Send a new code" and "Back to sign in" are on that screen. These links have no underline.
+- Backend: `POST /auth/password/forgot` always answers ok (it never says whether an address has an account) and allows 3 requests per 15 minutes per address. `POST /auth/password/reset` allows 5 wrong guesses, then the code is burned. A reset signs out every other device.
+- Demo mode accepts the code 123456 for any account.
+
+## 2026-12-14 One window title
+
+- Every Apollo window (main, first run, settings, quick capture and the two helper windows) is now titled just Apollo.
+
+## 2026-12-14 Calendars from a link
+
+- Settings, Capabilities, Calendars has a new part, Calendar From a Link: paste the link a calendar app gives for sharing or subscribing (Apple, Outlook, Google, Naver, a school timetable, a holiday list) and its events show in the calendar. webcal:// links work too.
+- These calendars are read-only. Apollo re-reads each link a few seconds after start and every six hours, and the round arrow next to the title does it at once. A link that fails keeps the events it had. Removing the calendar removes its events.
+- Repeats, skipped days, moved single occurrences, all-day events, time zones and cancelled events are read. A Windows-style zone name falls back to the calendar's own zone.
+- Not tried against a real calendar link (no account here); the demo build serves a made-up Team Calendar from calendars.demo.invalid.
