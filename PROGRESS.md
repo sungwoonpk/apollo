@@ -448,3 +448,11 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Plain words in Privacy
 
 - The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.
+
+## 2026-12-14 City list, Location tip, voice text, sidebar icon
+
+- The country list now scrolls through every country (it showed only the first 8 before). Opening it again after a pick shows all countries, not just the chosen one.
+- City search returns up to 100 matches instead of 8 and the list scrolls. The demo build knows about 110 well-known cities in about 40 countries (the real service knows far more).
+- Location (optional) has an "i": it says the place is used for local weather, the time zone and news from your country, and that it can stay empty. The city stays the choice, not a time zone name: a zone name like CST or IST is shared by several places and changes with daylight saving, and weather needs a place.
+- The voice step says which keys to hold (for example Option + Space on a Mac) instead of "the hotkey". The spoken mute message no longer mentions a hotkey.
+- The sidebar fold button shows only its icon; the name appears as a tooltip.
