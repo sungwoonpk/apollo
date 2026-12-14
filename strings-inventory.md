@@ -93,10 +93,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `orbControls.progress` | _(template, 2 args)_ |
 | `orbControls.openChat` | "Open chat" |
 | `orbControls.openApollo` | "Open Apollo" |
-| `orbControls.openInChat` | "Open in chat" |
 | `cards.dismiss` | "Dismiss" |
-| `cards.pin` | "Pin" |
-| `cards.unpin` | "Unpin" |
 | `cards.open` | "Open" |
 | `cards.preview` | "Preview" |
 | `cards.copy` | "Copy" |
@@ -300,7 +297,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.proactive.outcomeLabels.expired` | "expired" |
 | `settings.general.launchAtLogin` | "Launch at login" |
 | `settings.general.advanced` | "Advanced" |
-| `settings.general.orbEdge` | "Orb edge" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
 | `settings.general.defaultView` | "Workspace opens to" |
 | `settings.general.chatSendOnEnter` | "Press Enter to send messages" |
@@ -530,9 +526,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.quick.edit` | "Edit quick questions" |
 | `workspace.chat.quick.done` | "Done editing" |
 | `workspace.chat.quick.nickname` | "Nickname *" |
-| `workspace.chat.quick.nicknamePlaceholder` | "My day" |
 | `workspace.chat.quick.question` | "Question *" |
-| `workspace.chat.quick.questionPlaceholder` | "What is on my calendar today, and what is the weather?" |
 | `workspace.chat.quick.errNickname` | "Give it a nickname." |
 | `workspace.chat.quick.errQuestion` | "Write the question." |
 | `workspace.chat.quick.save` | "Save" |

@@ -32,15 +32,27 @@ export function getOrbWindow(): BrowserWindow | null {
   return orb;
 }
 
-/** C18 orb window: docked to the right edge, 30% from top, never focusable. */
-export function createOrbWindow(): BrowserWindow {
+/** Where the orb window sits: against the left or right edge of the screen, 30% from the top. */
+export function orbWindowX(workArea: { x: number; width: number }, edge: 'left' | 'right'): number {
+  return edge === 'left' ? workArea.x : workArea.x + workArea.width - ORB_WIDTH;
+}
+
+/** Moves the orb window to the chosen edge of the screen it is on. */
+export function dockOrbWindow(edge: 'left' | 'right'): void {
+  if (!orb || orb.isDestroyed()) return;
+  const { workArea } = screen.getDisplayMatching(orb.getBounds());
+  orb.setPosition(orbWindowX(workArea, edge), orb.getBounds().y);
+}
+
+/** C18 orb window: docked to the left or right edge, 30% from top, never focusable. */
+export function createOrbWindow(edge: 'left' | 'right' = 'right'): BrowserWindow {
   if (orb && !orb.isDestroyed()) return orb;
   const display = screen.getPrimaryDisplay();
-  const { width, height, y: workY } = display.workArea;
+  const { height, y: workY } = display.workArea;
   orb = new BrowserWindow({
     width: ORB_WIDTH,
     height: ORB_HEIGHT,
-    x: display.workArea.x + width - ORB_WIDTH,
+    x: orbWindowX(display.workArea, edge),
     y: workY + Math.round(height * 0.3),
     show: false,
     frame: false,

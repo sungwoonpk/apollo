@@ -63,6 +63,16 @@ describe('H5 repeat + new-conversation fast path', () => {
   it('does NOT match "repeat after me" (reaches the LLM)', () => {
     expect(matchFastPath('repeat after me')).toBeNull();
   });
+  it('accepts commands addressed to Apollo, and never mistakes the app name for a command', () => {
+    expect(matchFastPath('Stop Apollo')).toEqual({ kind: 'stopTalking' });
+    expect(matchFastPath('Apollo, stop')).toEqual({ kind: 'stopTalking' });
+    expect(matchFastPath('Undo Apollo')).toEqual({ kind: 'undo' });
+    expect(matchFastPath('Repeat that, Apollo')).toEqual({ kind: 'repeat' });
+    expect(matchFastPath('new conversation Apollo')).toEqual({ kind: 'newConversation' });
+    // "open Apollo" opens the app called Apollo: the name is not a trailing address here.
+    expect(matchFastPath('open apollo')).toEqual({ kind: 'openApp', app: 'apollo' });
+  });
+
   it('matches undo phrasings (I3)', () => {
     expect(matchFastPath('undo')).toEqual({ kind: 'undo' });
     expect(matchFastPath('undo that')).toEqual({ kind: 'undo' });

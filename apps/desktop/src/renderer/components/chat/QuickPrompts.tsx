@@ -52,12 +52,12 @@ export function QuickPrompts({ prompts, busy, onAsk, onChange }: QuickPromptsPro
           >
             <label style={labelStyle}>
               {s.nickname}
-              <input autoFocus value={draft.name} maxLength={24} placeholder={s.nicknamePlaceholder} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={fieldStyle} />
+              <input autoFocus value={draft.name} maxLength={24} onChange={(e) => setDraft({ ...draft, name: e.target.value })} style={fieldStyle} />
               {errors.name ? <span role="alert" style={errorStyle}>{errors.name}</span> : null}
             </label>
             <label style={labelStyle}>
               {s.question}
-              <input value={draft.prompt} maxLength={500} placeholder={s.questionPlaceholder} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} style={fieldStyle} />
+              <input value={draft.prompt} maxLength={500} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} style={fieldStyle} />
               {errors.prompt ? <span role="alert" style={errorStyle}>{errors.prompt}</span> : null}
             </label>
             <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>

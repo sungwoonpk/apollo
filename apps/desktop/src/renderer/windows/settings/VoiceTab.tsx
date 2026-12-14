@@ -63,6 +63,16 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
         <Choice value={settings.tts.voice} options={VOICES} onChange={(voice) => patch({ ...settings, tts: { voice } })} ariaLabel={STRINGS.settings.voice.voice} />
       </Row>
 
+      <Row label={STRINGS.settings.voice.screenSide}>
+        <Choice
+          value={settings.orb.edge}
+          options={[{ value: 'right', label: STRINGS.settings.voice.right }, { value: 'left', label: STRINGS.settings.voice.left }]}
+          onChange={(edge) => patch({ ...settings, orb: { ...settings.orb, edge } })}
+          ariaLabel={STRINGS.settings.voice.screenSide}
+          width={160}
+        />
+      </Row>
+
       <Row label={STRINGS.settings.voice.inputDevice}>
         <select value={settings.voice.inputDeviceId ?? ''} onChange={(e) => patch({ ...settings, voice: { ...settings.voice, inputDeviceId: e.target.value || null } })} style={inputStyle}>
           <option value="">{STRINGS.settings.voice.systemDefault}</option>
