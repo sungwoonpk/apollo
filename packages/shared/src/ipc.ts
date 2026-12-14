@@ -145,6 +145,17 @@ export const invokeChannels = {
     // restored: the account's saved setup is now applied here, so first-run setup is over.
     res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
+  // Forgotten password: a code goes to the address, then the code and a new
+  // password sign the person in. Asking answers the same whether or not the
+  // address has an account.
+  'auth.requestPasswordReset': {
+    req: z.object({ email: z.string().email().max(254) }),
+    res: z.object({ ok: z.boolean(), error: z.string().optional() }),
+  },
+  'auth.resetPassword': {
+    req: z.object({ email: z.string().email().max(254), code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) }),
+    res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
+  },
   'auth.signUpWithPassword': {
     req: z.object({
       email: z.string().email().max(254),

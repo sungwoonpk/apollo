@@ -619,3 +619,9 @@ The user decided Apollo is the desktop app only. apps/web and apps/chrome-extens
 ## Web-only backend code removed (2026-12-11)
 
 Follows the removal of the web client. The backend no longer has CORS for a web origin or the notes and events routes and tables. Nothing was deployed, so no data migration was needed.
+
+## Forgot password (2026-12-14)
+
+- SPEC Part N listed password reset as out of scope. The owner asked for it directly ("Forgot password?도 만들어"), so this is an owner-directed override of that line, not added scope on our own.
+- Only a hash of the code is stored (sha256 of user id and code), with a 15-minute life, 5 guesses and a constant-time compare. The request endpoint answers the same for known and unknown addresses so it cannot be used to find accounts. Accounts that sign in through the identity provider are ignored.
+- Sending mail goes through a small `Mailer` interface. The only implementation is a development one that prints the code to the server's own output, and it is used only when no database is configured. A real mail service plugs in behind the same interface (HUMAN_TODO).

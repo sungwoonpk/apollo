@@ -244,6 +244,19 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.signInLink` | "Sign in" |
 | `settings.account.needAccountText` | "Don't have an account?" |
 | `settings.account.signUpLink` | "Sign up" |
+| `settings.account.forgotPassword` | "Forgot password?" |
+| `settings.account.forgotTitle` | "Forgot Password" |
+| `settings.account.resetTitle` | "Reset Password" |
+| `settings.account.sendCode` | "Send Code" |
+| `settings.account.sendingCode` | "Sending…" |
+| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It works for 15 minutes." |
+| `settings.account.codeLabel` | "Code *" |
+| `settings.account.resetPassword` | "Reset Password" |
+| `settings.account.resettingPassword` | "Resetting…" |
+| `settings.account.backToSignIn` | "Back to sign in" |
+| `settings.account.resendCode` | "Send a new code" |
+| `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
+| `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |

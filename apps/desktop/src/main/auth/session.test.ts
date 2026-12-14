@@ -253,6 +253,29 @@ describe('L1.4 password sign-in', () => {
     }
   });
 
+  it('asks for a reset code, and finishes a reset as a sign-in with the code attached', async () => {
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => okBody });
+    const s = createSession(passwordDeps({ fetchFn: fetchFn as unknown as typeof fetch }));
+
+    expect(await s.requestPasswordReset('sam@example.com')).toEqual({ ok: true });
+    expect(fetchFn.mock.calls[0]![0]).toBe(`${BASE}/auth/password/forgot`);
+    expect(JSON.parse((fetchFn.mock.calls[0]![1] as { body: string }).body)).toEqual({ email: 'sam@example.com' });
+
+    const res = await s.signInWithPassword('sam@example.com', 'A new long password!', { resetCode: '123456' });
+    expect(res.ok).toBe(true);
+    expect(fetchFn.mock.calls[1]![0]).toBe(`${BASE}/auth/password/reset`);
+    expect(JSON.parse((fetchFn.mock.calls[1]![1] as { body: string }).body)).toMatchObject({ code: '123456' });
+    expect(s.state()).toMatchObject({ status: 'signedIn' });
+  });
+
+  it('reports a wrong code with its own error and stays signed out', async () => {
+    const fetchFn = vi.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: 'invalid_code' }) });
+    const s = createSession(passwordDeps({ fetchFn: fetchFn as unknown as typeof fetch }));
+    const res = await s.signInWithPassword('sam@example.com', 'A new long password!', { resetCode: '000000' });
+    expect(res).toEqual({ ok: false, error: 'invalidCode' });
+    expect(s.state().status).toBe('signedOut');
+  });
+
   it('posts to /auth/login, and to /auth/signup when creating an account', async () => {
     const fetchFn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => okBody });
     const s = createSession(passwordDeps({ fetchFn: fetchFn as unknown as typeof fetch }));

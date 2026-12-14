@@ -1087,6 +1087,15 @@ function boot(): void {
       // Waits for the saved setup, so the screen knows whether there is anything left to ask.
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },
+    authRequestPasswordReset: (email) => authSession.requestPasswordReset(email),
+    authResetPassword: async (email, code, password) => {
+      const result = await authSession.signInWithPassword(email, password, { resetCode: code });
+      const userId = authSession.state().user?.id;
+      if (!result.ok || !userId) return result;
+      const accountName = authSession.state().user?.name;
+      if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
+      return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
+    },
     authPasswordSignUp: async (email, password, name) => {
       const result = await authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) });
       // The name just typed is the one to use.

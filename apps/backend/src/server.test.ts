@@ -595,3 +595,121 @@ describe('account setup: settings that follow a person between computers', () =>
     expect((await put(app, token, { profile: { units: 'furlongs' } })).statusCode).toBe(400);
   });
 });
+
+describe('forgotten password', () => {
+  const CREDS = { email: 'sam@example.com', password: 'Correct horse battery staple!', name: 'Sam' };
+  const NEW_PASSWORD = 'A brand new password!';
+  let sent: Array<{ to: string; code: string }>;
+  const mailer = {
+    async sendPasswordResetCode(to: string, code: string) {
+      sent.push({ to, code });
+    },
+  };
+  beforeEach(() => {
+    sent = [];
+  });
+
+  const ask = (app: ReturnType<typeof server>, email = CREDS.email) => app.inject({ method: 'POST', url: '/auth/password/forgot', payload: { email } });
+  const reset = (app: ReturnType<typeof server>, code: string, password = NEW_PASSWORD, email = CREDS.email) =>
+    app.inject({ method: 'POST', url: '/auth/password/reset', payload: { email, code, password } });
+  const login = (app: ReturnType<typeof server>, password: string) => app.inject({ method: 'POST', url: '/auth/login', payload: { email: CREDS.email, password } });
+  async function withAccount() {
+    const app = server({ mailer });
+    expect((await app.inject({ method: 'POST', url: '/auth/signup', payload: CREDS })).statusCode).toBe(200);
+    return app;
+  }
+
+  it('mails a six-digit code, and the code plus a new password signs in with the new password only', async () => {
+    const app = await withAccount();
+    expect((await ask(app)).json()).toEqual({ ok: true });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.to).toBe(CREDS.email);
+    expect(sent[0]!.code).toMatch(/^\d{6}$/);
+
+    const res = await reset(app, sent[0]!.code);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ user: { email: CREDS.email } });
+    expect((await login(app, NEW_PASSWORD)).statusCode).toBe(200);
+    expect((await login(app, CREDS.password)).statusCode).toBe(401);
+  });
+
+  it('gives the same answer for an address with no account and sends nothing', async () => {
+    const app = await withAccount();
+    const res = await ask(app, 'nobody@example.com');
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ ok: true });
+    expect(sent).toHaveLength(0);
+  });
+
+  it('works once: the same code is refused the second time', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const code = sent[0]!.code;
+    expect((await reset(app, code)).statusCode).toBe(200);
+    const again = await reset(app, code, 'Another new password!');
+    expect(again.statusCode).toBe(400);
+    expect(again.json()).toEqual({ error: 'invalid_code' });
+  });
+
+  it('refuses a wrong code, and burns the code after too many wrong guesses', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const right = sent[0]!.code;
+    const wrong = right === '000000' ? '000001' : '000000';
+    for (let i = 0; i < 5; i++) expect((await reset(app, wrong)).json()).toEqual({ error: 'invalid_code' });
+    expect((await reset(app, wrong)).statusCode).toBe(400);
+    // Even the right code no longer works: the guesses used it up.
+    expect((await reset(app, right)).json()).toEqual({ error: 'invalid_code' });
+    expect((await login(app, CREDS.password)).statusCode).toBe(200);
+  });
+
+  it('expires after 15 minutes', async () => {
+    const app = await withAccount();
+    await ask(app);
+    clock += 16 * 60_000;
+    expect((await reset(app, sent[0]!.code)).json()).toEqual({ error: 'invalid_code' });
+  });
+
+  it('refuses a weak new password without using up the code', async () => {
+    const app = await withAccount();
+    await ask(app);
+    expect((await reset(app, sent[0]!.code, 'short')).json()).toMatchObject({ error: 'weak_password' });
+    expect((await reset(app, sent[0]!.code)).statusCode).toBe(200);
+  });
+
+  it('a newer code replaces the older one', async () => {
+    const app = await withAccount();
+    await ask(app);
+    await ask(app);
+    expect(sent).toHaveLength(2);
+    if (sent[0]!.code !== sent[1]!.code) expect((await reset(app, sent[0]!.code)).statusCode).toBe(400);
+    expect((await reset(app, sent[1]!.code)).statusCode).toBe(200);
+  });
+
+  it('limits how many codes can be asked for', async () => {
+    const app = await withAccount();
+    for (let i = 0; i < 3; i++) expect((await ask(app)).statusCode).toBe(200);
+    expect((await ask(app)).statusCode).toBe(429);
+  });
+
+  it('signs the account out everywhere', async () => {
+    const app = await withAccount();
+    const first = (await login(app, CREDS.password)).json() as { refreshToken: string };
+    await ask(app);
+    await reset(app, sent[0]!.code);
+    expect((await app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken: first.refreshToken } })).statusCode).toBe(401);
+  });
+
+  it('does nothing for an account that signs in through a provider', async () => {
+    const app = server({ mailer });
+    await signIn(app); // creates james@example.com through the identity provider
+    expect((await ask(app, 'james@example.com')).statusCode).toBe(200);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('accepts the request when no mailer is set up, and sends nothing', async () => {
+    const app = server();
+    await app.inject({ method: 'POST', url: '/auth/signup', payload: CREDS });
+    expect((await ask(app)).json()).toEqual({ ok: true });
+  });
+});

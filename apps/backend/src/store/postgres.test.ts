@@ -80,4 +80,19 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
     await store.putSetup(user.id, { skills: [{ id: 's1', name: 'Short', prompt: 'Be brief.', enabled: true }] }, 2);
     expect((await store.getSetup(user.id))?.skills).toHaveLength(1);
   });
+
+  it('keeps one forgotten-password code per account and counts wrong guesses', async () => {
+    const user = await store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' });
+    expect(await store.getPasswordReset(user.id)).toBeNull();
+    await store.putPasswordReset(user.id, { codeHash: 'a', expiresAt: 100 });
+    expect(await store.notePasswordResetAttempt(user.id)).toBe(1);
+    expect(await store.notePasswordResetAttempt(user.id)).toBe(2);
+    // A newer code replaces the old one and starts the count again.
+    await store.putPasswordReset(user.id, { codeHash: 'b', expiresAt: 200 });
+    expect(await store.getPasswordReset(user.id)).toEqual({ codeHash: 'b', expiresAt: 200, attempts: 0 });
+    await store.setPasswordHash(user.id, 'new-hash');
+    expect((await store.getUserByEmail(user.email))?.passwordHash).toBe('new-hash');
+    await store.deletePasswordReset(user.id);
+    expect(await store.getPasswordReset(user.id)).toBeNull();
+  });
 });
