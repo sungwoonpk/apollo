@@ -17,7 +17,7 @@ interface AuthUser {
   plan: string;
 }
 
-export function AccountMenu({ mode, accounts, onHelp }: { mode: 'managed' | 'byok'; accounts: boolean; onHelp: () => void }): React.JSX.Element {
+export function AccountMenu({ mode, accounts, onHelp, onSignIn }: { mode: 'managed' | 'byok'; accounts: boolean; onHelp: () => void; onSignIn: () => void }): React.JSX.Element {
   const a = STRINGS.workspace.accountMenu;
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<AuthStatus>('signedOut');
@@ -94,7 +94,14 @@ export function AccountMenu({ mode, accounts, onHelp }: { mode: 'managed' | 'byo
           ) : accounts ? (
             <>
               <div style={divider} />
-              <MenuItem icon="signIn" label={a.signIn} onClick={openSettings} />
+              <MenuItem
+                icon="signIn"
+                label={a.signIn}
+                onClick={() => {
+                  setOpen(false);
+                  onSignIn();
+                }}
+              />
             </>
           ) : null}
         </div>

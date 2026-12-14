@@ -239,6 +239,10 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.accountMenu.trigger));
     await sleep(600);
     await save(fresh, deps.outDir, `account-menu-${theme}`);
+    // Sign in opens a sheet over this window, not Settings.
+    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.accountMenu.signIn));
+    await sleep(600);
+    await save(fresh, deps.outDir, `sign-in-dialog-${theme}`);
     await fresh.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
     // The smallest Workspace size must not break.
