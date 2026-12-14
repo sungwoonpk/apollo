@@ -3,10 +3,10 @@ import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './sec
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, type AgentEvent, type Settings } from '@apollo/shared';
 import { createTray, getTray } from './tray';
-import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
+import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
 import { createTodayProvider } from './workspace/today';
 import { type CardPayload, type WorkspaceNavigate } from '@apollo/shared';
-import { createOrbController, type OrbController } from './orbController';
+import { createOrbController, createOrbTurnGate, type OrbController } from './orbController';
 import { createWorkerHost } from './voice/workerHost';
 import { createVoiceController } from './voice/voiceController';
 import { createTtsPipeline } from './voice/tts/pipeline';
@@ -233,6 +233,7 @@ function boot(): void {
       if (next.voice.pttHotkey !== prev.voice.pttHotkey || next.quickCapture.hotkey !== prev.quickCapture.hotkey) reRegisterHotkeys?.();
       if (next.wake.sensitivity !== prev.wake.sensitivity) workerHost.send({ t: 'setSensitivity', v: next.wake.sensitivity });
       if (next.voice.orbIdleMode !== prev.voice.orbIdleMode) orbControllerRef?.refresh(); // L3.1
+      if (next.orb.edge !== prev.orb.edge) dockOrbWindow(next.orb.edge);
       if (JSON.stringify(next.proactive) !== JSON.stringify(prev.proactive)) proactiveRef?.reconfigure();
       // A changed interval restarts the countdown; never fires on the spot.
       if (JSON.stringify(next.breaks) !== JSON.stringify(prev.breaks)) breakSchedulerRef?.reset();
@@ -524,7 +525,7 @@ function boot(): void {
     { perf: (turnId, name, durMs) => repos.perf.record(turnId, name, durMs), log },
   );
 
-  const orbWindow = createOrbWindow();
+  const orbWindow = createOrbWindow(settings.get().orb.edge);
   const orbController = createOrbController(orbWindow, { idleMode: () => settings.get().voice.orbIdleMode, hitTest: true });
   orbControllerRef = orbController;
 
@@ -534,7 +535,7 @@ function boot(): void {
     getHome: () => settings.get().profile.homePlace,
     getUnits: () => settings.get().profile.units,
     getLatestBrief: () => lastBriefCard,
-    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5),
+    getNews: () => fetchHeadlines({ http, feeds: repos.feeds }, 5, settings.get().profile.homePlace?.country),
   });
 
   // E3 Workspace: single instance, bounds persisted in the settings blob under a
@@ -567,8 +568,9 @@ function boot(): void {
     }
   }
 
+  const orbTurnGate = createOrbTurnGate();
   function emitToAll(event: AgentEvent): void {
-    orbController.onAgentEvent(event);
+    if (orbTurnGate(event, voiceTurnActive)) orbController.onAgentEvent(event);
     if (voiceTurnActive && event.type === 'token') ttsPipeline.feedToken(event.text);
     if (event.type === 'card' && event.card.kind === 'brief') lastBriefCard = event.card; // E3.1 latest brief
     if (event.type === 'turnStart') activeTurns += 1;
@@ -1025,6 +1027,7 @@ function boot(): void {
             lon: r.longitude,
             tz: r.timezone ?? 'auto',
             countryCode: (r.country_code ?? '').toUpperCase(),
+            ...(r.country ? { country: r.country } : {}),
           }));
       } catch (e) {
         // Rethrow rather than returning []: an empty array is indistinguishable

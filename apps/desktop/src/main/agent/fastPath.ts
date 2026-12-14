@@ -28,6 +28,14 @@ export function normalizeUtterance(text: string): string {
     .replace(/[.!?]$/, '');
 }
 
+/**
+ * Spoken commands may be addressed to Apollo ("stop Apollo", "Apollo, undo"),
+ * which is how they are listed in the shortcuts help. The bare form still works.
+ */
+export function withoutAddress(t: string): string {
+  return t.replace(/^apollo,? /, '').replace(/,? apollo$/, '');
+}
+
 const UNIT_SECONDS: Record<string, number> = {
   second: 1, seconds: 1, sec: 1, secs: 1, s: 1,
   minute: 60, minutes: 60, min: 60, mins: 60, m: 60,
@@ -36,6 +44,7 @@ const UNIT_SECONDS: Record<string, number> = {
 
 export function matchFastPath(text: string): FastPathIntent | null {
   const t = normalizeUtterance(text);
+  const c = withoutAddress(t); // for the commands that talk to Apollo itself
 
   // timer: "set a timer for 5 minutes", "5 minute timer", "timer 30 seconds"
   {
@@ -61,13 +70,13 @@ export function matchFastPath(text: string): FastPathIntent | null {
 
   // H5 "repeat that", replays the last assistant reply. "repeat after me" must
   // NOT match (it reaches the LLM); the anchored pattern guarantees that.
-  if (/^(?:say that again|repeat(?: that)?|what did you say)$/.test(t)) return { kind: 'repeat' };
+  if (/^(?:say that again|repeat(?: that)?|what did you say)$/.test(c)) return { kind: 'repeat' };
 
   // H5 "new conversation", starts a fresh conversation.
-  if (/^(?:new|start a new) (?:conversation|chat)$/.test(t)) return { kind: 'newConversation' };
+  if (/^(?:new|start a new) (?:conversation|chat)$/.test(c)) return { kind: 'newConversation' };
 
   // I3 "undo (that)", reverses the most recent undoable action across surfaces.
-  if (/^undo(?: that)?$/.test(t)) return { kind: 'undo' };
+  if (/^undo(?: that)?$/.test(c)) return { kind: 'undo' };
 
   if (/^what time is it(?: now)?$/.test(t) || /^what'?s the time$/.test(t)) return { kind: 'timeNow' };
 
@@ -95,7 +104,7 @@ export function matchFastPath(text: string): FastPathIntent | null {
     if (m) return { kind: 'mute', on: !m[1] };
   }
 
-  if (/^(?:stop|quiet|shush|shut up|stop talking|be quiet|silence)$/.test(t)) return { kind: 'stopTalking' };
+  if (/^(?:stop|quiet|shush|shut up|stop talking|be quiet|silence)$/.test(c)) return { kind: 'stopTalking' };
 
   {
     const m = t.match(/^(pause|play|resume|next|skip|previous|prev)(?: (?:song|track|music|the music))?$/);

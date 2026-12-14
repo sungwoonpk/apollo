@@ -64,10 +64,10 @@ void main(){
     col = base * (0.5 + 0.7 * diff);
     col += base * 0.35 * pow(z, 2.0);
     float fres = pow(1.0 - z, 2.6);
-    col += vec3(0.7, 0.86, 1.0) * fres * (0.55 + 0.4 * u_hover);
+    col += vec3(0.7, 0.86, 1.0) * fres * (0.3 + 0.2 * u_hover);
     vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    col += vec3(1.0) * pow(max(dot(n, H), 0.0), 28.0) * 0.5;
-    col += vec3(1.0) * smoothstep(1.1, 0.3, length(p - vec2(-0.36, 0.5))) * 0.14;
+    col += vec3(1.0) * pow(max(dot(n, H), 0.0), 20.0) * 0.16;
+    col += vec3(1.0) * smoothstep(1.1, 0.3, length(p - vec2(-0.36, 0.5))) * 0.05;
 
     if (u_click >= 0.0) {
       float d = abs(r - u_click);

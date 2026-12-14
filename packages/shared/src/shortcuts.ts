@@ -48,12 +48,12 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: 'notes.italic', scope: 'Notes', keys: 'Mod+I', description: 'Italic' },
 
   // Voice (handled by wake word + fast paths, no in-window binding)
-  { id: 'voice.wake', scope: 'Voice', keys: "Say 'Apollo'", description: 'Start talking to Apollo' },
-  { id: 'voice.stop', scope: 'Voice', keys: "Say 'stop'", description: 'Stop Apollo talking' },
-  { id: 'voice.undo', scope: 'Voice', keys: "Say 'undo'", description: 'Undo the last action' },
-  { id: 'voice.repeat', scope: 'Voice', keys: "Say 'repeat that'", description: 'Repeat the last reply' },
-  { id: 'voice.retry', scope: 'Voice', keys: "Say 'try again'", description: 'Retry the last failed action' },
-  { id: 'voice.newConv', scope: 'Voice', keys: "Say 'new conversation'", description: 'Start a fresh conversation' },
+  { id: 'voice.wake', scope: 'Voice', keys: "Say 'Hey Apollo'", description: 'Start talking to Apollo' },
+  { id: 'voice.stop', scope: 'Voice', keys: "Say 'Stop Apollo'", description: 'Stop Apollo talking' },
+  { id: 'voice.undo', scope: 'Voice', keys: "Say 'Undo Apollo'", description: 'Undo the last action' },
+  { id: 'voice.repeat', scope: 'Voice', keys: "Say 'Repeat that Apollo'", description: 'Repeat the last reply' },
+  { id: 'voice.retry', scope: 'Voice', keys: "Say 'Try again Apollo'", description: 'Retry the last failed action' },
+  { id: 'voice.newConv', scope: 'Voice', keys: "Say 'New conversation Apollo'", description: 'Start a fresh conversation' },
 ];
 
 export const SHORTCUT_SCOPES: readonly ShortcutScope[] = ['Global', 'Workspace', 'Calendar', 'Notes', 'Voice'];

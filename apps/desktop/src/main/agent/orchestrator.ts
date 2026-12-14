@@ -14,7 +14,7 @@ import {
 import { type Registry } from '../tools/registry';
 import { type Repos } from '../db/repos/index';
 import { LlmAbortError, type LlmClient, type LlmMessage, type LlmToolUse } from './llm';
-import { matchFastPath, normalizeUtterance } from './fastPath';
+import { matchFastPath, normalizeUtterance, withoutAddress } from './fastPath';
 import { applyUndoEntry } from '../tools/undo';
 import { computeTaintFlags } from './taint';
 import { createConfirmationStore, matchConfirmReply, type PendingConfirmation } from './confirmations';
@@ -622,7 +622,7 @@ export function createOrchestrator(deps: OrchestratorDeps) {
         // I5 retry-with-memory: an affirmative or "try again" after a tool failed
         // re-invokes exactly that call rather than re-reasoning from scratch.
         const failed = failedToolByConv.get(input.convId);
-        if (failed && (/^(try again|retry)$/.test(normalizeUtterance(input.text)) || matchConfirmReply(input.text) === 'approve')) {
+        if (failed && (/^(try again|retry)$/.test(withoutAddress(normalizeUtterance(input.text))) || matchConfirmReply(input.text) === 'approve')) {
           const retryState: TurnState = {
             turnId,
             convId: input.convId,

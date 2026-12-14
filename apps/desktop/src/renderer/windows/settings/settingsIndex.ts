@@ -27,7 +27,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   // General
   { id: 'appearance', tab: 'general', label: s.appearance.label, keywords: ['dark mode', 'light mode', 'theme', 'color'] },
   { id: 'launchAtLogin', tab: 'general', label: s.general.launchAtLogin, keywords: ['startup', 'boot', 'open on login'] },
-  { id: 'orbEdge', tab: 'general', label: s.general.orbEdge, keywords: ['orb', 'position', 'side', 'screen'] },
+  { id: 'orbEdge', tab: 'capabilities', label: s.voice.screenSide, keywords: ['orb', 'position', 'side', 'screen', 'left', 'right', 'voice screen'] },
   { id: 'openWorkspaceOnLaunch', tab: 'general', label: s.general.openWorkspaceOnLaunch, keywords: ['window', 'startup'] },
   { id: 'defaultView', tab: 'general', label: s.general.defaultView, keywords: ['home', 'start page', 'landing'] },
   { id: 'chatSendOnEnter', tab: 'general', label: s.general.chatSendOnEnter, keywords: ['enter', 'return', 'send', 'newline'] },

@@ -4,9 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { ProfileTab } from './ProfileTab';
 import { AppearanceSwitch } from '../../components/AppearanceSwitch';
-import { STRINGS, orbEdgeSchema, type Settings } from '@apollo/shared';
-
-const EDGES = orbEdgeSchema.options;
+import { STRINGS, type Settings } from '@apollo/shared';
 
 export function GeneralTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -55,20 +53,6 @@ export function GeneralTab(): React.JSX.Element {
         <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' }}>
           {STRINGS.settings.general.advanced}
         </summary>
-      <Row label={STRINGS.settings.general.orbEdge}>
-        <select
-          className="apollo-select"
-          value={settings.orb.edge}
-          onChange={(e) => patch({ ...settings, orb: { ...settings.orb, edge: e.target.value as Settings['orb']['edge'] } })}
-          style={{ ...inputStyle, width: 160 }}
-        >
-          {EDGES.map((edge) => (
-            <option key={edge} value={edge}>
-              {edge}
-            </option>
-          ))}
-        </select>
-      </Row>
       <Row label={STRINGS.settings.general.openWorkspaceOnLaunch}>
         <Toggle checked={settings.workspace.openOnLaunch} onChange={(v: boolean) => patch({ ...settings, workspace: { ...settings.workspace, openOnLaunch: v } })} />
       </Row>

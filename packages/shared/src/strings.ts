@@ -148,13 +148,12 @@ export const STRINGS = {
     // K3 orb right-click menu + card deep link
     openChat: 'Open chat',
     openApollo: 'Open Apollo',
-    openInChat: 'Open in chat',
+    moveLeft: 'Move to the left',
+    moveRight: 'Move to the right',
   },
 
   cards: {
     dismiss: 'Dismiss',
-    pin: 'Pin',
-    unpin: 'Unpin',
     open: 'Open',
     preview: 'Preview',
     copy: 'Copy',
@@ -397,7 +396,6 @@ export const STRINGS = {
     general: {
       launchAtLogin: 'Launch at login',
       advanced: 'Advanced',
-      orbEdge: 'Orb edge',
       openWorkspaceOnLaunch: 'Open Workspace on launch',
       defaultView: 'Workspace opens to',
       chatSendOnEnter: 'Press Enter to send messages',
@@ -452,7 +450,7 @@ export const STRINGS = {
       pttInfo: 'Press a keyboard shortcut and speak, without saying "Hey Apollo" first.',
       wake: 'Wake word', sensitivity: 'Sensitivity', ptt: 'Push to talk', pttHotkey: 'Push-to-talk hotkey', voice: 'Voice', preview: 'Preview', dnd: 'Do not disturb',
       inputDevice: 'Microphone', outputDevice: 'Speaker', systemDefault: 'System default',
-      ttsRate: 'Speech rate', earconVolume: 'Sound volume', followup: 'Follow-up window', off: 'Off', pauseWakeOnBattery: 'Pause wake word on battery',
+      ttsRate: 'Speech rate', screenSide: 'Voice screen side', left: 'Left', right: 'Right', earconVolume: 'Sound volume', followup: 'Follow-up window', off: 'Off', pauseWakeOnBattery: 'Pause wake word on battery',
     },
     accounts: { gmail: 'Gmail', connect: 'Connect', disconnect: 'Disconnect', reconnect: 'Reconnect', reauthBadge: 'Reconnect needed', connectedAs: (a: string) => `Connected as ${a}` },
     keys: {
@@ -648,7 +646,7 @@ export const STRINGS = {
     undo: { undid: (label: string) => `Undid: ${label}`, nothing: 'Nothing to undo' },
     // K2: the Chat sidebar (the H5.5 read-only Chats view is superseded by PART K)
     chats: {
-      filter: 'Filter conversations…',
+      filter: 'Filter…',
       empty: 'No conversations yet.',
       delete: 'Delete',
       deleteConfirm: 'Delete this conversation and its indexed messages?',
@@ -663,9 +661,7 @@ export const STRINGS = {
         edit: 'Edit quick questions',
         done: 'Done editing',
         nickname: 'Nickname *',
-        nicknamePlaceholder: 'My day',
         question: 'Question *',
-        questionPlaceholder: 'What is on my calendar today, and what is the weather?',
         errNickname: 'Give it a nickname.',
         errQuestion: 'Write the question.',
         save: 'Save',
@@ -716,7 +712,7 @@ export const STRINGS = {
     today: {
       todaysEvents: "Today's Schedule",
       weather: 'Weather',
-      news: "Today's news",
+      news: "Today's News",
       refresh: 'Refresh',
       emptyEvents: 'Nothing scheduled today.',
       emptyWeather: 'Add your location to see the weather.',
