@@ -199,6 +199,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
+| `settings.timeFocus.followUpFor` | "Keep listening for" |
 | `settings.timeFocus.followUp` | "Follow-up window" |
 | `settings.timeFocus.followUpBody` | "How long Apollo keeps listening after it answers, so you can reply without the wake word." |
 | `settings.capabilities.title` | "Capabilities" |
@@ -295,11 +296,11 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
 | `settings.proactive.outcomeLabels.snoozed` | "snoozed" |
 | `settings.proactive.outcomeLabels.expired` | "expired" |
-| `settings.general.launchAtLogin` | "Launch at login" |
+| `settings.general.launchAtLogin` | "Open at Login" |
+| `settings.general.launchAtLoginInfo` | "Apollo starts by itself when you log in to your computer, so Hey Apollo works right away." |
 | `settings.general.advanced` | "Advanced" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
 | `settings.general.defaultView` | "Workspace opens to" |
-| `settings.general.chatSendOnEnter` | "Press Enter to send messages" |
 | `settings.general.chatShowToolActivity` | "Show tool activity in chat" |
 | `settings.general.chatAutoScroll` | "Chat follows new messages" |
 | `settings.general.resetOrbPosition` | "Reset orb position" |
@@ -376,30 +377,33 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.keys.remove` | "Remove" |
 | `settings.keys.replace` | "Replace" |
 | `settings.keys.pastePlaceholder` | "Paste key (write-only)" |
-| `settings.privacy.history` | "Keep conversation history" |
-| `settings.privacy.historyHint` | "Turning this off also deletes indexed chats from semantic search." |
+| `settings.privacy.intro` | "What Apollo keeps on this device, and how to remove it." |
+| `settings.privacy.noFacts` | "Nothing remembered yet." |
+| `settings.privacy.weeklyBackup` | "Weekly Auto-Backup" |
+| `settings.privacy.history` | "Keep Conversation History" |
+| `settings.privacy.historyHint` | "Lets Apollo remember your past chats so it can find them for you later. Turning this off also removes them from what Apollo can search." |
 | `settings.privacy.memoryFacts` | "Remembered Facts" |
-| `settings.privacy.egress` | "Apollo only ever talks to these hosts:" |
+| `settings.privacy.egress` | "Apollo Only Talks to These Hosts" |
 | `settings.privacy.approvedDirs` | "Folders Apollo May Search" |
-| `settings.privacy.addFolder` | "Add folder…" |
+| `settings.privacy.addFolder` | "Add Folder…" |
 | `settings.privacy.wipe` | "Wipe All Data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
 | `settings.privacy.memoryIndex` | "Memory Index" |
-| `settings.privacy.memoryIndexWhat` | "Apollo can search your notes, past chats, and remembered facts by meaning. Indexing happens entirely on this device; nothing is uploaded." |
+| `settings.privacy.memoryIndexWhat` | "Lets Apollo find things in your notes, past chats and remembered facts, even when you do not remember the exact words. This happens on this device and nothing is uploaded." |
 | `settings.privacy.memoryIndexCounts` | _(template, 4 args)_ |
-| `settings.privacy.memoryIndexDisabled` | "Indexing is off. Rebuild to turn it back on." |
+| `settings.privacy.memoryIndexDisabled` | "Search is off. Rebuild to turn it back on." |
 | `settings.privacy.memoryIndexPending` | _(template, 1 arg)_ |
-| `settings.privacy.rebuildIndex` | "Rebuild index" |
-| `settings.privacy.clearIndex` | "Clear index" |
+| `settings.privacy.rebuildIndex` | "Rebuild Index" |
+| `settings.privacy.clearIndex` | "Clear Index" |
 | `settings.privacy.embedderState` | _(template, 1 arg)_ |
-| `settings.privacy.data` | "Data" |
-| `settings.privacy.backupNow` | "Back up now" |
+| `settings.privacy.data` | "Your Data" |
+| `settings.privacy.backupNow` | "Back Up Now" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |
 | `settings.privacy.export` | "Export…" |
-| `settings.privacy.exportWithChats` | "Include conversations" |
+| `settings.privacy.exportWithChats` | "Include Conversations in Export" |
 | `settings.privacy.import` | "Import…" |
 | `settings.privacy.exportDone` | _(template, 1 arg)_ |
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
@@ -501,6 +505,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.nav.calendar` | "Calendar" |
 | `workspace.nav.notes` | "Notes" |
 | `workspace.nav.settings` | "Settings" |
+| `workspace.nav.collapse` | "Hide Sidebar" |
+| `workspace.nav.expand` | "Show Sidebar" |
 | `workspace.accountMenu.trigger` | "Account and settings" |
 | `workspace.accountMenu.settings` | "Settings" |
 | `workspace.accountMenu.settingsShortcut` | "⌘," |
@@ -518,7 +524,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chats.filter` | "Filter…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
-| `workspace.chats.deleteConfirm` | "Delete this conversation and its indexed messages?" |
+| `workspace.chats.deleteConfirm` | "Delete this conversation and its messages?" |
 | `workspace.chat.modelPicker` | "Model" |
 | `workspace.chat.composerPlaceholder` | "Ask Apollo…" |
 | `workspace.chat.tapToSpeak` | "Tap to speak" |
@@ -535,7 +541,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.send` | "Send" |
 | `workspace.chat.stop` | "Stop" |
 | `workspace.chat.sendHintEnter` | "Enter to send · Shift+Enter for a new line" |
-| `workspace.chat.sendHintModEnter` | _(template, 1 arg)_ |
 | `workspace.chat.newChat` | "New chat" |
 | `workspace.chat.emptyGreeting` | _(template, 1 arg)_ |
 | `workspace.chat.jumpToLatest` | "Jump to latest" |
@@ -654,6 +659,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.unpin` | "Unpin" |
 | `workspace.notes.delete` | "Delete" |
 | `workspace.notes.deletedToast` | "Note deleted." |
+| `workspace.notes.trash` | "Trash" |
+| `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.trashEmpty` | "The trash is empty." |
+| `workspace.notes.trashBack` | "Back to Notes" |
+| `workspace.notes.restore` | "Restore" |
+| `workspace.notes.deleteForever` | "Delete Forever" |
+| `workspace.notes.deleteForeverSure` | "Sure? Delete Forever" |
+| `workspace.notes.emptyTrash` | "Empty Trash" |
+| `workspace.notes.emptyTrashSure` | "Sure? Empty Trash" |
+| `workspace.notes.daysLeft` | _(template, 1 arg)_ |
 | `workspace.notes.undo` | "Undo" |
 | `workspace.notes.empty` | "No notes yet." |
 | `workspace.notes.emptyEditor` | "No note selected." |

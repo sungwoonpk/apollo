@@ -2,6 +2,7 @@ import { ShortcutChoice } from '../../components/ShortcutChoice';
 import { CAPTURE_SHORTCUTS } from '../../lib/choices';
 import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
+import { InfoTip } from '../../components/InfoTip';
 import { ProfileTab } from './ProfileTab';
 import { AppearanceSwitch } from '../../components/AppearanceSwitch';
 import { STRINGS, type Settings } from '@apollo/shared';
@@ -27,7 +28,7 @@ export function GeneralTab(): React.JSX.Element {
       <Row label={STRINGS.settings.appearance.label}>
         <AppearanceSwitch />
       </Row>
-      <Row label={STRINGS.settings.general.launchAtLogin}>
+      <Row label={STRINGS.settings.general.launchAtLogin} info={STRINGS.settings.general.launchAtLoginInfo}>
         <Toggle checked={settings.launchAtLogin} onChange={(v: boolean) => patch({ ...settings, launchAtLogin: v })} />
       </Row>
       <Row label={STRINGS.settings.general.defaultView}>
@@ -42,9 +43,6 @@ export function GeneralTab(): React.JSX.Element {
           <option value="calendar">{STRINGS.workspace.nav.calendar}</option>
           <option value="notes">{STRINGS.workspace.nav.notes}</option>
         </select>
-      </Row>
-      <Row label={STRINGS.settings.general.chatSendOnEnter}>
-        <Toggle checked={settings.chat.sendOnEnter} onChange={(v: boolean) => patch({ ...settings, chat: { ...settings.chat, sendOnEnter: v } })} />
       </Row>
 
       {/* Everything a first-time user does not need sits behind one fold: a
@@ -74,10 +72,13 @@ export function GeneralTab(): React.JSX.Element {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+function Row({ label, info, children }: { label: string; info?: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--sp-3) 0', borderBottom: '1px solid var(--border)' }}>
-      <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
+      <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+        {label}
+        {info ? <InfoTip text={info} align="start" /> : null}
+      </span>
       {children}
     </div>
   );

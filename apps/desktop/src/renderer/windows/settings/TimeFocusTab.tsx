@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { Toggle, ToggleRow } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
@@ -17,9 +17,14 @@ import { PageTitle } from './PageTitle';
 export function TimeFocusTab(): React.JSX.Element {
   const t = STRINGS.settings.timeFocus;
   const [settings, setSettings] = useState<Settings | null>(null);
+  // Turning the follow-up window back on returns to the length chosen last.
+  const lastFollowUp = useRef(6);
 
   useEffect(() => {
-    void window.apollo.call('settings.get', {}).then(setSettings);
+    void window.apollo.call('settings.get', {}).then((s) => {
+      if (s.voice.followupWindowSec > 0) lastFollowUp.current = s.voice.followupWindowSec;
+      setSettings(s);
+    });
   }, []);
 
   const patch = (next: Settings): void => {
@@ -29,6 +34,7 @@ export function TimeFocusTab(): React.JSX.Element {
 
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
 
+  const followUpOn = settings.voice.followupWindowSec > 0;
   const dnd = settings.dnd;
   const breaks = settings.breaks;
 
@@ -62,8 +68,8 @@ export function TimeFocusTab(): React.JSX.Element {
         info={t.breaksBody}
         control={<Toggle checked={breaks.enabled} ariaLabel={t.breaks} onChange={(v) => patch({ ...settings, breaks: { ...breaks, enabled: v } })} />}
       >
-        <div style={{ opacity: breaks.enabled ? 1 : 0.5 }}>
-          <Row label={t.breakEvery}>
+        <div>
+          <Row label={t.breakEvery} dim={!breaks.enabled}>
             <Slider
               min={15}
               max={240}
@@ -101,17 +107,30 @@ export function TimeFocusTab(): React.JSX.Element {
         title={t.followUp}
         info={t.followUpBody}
         control={
-          <Slider
-            min={0}
-            max={15}
-            step={1}
-            value={settings.voice.followupWindowSec}
-            onChange={(v) => patch({ ...settings, voice: { ...settings.voice, followupWindowSec: v } })}
+          <Toggle
+            checked={followUpOn}
             ariaLabel={t.followUp}
-            valueLabel={settings.voice.followupWindowSec === 0 ? STRINGS.settings.voice.off : `${settings.voice.followupWindowSec}s`}
+            onChange={(on) => patch({ ...settings, voice: { ...settings.voice, followupWindowSec: on ? lastFollowUp.current : 0 } })}
           />
         }
-      />
+      >
+        {followUpOn ? (
+          <Row label={t.followUpFor}>
+            <Slider
+              min={1}
+              max={15}
+              step={1}
+              value={settings.voice.followupWindowSec}
+              onChange={(v) => {
+                lastFollowUp.current = v;
+                patch({ ...settings, voice: { ...settings.voice, followupWindowSec: v } });
+              }}
+              ariaLabel={t.followUpFor}
+              valueLabel={`${settings.voice.followupWindowSec}s`}
+            />
+          </Row>
+        ) : null}
+      </Section>
     </div>
   );
 }
@@ -170,10 +189,10 @@ export function Section({ title, info, control, children }: { title: string; inf
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+function Row({ label, dim = false, children }: { label: string; dim?: boolean; children: React.ReactNode }): React.JSX.Element {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0' }}>
-      <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: 'var(--text-1)', opacity: dim ? 0.5 : 1 }}>{label}</span>
       {children}
     </div>
   );

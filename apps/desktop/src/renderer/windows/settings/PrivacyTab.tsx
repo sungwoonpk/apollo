@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Toggle } from '../../components/Toggle';
+import { Toggle, ToggleRow } from '../../components/Toggle';
+import { Icon } from '../../components/Icon';
+import { PageTitle } from './PageTitle';
+import { Section } from './TimeFocusTab';
 import { fmtDateTime, STRINGS, type Settings } from '@apollo/shared';
 import { buttonStyle } from '../../components/cards/TimerCard';
 import { InfoTip } from '../../components/InfoTip';
@@ -47,125 +50,123 @@ export function PrivacyTab(): React.JSX.Element {
   };
 
   if (!privacy || !settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
-  const s = settings;
+  const p = STRINGS.settings.privacy;
+  const wipeReady = wipeText === p.wipeConfirmWord;
 
   return (
     <div>
-      <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{STRINGS.settings.tabs.privacy}</h2>
+      <PageTitle title={STRINGS.settings.tabs.privacy} info={p.intro} />
 
-      <DataSection settings={s} patch={patch} />
+      <Section title={p.history} info={p.historyHint} control={<Toggle checked={settings.history.enabled} ariaLabel={p.history} onChange={(v: boolean) => patch({ ...settings, history: { enabled: v } })} />} />
 
-      <Row label={STRINGS.settings.privacy.history}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-          <InfoTip text={STRINGS.settings.privacy.historyHint} align="end" />
-          <Toggle checked={settings.history.enabled} onChange={(v: boolean) => patch({ ...settings, history: { enabled: v } })} />
-        </span>
-      </Row>
-
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.memoryFacts}</h3>
+      <Section title={p.memoryFacts}>
         {privacy.memoryFacts.length === 0 ? (
-          <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>Nothing remembered yet.</div>
+          <div style={emptyText}>{p.noFacts}</div>
         ) : (
-          privacy.memoryFacts.map((f) => (
-            <div key={f.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--sp-1) 0' }}>
-              <span style={{ fontSize: 'var(--fs-caption)' }}>
-                <span style={{ color: 'var(--text-3)' }}>{f.category}: </span>
-                {f.fact}
-              </span>
-              <button onClick={() => deleteFact(f.id)} aria-label={STRINGS.cards.delete} style={{ ...buttonStyle, color: 'var(--danger)' }}>
-                {STRINGS.cards.delete}
-              </button>
-            </div>
-          ))
-        )}
-      </section>
-
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.approvedDirs}</h3>
-        {settings.approvedDirs.map((d) => (
-          <div key={d} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--sp-1) 0' }}>
-            <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{d}</span>
-            <button
-              onClick={() => patch({ ...settings, approvedDirs: settings.approvedDirs.filter((x) => x !== d) })}
-              style={{ ...buttonStyle, color: 'var(--danger)' }}
-            >
-              {STRINGS.cards.delete}
-            </button>
+          <div style={list}>
+            {privacy.memoryFacts.map((f) => (
+              <div key={f.id} style={listRow}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>
+                  {f.fact}
+                  <span style={{ marginLeft: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{f.category}</span>
+                </span>
+                <RemoveButton label={STRINGS.cards.delete} onClick={() => deleteFact(f.id)} />
+              </div>
+            ))}
           </div>
-        ))}
-        <button onClick={addFolder} style={{ ...buttonStyle, marginTop: 'var(--sp-2)' }}>
-          {STRINGS.settings.privacy.addFolder}
-        </button>
-      </section>
+        )}
+      </Section>
 
-      <details style={{ marginTop: 'var(--sp-4)' }}>
-        <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' }}>
-          {STRINGS.settings.general.advanced}
-        </summary>
-      <ActionLogSection />
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={{ ...sectionTitle, display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-          {STRINGS.settings.privacy.memoryIndex}
-          <InfoTip text={STRINGS.settings.privacy.memoryIndexWhat} align="start" />
-        </h3>
-        {stats ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-            {stats.enabled
-              ? STRINGS.settings.privacy.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1))
-              : STRINGS.settings.privacy.memoryIndexDisabled}
-            {stats.pending > 0 ? ` · ${STRINGS.settings.privacy.memoryIndexPending(stats.pending)}` : ''}
+      <Section title={p.approvedDirs}>
+        {settings.approvedDirs.length > 0 ? (
+          <div style={list}>
+            {settings.approvedDirs.map((d) => (
+              <div key={d} style={listRow}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-body)', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={d}>
+                  {d}
+                </span>
+                <RemoveButton label={STRINGS.cards.delete} onClick={() => patch({ ...settings, approvedDirs: settings.approvedDirs.filter((x) => x !== d) })} />
+              </div>
+            ))}
           </div>
         ) : null}
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
-            {STRINGS.settings.privacy.rebuildIndex}
-          </button>
-          <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
-            {STRINGS.settings.privacy.clearIndex}
-          </button>
-        </div>
-      </section>
+        <button onClick={addFolder} style={{ ...buttonStyle, marginTop: 'var(--sp-2)' }}>
+          {p.addFolder}
+        </button>
+      </Section>
 
-      <section style={{ margin: 'var(--sp-4) 0' }}>
-        <h3 style={sectionTitle}>{STRINGS.settings.privacy.egress}</h3>
-        <ul style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', columns: 2, listStyle: 'none', padding: 0 }}>
-          {privacy.egressHosts.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-      </section>
+      <DataSection settings={settings} patch={patch} />
 
+      <details style={{ marginBottom: 'var(--sp-5)' }}>
+        <summary style={summary}>{STRINGS.settings.general.advanced}</summary>
+        <ActionLogSection />
+        <section style={{ margin: 'var(--sp-4) 0' }}>
+          <h4 style={{ ...subTitle, display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+            {p.memoryIndex}
+            <InfoTip text={p.memoryIndexWhat} align="start" />
+          </h4>
+          {stats ? (
+            <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+              {stats.enabled ? p.memoryIndexCounts(stats.note, stats.message, stats.fact, (stats.sizeBytes / 1_048_576).toFixed(1)) : p.memoryIndexDisabled}
+              {stats.pending > 0 ? ` · ${p.memoryIndexPending(stats.pending)}` : ''}
+            </div>
+          ) : null}
+          <div style={{ display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+            <button style={buttonStyle} onClick={() => void window.apollo.call('memory.rebuild', {}).then(() => setTimeout(refresh, 300))}>
+              {p.rebuildIndex}
+            </button>
+            <button style={buttonStyle} onClick={() => void window.apollo.call('memory.clear', {}).then(refresh)}>
+              {p.clearIndex}
+            </button>
+          </div>
+        </section>
+        <section style={{ margin: 'var(--sp-4) 0' }}>
+          <h4 style={subTitle}>{p.egress}</h4>
+          <ul style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', columns: 2, listStyle: 'none', padding: 0, margin: 0 }}>
+            {privacy.egressHosts.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </section>
       </details>
 
-      <section style={{ marginTop: 'var(--sp-5)', paddingTop: 'var(--sp-4)', borderTop: '1px solid var(--border)' }}>
-        <h3 style={{ ...sectionTitle, color: 'var(--danger)' }}>{STRINGS.settings.privacy.wipe}</h3>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>
-          {STRINGS.settings.privacy.wipeConfirmPrompt}
-        </div>
+      <details style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--sp-3)' }}>
+        <summary style={{ ...summary, color: 'var(--danger)' }}>{p.wipe}</summary>
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', margin: 'var(--sp-2) 0' }}>{p.wipeConfirmPrompt}</div>
         <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-          <input value={wipeText} onChange={(e) => setWipeText(e.target.value)} placeholder={STRINGS.settings.privacy.wipeConfirmWord} style={inputStyle} />
+          <input value={wipeText} onChange={(e) => setWipeText(e.target.value)} placeholder={p.wipeConfirmWord} style={inputStyle} />
           <button
             onClick={wipe}
-            disabled={wipeText !== STRINGS.settings.privacy.wipeConfirmWord}
-            style={{
-              ...buttonStyle,
-              color: '#fff',
-              background: wipeText === STRINGS.settings.privacy.wipeConfirmWord ? 'var(--danger)' : 'var(--text-3)',
-              borderColor: 'transparent',
-            }}
+            disabled={!wipeReady}
+            style={{ ...buttonStyle, color: '#fff', background: wipeReady ? 'var(--danger)' : 'var(--text-3)', borderColor: 'transparent' }}
           >
-            {STRINGS.settings.privacy.wipe}
+            {p.wipe}
           </button>
         </div>
-      </section>
+      </details>
     </div>
+  );
+}
+
+/** A small round remove control, so a list is not a column of red words. */
+function RemoveButton({ label, onClick }: { label: string; onClick: () => void }): React.JSX.Element {
+  return (
+    <button
+      className="apollo-x"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      style={{ width: 24, height: 24, borderRadius: '50%', border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+    >
+      <Icon name="close" size={13} />
+    </button>
   );
 }
 
 interface BackupItem { filename: string; reason: 'pre-migrate' | 'auto' | 'manual'; sizeBytes: number; createdAt: number }
 
 function DataSection({ settings, patch }: { settings: Settings; patch: (s: Settings) => void }): React.JSX.Element {
+  const p = STRINGS.settings.privacy;
   const [backups, setBackups] = useState<BackupItem[]>([]);
   const [status, setStatus] = useState('');
   const [inclChats, setInclChats] = useState(false);
@@ -176,46 +177,43 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
   useEffect(refreshBackups, []);
 
   return (
-    <section style={{ margin: 'var(--sp-4) 0' }}>
-      <h3 style={sectionTitle}>{STRINGS.settings.privacy.data}</h3>
-      <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+    <Section title={p.data}>
+      <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
         <button style={buttonStyle} onClick={() => void window.apollo.call('backup.now', {}).then(() => { refreshBackups(); setStatus('✓'); })}>
-          {STRINGS.settings.privacy.backupNow}
+          {p.backupNow}
         </button>
-        <label style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', display: 'flex', gap: 4, alignItems: 'center' }}>
-          <Toggle checked={inclChats} onChange={(v: boolean) => setInclChats(v)} />
-          {STRINGS.settings.privacy.exportWithChats}
-        </label>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('export.run', { includeConversations: inclChats }).then((r) => setStatus(r.path ? STRINGS.settings.privacy.exportDone(r.path) : ''))}>
-          {STRINGS.settings.privacy.export}
+        <button style={buttonStyle} onClick={() => void window.apollo.call('export.run', { includeConversations: inclChats }).then((r) => setStatus(r.path ? p.exportDone(r.path) : ''))}>
+          {p.export}
         </button>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('import.run', {}).then((r) => { if (r.counts) { const n = Object.values(r.counts).reduce((a, b) => a + b, 0); setStatus(STRINGS.settings.privacy.importDone(n)); } })}>
-          {STRINGS.settings.privacy.import}
+        <button style={buttonStyle} onClick={() => void window.apollo.call('import.run', {}).then((r) => { if (r.counts) { const n = Object.values(r.counts).reduce((a, b) => a + b, 0); setStatus(p.importDone(n)); } })}>
+          {p.import}
         </button>
-        <label style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', display: 'flex', gap: 4, alignItems: 'center' }}>
-          <Toggle checked={settings.backup.autoWeekly} onChange={(v: boolean) => patch({ ...settings, backup: { autoWeekly: v } })} />
-          Weekly auto-backup
-        </label>
       </div>
       {status ? <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginTop: 'var(--sp-2)' }}>{status}</div> : null}
-      <div style={{ marginTop: 'var(--sp-3)' }}>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 'var(--sp-1)' }}>{STRINGS.settings.privacy.backups}</div>
-        {backups.length === 0 ? (
-          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>-</div>
-        ) : (
-          backups.slice(0, 10).map((b) => (
-            <div key={b.filename} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--sp-1) 0' }}>
-              <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-                {fmtDateTime(b.createdAt, { dateStyle: 'weekday-date' })} · {b.reason} · {(b.sizeBytes / 1024).toFixed(0)} KB
-              </span>
-              <button style={buttonStyle} onClick={() => void window.apollo.call('backup.restore', { filename: b.filename })}>
-                {STRINGS.settings.privacy.restore}
-              </button>
-            </div>
-          ))
-        )}
+      <div style={{ marginTop: 'var(--sp-2)' }}>
+        <ToggleRow label={p.exportWithChats} checked={inclChats} onChange={setInclChats} />
+        <ToggleRow label={p.weeklyBackup} checked={settings.backup.autoWeekly} onChange={(v) => patch({ ...settings, backup: { autoWeekly: v } })} />
       </div>
-    </section>
+      <details style={{ marginTop: 'var(--sp-2)' }}>
+        <summary style={summary}>{p.backups} ({backups.length})</summary>
+        {backups.length === 0 ? (
+          <div style={emptyText}>-</div>
+        ) : (
+          <div style={list}>
+            {backups.slice(0, 10).map((b) => (
+              <div key={b.filename} style={listRow}>
+                <span style={{ flex: 1, fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
+                  {fmtDateTime(b.createdAt, { dateStyle: 'weekday-date' })} · {b.reason} · {(b.sizeBytes / 1024).toFixed(0)} KB
+                </span>
+                <button style={buttonStyle} onClick={() => void window.apollo.call('backup.restore', { filename: b.filename })}>
+                  {p.restore}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </details>
+    </Section>
   );
 }
 
@@ -229,7 +227,7 @@ function ActionLogSection(): React.JSX.Element {
   const color: Record<string, string> = { executed: 'var(--success)', denied: 'var(--danger)', canceled: 'var(--text-3)', expired: 'var(--text-3)', undone: 'var(--accent)' };
   return (
     <section style={{ margin: 'var(--sp-4) 0' }}>
-      <h3 style={sectionTitle}>{STRINGS.settings.privacy.actionLog}</h3>
+      <h4 style={subTitle}>{STRINGS.settings.privacy.actionLog}</h4>
       {rows.length === 0 ? (
         <EmptyState small text={STRINGS.settings.privacy.actionLogEmpty} />
       ) : (
@@ -247,16 +245,11 @@ function ActionLogSection(): React.JSX.Element {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--sp-3) 0', borderBottom: '1px solid var(--border)' }}>
-      <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{label}</span>
-      {children}
-    </div>
-  );
-}
-
-const sectionTitle: React.CSSProperties = { fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)', color: 'var(--text-1)' };
+const subTitle: React.CSSProperties = { fontSize: 'var(--fs-body)', fontWeight: 600, margin: '0 0 var(--sp-2)', color: 'var(--text-1)' };
+const summary: React.CSSProperties = { cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' };
+const list: React.CSSProperties = { display: 'flex', flexDirection: 'column' };
+const listRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', borderBottom: '1px solid var(--border)' };
+const emptyText: React.CSSProperties = { color: 'var(--text-3)', fontSize: 'var(--fs-body)' };
 const inputStyle: React.CSSProperties = {
   flex: 1,
   fontFamily: 'var(--font-sans)',

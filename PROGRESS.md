@@ -407,3 +407,44 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-13 README intro
 
 - The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
+
+## 2026-12-14 Notes page
+
+- The notes page no longer has a Copy button. Pin and Delete stay.
+
+## 2026-12-14 Notes trash
+
+- A deleted note now goes to a Trash, opened with the Trash button at the foot of the notes list. From there a note can be restored, or deleted for good (two presses), and the whole trash can be emptied the same way.
+- Notes in the trash are removed for good after 30 days, checked every time the app starts. An "i" next to the Trash title says so.
+- The Copy button is gone from the notes page.
+
+## 2026-12-14 Calendar year list
+
+- Jumping to a date from the calendar title now picks the year from a list (1950 to 2100) like the month, instead of typing it. A year outside that range that is already shown stays in the list.
+
+## 2026-12-14 Folding the sidebar
+
+- The sidebar (Home, Chat, Calendar, Notes) can be folded to icons only with a button above the account row, and opened again. It starts open, and the choice is kept for the next start.
+
+## 2026-12-14 Enter always sends, Open at Login
+
+- The chat setting "Press Enter to send messages" is gone. Enter always sends and Shift+Enter adds a line. An old saved value is ignored.
+- "Launch at login" is now "Open at Login", with an "i" that says Apollo starts by itself when you log in so Hey Apollo works right away.
+
+## 2026-12-14 Switches are never faded
+
+- A switch that is unavailable (for example under Break Reminders while they are off) is no longer faded, so it does not look like it is turned off. Only its label and the slider next to it soften.
+
+## 2026-12-14 Follow-up window and dark clock icon
+
+- The follow-up window is now an Off/On switch. When it is on, a slider picks how many seconds (1 to 15). Turning it back on returns to the last length chosen.
+- Native parts follow the theme (`color-scheme`), so the clock icon in the Daily Brief time field is white in dark mode.
+
+## 2026-12-14 Privacy page, simpler
+
+- Same features, fewer things on screen at once: Chat History is one switch in its title row, remembered facts and approved folders are plain lists with a small round remove button, and backup, export and import sit together under Your Data (the backup list folds away).
+- Action Log, Memory Index and the host list stay behind Advanced. Wipe All Data folds away at the bottom and still needs ERASE typed.
+
+## 2026-12-14 Plain words in Privacy
+
+- The "i" texts and labels on the Privacy page no longer use search jargon (semantic search, indexed, embed). They say what Apollo does for the person instead.

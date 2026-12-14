@@ -1,7 +1,7 @@
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, safeStorage, session, shell, systemPreferences, nativeTheme } from 'electron';
 import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './security/permissions';
 import { join } from 'node:path';
-import { configureCalendars, configureFormat, localDateKey, STRINGS, type AgentEvent, type Settings } from '@apollo/shared';
+import { configureCalendars, configureFormat, localDateKey, STRINGS, TRASH_RETENTION_DAYS, type AgentEvent, type Settings } from '@apollo/shared';
 import { createTray, getTray } from './tray';
 import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
 import { createTodayProvider } from './workspace/today';
@@ -257,6 +257,8 @@ function boot(): void {
     repos.settings.set('launchAtLoginWired', '1');
     if (!settings.get().launchAtLogin) settings.patch({ launchAtLogin: true });
   }
+  // Notes deleted more than TRASH_RETENTION_DAYS ago go for good.
+  repos.notes.purgeTrashedBefore(Date.now() - TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000);
   // Converge the OS login item with the setting at every boot.
   applyLoginItem(settings.get().launchAtLogin);
   // Screenshots need a name to greet. Otherwise demo mode asks, like a real first run.

@@ -15,8 +15,11 @@
   /* A floating panel: nearly opaque. No blur: a transparent window cannot blur the desktop, and a blur layer reads as a backdrop. */
   --material: rgba(255, 255, 255, 0.95);
   --dur: 220ms; --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Native parts (the clock icon of a time field, scrollbars, menus) follow the theme. */
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
+  color-scheme: dark;
   --bg: #1C1C1E; --surface: #2C2C2E; --surface-2: #3A3A3C; --border: rgba(235, 235, 245, 0.16);
   --text-1: #F5F5F7; --text-2: #AEAEB5; --text-3: #8E8E96;
   --accent: #0A84FF; --accent-soft: rgba(10, 132, 255, 0.2);
