@@ -402,3 +402,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-13 README intro
 
 - The first line of the README now says Apollo is a personal project, made for the author's own daily use and not for sale.
+
+## 2026-12-14 Folding the sidebar
+
+- The sidebar (Home, Chat, Calendar, Notes) can be folded to icons only with a button above the account row, and opened again. It starts open, and the choice is kept for the next start.

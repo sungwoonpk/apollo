@@ -154,6 +154,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M13.5 3.5v9" />
     </>
   ),
+  sidebar: (
+    <>
+      <rect x="2.2" y="3" width="11.6" height="10" rx="2.2" />
+      <path d="M6.2 3v10" />
+    </>
+  ),
   signIn: (
     <>
       <path d="M9.8 2.5h2.8a.9.9 0 0 1 .9.9v9.2a.9.9 0 0 1-.9.9H9.8" />

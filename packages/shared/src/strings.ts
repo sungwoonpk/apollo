@@ -628,7 +628,7 @@ export const STRINGS = {
   workspace: {
     // The rail label is Home; the view id stays 'today' everywhere else
     // (deep links, settings.workspace.defaultView, workspace.open).
-    nav: { chat: 'Chat', today: 'Home', calendar: 'Calendar', notes: 'Notes', settings: 'Settings' },
+    nav: { chat: 'Chat', today: 'Home', calendar: 'Calendar', notes: 'Notes', settings: 'Settings', collapse: 'Hide Sidebar', expand: 'Show Sidebar' },
     accountMenu: {
       trigger: 'Account and settings',
       settings: 'Settings',
