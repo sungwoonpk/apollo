@@ -52,6 +52,15 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const pinned = (notes ?? []).filter((x) => x.pinned);
   const unpinned = (notes ?? []).filter((x) => !x.pinned);
 
+  // Deleting from the list works like deleting in the editor: to the Trash, with Undo.
+  const deleteFromList = (id: string): void => {
+    void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
+      setToast({ noteId: id, undoToken });
+      if (selectedId === id) setSelectedId(null);
+      reload();
+    });
+  };
+
   const createNote = (): void => {
     void window.apollo.call('notes.save', { content: '' }).then((saved) => {
       setSelectedId(saved.id);
@@ -93,12 +102,12 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                 <>
                   <SectionLabel text={n.pinned} />
                   {pinned.map((note) => (
-                    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} />
+                    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
                   ))}
                 </>
               ) : null}
               {unpinned.map((note) => (
-                <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} />
+                <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
               ))}
             </>
           )}
@@ -376,32 +385,116 @@ function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => v
   );
 }
 
-function NoteRow({ note, active, onClick }: { note: NoteListItem; active: boolean; onClick: () => void }): React.JSX.Element {
+const SWIPE_REVEAL = 64;
+
+/**
+ * A note in the list. Swipe it left (drag, or two fingers on a trackpad) and a
+ * trash button appears under it; pressing that moves the note to the Trash.
+ */
+function NoteRow({ note, active, onClick, onDelete }: { note: NoteListItem; active: boolean; onClick: () => void; onDelete: () => void }): React.JSX.Element {
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const open = offset <= -SWIPE_REVEAL / 2;
+
+  const settle = (value: number): void => setOffset(value < -SWIPE_REVEAL / 2 ? -SWIPE_REVEAL : 0);
+
+  // Anything pressed outside this row closes it again.
+  useEffect(() => {
+    if (offset === 0) return;
+    const away = (e: PointerEvent): void => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOffset(0);
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [offset]);
+
+  const clamp = (v: number): number => Math.max(-SWIPE_REVEAL, Math.min(0, v));
+
   return (
-    <button
-      onClick={onClick}
-      style={{
-        display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)', marginBottom: 2,
-        borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer',
-        background: active ? 'var(--accent-soft)' : 'transparent',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-        {/* A pinned note has to read as pinned wherever it appears, not only by
-            sitting under the Pinned heading, search results mix both. */}
-        {note.pinned ? (
-          <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
-            <Icon name="pin" size={12} filled />
-          </span>
-        ) : null}
-        <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {note.title || STRINGS.workspace.notes.untitled}
+    <div ref={rootRef} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-ctl)', marginBottom: 2 }}>
+      <button
+        type="button"
+        tabIndex={open ? 0 : -1}
+        aria-hidden={!open}
+        aria-label={STRINGS.workspace.notes.delete}
+        title={STRINGS.workspace.notes.delete}
+        onClick={onDelete}
+        style={{
+          position: 'absolute', top: 0, right: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
+          background: 'var(--danger)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}
+      >
+        <Icon name="trash" size={18} />
+      </button>
+      <button
+        onClick={() => {
+          if (swallowClick.current) { swallowClick.current = false; return; }
+          if (offset !== 0) { setOffset(0); return; }
+          onClick();
+        }}
+        onKeyDown={(e) => { if (e.key === 'Delete') { e.preventDefault(); onDelete(); } }}
+        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, from: offset, moved: false }; }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved) {
+            if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+            d.moved = true;
+            setDragging(true);
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          setOffset(clamp(d.from + dx));
+        }}
+        onPointerUp={(e) => {
+          const d = drag.current;
+          drag.current = null;
+          if (!d?.moved) return;
+          swallowClick.current = true;
+          setDragging(false);
+          settle(clamp(d.from + (e.clientX - d.x)));
+        }}
+        onPointerCancel={() => { drag.current = null; setDragging(false); settle(offset); }}
+        onWheel={(e) => {
+          // Two fingers sideways on a trackpad.
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+          setDragging(true);
+          setOffset((o) => clamp(o - e.deltaX));
+          if (wheelTimer.current) clearTimeout(wheelTimer.current);
+          wheelTimer.current = setTimeout(() => {
+            setDragging(false);
+            setOffset((o) => (o < -SWIPE_REVEAL / 2 ? -SWIPE_REVEAL : 0));
+          }, 140);
+        }}
+        style={{
+          display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)',
+          borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer', touchAction: 'pan-y',
+          background: active ? 'var(--accent-soft)' : 'var(--bg)',
+          transform: `translateX(${offset}px)`, transition: dragging ? 'none' : 'transform 160ms ease',
+          position: 'relative',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+          {/* A pinned note has to read as pinned wherever it appears, not only by
+              sitting under the Pinned heading, search results mix both. */}
+          {note.pinned ? (
+            <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
+              <Icon name="pin" size={12} filled />
+            </span>
+          ) : null}
+          <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {note.title || STRINGS.workspace.notes.untitled}
+          </div>
         </div>
-      </div>
-      <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-        {plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
-      </div>
-    </button>
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
+        </div>
+      </button>
+    </div>
   );
 }
 

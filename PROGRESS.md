@@ -479,3 +479,4 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - There is no separate to-do data: items are read from the notes' own checklists, so nothing can drift apart. (The earlier standalone To-dos screen was removed for that reason.)
 - Fixed on the way: after a note was saved from the editor, "add to my list" and "what's on my list" worked on the old plain text and the new item did not show in the note. They now go through the note's document, so voice, Quick Capture, the list tool and To Dos all agree.
 - The Trash "i" says deleted notes are permanently deleted automatically after 30 days. The New event window is a little narrower.
+- Notes list: swipe a note to the left (drag, or two fingers on a trackpad) and a red trash button shows; pressing it moves the note to the Trash with the usual Undo. The Delete key on a focused note does the same. Pressing anywhere else closes it again.
