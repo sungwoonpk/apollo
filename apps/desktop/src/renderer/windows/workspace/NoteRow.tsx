@@ -59,6 +59,8 @@ export function NoteRow({ note, active, onClick, onDelete }: { note: NoteListIte
         onClick={onDelete}
         style={{
           position: 'absolute', top: 0, right: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
+          // Not there at all until the row is pulled aside, so a see-through row cannot show it.
+          visibility: offset === 0 ? 'hidden' : 'visible',
           background: 'var(--danger)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
@@ -107,7 +109,8 @@ export function NoteRow({ note, active, onClick, onDelete }: { note: NoteListIte
         style={{
           display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)',
           borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer', touchAction: 'pan-y',
-          background: active ? 'var(--accent-soft)' : 'var(--bg)',
+          // Opaque either way: the highlight color is see-through, so it sits on the page color.
+          background: active ? 'linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg)' : 'var(--bg)',
           transform: `translateX(${offset}px)`, transition: dragging ? 'none' : 'transform 160ms ease',
           position: 'relative',
         }}

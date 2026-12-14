@@ -514,3 +514,4 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - These calendars are read-only. Apollo re-reads each link a few seconds after start and every six hours, and the round arrow next to the title does it at once. A link that fails keeps the events it had. Removing the calendar removes its events.
 - Repeats, skipped days, moved single occurrences, all-day events, time zones and cancelled events are read. A Windows-style zone name falls back to the calendar's own zone.
 - Not tried against a real calendar link (no account here); the demo build serves a made-up Team Calendar from calendars.demo.invalid.
+- Fixed: a selected note row showed the red trash button through its see-through highlight; the button is now hidden until a row is swiped.
