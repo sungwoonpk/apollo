@@ -1,6 +1,6 @@
 /**
- * K2 composer behavior as pure functions: send-key bindings under both
- * sendOnEnter modes, auto-grow bounds, and up-arrow history recall. The
+ * K2 composer behavior as pure functions: send-key bindings,
+ * auto-grow bounds, and up-arrow history recall. The
  * Composer component consumes these so the rules are unit-testable.
  */
 export interface ComposerKeyEvent {
@@ -15,20 +15,16 @@ export interface ComposerKeyEvent {
 export type ComposerAction = 'send' | 'newline' | 'historyPrev' | 'historyNext' | null;
 
 /**
- * sendOnEnter: Enter sends, Shift+Enter newline.
- * !sendOnEnter: Mod+Enter sends, Enter newline.
+ * Enter sends, Shift+Enter (or Mod+Enter) adds a new line.
  * ArrowUp on an empty composer recalls the previous user message.
  */
 export function composerKeyAction(
   e: ComposerKeyEvent,
-  opts: { sendOnEnter: boolean; empty: boolean; recalling: boolean },
+  opts: { empty: boolean; recalling: boolean },
 ): ComposerAction {
   if (e.isComposing) return null;
   const mod = e.metaKey || e.ctrlKey;
-  if (e.key === 'Enter') {
-    if (opts.sendOnEnter) return e.shiftKey || mod ? 'newline' : 'send';
-    return mod ? 'send' : 'newline';
-  }
+  if (e.key === 'Enter') return e.shiftKey || mod ? 'newline' : 'send';
   if (e.key === 'ArrowUp' && (opts.empty || opts.recalling)) return 'historyPrev';
   if (e.key === 'ArrowDown' && opts.recalling) return 'historyNext';
   return null;

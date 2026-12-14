@@ -30,7 +30,6 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { id: 'orbEdge', tab: 'capabilities', label: s.voice.screenSide, keywords: ['orb', 'position', 'side', 'screen', 'left', 'right', 'voice screen'] },
   { id: 'openWorkspaceOnLaunch', tab: 'general', label: s.general.openWorkspaceOnLaunch, keywords: ['window', 'startup'] },
   { id: 'defaultView', tab: 'general', label: s.general.defaultView, keywords: ['home', 'start page', 'landing'] },
-  { id: 'chatSendOnEnter', tab: 'general', label: s.general.chatSendOnEnter, keywords: ['enter', 'return', 'send', 'newline'] },
   { id: 'quickCaptureHotkey', tab: 'general', label: s.general.quickCaptureHotkey, keywords: ['shortcut', 'hotkey', 'capture'] },
 
   { id: 'profileName', tab: 'general', label: s.profile.name, keywords: ['name', 'call me', 'profile'] },

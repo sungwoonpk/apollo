@@ -282,7 +282,6 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
           />
         ) : null}
         <Composer
-          sendOnEnter={settings?.chat.sendOnEnter ?? true}
           streaming={thread.streaming}
           inputHistory={inputHistory}
           onSend={onSend}

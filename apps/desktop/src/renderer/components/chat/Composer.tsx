@@ -4,7 +4,6 @@ import { composerKeyAction, composerRows, recallStep, type HistoryRecallState } 
 import { Icon } from '../Icon';
 
 export interface ComposerProps {
-  sendOnEnter: boolean;
   streaming: boolean;
   inputHistory: readonly string[];
   onSend: (text: string) => void;
@@ -20,13 +19,12 @@ export interface ComposerProps {
 
 /**
  * K2 composer: one pill docked at the bottom, auto-growing 1–8 rows,
- * Enter/Shift+Enter per sendOnEnter (the Send tooltip names the binding),
+ * Enter sends and Shift+Enter adds a line (the Send tooltip says so),
  * up-arrow history recall, mic on the left, Send/Stop on the right.
  */
 export function Composer(p: ComposerProps): React.JSX.Element {
   const [recall, setRecall] = useState<HistoryRecallState>({ idx: null, draft: '' });
   const areaRef = useRef<HTMLTextAreaElement>(null);
-  const isMac = navigator.platform.toUpperCase().includes('MAC');
 
   const send = (): void => {
     const text = p.text.trim();
@@ -38,7 +36,7 @@ export function Composer(p: ComposerProps): React.JSX.Element {
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
     const action = composerKeyAction(
       { key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, isComposing: e.nativeEvent.isComposing },
-      { sendOnEnter: p.sendOnEnter, empty: p.text === '', recalling: recall.idx !== null },
+      { empty: p.text === '', recalling: recall.idx !== null },
     );
     if (action === 'send') {
       e.preventDefault();
@@ -52,7 +50,7 @@ export function Composer(p: ComposerProps): React.JSX.Element {
     // 'newline' falls through to the textarea default
   };
 
-  const sendHint = p.sendOnEnter ? STRINGS.workspace.chat.sendHintEnter : STRINGS.workspace.chat.sendHintModEnter(isMac ? '⌘' : 'Ctrl');
+  const sendHint = STRINGS.workspace.chat.sendHintEnter;
 
   return (
     <div style={{ padding: 'var(--sp-3) var(--sp-4) var(--sp-4)' }}>

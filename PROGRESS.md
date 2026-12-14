@@ -425,3 +425,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Folding the sidebar
 
 - The sidebar (Home, Chat, Calendar, Notes) can be folded to icons only with a button above the account row, and opened again. It starts open, and the choice is kept for the next start.
+
+## 2026-12-14 Enter always sends, Open at Login
+
+- The chat setting "Press Enter to send messages" is gone. Enter always sends and Shift+Enter adds a line. An old saved value is ignored.
+- "Launch at login" is now "Open at Login", with an "i" that says Apollo starts by itself when you log in so Hey Apollo works right away.
