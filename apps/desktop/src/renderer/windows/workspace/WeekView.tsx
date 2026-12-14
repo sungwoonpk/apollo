@@ -18,6 +18,7 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
 
   const { data: occ, reload } = useDataSync<OccurrenceDTO[]>(['event'], () =>
     window.apollo.call('events.list', { startMs: rangeStart, endMs: rangeEnd }),
+    [rangeStart, rangeEnd],
   );
 
   const scrollRef = useRef<HTMLDivElement>(null);

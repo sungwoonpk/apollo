@@ -206,6 +206,7 @@ function MonthView({
   const rangeEnd = DateTime.fromISO(cells[41]!.dateIso).endOf('day').toMillis();
   const { data: occ, reload } = useDataSync<OccurrenceDTO[]>(['event'], () =>
     window.apollo.call('events.list', { startMs: rangeStart, endMs: rangeEnd }),
+    [rangeStart, rangeEnd],
   );
 
   const byDay = useMemo(() => {

@@ -467,3 +467,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Sidebar header
 
 - The sidebar starts with a header row: the fold button on the left and the name Apollo next to it, above Home. Folded, only the button shows. The fold button no longer sits at the bottom.
+
+## 2026-12-14 Events in Week and Agenda, New calendar look
+
+- Fixed: the Week, Agenda and Month views kept loading the week or month that was showing when they opened, so after moving to another week, or when a new event arrived, it did not appear. Every view now reloads for the period on screen and for each change.
+- The New calendar control in the event editor is now a round pill with a plus; the panel under it is a rounded card with the name, the colors, Cancel and Add.

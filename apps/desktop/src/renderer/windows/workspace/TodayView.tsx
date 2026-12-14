@@ -22,7 +22,7 @@ export function TodayView({ settings, onOpenCalendar }: { settings: Settings | n
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
 
-  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }));
+  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
   const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
 
   return (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { configureCalendars, configureFormat, type DataChanged, type Settings } from '@apollo/shared';
 
 /**
@@ -44,23 +44,29 @@ export function useSettings(): Settings | null {
 }
 
 /**
- * Runs `load` on mount and whenever a data.changed for one of `entities`
- * arrives. `load` and `entities` are read through the latest closure each time
- * a change fires, so callers may pass inline functions/arrays without churn.
+ * Runs `load` on mount, whenever a data.changed for one of `entities` arrives,
+ * and whenever a value in `deps` changes (the week or month being shown, a
+ * search text). `load` is read through the latest render each time, so a change
+ * that arrives after the person moved to another week loads that week, not the
+ * one that was showing when the hook started.
  */
 export function useDataSync<T>(
   entities: ReadonlyArray<DataChanged['entity']>,
   load: () => Promise<T>,
+  deps: ReadonlyArray<string | number | boolean | null | undefined> = [],
 ): { data: T | null; reload: () => void } {
   const [data, setData] = useState<T | null>(null);
   const key = entities.join(',');
+  const depsKey = deps.map(String).join('|');
+  const loadRef = useRef(load);
+  loadRef.current = load;
   // A monotonically increasing tick forces reloads; the effect owns all reads.
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let alive = true;
     const run = (): void => {
-      void load().then((d) => {
+      void loadRef.current().then((d) => {
         if (alive) setData(d);
       });
     };
@@ -74,7 +80,7 @@ export function useDataSync<T>(
       off();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, tick]);
+  }, [key, tick, depsKey]);
 
   // Stable identity so callers can safely list `reload` in effect deps without
   // creating a render loop (setTick from useState is itself stable).
