@@ -197,8 +197,10 @@ export const SettingsSchema = z.object({
             id: z.string(),
             name: z.string(),
             color: z.string(), // hex from a fixed palette
-            kind: z.enum(['local', 'google']),
+            kind: z.enum(['local', 'google', 'ics']),
             readOnly: z.boolean().default(false),
+            /** A calendar from a link ('ics'): the address it is read from. */
+            url: z.string().optional(),
           }),
         )
         .default([{ id: 'default', name: 'Personal', color: '#007AFF', kind: 'local', readOnly: false }]),

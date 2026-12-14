@@ -120,7 +120,7 @@ export function createOnboardingWindow(): BrowserWindow {
     height: 640,
     resizable: false,
     fullscreenable: false,
-    title: 'Welcome to Apollo',
+    title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(onboardingWin);
@@ -252,7 +252,7 @@ export function openSettingsWindow(): BrowserWindow {
     height: 520,
     resizable: false,
     fullscreenable: false,
-    title: 'Apollo Settings',
+    title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(settingsWin);

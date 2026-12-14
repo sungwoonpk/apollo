@@ -32,6 +32,16 @@ const pressLabel = (label: string): string =>
   `document.querySelector('button[aria-label=' + ${JSON.stringify(JSON.stringify(label))} + ']')?.click()`;
 
 /** Types into the input with this placeholder the way React notices. */
+/** Types into the first input of a given type (email, password): those fields carry no placeholder. */
+const typeIntoType = (type: string, value: string): string => `(() => {
+  const input = document.querySelector('input[type="${type}"]');
+  if (!input) return false;
+  input.focus();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`;
+
 const typeInto = (placeholder: string, value: string): string => `(() => {
   const input = Array.from(document.querySelectorAll('input')).find((e) => e.placeholder === ${JSON.stringify(placeholder)});
   if (!input) return false;
@@ -51,9 +61,8 @@ const typeIntoName = (value: string): string => `(() => {
   return true;
 })()`;
 
-/** Every first-run page: signing up, and carrying on without an account. */
+/** Every first-run page: signing in, then signing up. */
 async function onboardingShots(outDir: string, theme: string): Promise<void> {
-  const o = STRINGS.onboarding;
   const a = STRINGS.settings.account;
   const p = STRINGS.settings.profile;
   const open = async (): Promise<BrowserWindow> => {
@@ -69,21 +78,17 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
 
   const guest = await open();
   await step(guest, '1-account');
-  await step(guest, '2-account-missing', pressButton(a.createAccount));
-  await step(guest, '3-name', pressButton(o.skipAccount));
-  await step(guest, '4-name-missing', pressButton(o.next));
-  await guest.webContents.executeJavaScript(typeIntoName('Park'));
-  await sleep(300);
-  await step(guest, '5-permissions', pressButton(o.next));
-  await step(guest, '6-voice', pressButton(o.next));
-  await step(guest, '7-welcome', pressButton(o.next));
+  await step(guest, '2-account-signup', pressButton(a.signUpLink));
+  await step(guest, '3-account-missing', pressButton(a.createAccount));
   guest.close();
   await sleep(300);
 
   const member = await open();
+  await member.webContents.executeJavaScript(pressButton(a.signUpLink));
+  await sleep(300);
   await member.webContents.executeJavaScript(typeIntoName('Park'));
-  await member.webContents.executeJavaScript(typeInto(a.emailPlaceholder, `park-${theme}@example.com`));
-  await member.webContents.executeJavaScript(typeInto(a.passwordPlaceholder, 'A long demo password!'));
+  await member.webContents.executeJavaScript(typeIntoType('email', `park-${theme}@example.com`));
+  await member.webContents.executeJavaScript(typeIntoType('password', 'A long demo password!'));
   await sleep(300);
   await step(member, '8-signed-up', pressButton(a.createAccount));
   // The city list only shows when no location is set yet.
@@ -256,11 +261,11 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.accountMenu.signIn));
     await sleep(600);
     await save(fresh, deps.outDir, `sign-in-dialog-${theme}`);
-    // A real click on "Create an account" while the email field holds text: it
+    // A real click on "Sign up" while the email field holds text: it
     // must switch at once, with no error flashing first.
-    await fresh.webContents.executeJavaScript(typeInto(STRINGS.settings.account.emailPlaceholder, 'not an email'));
+    await fresh.webContents.executeJavaScript(typeIntoType('email', 'not an email'));
     const at = (await fresh.webContents.executeJavaScript(`(() => {
-      const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent === ${JSON.stringify(STRINGS.settings.account.needAccount)});
+      const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent === ${JSON.stringify(STRINGS.settings.account.signUpLink)});
       const r = b.getBoundingClientRect();
       return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
     })()`)) as { x: number; y: number };
@@ -299,7 +304,11 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await save(ws, deps.outDir, `editor-repeat-${theme}`);
     await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
-    // Settings tabs, onboarding and Quick Capture.
+    // Settings tabs, onboarding and Quick Capture. A calendar read from a link
+    // (made-up host, answered by the demo transport) is added just for these pictures.
+    const linked = (await ws.webContents.executeJavaScript(
+      `window.apollo.call('calendars.addIcs', { url: 'https://calendars.demo.invalid/team.ics' })`,
+    )) as { ok: boolean; id?: string };
     const settings = openSettingsWindow();
     await sleep(1500);
     const tabs = (await settings.webContents.executeJavaScript(
@@ -325,6 +334,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       }
     }
     settings.close();
+    if (linked.ok && linked.id) await ws.webContents.executeJavaScript(`window.apollo.call('calendars.crud', { op: 'delete', id: ${JSON.stringify(linked.id)} })`);
     await onboardingShots(deps.outDir, theme);
     const capture = openCaptureWindow();
     await sleep(1200);

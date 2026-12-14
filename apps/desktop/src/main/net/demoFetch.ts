@@ -25,6 +25,7 @@ export function createDemoFetch(now: () => Date = () => new Date(), locate?: typ
       // Without `locate` (screenshots), a made-up city in this computer's own time zone.
       return locate ? locate(input, init) : json(demoIpLocation(Intl.DateTimeFormat().resolvedOptions().timeZone));
     }
+    if (url.hostname === 'calendars.demo.invalid') return new Response(demoIcs(now()), { status: 200, headers: { 'content-type': 'text/calendar' } });
     const feed = FEEDS[url.hostname];
     if (feed) return new Response(rss(feed.title, feed.items, now()), { status: 200, headers: { 'content-type': 'application/rss+xml' } });
     return new Response('demo mode: no network', { status: 503 });
@@ -227,3 +228,17 @@ function rss(title: string, items: DemoItem[], now: Date): string {
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** A small shared calendar for demo runs: dates are relative to today so they always show in the current month. */
+function demoIcs(now: Date): string {
+  const day = (offset: number): DateTime => DateTime.fromJSDate(now, { zone: 'utc' }).startOf('day').plus({ days: offset });
+  const date = (d: DateTime): string => (d.toISODate() ?? '').replace(/-/g, '');
+  const stamp = (d: DateTime, h: number): string => `${date(d)}T${String(h).padStart(2, '0')}0000Z`;
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Team Calendar',
+    'BEGIN:VEVENT', 'UID:demo-sync', 'SUMMARY:Team sync', `DTSTART:${stamp(day(1), 15)}`, `DTEND:${stamp(day(1), 16)}`, 'LOCATION:Room 4', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:demo-offsite', 'SUMMARY:Team offsite', `DTSTART;VALUE=DATE:${date(day(3))}`, `DTEND;VALUE=DATE:${date(day(4))}`, 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:demo-planning', 'SUMMARY:Weekly planning', `DTSTART:${stamp(day(0), 14)}`, `DTEND:${stamp(day(0), 15)}`, 'RRULE:FREQ=WEEKLY', 'END:VEVENT',
+    'END:VCALENDAR', '',
+  ].join('\r\n');
+}

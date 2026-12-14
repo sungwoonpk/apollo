@@ -144,7 +144,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.permissionMic` | "Microphone" |
 | `onboarding.permissionAccessibility` | "Accessibility" |
 | `onboarding.permissionsBody` | "Apollo needs the microphone to hear you, and accessibility to see the active window." |
-| `onboarding.skipAccount` | "Continue as a guest" |
 | `onboarding.signedInAs` | _(template, 1 arg)_ |
 | `onboarding.keysTitle` | "Set Up the Assistant" |
 | `onboarding.keysBody` | "This build runs on your own machine. Setup lives in Settings and can wait. Notes, calendar, timers, and reminders work right now." |
@@ -237,14 +236,31 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
 | `settings.account.emailLabel` | "Email *" |
-| `settings.account.emailPlaceholder` | "you@example.com" |
 | `settings.account.passwordLabel` | "Password *" |
-| `settings.account.passwordPlaceholder` | "Your password" |
 | `settings.account.nameLabel` | "Name *" |
 | `settings.account.createAccount` | "Create account" |
 | `settings.account.creatingAccount` | "Creating your account…" |
-| `settings.account.haveAccount` | "Already have an account? Sign in" |
-| `settings.account.needAccount` | "New here? Create an account" |
+| `settings.account.welcomeBack` | "Welcome Back" |
+| `settings.account.welcomeToApollo` | "Welcome to Apollo" |
+| `settings.account.or` | "or" |
+| `settings.account.continueWithGoogle` | "Continue with Google" |
+| `settings.account.haveAccountText` | "Already have an account?" |
+| `settings.account.signInLink` | "Sign in" |
+| `settings.account.needAccountText` | "Don't have an account?" |
+| `settings.account.signUpLink` | "Sign up" |
+| `settings.account.forgotPassword` | "Forgot password?" |
+| `settings.account.forgotTitle` | "Forgot Password" |
+| `settings.account.resetTitle` | "Reset Password" |
+| `settings.account.sendCode` | "Send Code" |
+| `settings.account.sendingCode` | "Sending…" |
+| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It works for 15 minutes." |
+| `settings.account.codeLabel` | "Code *" |
+| `settings.account.resetPassword` | "Reset Password" |
+| `settings.account.resettingPassword` | "Resetting…" |
+| `settings.account.backToSignIn` | "Back to sign in" |
+| `settings.account.resendCode` | "Send a new code" |
+| `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
+| `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
@@ -275,6 +291,18 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.calendars.delete` | "Delete" |
 | `settings.calendars.googleBadge` | "Google" |
 | `settings.calendars.readOnlyBadge` | "read-only" |
+| `settings.calendars.linkBadge` | "Link" |
+| `settings.calendars.linkTitle` | "Calendar From a Link" |
+| `settings.calendars.linkInfo` | "Paste the link a calendar app gives you to share or subscribe to it (it often ends in .ics). Apollo shows those events and checks the link again every few hours. It cannot change them." |
+| `settings.calendars.linkPlaceholder` | "Paste a calendar link" |
+| `settings.calendars.linkAdd` | "Add" |
+| `settings.calendars.linkAdding` | "Adding…" |
+| `settings.calendars.linkRefresh` | "Check Links Again" |
+| `settings.calendars.linkErrors.invalidUrl` | "That does not look like a calendar link." |
+| `settings.calendars.linkErrors.unreachable` | "Apollo could not open that link." |
+| `settings.calendars.linkErrors.notCalendar` | "That link is not a calendar." |
+| `settings.calendars.linkErrors.tooLarge` | "That calendar is too large." |
+| `settings.calendars.linkErrors.already` | "That calendar is already added." |
 | `settings.calendars.deleteHasEvents` | _(template, 1 arg)_ |
 | `settings.calendars.reassignConfirm` | "Move and delete" |
 | `settings.calendars.cancel` | "Cancel" |

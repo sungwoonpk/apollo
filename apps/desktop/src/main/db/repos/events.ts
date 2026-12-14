@@ -249,6 +249,11 @@ export function createEventsRepo(db: Db) {
       return db.prepare('UPDATE events SET deleted_at=?, updated_at=? WHERE calendar_id=? AND deleted_at IS NULL').run(nowMs(), nowMs(), from).changes;
     },
 
+    /** Non-deleted events on one calendar (a calendar read from a link is re-read against these). */
+    listByCalendar(calendarId: string): EventRow[] {
+      return (db.prepare('SELECT * FROM events WHERE deleted_at IS NULL AND calendar_id=?').all(calendarId) as RawRow[]).map(toRow);
+    },
+
     /** I7: events on a synced calendar, by remote id (sync engine). */
     getByRemoteId(remoteId: string): EventRow | null {
       const r = db.prepare('SELECT * FROM events WHERE remote_id=? AND deleted_at IS NULL').get(remoteId) as RawRow | undefined;

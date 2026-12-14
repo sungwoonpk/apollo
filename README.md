@@ -24,7 +24,7 @@ Just say **"Hey Apollo"** and ask. You can also press a keyboard shortcut to sta
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move or cancel events by asking. It works with Google Calendar too.</td>
+<td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move or cancel events by asking. It works with Google Calendar, and any calendar link (.ics) can be added to read.</td>
 <td align="center" width="33%"><img src="docs/images/icons/reminder.svg" alt="" width="48"><br><b>Reminders</b><br>Set reminders and timers. It'll also tell you when a meeting is coming up or rain is on the way.</td>
 <td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes</b><br>Write notes and checklists, and find them later even if you don't remember the exact words.</td>
 </tr>

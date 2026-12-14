@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { Icon } from '../Icon';
-import { InfoTip } from '../InfoTip';
 import { SignInForm } from './SignInForm';
 
 type AuthStatus = 'signedOut' | 'signingIn' | 'signedIn';
@@ -43,16 +42,12 @@ export function SignInDialog({ onClose }: { onClose: () => void }): React.JSX.El
         aria-label={a.title}
         style={{ width: 380, maxWidth: 'calc(100vw - 32px)', maxHeight: '90vh', overflowY: 'auto', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)', padding: 'var(--sp-5)' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-4)' }}>
-          <h2 style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', fontSize: 'var(--fs-title)', margin: 0 }}>
-            {a.title}
-            <InfoTip text={a.signInBody} align="start" />
-          </h2>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--sp-1)' }}>
           <button className="apollo-x" onClick={onClose} aria-label="Close" style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)' }}>
             <Icon name="close" size={14} />
           </button>
         </div>
-        <SignInForm busy={status === 'signingIn'} />
+        <SignInForm busy={status === 'signingIn'} heading />
       </div>
     </div>
   );
