@@ -466,7 +466,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 
 ## 2026-12-14 Sidebar header
 
-- The sidebar starts with a header row: the fold button on the left and the name Apollo next to it, above Home. Folded, only the button shows. The fold button no longer sits at the bottom.
+- The sidebar starts with a header row: the fold button on the left and the name Apollo centered (a little larger), above Home. Folded, only the button shows. The fold button no longer sits at the bottom.
 
 ## 2026-12-14 Events in Week and Agenda, New calendar look
 

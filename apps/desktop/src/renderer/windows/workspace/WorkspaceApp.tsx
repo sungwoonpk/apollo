@@ -164,18 +164,18 @@ export function WorkspaceApp(): React.JSX.Element {
           gap: 2,
         }}
       >
-        {/* The app's name with the fold button to its left; folded, only the button stays. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', height: 38, marginBottom: 'var(--sp-2)', paddingLeft: 'calc(var(--sp-2) - 4px)', justifyContent: folded ? 'center' : undefined }}>
+        {/* The app's name in the middle with the fold button at the left; folded, only the button stays. */}
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: 38, marginBottom: 'var(--sp-2)' }}>
           <button
             type="button"
             onClick={toggleRail}
             aria-label={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
             title={folded ? STRINGS.workspace.nav.expand : STRINGS.workspace.nav.collapse}
-            style={{ width: 28, height: 28, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+            style={{ position: folded ? 'static' : 'absolute', left: 0, width: 28, height: 28, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
           >
             <Icon name="sidebar" size={17} />
           </button>
-          {folded ? null : <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, letterSpacing: -0.2, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
+          {folded ? null : <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
         </div>
         <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
