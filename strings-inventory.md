@@ -703,18 +703,47 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
-| `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
 | `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
 | `workspace.notes.todoCustomName` | "Custom" |
-| `workspace.notes.todoCreateFailed` | "Couldn't add that folder. Restart Apollo and try again." |
-| `workspace.notes.todoAddFolder` | "Add" |
+| `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
+| `workspace.notes.todoAddFolder` | "Add Folder" |
 | `workspace.notes.todoNoFolders` | "No folders yet." |
-| `workspace.notes.todoPickFolder` | "Pick a folder." |
+| `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
 | `workspace.notes.todoFolderName` | "Folder name" |
+| `workspace.notes.todoListName` | "To Do name" |
+| `workspace.notes.todoNewList` | "New To Do" |
+| `workspace.notes.todoNoLists` | "No To Dos in this folder yet." |
+| `workspace.notes.todoListCount` | _(template, 1 arg)_ |
 | `workspace.notes.todoAdd` | "Add a to-do" |
 | `workspace.notes.todoEmpty` | "Nothing here yet." |
 | `workspace.notes.todoRemove` | "Remove" |
+| `workspace.notes.todoDetails` | "Priority and dates" |
+| `workspace.notes.todoPriority` | "Priority" |
+| `workspace.notes.todoPriorityNone` | "None" |
+| `workspace.notes.todoPriorityHigh` | "High" |
+| `workspace.notes.todoPriorityMedium` | "Medium" |
+| `workspace.notes.todoPriorityLow` | "Low" |
+| `workspace.notes.todoStart` | "Starts" |
+| `workspace.notes.todoDue` | "Due" |
+| `workspace.notes.todoClearDates` | "Clear dates" |
+| `workspace.notes.todoDueOn` | _(template, 1 arg)_ |
+| `workspace.notes.todoStartsOn` | _(template, 1 arg)_ |
+| `workspace.notes.todoRange` | _(template, 2 args)_ |
+| `workspace.notes.todoOverdue` | "Overdue" |
+| `workspace.notes.todoBadDates` | "The start has to be on or before the due date." |
+| `workspace.notes.todoSort` | "Sort" |
+| `workspace.notes.todoSortOldest` | "Oldest first" |
+| `workspace.notes.todoSortNewest` | "Newest first" |
+| `workspace.notes.todoSortPriority` | "Priority" |
+| `workspace.notes.todoSortDue` | "Due date" |
 | `workspace.notes.todoProgress` | _(template, 2 args)_ |
+| `workspace.notes.newFolder` | "New Folder" |
+| `workspace.notes.folderName` | "Folder name" |
+| `workspace.notes.folders` | "Folders" |
+| `workspace.notes.noFolder` | "No folder" |
+| `workspace.notes.moveToFolder` | "Folder" |
+| `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
+| `workspace.notes.folderEmpty` | "No notes in this folder yet." |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

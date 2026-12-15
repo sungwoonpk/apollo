@@ -198,7 +198,7 @@ export function WorkspaceApp(): React.JSX.Element {
         ) : view === 'calendar' ? (
           <CalendarView key={`calendar-${navTick}`} settings={settings} initialDateIso={navDateIso} openDay={navDateIso !== undefined} />
         ) : view === 'todo' ? (
-          <TodoView key={`todo-${navTick}`} initialFolderId={navNoteId} />
+          <TodoView key={`todo-${navTick}`} initialId={navNoteId} />
         ) : (
           <NotesView key={`notes-${navTick}`} initialNoteId={navNoteId} />
         )}

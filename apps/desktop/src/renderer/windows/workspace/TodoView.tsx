@@ -1,39 +1,50 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { STRINGS, type NoteListItem } from '@apollo/shared';
+import { STRINGS, type InvokeRes, type NoteListItem, type TodoPriority } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
-import { InfoTip } from '../../components/InfoTip';
 import { Highlight } from '../../components/Highlight';
+import { Segmented } from '../../components/Segmented';
 import { NoteRow, UndoToast } from './NoteRow';
-import { paneNewBtn, paneSearchInput } from '../../ui/controls';
+import { FolderMark, FolderMenu } from './FolderMenu';
+import * as ui from '../../ui/controls';
+import { datesLabel, isOverdue, priorityLabel, sortTodos, TODO_SORTS, type TodoItem, type TodoSort } from './todoModel';
 
-interface Folder {
-  id: string;
-  title: string;
-  open: number;
-  done: number;
+type Folder = InvokeRes<'todos.tree'>[number];
+type List = Folder['lists'][number];
+type Selection = { kind: 'folder'; id: string } | { kind: 'list'; id: string };
+
+const SORT_KEY = 'apollo.todo.sort';
+
+function savedSort(): TodoSort {
+  const v = window.localStorage.getItem(SORT_KEY);
+  return TODO_SORTS.includes(v as TodoSort) ? (v as TodoSort) : 'oldest';
 }
 
-interface Entry {
-  index: number;
-  text: string;
-  checked: boolean;
+/** Where an id from search or a link points: a To Do file, or a folder. */
+function locate(tree: Folder[], id: string | undefined): Selection | null {
+  if (!id) return null;
+  if (tree.some((f) => f.lists.some((l) => l.id === id))) return { kind: 'list', id };
+  if (tree.some((f) => f.id === id)) return { kind: 'folder', id };
+  return null;
 }
 
 /**
- * To Do: folders on the left, the to-dos of the chosen folder on the right,
- * laid out like Notes. A folder is a note under the hood (see main/notes/todos.ts).
+ * To Do: folders on the left, each holding To Do files; the chosen file (or
+ * folder) on the right, laid out like Notes. All of it is notes under the hood
+ * (see main/notes/todos.ts).
  */
-export function TodoView({ initialFolderId }: { initialFolderId?: string }): React.JSX.Element {
+export function TodoView({ initialId }: { initialId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.folders', {}));
-  const folders = data ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(initialFolderId ?? null);
+  const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.tree', {}));
+  const tree = data ?? [];
+  const [picked, setPicked] = useState<Selection | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState(false);
-  const [toast, setToast] = useState<{ noteId: string; undoToken: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState<{ undoToken: string; restore: Selection | null } | null>(null);
 
-  // Search: only the folders that have the typed words in their name or in a to-do.
+  // Search: folders whose name has the words, and files whose name or to-dos have them.
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Map<string, string>>(new Map());
   const word = query.trim();
@@ -47,19 +58,35 @@ export function TodoView({ initialFolderId }: { initialFolderId?: string }): Rea
     }, 150);
     return () => clearTimeout(h);
   }, [word]);
-  const visible = word ? folders.filter((f) => found.has(f.id)) : folders;
+  const lc = word.toLowerCase();
+  const visible: Folder[] = !word
+    ? tree
+    : tree
+        .map((f) => (f.title.toLowerCase().includes(lc) ? f : { ...f, lists: f.lists.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc)) }))
+        .filter((f) => f.title.toLowerCase().includes(lc) || f.lists.length > 0);
 
   // Something is always open when there is something to open.
-  const selected = visible.find((f) => f.id === selectedId) ?? visible[0] ?? null;
+  const fallback: Selection | null = tree[0] ? (tree[0].lists[0] ? { kind: 'list', id: tree[0].lists[0].id } : { kind: 'folder', id: tree[0].id }) : null;
+  const sel = locate(tree, picked?.id) ?? locate(tree, initialId) ?? fallback;
+  const selFolder = sel ? tree.find((f) => (sel.kind === 'folder' ? f.id === sel.id : f.lists.some((l) => l.id === sel.id))) ?? null : null;
+  const selList = sel?.kind === 'list' ? selFolder?.lists.find((l) => l.id === sel.id) ?? null : null;
 
-  const [failed, setFailed] = useState(false);
-  const create = (name: string): void => {
+  const isOpen = (id: string): boolean => Boolean(word) || !collapsed.has(id);
+  const toggle = (id: string): void =>
+    setCollapsed((c) => {
+      const next = new Set(c);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const createFolder = (name: string): void => {
     setFailed(false);
     void window.apollo
       .call('todos.createFolder', { name })
       .then(({ id }) => {
         setCreating(false);
-        setSelectedId(id);
+        setPicked({ kind: 'folder', id });
         reload();
       })
       // Say so rather than leave the menu looking dead.
@@ -68,9 +95,25 @@ export function TodoView({ initialFolderId }: { initialFolderId?: string }): Rea
         setFailed(true);
       });
   };
-  const remove = (id: string): void => {
+  const createList = (folderId: string, name: string): void => {
+    setFailed(false);
+    void window.apollo
+      .call('todos.createList', { folderId, name })
+      .then(({ id }) => {
+        setPicked({ kind: 'list', id });
+        reload();
+      })
+      .catch(() => setFailed(true));
+  };
+  const deleteFolder = (id: string): void => {
+    void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
+      setToast({ undoToken, restore: { kind: 'folder', id } });
+      reload();
+    });
+  };
+  const deleteList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
-      setToast({ noteId: id, undoToken });
+      setToast({ undoToken, restore: { kind: 'list', id } });
       reload();
     });
   };
@@ -84,36 +127,79 @@ export function TodoView({ initialFolderId }: { initialFolderId?: string }): Rea
             onChange={(e) => setQuery(e.target.value)}
             placeholder={n.todoSearchPlaceholder}
             aria-label={n.todoSearchPlaceholder}
-            style={{ ...paneSearchInput, marginBottom: 'var(--sp-2)' }}
+            style={{ ...ui.paneSearchInput, marginBottom: 'var(--sp-2)' }}
           />
           <div style={{ position: 'relative' }}>
-            <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addMainBtn}>
+            <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
               <Icon name="plus" size={14} />
               {n.todoAddFolder}
             </button>
             {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
-            {creating ? <NewFolderMenu existing={folders.map((f) => f.title)} onCreate={create} onClose={() => setCreating(false)} /> : null}
+            {creating ? (
+              <FolderMenu presets={n.todoPresets} existing={tree.map((f) => f.title)} addLabel={n.todoAddFolder} onCreate={createFolder} onClose={() => setCreating(false)} />
+            ) : null}
           </div>
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
-          {folders.length === 0 ? (
-            <EmptyState text={n.todoNoFolders} />
+          {tree.length === 0 ? (
+            data !== null ? <EmptyState text={n.todoNoFolders} /> : null
           ) : visible.length === 0 ? (
             <EmptyState text={STRINGS.workspace.omni.empty} />
           ) : (
             visible.map((f) => {
-              const row: NoteListItem = { id: f.id, title: f.title, snippet: word ? (found.get(f.id) ?? '') : n.todoProgress(f.done, f.open + f.done), pinned: false, updatedAt: 0 };
-              return <NoteRow key={f.id} note={row} active={f.id === selected?.id} onClick={() => setSelectedId(f.id)} onDelete={() => remove(f.id)} highlight={word} />;
+              const open = isOpen(f.id);
+              const row: NoteListItem = { id: f.id, title: f.title, snippet: n.todoListCount(f.lists.length), pinned: false, updatedAt: 0 };
+              return (
+                <div key={f.id}>
+                  <NoteRow
+                    note={row}
+                    active={sel?.kind === 'folder' && sel.id === f.id}
+                    leading={<FolderMark open={open} />}
+                    onClick={() => {
+                      setPicked({ kind: 'folder', id: f.id });
+                      toggle(f.id);
+                    }}
+                    onDelete={() => deleteFolder(f.id)}
+                    highlight={word}
+                  />
+                  {open ? (
+                    <div style={{ paddingLeft: 'var(--sp-5)' }}>
+                      {f.lists.map((l) => {
+                        const listRow: NoteListItem = {
+                          id: l.id,
+                          title: l.title,
+                          snippet: word && found.has(l.id) ? (found.get(l.id) ?? '') : n.todoProgress(l.done, l.open + l.done),
+                          pinned: false,
+                          updatedAt: 0,
+                        };
+                        return (
+                          <NoteRow
+                            key={l.id}
+                            note={listRow}
+                            active={sel?.kind === 'list' && sel.id === l.id}
+                            onClick={() => setPicked({ kind: 'list', id: l.id })}
+                            onDelete={() => deleteList(l.id)}
+                            highlight={word}
+                          />
+                        );
+                      })}
+                      {!word ? <NewListRow onCreate={(name) => createList(f.id, name)} /> : null}
+                    </div>
+                  ) : null}
+                </div>
+              );
             })
           )}
         </div>
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
-        {selected ? (
-          <FolderPane key={selected.id} folder={selected} onChanged={reload} highlight={word} />
+        {selList && selFolder ? (
+          <ListPane key={selList.id} list={selList} folderTitle={selFolder.title} highlight={word} onChanged={reload} />
+        ) : selFolder ? (
+          <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} onCreate={(name) => createList(selFolder.id, name)} />
         ) : (
-          <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.todoPickFolder}</div>
+          <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.todoNoFolders}</div>
         )}
       </main>
 
@@ -121,7 +207,7 @@ export function TodoView({ initialFolderId }: { initialFolderId?: string }): Rea
         <UndoToast
           onUndo={() => {
             void window.apollo.call('undo.apply', { undoToken: toast.undoToken }).then(() => {
-              setSelectedId(toast.noteId);
+              setPicked(toast.restore);
               setToast(null);
               reload();
             });
@@ -133,19 +219,269 @@ export function TodoView({ initialFolderId }: { initialFolderId?: string }): Rea
   );
 }
 
-/** What the Add button opens: common folder names to pick, and a way to name one yourself. */
-function NewFolderMenu({ existing, onCreate, onClose }: { existing: string[]; onCreate: (name: string) => void; onClose: () => void }): React.JSX.Element {
+/** "+ New To Do" under a folder's files: turns into a name box, Enter makes the file. */
+function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const [custom, setCustom] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
-  const rootRef = useRef<HTMLDivElement>(null);
-  const taken = new Set(existing.map((e) => e.trim().toLowerCase()));
-  const presets = n.todoPresets.filter((p) => !taken.has(p.toLowerCase()));
+  if (!editing) {
+    return (
+      <button type="button" onClick={() => setEditing(true)} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
+        <Icon name="plus" size={13} />
+        {n.todoNewList}
+      </button>
+    );
+  }
+  const done = (): void => {
+    setEditing(false);
+    setName('');
+  };
+  return (
+    <div style={{ padding: 'var(--sp-1) var(--sp-2)' }}>
+      <input
+        autoFocus
+        value={name}
+        maxLength={60}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); done(); }
+          if (e.key === 'Escape') done();
+        }}
+        onBlur={() => { if (!name.trim()) done(); }}
+        placeholder={n.todoListName}
+        aria-label={n.todoListName}
+        style={ui.field}
+      />
+    </div>
+  );
+}
 
-  // Pressing anywhere else, or Escape, puts it away.
+/** A folder: its name and the To Do files in it. */
+function FolderPane({ folder, onChanged, onOpen, onCreate }: { folder: Folder; onChanged: () => void; onOpen: (id: string) => void; onCreate: (name: string) => void }): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const [title, setTitle] = useState(folder.title);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const save = (): void => {
+    const next = title.trim();
+    if (!next) { setTitle(folder.title); return; }
+    if (next !== folder.title) void window.apollo.call('todos.renameFolder', { id: folder.id, name: next }).then(onChanged).catch(() => setTitle(folder.title));
+  };
+  return (
+    <div style={{ height: '100%', overflow: 'auto' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
+        <input
+          ref={titleRef}
+          value={title}
+          maxLength={60}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={save}
+          onKeyDown={(e) => { if (e.key === 'Enter') titleRef.current?.blur(); }}
+          aria-label={n.todoFolderName}
+          style={titleInput}
+        />
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>{n.todoListCount(folder.lists.length)}</div>
+        {folder.lists.length === 0 ? <EmptyState text={n.todoNoLists} /> : null}
+        {folder.lists.map((l: List) => (
+          <button key={l.id} type="button" onClick={() => onOpen(l.id)} style={listCard}>
+            <span style={{ fontWeight: 500 }}>{l.title}</span>
+            <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{n.todoProgress(l.done, l.open + l.done)}</span>
+          </button>
+        ))}
+        <div style={{ marginTop: 'var(--sp-3)' }}>
+          <NewListRow onCreate={onCreate} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One To Do file: its name, a box to add to-dos, a sort choice, and the to-dos. */
+function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; folderTitle: string; highlight: string; onChanged: () => void }): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const { data, reload } = useDataSync<TodoItem[]>(['note'], () => window.apollo.call('todos.items', { listId: list.id }), [list.id]);
+  const items = data ?? [];
+  const [title, setTitle] = useState(list.title);
+  const [text, setText] = useState('');
+  const [sort, setSort] = useState<TodoSort>(savedSort);
+  const [open, setOpen] = useState<number | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  const both = (): void => {
+    reload();
+    onChanged();
+  };
+  const saveTitle = (): void => {
+    const next = title.trim();
+    if (!next) { setTitle(list.title); return; }
+    if (next !== list.title) void window.apollo.call('todos.renameList', { id: list.id, name: next }).then(onChanged).catch(() => setTitle(list.title));
+  };
+  const add = (): void => {
+    const value = text.trim();
+    if (!value) return;
+    setText('');
+    void window.apollo.call('todos.addItem', { listId: list.id, text: value }).then(both).catch(both);
+  };
+  const toggle = (i: TodoItem): void => {
+    void window.apollo.call('todos.setItem', { listId: list.id, index: i.index, checked: !i.checked }).then(both).catch(both);
+  };
+  const remove = (i: TodoItem): void => {
+    setOpen(null);
+    void window.apollo.call('todos.removeItem', { listId: list.id, index: i.index }).then(both).catch(both);
+  };
+  const pickSort = (next: TodoSort): void => {
+    setSort(next);
+    window.localStorage.setItem(SORT_KEY, next);
+  };
+
+  const shown = sortTodos(items, sort);
+  const sortLabel: Record<TodoSort, string> = { oldest: n.todoSortOldest, newest: n.todoSortNewest, priority: n.todoSortPriority, due: n.todoSortDue };
+
+  return (
+    <div style={{ height: '100%', overflow: 'auto' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 2 }}>
+          <Icon name="folder" size={12} />
+          {folderTitle}
+        </div>
+        <input
+          ref={titleRef}
+          value={title}
+          maxLength={60}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={saveTitle}
+          onKeyDown={(e) => { if (e.key === 'Enter') titleRef.current?.blur(); }}
+          aria-label={n.todoListName}
+          style={titleInput}
+        />
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
+          {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+        </div>
+
+        <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginBottom: 'var(--sp-3)' }}>
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            placeholder={n.todoAdd}
+            aria-label={n.todoAdd}
+            style={{ ...ui.field, flex: 1 }}
+          />
+          <select
+            className="apollo-select"
+            value={sort}
+            onChange={(e) => pickSort(e.target.value as TodoSort)}
+            aria-label={n.todoSort}
+            title={n.todoSort}
+            style={{ ...ui.field, width: 'auto', backgroundColor: 'var(--surface)', paddingRight: 28 }}
+          >
+            {TODO_SORTS.map((s) => (
+              <option key={s} value={s}>{sortLabel[s]}</option>
+            ))}
+          </select>
+        </div>
+
+        {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}
+        {shown.map((i) => (
+          <TodoRow
+            key={i.index}
+            item={i}
+            highlight={highlight}
+            open={open === i.index}
+            onToggle={() => toggle(i)}
+            onRemove={() => remove(i)}
+            onOpen={() => setOpen((o) => (o === i.index ? null : i.index))}
+            onClose={() => setOpen(null)}
+            onUpdate={(patch) => window.apollo.call('todos.updateItem', { listId: list.id, index: i.index, ...patch }).then(() => { both(); return true; }).catch(() => false)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type Patch = { priority?: TodoPriority | null; start?: string | null; due?: string | null };
+
+function TodoRow({
+  item,
+  highlight,
+  open,
+  onToggle,
+  onRemove,
+  onOpen,
+  onClose,
+  onUpdate,
+}: {
+  item: TodoItem;
+  highlight: string;
+  open: boolean;
+  onToggle: () => void;
+  onRemove: () => void;
+  onOpen: () => void;
+  onClose: () => void;
+  onUpdate: (patch: Patch) => Promise<boolean>;
+}): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const dates = datesLabel(item);
+  const late = isOverdue(item);
+  return (
+    <div style={{ position: 'relative', borderBottom: '1px solid var(--border)' }}>
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={item.checked}
+          onChange={onToggle}
+          style={{ marginTop: 3, accentColor: 'var(--accent)', width: 16, height: 16, flexShrink: 0 }}
+        />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          {/* A done to-do stays where it is, with a line through it. */}
+          <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
+            <Highlight text={item.text} query={highlight} />
+          </span>
+          {item.priority || dates ? (
+            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', marginTop: 2, fontSize: 'var(--fs-caption)' }}>
+              {item.priority ? <PriorityTag priority={item.priority} /> : null}
+              {dates ? <span style={{ color: late ? 'var(--danger)' : 'var(--text-2)' }}>{late ? `${n.todoOverdue} · ${dates}` : dates}</span> : null}
+            </span>
+          ) : null}
+        </span>
+        <button
+          type="button"
+          aria-label={n.todoDetails}
+          title={n.todoDetails}
+          aria-expanded={open}
+          onClick={(e) => { e.preventDefault(); onOpen(); }}
+          style={{ ...rowIcon, color: open ? 'var(--accent)' : 'var(--text-3)' }}
+        >
+          <Icon name="flag" size={13} />
+        </button>
+        <button type="button" aria-label={n.todoRemove} title={n.todoRemove} onClick={(e) => { e.preventDefault(); onRemove(); }} style={rowIcon}>
+          <Icon name="close" size={13} />
+        </button>
+      </label>
+      {open ? <DetailsCard item={item} onUpdate={onUpdate} onClose={onClose} /> : null}
+    </div>
+  );
+}
+
+function PriorityTag({ priority }: { priority: TodoPriority }): React.JSX.Element {
+  const color = priority === 'high' ? 'var(--danger)' : priority === 'medium' ? 'var(--accent)' : 'var(--text-2)';
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color, fontWeight: 500 }}>
+      <Icon name="flag" size={11} />
+      {priorityLabel(priority)}
+    </span>
+  );
+}
+
+/** Priority and dates of one to-do. Each change is saved as it is made. */
+function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (patch: Patch) => Promise<boolean>; onClose: () => void }): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const [bad, setBad] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const away = (e: MouseEvent): void => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) onClose();
+      if (rootRef.current && !rootRef.current.parentElement?.contains(e.target as Node)) onClose();
     };
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose();
@@ -158,134 +494,56 @@ function NewFolderMenu({ existing, onCreate, onClose }: { existing: string[]; on
     };
   }, [onClose]);
 
-  return (
-    <div ref={rootRef} role="menu" style={menuCard}>
-      {!custom ? (
-        <>
-          {presets.map((p) => (
-            <button key={p} type="button" role="menuitem" onClick={() => onCreate(p)} style={menuItem}>{p}</button>
-          ))}
-          <button type="button" role="menuitem" onClick={() => setCustom(true)} style={{ ...menuItem, color: 'var(--accent)', fontWeight: 500 }}>{n.todoCustomName}</button>
-        </>
-      ) : (
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-1)' }}>
-          <input
-            autoFocus
-            value={name}
-            maxLength={60}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); } }}
-            placeholder={n.todoCustomName}
-            aria-label={n.todoCustomName}
-            style={{ ...pillInput, flex: 1, minWidth: 0 }}
-          />
-          <button type="button" disabled={!name.trim()} onClick={() => onCreate(name.trim())} style={{ ...addBtn, opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default' }}>
-            {n.todoAddFolder}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** One folder: its name, a box to add to-dos, and the to-dos with check marks. */
-function FolderPane({ folder, onChanged, highlight }: { folder: Folder; onChanged: () => void; highlight: string }): React.JSX.Element {
-  const n = STRINGS.workspace.notes;
-  const { data, reload } = useDataSync<Entry[]>(['note'], () => window.apollo.call('todos.items', { folderId: folder.id }), [folder.id]);
-  const items = data ?? [];
-  const [title, setTitle] = useState(folder.title);
-  const [text, setText] = useState('');
-  const titleRef = useRef<HTMLInputElement>(null);
-
-  const both = (): void => {
-    reload();
-    onChanged();
+  const change = (patch: Patch): void => {
+    void onUpdate(patch).then((ok) => setBad(!ok));
   };
-  const saveTitle = (): void => {
-    const next = title.trim();
-    if (!next) { setTitle(folder.title); return; }
-    if (next !== folder.title) void window.apollo.call('todos.renameFolder', { id: folder.id, name: next }).then(onChanged).catch(() => setTitle(folder.title));
-  };
-  const add = (): void => {
-    const value = text.trim();
-    if (!value) return;
-    setText('');
-    void window.apollo.call('todos.addItem', { folderId: folder.id, text: value }).then(both).catch(both);
-  };
-  const toggle = (i: Entry): void => {
-    void window.apollo.call('todos.setItem', { folderId: folder.id, index: i.index, checked: !i.checked }).then(both).catch(both);
-  };
-  const removeItem = (i: Entry): void => {
-    void window.apollo.call('todos.removeItem', { folderId: folder.id, index: i.index }).then(both).catch(both);
-  };
+  type P = 'none' | TodoPriority;
+  const options: Array<{ value: P; label: string }> = [
+    { value: 'none', label: n.todoPriorityNone },
+    { value: 'low', label: n.todoPriorityLow },
+    { value: 'medium', label: n.todoPriorityMedium },
+    { value: 'high', label: n.todoPriorityHigh },
+  ];
 
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
-      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-          <input
-            ref={titleRef}
-            value={title}
-            maxLength={60}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={saveTitle}
-            onKeyDown={(e) => { if (e.key === 'Enter') titleRef.current?.blur(); }}
-            aria-label={n.todoFolderName}
-            style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-display)', fontWeight: 700, padding: 0 }}
-          />
-          <InfoTip text={n.todoInfo} align="end" />
-        </div>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
-          {n.todoProgress(folder.done, folder.open + folder.done)}
-        </div>
-
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-          placeholder={n.todoAdd}
-          aria-label={n.todoAdd}
-          style={{ ...pillInput, marginBottom: 'var(--sp-3)' }}
-        />
-
-        {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}
-        {items.map((i) => (
-          <label key={i.index} style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={i.checked}
-              onChange={() => toggle(i)}
-              style={{ marginTop: 3, accentColor: 'var(--accent)', width: 16, height: 16, flexShrink: 0 }}
-            />
-            {/* A done to-do stays where it is, with a line through it. */}
-            <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: i.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: i.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
-              <Highlight text={i.text} query={highlight} />
-            </span>
-            <button
-              type="button"
-              aria-label={n.todoRemove}
-              title={n.todoRemove}
-              onClick={(e) => { e.preventDefault(); removeItem(i); }}
-              style={{ width: 24, height: 24, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-            >
-              <Icon name="close" size={13} />
-            </button>
-          </label>
-        ))}
+    <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
+      <div style={detailsLabel}>{n.todoPriority}</div>
+      <Segmented<P> ariaLabel={n.todoPriority} options={options} value={item.priority ?? 'none'} onChange={(v) => change({ priority: v === 'none' ? null : v })} />
+      <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
+        <label style={{ flex: 1 }}>
+          <div style={detailsLabel}>{n.todoStart}</div>
+          <input type="date" value={item.start ?? ''} max={item.due ?? undefined} onChange={(e) => change({ start: e.target.value || null })} style={ui.field} />
+        </label>
+        <label style={{ flex: 1 }}>
+          <div style={detailsLabel}>{n.todoDue}</div>
+          <input type="date" value={item.due ?? ''} min={item.start ?? undefined} onChange={(e) => change({ due: e.target.value || null })} style={ui.field} />
+        </label>
       </div>
+      {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
+      {item.start || item.due ? (
+        <button type="button" onClick={() => change({ start: null, due: null })} style={{ ...ui.linkBtn, marginTop: 'var(--sp-2)' }}>
+          {n.todoClearDates}
+        </button>
+      ) : null}
     </div>
   );
 }
 
-const addMainBtn: React.CSSProperties = { ...paneNewBtn, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
-const menuCard: React.CSSProperties = {
-  position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 30, maxHeight: 320, overflowY: 'auto',
-  padding: 'var(--sp-1)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
-  display: 'flex', flexDirection: 'column',
+const addBtn: React.CSSProperties = { ...ui.paneNewBtn, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
+const titleInput: React.CSSProperties = {
+  width: '100%', border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)',
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-display)', fontWeight: 700, padding: 0,
 };
-const menuItem: React.CSSProperties = {
-  textAlign: 'left', border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
-  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 10, fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+const listCard: React.CSSProperties = {
+  ...ui.secondaryBtn, width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+  textAlign: 'left', marginBottom: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-4)',
 };
-const pillInput: React.CSSProperties = paneSearchInput;
-const addBtn: React.CSSProperties = { ...paneNewBtn, width: 'auto', padding: 'var(--sp-1) var(--sp-4)', flexShrink: 0 };
+const rowIcon: React.CSSProperties = {
+  width: 24, height: 24, padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: 'var(--text-3)',
+  cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+};
+const detailsCard: React.CSSProperties = {
+  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 340,
+  padding: 'var(--sp-3)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
+};
+const detailsLabel: React.CSSProperties = { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' };

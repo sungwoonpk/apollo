@@ -26,7 +26,22 @@ const SWIPE_REVEAL = 64;
  * A note in the list. Swipe it left (drag, or two fingers on a trackpad) and a
  * trash button appears under it; pressing that moves the note to the Trash.
  */
-export function NoteRow({ note, active, onClick, onDelete, highlight = '' }: { note: NoteListItem; active: boolean; onClick: () => void; onDelete: () => void; highlight?: string }): React.JSX.Element {
+export function NoteRow({
+  note,
+  active,
+  onClick,
+  onDelete,
+  highlight = '',
+  leading,
+}: {
+  note: NoteListItem;
+  active: boolean;
+  onClick: () => void;
+  onDelete: () => void;
+  highlight?: string;
+  /** Shown before the title, such as a folder's arrow and icon. */
+  leading?: React.ReactNode;
+}): React.JSX.Element {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -119,6 +134,7 @@ export function NoteRow({ note, active, onClick, onDelete, highlight = '' }: { n
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
           {/* A pinned note has to read as pinned wherever it appears, not only by
               sitting under the Pinned heading, search results mix both. */}
+          {leading}
           {note.pinned ? (
             <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
               <Icon name="pin" size={12} filled />
