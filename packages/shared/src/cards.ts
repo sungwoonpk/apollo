@@ -43,6 +43,8 @@ export const occurrenceDTOSchema: z.ZodType<OccurrenceDTO> = z.object({
 /** E1: notes list row for the Workspace. */
 export interface NoteListItem {
   id: string; title: string; snippet: string; updatedAt: number; pinned: boolean;
+  /** The Notes folder it lives in, when it lives in one. */
+  folderId?: string | null;
 }
 
 /** A deleted note waiting in the trash. */
@@ -59,6 +61,7 @@ export const trashedNoteSchema: z.ZodType<TrashedNote> = z.object({
 
 export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({
   id: z.string(), title: z.string(), snippet: z.string(), updatedAt: z.number(), pinned: z.boolean(),
+  folderId: z.string().nullable().optional(),
 });
 
 export type CardPayload =

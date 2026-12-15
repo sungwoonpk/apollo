@@ -92,6 +92,7 @@ const UNDO_LABELS: Record<string, string> = {
   'workspace.event.detach': 'Edited this occurrence',
   'workspace.event.exdate': 'Deleted this occurrence',
   'workspace.note.delete': 'Deleted a note',
+  'workspace.folder.delete': 'Deleted a folder',
 };
 
 export function undoLabel(tool: string): string {

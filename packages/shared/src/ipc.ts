@@ -293,17 +293,58 @@ export const invokeChannels = {
   'notes.purge': { req: z.object({ id: z.string() }), res: ackSchema },
   'notes.emptyTrash': { req: z.object({}), res: z.object({ removed: z.number() }) },
   'notes.pin': { req: z.object({ id: z.string(), pinned: z.boolean() }), res: ackSchema },
-  // To Do tab: folders of to-dos (notes under the hood, see main/notes/todos.ts).
-  'todos.folders': { req: z.object({}), res: z.array(z.object({ id: z.string(), title: z.string(), open: z.number().int(), done: z.number().int() })) },
+  // To Do page: folders, each holding To Do files (lists) of to-dos. All of it is notes under
+  // the hood, see main/notes/todos.ts. Notes folders live beside it, see main/notes/folders.ts.
+  'todos.tree': {
+    req: z.object({}),
+    res: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        open: z.number().int(),
+        done: z.number().int(),
+        lists: z.array(z.object({ id: z.string(), title: z.string(), open: z.number().int(), done: z.number().int() })),
+      }),
+    ),
+  },
   'todos.items': {
-    req: z.object({ folderId: z.string() }),
-    res: z.array(z.object({ index: z.number().int().min(0), text: z.string(), checked: z.boolean() })),
+    req: z.object({ listId: z.string() }),
+    res: z.array(
+      z.object({
+        index: z.number().int().min(0),
+        text: z.string(),
+        checked: z.boolean(),
+        priority: z.enum(['high', 'medium', 'low']).nullable(),
+        start: z.string().nullable(),
+        due: z.string().nullable(),
+      }),
+    ),
   },
   'todos.createFolder': { req: z.object({ name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameFolder': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
-  'todos.addItem': { req: z.object({ folderId: z.string(), text: z.string().trim().min(1).max(500) }), res: ackSchema },
-  'todos.setItem': { req: z.object({ folderId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
-  'todos.removeItem': { req: z.object({ folderId: z.string(), index: z.number().int().min(0) }), res: ackSchema },
+  'todos.createList': { req: z.object({ folderId: z.string(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
+  'todos.renameList': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
+  'todos.addItem': { req: z.object({ listId: z.string(), text: z.string().trim().min(1).max(500) }), res: ackSchema },
+  'todos.setItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
+  // How important an item is and when it is due. A field sent as null is cleared, one left out is kept.
+  'todos.updateItem': {
+    req: z.object({
+      listId: z.string(),
+      index: z.number().int().min(0),
+      priority: z.enum(['high', 'medium', 'low']).nullable().optional(),
+      start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    }),
+    res: ackSchema,
+  },
+  'todos.removeItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0) }), res: ackSchema },
+  // Folders of either page: deleting one sends it and everything inside to the Trash, with one Undo.
+  'folders.delete': { req: z.object({ id: z.string() }), res: z.object({ undoToken: z.string() }) },
+  'noteFolders.list': { req: z.object({}), res: z.array(z.object({ id: z.string(), title: z.string(), count: z.number().int() })) },
+  'noteFolders.create': { req: z.object({ name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
+  'noteFolders.rename': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
+  // Puts a note into a folder, or out of any when folderId is null.
+  'notes.move': { req: z.object({ id: z.string(), folderId: z.string().nullable() }), res: ackSchema },
   // L2: the standalone To-dos surface is removed; checklists live in notes.
   'undo.apply': { req: z.object({ undoToken: z.string() }), res: ackSchema }, // UI undo toasts
   // I3 global undo: last 10 undoable actions across all surfaces + a shortcut that undoes the newest.
