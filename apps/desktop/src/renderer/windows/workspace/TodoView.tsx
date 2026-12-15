@@ -360,37 +360,43 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
           aria-label={n.todoListName}
           style={titleInput}
         />
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
-          {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
-        </div>
-
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginBottom: 'var(--sp-3)' }}>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-            placeholder={n.todoAdd}
-            aria-label={n.todoAdd}
-            style={{ ...ui.field, flex: 1 }}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
+          <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
+            {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+          </span>
           <select
             className="apollo-select"
             value={sort}
             onChange={(e) => pickSort(e.target.value as TodoSort)}
             aria-label={n.todoSort}
             title={n.todoSort}
-            style={{ ...ui.field, width: 'auto', backgroundColor: 'var(--surface)', paddingRight: 28 }}
+            style={{ ...ui.field, width: 'auto', height: 28, padding: '0 28px', borderRadius: 999, textAlign: 'center', textAlignLast: 'center', fontSize: 'var(--fs-caption)', backgroundColor: 'transparent', cursor: 'pointer' }}
           >
             {TODO_SORTS.map((s) => (
               <option key={s} value={s}>{sortLabel[s]}</option>
             ))}
           </select>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
-          <PriorityPicker value={newPriority} onChange={setNewPriority} />
-          <InfoTip text={n.todoPriorityInfo} align="start" />
-          <div style={{ flex: 1 }} />
-          <DateButton value={newDue} placeholder={n.todoDueDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
+
+        {/* One card for adding: the words first, then the priority and due date, then Add. */}
+        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', marginBottom: 'var(--sp-4)' }}>
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            placeholder={n.todoAdd}
+            aria-label={n.todoAdd}
+            style={{ ...ui.field, border: 'none', background: 'transparent', boxShadow: 'none', borderRadius: 'var(--radius-card) var(--radius-card) 0 0', padding: 'var(--sp-3) var(--sp-4)', fontSize: 'var(--fs-body)' }}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-4)' }}>
+            <PriorityPicker value={newPriority} onChange={setNewPriority} />
+            <InfoTip text={n.todoPriorityInfo} align="start" />
+            <DateButton value={newDue} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
+            <div style={{ flex: 1 }} />
+            <button type="button" onClick={add} disabled={!text.trim()} style={{ ...ui.softBtn, opacity: text.trim() ? 1 : 0.5, cursor: text.trim() ? 'pointer' : 'default' }}>
+              {n.folderAdd}
+            </button>
+          </div>
         </div>
 
         {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}

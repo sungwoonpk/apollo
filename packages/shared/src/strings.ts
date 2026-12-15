@@ -880,7 +880,6 @@ export const STRINGS = {
       todoPriority: 'Priority',
       todoPriorityOf: (p: number) => `Priority ${p}`,
       todoPriorityInfo: '1 is the most urgent, 5 the least. Press the number again to clear it.',
-      todoDueDate: 'Due date',
       todoClearDate: 'Clear date',
       todoStart: 'Starts',
       todoDue: 'Due',
