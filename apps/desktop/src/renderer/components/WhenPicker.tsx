@@ -61,7 +61,7 @@ export function WhenPicker({
           aria-label={`${label}: ${e.pickDate}`}
           aria-expanded={open === 'date'}
           onClick={() => setOpen((o) => (o === 'date' ? null : 'date'))}
-          style={{ ...pill, flex: 1, ...(open === 'date' ? pillOn : null) }}
+          style={{ ...pill, flex: 1, justifyContent: 'flex-start', ...(open === 'date' ? pillOn : null) }}
         >
           <Icon name="calendar" size={14} />
           {fmtDateIso(date, 'weekday-date')}
@@ -203,7 +203,7 @@ function TimeList({ value, date, lengthFrom, onPick }: { value: string; date: st
 }
 
 const pill: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', minWidth: 0, whiteSpace: 'nowrap',
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-2)', minWidth: 0, whiteSpace: 'nowrap', lineHeight: 1.25,
   padding: 'var(--sp-2) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)', background: 'var(--bg)',
   color: 'var(--text-1)', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', cursor: 'pointer', textAlign: 'left',
   transition: 'border-color 120ms ease, box-shadow 120ms ease',

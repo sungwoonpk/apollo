@@ -471,7 +471,7 @@ function TodoRow({
           onClick={(e) => { e.preventDefault(); onOpen(); }}
           style={{ ...rowIcon, color: open ? 'var(--accent-text)' : 'var(--text-3)' }}
         >
-          <Icon name="flag" size={13} />
+          <Icon name="edit" size={13} />
         </button>
         <button type="button" aria-label={n.todoRemove} title={n.todoRemove} onClick={(e) => { e.preventDefault(); onRemove(); }} style={rowIcon}>
           <Icon name="close" size={13} />
