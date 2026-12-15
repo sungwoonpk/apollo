@@ -143,7 +143,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
       {heading ? (
         <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
           <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'code' ? a.codeTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
-          {subtitle ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
+          {/* The tagline belongs to signing in and up; the password steps say only what they are. */}
+          {subtitle && !recovering ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
         </div>
       ) : null}
       {mode === 'signUp' ? (
@@ -153,6 +154,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             onChange={(e) => set({ name: e.target.value })}
             autoComplete="name"
             autoFocus
+            aria-invalid={showError('name') ? true : undefined}
             style={{ ...inputStyle, ...(showError('name') ? errorBorder : {}) }}
           />
         </Field>
@@ -166,7 +168,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           onChange={(e) => set({ email: e.target.value })}
           autoComplete="username"
           autoFocus={mode === 'signIn' || mode === 'forgot'}
-          style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
+          aria-invalid={showError('email') ? true : undefined}
+            style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
         />
       </Field>
       ) : null}
@@ -203,6 +206,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             onChange={(e) => set({ password: e.target.value })}
             autoFocus={mode === 'reset'}
             autoComplete={mode === 'signUp' || mode === 'reset' ? 'new-password' : 'current-password'}
+            aria-invalid={showError('password') ? true : undefined}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
@@ -227,6 +231,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             value={values.confirm}
             onChange={(e) => set({ confirm: e.target.value })}
             autoComplete="new-password"
+            aria-invalid={showError('confirm') ? true : undefined}
             style={{ ...inputStyle, ...(showError('confirm') ? errorBorder : {}) }}
           />
         </Field>
@@ -343,7 +348,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: 'var(--sp-2)',
   borderRadius: 'var(--radius-ctl)',
-  border: '1px solid var(--border)',
+  borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)',
   background: 'var(--surface)',
   color: 'var(--text-1)',
   fontSize: 'var(--fs-body)',

@@ -66,6 +66,8 @@ html, body { margin: 0; padding: 0; }
 
 /* Focus rings (C18): 2px accent on keyboard focus. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A field with an error keeps its red while it has focus. */
+[aria-invalid='true']:focus-visible { outline-color: var(--danger); }
 body {
   font-family: var(--font-sans);
   font-size: var(--fs-body);

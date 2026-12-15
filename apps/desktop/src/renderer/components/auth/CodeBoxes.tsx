@@ -68,6 +68,7 @@ export function CodeBoxes({
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           autoFocus={i === 0}
           aria-label={a.codeDigit(i + 1)}
+          aria-invalid={invalid || undefined}
           onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => put(i, e.target.value.replace(digit, '') || e.target.value)}
           onKeyDown={(e) => onKeyDown(i, e)}
@@ -78,7 +79,7 @@ export function CodeBoxes({
           style={{
             width: 0, flex: 1, minWidth: 0, height: 52, padding: 0, boxSizing: 'border-box', textAlign: 'center',
             fontSize: 22, fontWeight: 600, fontFamily: 'var(--font-sans)', fontVariantNumeric: 'tabular-nums',
-            borderRadius: 'var(--radius-ctl)', border: `1px solid ${invalid ? 'var(--danger)' : digit ? 'var(--text-3)' : 'var(--border)'}`,
+            borderRadius: 'var(--radius-ctl)', borderWidth: 1, borderStyle: 'solid', borderColor: invalid ? 'var(--danger)' : digit ? 'var(--text-3)' : 'var(--border)',
             background: 'var(--surface)', color: 'var(--text-1)', caretColor: 'var(--accent)',
             transition: 'border-color 120ms ease',
           }}
