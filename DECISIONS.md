@@ -669,3 +669,7 @@ The owner asked for calendars other than Google, and chose to start with the one
 ## 2026-12-15 Sign-in shortcut for development
 
 The owner was tired of typing an email on every sign-in while working on the app, and asked for `admin` / `admin`. A password that works everywhere would be a back door, so it is limited to apps run from source: the form accepts it only when `import.meta.env.DEV`, and the main process signs in to the made-for-it account (`admin@apollo.dev`, created on first use) only when `!app.isPackaged`. The installed app refuses it twice. The account's real password is long, so it also passes the backend's password rule.
+
+## 2026-12-15 Signing out closes the app
+
+Signing out used to leave the Workspace open with "Not signed in" in the sidebar. The owner wants the app to turn off and the sign-in screen to appear. Main now closes the Workspace, Settings and Quick Capture windows after a sign-out and opens the sign-in window. That window, when setup was finished before, shows only the sign-in form and, once signed in, reopens Home without the setup steps. The orb stays as it is (hidden when idle) and voice is not gated by sign-in; that is a larger change and was not asked for.

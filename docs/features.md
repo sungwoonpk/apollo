@@ -35,6 +35,9 @@ six-digit code that was emailed (six boxes; a pasted code fills them all; valid
 for 15 minutes), then a new password typed twice. A field's error shows after
 the button is pressed, not when you tab past it.
 
+Signing out closes the app's windows (Workspace, Settings, Quick Capture) and shows
+the sign-in screen alone; signing back in reopens Home without repeating setup.
+
 ## Two surfaces, one brain
 
 Apollo has exactly two ways in, both reading and writing the **same** local repos:

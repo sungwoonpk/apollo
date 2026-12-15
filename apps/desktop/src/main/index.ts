@@ -3,7 +3,7 @@ import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './sec
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, TRASH_RETENTION_DAYS, type AgentEvent, type Settings } from '@apollo/shared';
 import { createTray, getTray } from './tray';
-import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
+import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, closeAppWindows, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
 import { createTodayProvider } from './workspace/today';
 import { type CardPayload, type WorkspaceNavigate } from '@apollo/shared';
 import { createOrbController, createOrbTurnGate, type OrbController } from './orbController';
@@ -1116,6 +1116,9 @@ function boot(): void {
     authSignOut: async () => {
       await accountSync.flush();
       await authSession.signOut();
+      // Signed out means the app is not open: its windows close and the sign-in screen comes up.
+      closeAppWindows();
+      createOnboardingWindow();
     },
     authPasswordSignIn: async (email, password) => {
       // Working on Apollo: the account behind the admin / admin shortcut (never in an installed app).
