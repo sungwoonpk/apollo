@@ -691,3 +691,7 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 - Pin is the right swipe, Delete the left one, and neither responds to a hover or a trackpad scroll, only to a press-and-drag. Up or down is a move, sideways is a swipe, decided by which way the first 6 pixels go, so one gesture cannot be both.
 - Folders are not draggable and cannot be pinned; only notes can. Dragging and swiping are off while searching (the list is flat) and in select mode.
 - "Main" was picked over "No folder" because it names a place the note is in, not an absence. Select mode ticks notes only; a folder is still deleted by swiping it.
+
+## 2026-12-15 Undo for to-dos
+
+- Undo for a removed to-do puts back the whole file as it was before the removal, not just the one item, so the item returns at its old place even after others were removed. The cost: anything else changed in that file during the few seconds the Undo bar is up is rolled back too.
