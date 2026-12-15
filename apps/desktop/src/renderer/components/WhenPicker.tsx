@@ -204,7 +204,7 @@ function TimeList({ value, date, lengthFrom, onPick }: { value: string; date: st
 
 const pill: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', minWidth: 0, whiteSpace: 'nowrap',
-  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 999, border: '1px solid var(--border)', background: 'var(--bg)',
+  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)', background: 'var(--bg)',
   color: 'var(--text-1)', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', cursor: 'pointer', textAlign: 'left',
   transition: 'border-color 120ms ease, box-shadow 120ms ease',
 };
