@@ -665,3 +665,7 @@ The owner asked for calendars other than Google, and chose to start with the one
 - The five colors are fills with their own number color, the same in light and dark. Home's To Do widget shows open items that are overdue, due within a week, or 1 or 2.
 - Sign-in: a field's error shows after the button is pressed, not when a field loses focus (the owner found it fired while tabbing). The reset code is six boxes.
 - Every button gets round corners by default, because the hover wash follows the button's corners and a button with none lit up as a hard rectangle.
+
+## 2026-12-15 Sign-in shortcut for development
+
+The owner was tired of typing an email on every sign-in while working on the app, and asked for `admin` / `admin`. A password that works everywhere would be a back door, so it is limited to apps run from source: the form accepts it only when `import.meta.env.DEV`, and the main process signs in to the made-for-it account (`admin@apollo.dev`, created on first use) only when `!app.isPackaged`. The installed app refuses it twice. The account's real password is long, so it also passes the backend's password rule.

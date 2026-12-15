@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { CodeBoxes } from './CodeBoxes';
-import { STRINGS } from '@apollo/shared';
+import { DEV_ADMIN, isDevAdminLogin, STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
@@ -51,12 +51,14 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
 
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
+    // Working on Apollo (run from source only): admin / admin signs in to a local account made for it.
+    const devAdmin = import.meta.env.DEV && mode === 'signIn' && !working && isDevAdminLogin(values.email, values.password);
     // The button stays pressable, so pressing it early says what is missing.
-    if (!canSubmit(values, mode, working)) {
+    if (!devAdmin && !canSubmit(values, mode, working)) {
       setTouched({ name: true, email: true, password: true, code: true, confirm: true });
       return;
     }
-    const { email, password, name, code } = forSubmit(values);
+    const { email, password, name, code } = devAdmin ? { email: DEV_ADMIN.email, password: DEV_ADMIN.password, name: '', code: '' } : forSubmit(values);
     if (mode === 'forgot') {
       setSending(true);
       void window.apollo.call('auth.requestPasswordReset', { email }).then((res) => {

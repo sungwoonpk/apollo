@@ -18,7 +18,7 @@ import { createDeepgramStt } from './voice/sttDeepgram';
 import { FakeStt, type FakeSttFixture } from './voice/sttFake';
 import { wavToFrames } from './voice/wav';
 import { readFileSync, rmSync } from 'node:fs';
-import { AppError, AUDIO_PORT_CHANNEL, type VoiceState } from '@apollo/shared';
+import { AppError, AUDIO_PORT_CHANNEL, DEV_ADMIN, type VoiceState } from '@apollo/shared';
 import { createLogger, readLogTail } from './logger';
 import { loadConfig } from './config';
 import { openDb } from './db/connection';
@@ -86,6 +86,7 @@ import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
+import { signInDevAdmin } from './auth/devAdmin';
 import { createAccountSync, type AccountSync } from './auth/accountSync';
 import { createDemoAccountFetch } from './auth/demoAccounts';
 import { runSignInFlow } from './auth/signInFlow';
@@ -1117,7 +1118,11 @@ function boot(): void {
       await authSession.signOut();
     },
     authPasswordSignIn: async (email, password) => {
-      const result = await authSession.signInWithPassword(email, password);
+      // Working on Apollo: the account behind the admin / admin shortcut (never in an installed app).
+      const result =
+        email === DEV_ADMIN.email && password === DEV_ADMIN.password
+          ? await signInDevAdmin((e, p, o) => authSession.signInWithPassword(e, p, o), dev)
+          : await authSession.signInWithPassword(email, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
       // An account that has no saved setup yet still has a name: greet by it.
