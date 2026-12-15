@@ -6,6 +6,7 @@ import { HomeLocation, type HomePlace } from '../../components/HomeLocation';
 import { PermissionButton } from '../../components/PermissionButton';
 import { InfoTip } from '../../components/InfoTip';
 import { shortcutLabel } from '../../lib/choices';
+import * as ui from '../../ui/controls';
 
 const KEY_PROVIDERS: Array<{ id: KeyProvider; required: boolean }> = [
   { id: 'anthropic', required: true },
@@ -335,26 +336,8 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 const body: React.CSSProperties = { fontSize: 'var(--fs-body)', color: 'var(--text-2)', lineHeight: 1.5 };
-const primaryButton: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)',
-  fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-5)',
-  border: 'none',
-  borderRadius: 'var(--radius-ctl)',
-  background: 'var(--accent)',
-  color: '#fff',
-  cursor: 'pointer',
-};
-const ghostButton: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)',
-  fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-4)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-ctl)',
-  background: 'var(--surface)',
-  color: 'var(--text-1)',
-  cursor: 'pointer',
-};
+const primaryButton: React.CSSProperties = ui.primaryBtn;
+const ghostButton: React.CSSProperties = ui.secondaryBtn;
 const inputStyle: React.CSSProperties = {
   fontFamily: 'var(--font-sans)',
   fontSize: 'var(--fs-body)',

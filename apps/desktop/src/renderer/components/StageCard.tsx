@@ -3,6 +3,7 @@ import { fmtDateIso, STRINGS, type CardPayload } from '@apollo/shared';
 import { WeatherGlyph } from './WeatherGlyph';
 import { sentenceToRow, stageCopyText, stageDeepLink, stageRowCount, stageTitle } from '../lib/stage';
 import { fireControl } from '../lib/controlDispatch';
+import * as ui from '../ui/controls';
 
 /**
  * E4 Response Stage presentation for voice answers (brief / newsList / weather /
@@ -167,7 +168,4 @@ const stageSurface: React.CSSProperties = {
   background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
   boxShadow: 'var(--shadow-card)',
 };
-const openBtn: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', color: 'var(--accent)',
-  background: 'transparent', border: 'none', cursor: 'pointer',
-};
+const openBtn: React.CSSProperties = ui.linkBtn;

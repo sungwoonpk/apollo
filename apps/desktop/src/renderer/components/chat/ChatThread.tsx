@@ -3,6 +3,7 @@ import { STRINGS } from '@apollo/shared';
 import { CardShell, CardView } from '../cards/CardView';
 import { CancelWindowBar } from '../ConfirmBar';
 import { isPinnedToBottom, usedToolNamespaces, visibleSlice, type ThreadItem, type ThreadState } from './threadModel';
+import * as ui from '../../ui/controls';
 
 const CONTENT_MAX_W = 720;
 /** The width of the sphere mark and its gap, so everything of Apollo's lines up. */
@@ -149,10 +150,7 @@ const userBubble: React.CSSProperties = { ...bubble, background: 'var(--accent)'
 
 const apolloBubble: React.CSSProperties = { ...bubble, background: 'var(--surface)', color: 'var(--text-1)', boxShadow: '0 0 0 0.5px var(--border)' };
 
-const showEarlierStyle: React.CSSProperties = {
-  alignSelf: 'center', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-2)',
-  borderRadius: 'var(--radius-ctl)', padding: 'var(--sp-1) var(--sp-3)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const showEarlierStyle: React.CSSProperties = { ...ui.small(ui.secondaryBtn), alignSelf: 'center', color: 'var(--text-2)' };
 
 const usedChipStyle: React.CSSProperties = {
   alignSelf: 'flex-start', border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text-3)',

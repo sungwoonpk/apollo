@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fireControl } from '../../lib/controlDispatch';
 import { STRINGS } from '@apollo/shared';
+import * as ui from '../../ui/controls';
 
 function fmt(msLeft: number): string {
   const total = Math.max(0, Math.ceil(msLeft / 1000));
@@ -45,14 +46,4 @@ export function TimerCard({ id, label, endsAt }: { id: string; label: string | n
   );
 }
 
-export const buttonStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)',
-  fontSize: 'var(--fs-caption)',
-  fontWeight: 600,
-  color: 'var(--accent)',
-  background: 'var(--accent-soft)',
-  border: 'none',
-  borderRadius: 999,
-  padding: '5px var(--sp-4)',
-  cursor: 'pointer',
-};
+export const buttonStyle: React.CSSProperties = ui.small(ui.secondaryBtn);

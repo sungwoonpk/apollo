@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
-import { paneNewBtn, paneSearchInput } from './paneStyles';
+import { paneNewBtn, paneSearchInput } from '../../ui/controls';
+import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
 
@@ -115,8 +116,8 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       // The highlight belongs to the whole row. It used to live on
                       // the button alone, which excluded the timestamp line below
                       // and left the pill visibly clipped at the bottom.
-                      background: c.id === activeConvId ? 'var(--surface-2)' : 'transparent',
-                      borderRadius: 999,
+                      background: c.id === activeConvId ? 'var(--accent-soft)' : 'transparent',
+                      borderRadius: 'var(--radius-ctl)',
                       // No padding here: the room around the title belongs to the row
                       // button, so the whole highlighted row is what you can click.
                       marginBottom: 2,
@@ -204,7 +205,7 @@ const groupLabelStyle: React.CSSProperties = {
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', width: '100%', alignItems: 'center', gap: 'var(--sp-1)',
-  border: 'none', cursor: 'pointer', padding: 'var(--sp-2) var(--sp-3)', minHeight: 36, boxSizing: 'border-box', borderRadius: 999,
+  border: 'none', cursor: 'pointer', padding: 'var(--sp-2) var(--sp-3)', minHeight: 36, boxSizing: 'border-box', borderRadius: 'var(--radius-ctl)',
   color: 'var(--text-1)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', background: 'transparent',
 };
 
@@ -219,7 +220,4 @@ const menuItem: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
 };
 
-const linkStyle: React.CSSProperties = {
-  display: 'block', marginTop: 'var(--sp-2)', border: 'none', background: 'transparent', color: 'var(--accent)',
-  cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', padding: 0,
-};
+const linkStyle: React.CSSProperties = { ...ui.linkBtn, display: 'block', marginTop: 'var(--sp-2)' };

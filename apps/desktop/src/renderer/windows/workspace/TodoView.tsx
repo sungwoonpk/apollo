@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon';
 import { InfoTip } from '../../components/InfoTip';
 import { Highlight } from '../../components/Highlight';
 import { NoteRow, UndoToast } from './NoteRow';
-import { paneNewBtn, paneSearchInput } from './paneStyles';
+import { paneNewBtn, paneSearchInput } from '../../ui/controls';
 
 interface Folder {
   id: string;

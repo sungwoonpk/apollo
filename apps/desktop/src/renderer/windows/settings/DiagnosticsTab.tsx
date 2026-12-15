@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fmtNumber, STRINGS } from '@apollo/shared';
+import * as ui from '../../ui/controls';
 
 interface Diag {
   perf: Array<{ name: string; count: number; p50: number; p95: number }>;
@@ -143,14 +144,4 @@ export function DiagnosticsTab(): React.JSX.Element {
 
 const sectionTitle: React.CSSProperties = { fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)', color: 'var(--text-1)' };
 const cell: React.CSSProperties = { padding: 'var(--sp-1) var(--sp-3) var(--sp-1) 0', borderBottom: '1px solid var(--border)' };
-const copyButton: React.CSSProperties = {
-  marginTop: 'var(--sp-2)',
-  fontFamily: 'var(--font-sans)',
-  fontSize: 'var(--fs-caption)',
-  padding: 'var(--sp-1) var(--sp-3)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-ctl)',
-  background: 'var(--surface)',
-  color: 'var(--text-1)',
-  cursor: 'pointer',
-};
+const copyButton: React.CSSProperties = { ...ui.small(ui.secondaryBtn), marginTop: 'var(--sp-2)' };

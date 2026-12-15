@@ -9,6 +9,7 @@ import { useSettings } from '../../lib/useLive';
 import { buildRRule, detectPreset, isValidRRule, weekdayOf, weeklyDays, weeklyRule, type RecurrencePreset, type Weekday } from '../../lib/recurrence';
 import { Choice } from '../../components/Choice';
 import { numberOptions } from '../../lib/choices';
+import * as ui from '../../ui/controls';
 
 export interface EditorInitial {
   id?: string;
@@ -249,14 +250,8 @@ const input: React.CSSProperties = {
   color: 'var(--text-1)',
   outline: 'none',
 };
-const primary: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-5)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const ghost: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
+const primary: React.CSSProperties = ui.primaryBtn;
+const ghost: React.CSSProperties = ui.secondaryBtn;
 
 /**
  * The calendar choice with the two things people look for next to it: a way to
@@ -296,7 +291,7 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
           onClick={() => { setRecoloring((r) => !r); setAdding(false); }}
           style={{ width: 20, height: 20, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, background: current?.color ?? 'var(--accent)' }}
         />
-        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={{ ...input, borderRadius: 999, padding: 'var(--sp-2) var(--sp-4)' }}>
+        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={input}>
           {calendars.map((c) => (
             <option key={c.id} value={c.id}>{c.name}{c.readOnly ? ` (${e.readOnly})` : ''}</option>
           ))}
@@ -305,11 +300,7 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
           type="button"
           onClick={startAdding}
           aria-expanded={adding}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, whiteSpace: 'nowrap',
-            padding: 'var(--sp-2) var(--sp-3)', borderRadius: 999, border: 'none', cursor: 'pointer',
-            background: 'var(--accent)', color: '#fff', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
-          }}
+          style={{ ...ui.secondaryBtn, display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, whiteSpace: 'nowrap', padding: 'var(--sp-2) var(--sp-3)' }}
         >
           <Icon name="plus" size={14} />
           {e.newCalendar}
@@ -334,12 +325,12 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
               else if (ev.key === 'Escape') { ev.stopPropagation(); setAdding(false); }
             }}
             placeholder={e.calendarName}
-            style={{ ...input, borderRadius: 999, padding: 'var(--sp-2) var(--sp-4)' }}
+            style={input}
           />
           <CalendarSwatches value={newColor} onPick={setNewColor} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-2)' }}>
-            <button type="button" onClick={() => setAdding(false)} style={{ ...ghost, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)' }}>{e.cancel}</button>
-            <button type="button" onClick={add} disabled={!name.trim()} style={{ ...primary, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)', opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>{e.addCalendar}</button>
+            <button type="button" onClick={() => setAdding(false)} style={ghost}>{e.cancel}</button>
+            <button type="button" onClick={add} disabled={!name.trim()} style={{ ...primary, opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>{e.addCalendar}</button>
           </div>
         </div>
       ) : null}

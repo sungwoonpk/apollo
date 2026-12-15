@@ -4,6 +4,7 @@ import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
 import { InfoTip } from '../InfoTip';
+import * as ui from '../../ui/controls';
 
 /**
  * L1.4 sign-in, rendered in Apollo's own UI. Not a browser window and not an
@@ -202,13 +203,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           type="submit"
           disabled={working}
           style={{
-            ...buttonStyle,
-            background: 'var(--accent)',
-            color: '#fff',
-            borderColor: 'var(--accent)',
+            ...ui.primaryBtn,
             opacity: working ? 0.6 : 1,
             cursor: working ? 'default' : 'pointer',
-            ...(welcome ? { width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)' } : {}),
+            ...(welcome ? { width: '100%' } : {}),
           }}
         >
           {submitLabel(mode, working)}
@@ -312,16 +310,7 @@ const inputStyle: React.CSSProperties = {
 
 const errorBorder: React.CSSProperties = { borderColor: 'var(--danger)' };
 
-const linkButton: React.CSSProperties = {
-  border: 'none',
-  background: 'transparent',
-  color: 'var(--accent)',
-  cursor: 'pointer',
-  fontSize: 'var(--fs-caption)',
-  fontFamily: 'var(--font-sans)',
-  padding: 0,
-  textDecoration: 'underline',
-};
+const linkButton: React.CSSProperties = { ...ui.linkBtn, textDecoration: 'underline' };
 
 /** The links that only move between steps of recovery: same look, no underline. */
 const plainLinkButton: React.CSSProperties = { ...linkButton, textDecoration: 'none' };

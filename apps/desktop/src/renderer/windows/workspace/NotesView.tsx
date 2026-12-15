@@ -9,7 +9,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
 import { NoteRow, UndoToast } from './NoteRow';
 import { Modal } from './Modal';
-import { paneNewBtn, paneSearchInput } from './paneStyles';
+import { paneNewBtn, paneSearchInput } from '../../ui/controls';
+import * as ui from '../../ui/controls';
 
 type SaveState = 'idle' | 'saving' | 'saved';
 
@@ -209,8 +210,8 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
             {asking.kind === 'all' ? n.emptyTrashBody(items.length) : n.deleteForeverBody}
           </p>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--sp-2)' }}>
-            <button autoFocus onClick={() => setAsking(null)} style={{ ...toolBtn, borderRadius: 999, padding: 'var(--sp-1) var(--sp-4)', fontSize: 'var(--fs-body)' }}>{n.cancel}</button>
-            <button onClick={confirmed} style={{ padding: 'var(--sp-1) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--danger)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)' }}>
+            <button autoFocus onClick={() => setAsking(null)} style={ui.secondaryBtn}>{n.cancel}</button>
+            <button onClick={confirmed} style={ui.dangerSolidBtn}>
               {asking.kind === 'all' ? n.emptyTrash : n.deleteForever}
             </button>
           </div>
@@ -376,7 +377,4 @@ const trashBtn: React.CSSProperties = {
   borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',
   cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', textAlign: 'left',
 };
-const toolBtn: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);

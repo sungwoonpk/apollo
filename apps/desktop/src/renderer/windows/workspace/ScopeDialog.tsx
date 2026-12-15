@@ -1,6 +1,7 @@
 import React from 'react';
 import { STRINGS } from '@apollo/shared';
 import { Modal } from './Modal';
+import * as ui from '../../ui/controls';
 
 /** E3.2 mandatory scope dialog for edits/moves/deletes on a recurring occurrence. */
 export function ScopeDialog({
@@ -24,15 +25,6 @@ export function ScopeDialog({
   );
 }
 
-const primaryBtn: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const secondaryBtn: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const linkBtn: React.CSSProperties = {
-  padding: 'var(--sp-1)', border: 'none', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer',
-  fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const primaryBtn: React.CSSProperties = ui.primaryBtn;
+const secondaryBtn: React.CSSProperties = ui.secondaryBtn;
+const linkBtn: React.CSSProperties = { ...ui.linkBtn, padding: 'var(--sp-1)', color: 'var(--text-2)' };

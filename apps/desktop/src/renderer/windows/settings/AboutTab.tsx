@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { DiagnosticsTab } from './DiagnosticsTab';
+import * as ui from '../../ui/controls';
 
 const APP_VERSION = '0.1.0'; // matches package.json / electron-builder
 
@@ -61,10 +62,5 @@ export function AboutTab(): React.JSX.Element {
   );
 }
 
-const btn: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const linkBtn: React.CSSProperties = {
-  border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', padding: 0,
-};
+const btn: React.CSSProperties = ui.secondaryBtn;
+const linkBtn: React.CSSProperties = { ...ui.linkBtn, fontSize: 'var(--fs-body)' };

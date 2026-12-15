@@ -4,6 +4,7 @@ import { useSettings } from '../../lib/useLive';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
 import { InfoTip } from '../../components/InfoTip';
 import { Icon } from '../../components/Icon';
+import * as ui from '../../ui/controls';
 
 /**
  * I1 local calendar collections manager: create, rename, recolor, set default,
@@ -185,14 +186,6 @@ const input: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
   background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
 };
-const primary: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap',
-};
-const ghost: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const linkBtn: React.CSSProperties = {
-  border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap',
-};
+const primary: React.CSSProperties = { ...ui.primaryBtn, whiteSpace: 'nowrap' };
+const ghost: React.CSSProperties = ui.secondaryBtn;
+const linkBtn: React.CSSProperties = { ...ui.linkBtn, whiteSpace: 'nowrap' };

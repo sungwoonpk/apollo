@@ -1,0 +1,55 @@
+import type React from 'react';
+
+/**
+ * The one look for buttons and fields. Screens build on these instead of
+ * defining their own, so a button means the same thing everywhere:
+ *   primary   the one main action: solid blue, white text
+ *   secondary every other action: white, hairline border (the New note look)
+ *   danger    a secondary whose text is red; dangerSolid confirms a destructive question
+ *   link      an inline action: blue text, no box, no underline
+ *   chip      a small rounded choice (quick prompts, suggestions)
+ *   icon      a round button that holds only an icon
+ * Shapes: boxes use --radius-ctl, chips and icons are round, cards use --radius-card.
+ */
+const base: React.CSSProperties = {
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', cursor: 'pointer',
+  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
+};
+
+export const primaryBtn: React.CSSProperties = { ...base, background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff', fontWeight: 500 };
+export const secondaryBtn: React.CSSProperties = { ...base, background: 'var(--surface)', color: 'var(--text-1)' };
+export const dangerBtn: React.CSSProperties = { ...secondaryBtn, color: 'var(--danger)' };
+/** The confirming button of a destructive question (Delete Forever, Empty Trash). */
+export const dangerSolidBtn: React.CSSProperties = { ...primaryBtn, background: 'var(--danger)', borderColor: 'var(--danger)' };
+
+/** Smaller version of any box button, for tight places such as cards and toolbars. */
+export function small(style: React.CSSProperties): React.CSSProperties {
+  return { ...style, fontSize: 'var(--fs-caption)', padding: 'var(--sp-1) var(--sp-3)' };
+}
+
+export const linkBtn: React.CSSProperties = {
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
+  background: 'transparent', border: 'none', padding: 0, color: 'var(--accent)',
+};
+
+export const chipBtn: React.CSSProperties = {
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
+  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 999, color: 'var(--text-1)',
+  padding: 'var(--sp-1) var(--sp-3)',
+};
+
+export const iconBtn: React.CSSProperties = {
+  width: 32, height: 32, padding: 0, border: 'none', borderRadius: '50%', cursor: 'pointer',
+  background: 'transparent', color: 'var(--text-2)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+};
+
+/** Text boxes. */
+export const field: React.CSSProperties = {
+  width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
+  padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
+  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+};
+
+/** The top of a list sidebar (Chat, Notes, To Do): a search box and a full-width New / Add button. */
+export const paneSearchInput: React.CSSProperties = field;
+export const paneNewBtn: React.CSSProperties = { ...secondaryBtn, width: '100%', padding: 'var(--sp-2)' };
