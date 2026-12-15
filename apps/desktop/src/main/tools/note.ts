@@ -74,7 +74,7 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
     name: 'note.readList',
     tier: 1,
     description:
-      "Read the user's to-dos: every To Do folder and file, each to-do with whether it is done, its priority and its start and due dates (YYYY-MM-DD). Use it for \"what's on my list\", \"what do I still need to do\", \"what is due soon\". Give folder to read only one folder.",
+      "Read the user's to-dos: every To Do folder and file, each to-do with whether it is done, its priority (1 is the most urgent, 5 the least) and its start and due dates (YYYY-MM-DD). Use it for \"what's on my list\", \"what do I still need to do\", \"what is due soon\". Give folder to read only one folder.",
     params: z.object({ folder: z.string().max(60).optional() }),
     async execute(a) {
       const want = a.folder?.trim().toLowerCase();

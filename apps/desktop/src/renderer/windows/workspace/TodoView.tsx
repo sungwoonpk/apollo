@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, type InvokeRes, type NoteListItem, type TodoPriority } from '@apollo/shared';
-import { useDataSync } from '../../lib/useLive';
+import { useDataSync, useSettings } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { Highlight } from '../../components/Highlight';
-import { Segmented } from '../../components/Segmented';
+import { InfoTip } from '../../components/InfoTip';
+import { DateButton } from '../../components/WhenPicker';
+import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
 import { FolderMark, FolderMenu } from './FolderMenu';
 import * as ui from '../../ui/controls';
-import { datesLabel, isOverdue, priorityLabel, sortTodos, TODO_SORTS, type TodoItem, type TodoSort } from './todoModel';
+import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
 type Folder = InvokeRes<'todos.tree'>[number];
 type List = Folder['lists'][number];
@@ -299,6 +301,11 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   const items = data ?? [];
   const [title, setTitle] = useState(list.title);
   const [text, setText] = useState('');
+  // The priority and due date a new to-do is added with; they clear once it is added.
+  const [newPriority, setNewPriority] = useState<TodoPriority | null>(null);
+  const [newDue, setNewDue] = useState<string | null>(null);
+  const settings = useSettings();
+  const sundayFirst = settings?.profile.weekStart === 'sunday';
   const [sort, setSort] = useState<TodoSort>(savedSort);
   const [open, setOpen] = useState<number | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -316,7 +323,10 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
     const value = text.trim();
     if (!value) return;
     setText('');
-    void window.apollo.call('todos.addItem', { listId: list.id, text: value }).then(both).catch(both);
+    const details = { ...(newPriority ? { priority: newPriority } : {}), ...(newDue ? { due: newDue } : {}) };
+    setNewPriority(null);
+    setNewDue(null);
+    void window.apollo.call('todos.addItem', { listId: list.id, text: value, ...details }).then(both).catch(both);
   };
   const toggle = (i: TodoItem): void => {
     void window.apollo.call('todos.setItem', { listId: list.id, index: i.index, checked: !i.checked }).then(both).catch(both);
@@ -375,6 +385,12 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
               <option key={s} value={s}>{sortLabel[s]}</option>
             ))}
           </select>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', marginBottom: 'var(--sp-3)' }}>
+          <PriorityPicker value={newPriority} onChange={setNewPriority} />
+          <InfoTip text={n.todoPriorityInfo} align="start" />
+          <div style={{ flex: 1 }} />
+          <DateButton value={newDue} placeholder={n.todoDueDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
         </div>
 
         {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}
@@ -436,7 +452,7 @@ function TodoRow({
           </span>
           {item.priority || dates ? (
             <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', marginTop: 2, fontSize: 'var(--fs-caption)' }}>
-              {item.priority ? <PriorityTag priority={item.priority} /> : null}
+              {item.priority ? <PriorityChip priority={item.priority} /> : null}
               {dates ? <span style={{ color: late ? 'var(--danger)' : 'var(--text-2)' }}>{late ? `${n.todoOverdue} · ${dates}` : dates}</span> : null}
             </span>
           ) : null}
@@ -457,16 +473,6 @@ function TodoRow({
       </label>
       {open ? <DetailsCard item={item} onUpdate={onUpdate} onClose={onClose} /> : null}
     </div>
-  );
-}
-
-function PriorityTag({ priority }: { priority: TodoPriority }): React.JSX.Element {
-  const color = priority === 'high' ? 'var(--danger)' : priority === 'medium' ? 'var(--accent)' : 'var(--text-2)';
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color, fontWeight: 500 }}>
-      <Icon name="flag" size={11} />
-      {priorityLabel(priority)}
-    </span>
   );
 }
 
@@ -494,27 +500,22 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const change = (patch: Patch): void => {
     void onUpdate(patch).then((ok) => setBad(!ok));
   };
-  type P = 'none' | TodoPriority;
-  const options: Array<{ value: P; label: string }> = [
-    { value: 'none', label: n.todoPriorityNone },
-    { value: 'low', label: n.todoPriorityLow },
-    { value: 'medium', label: n.todoPriorityMedium },
-    { value: 'high', label: n.todoPriorityHigh },
-  ];
+  const settings = useSettings();
+  const sundayFirst = settings?.profile.weekStart === 'sunday';
 
   return (
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
       <div style={detailsLabel}>{n.todoPriority}</div>
-      <Segmented<P> ariaLabel={n.todoPriority} options={options} value={item.priority ?? 'none'} onChange={(v) => change({ priority: v === 'none' ? null : v })} />
+      <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
       <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
-        <label style={{ flex: 1 }}>
+        <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoStart}</div>
-          <input type="date" value={item.start ?? ''} max={item.due ?? undefined} onChange={(e) => change({ start: e.target.value || null })} style={ui.field} />
-        </label>
-        <label style={{ flex: 1 }}>
+          <DateButton value={item.start} placeholder={n.todoStart} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
+        </div>
+        <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoDue}</div>
-          <input type="date" value={item.due ?? ''} min={item.start ?? undefined} onChange={(e) => change({ due: e.target.value || null })} style={ui.field} />
-        </label>
+          <DateButton value={item.due} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
+        </div>
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
       {item.start || item.due ? (

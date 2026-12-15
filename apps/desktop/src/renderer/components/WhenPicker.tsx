@@ -110,7 +110,7 @@ function wallTime(hhmm: string): string {
   return fmtTime(DateTime.fromISO(`2000-01-01T${hhmm}`, { zone: 'utc' }).toMillis(), { tz: 'UTC' });
 }
 
-function MonthCard({ value, minDate, sundayFirst, onPick }: { value: string; minDate?: string; sundayFirst: boolean; onPick: (date: string) => void }): React.JSX.Element {
+function MonthCard({ value, minDate, maxDate, sundayFirst, onPick }: { value: string; minDate?: string; maxDate?: string; sundayFirst: boolean; onPick: (date: string) => void }): React.JSX.Element {
   const e = STRINGS.workspace.editor;
   const [page, setPage] = useState(() => DateTime.fromISO(value, { zone: 'utc' }).startOf('month'));
   const days = monthGrid(page.year, page.month, sundayFirst);
@@ -137,7 +137,7 @@ function MonthCard({ value, minDate, sundayFirst, onPick }: { value: string; min
         {days.map((d) => {
           const inMonth = Number(d.slice(5, 7)) === page.month;
           const picked = d === value;
-          const blocked = minDate !== undefined && d < minDate;
+          const blocked = (minDate !== undefined && d < minDate) || (maxDate !== undefined && d > maxDate);
           return (
             <button
               key={d}
@@ -225,3 +225,85 @@ const timeRow: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-3)', border: 'none', borderRadius: 'var(--radius-ctl)', cursor: 'pointer',
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', textAlign: 'left',
 };
+
+/**
+ * A date that may be empty: a round button that shows the day, or the word for it when there is none,
+ * and opens the small month. A set date has an x to clear it. Values are YYYY-MM-DD.
+ */
+export function DateButton({
+  value,
+  placeholder,
+  clearLabel,
+  sundayFirst,
+  minDate,
+  maxDate,
+  onChange,
+}: {
+  value: string | null;
+  placeholder: string;
+  clearLabel: string;
+  sundayFirst: boolean;
+  minDate?: string;
+  maxDate?: string;
+  onChange: (date: string | null) => void;
+}): React.JSX.Element {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (ev: MouseEvent): void => {
+      if (rootRef.current && !rootRef.current.contains(ev.target as Node)) setOpen(false);
+    };
+    const key = (ev: KeyboardEvent): void => {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        setOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', away);
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('mousedown', away);
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [open]);
+
+  const thisYear = String(DateTime.local().year);
+  return (
+    <div ref={rootRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        style={{ ...pill, ...(open ? pillOn : null), color: value ? 'var(--text-1)' : 'var(--text-2)', paddingRight: value ? 30 : undefined }}
+      >
+        <Icon name="calendar" size={14} />
+        {value ? `${fmtDateIso(value, 'date')}${value.slice(0, 4) !== thisYear ? `, ${value.slice(0, 4)}` : ''}` : placeholder}
+      </button>
+      {value ? (
+        <button
+          type="button"
+          aria-label={clearLabel}
+          title={clearLabel}
+          onClick={() => onChange(null)}
+          style={{ ...roundBtn, position: 'absolute', right: 4, width: 22, height: 22 }}
+        >
+          <Icon name="close" size={11} />
+        </button>
+      ) : null}
+      {open ? (
+        <MonthCard
+          value={value ?? DateTime.local().toISODate() ?? ''}
+          minDate={minDate}
+          maxDate={maxDate}
+          sundayFirst={sundayFirst}
+          onPick={(d) => {
+            setOpen(false);
+            onChange(d);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

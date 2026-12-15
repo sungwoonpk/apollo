@@ -6,6 +6,9 @@ import { voiceStateSchema } from './voice';
 import { SettingsSchema } from './settings';
 import { cardPayloadSchema, eventDTOSchema, noteListItemSchema, occurrenceDTOSchema, recallItemSchema, suggestionDTOSchema, trashedNoteSchema, weatherNowSchema } from './cards';
 
+/** A to-do's priority: 1 is the most urgent, 5 the least. */
+const todoPrioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]);
+
 /** A calendar color: #RRGGBB. */
 const HEX_COLOR = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -314,7 +317,7 @@ export const invokeChannels = {
         index: z.number().int().min(0),
         text: z.string(),
         checked: z.boolean(),
-        priority: z.enum(['high', 'medium', 'low']).nullable(),
+        priority: todoPrioritySchema.nullable(),
         start: z.string().nullable(),
         due: z.string().nullable(),
       }),
@@ -324,14 +327,23 @@ export const invokeChannels = {
   'todos.renameFolder': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
   'todos.createList': { req: z.object({ folderId: z.string(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameList': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
-  'todos.addItem': { req: z.object({ listId: z.string(), text: z.string().trim().min(1).max(500) }), res: ackSchema },
+  // A new to-do can come with its priority (1 most urgent to 5) and due date.
+  'todos.addItem': {
+    req: z.object({
+      listId: z.string(),
+      text: z.string().trim().min(1).max(500),
+      priority: todoPrioritySchema.optional(),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    }),
+    res: ackSchema,
+  },
   'todos.setItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
   // How important an item is and when it is due. A field sent as null is cleared, one left out is kept.
   'todos.updateItem': {
     req: z.object({
       listId: z.string(),
       index: z.number().int().min(0),
-      priority: z.enum(['high', 'medium', 'low']).nullable().optional(),
+      priority: todoPrioritySchema.nullable().optional(),
       start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
       due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
     }),

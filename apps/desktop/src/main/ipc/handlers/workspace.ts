@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc } from '@apollo/shared';
+import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc, type TodoPriority } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
 import { findNotes } from '../../notes/find';
@@ -271,7 +271,7 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
     },
 
     'todos.addItem': (req: InvokeReq<'todos.addItem'>): InvokeRes<'todos.addItem'> => {
-      if (!addItem(repos.notes, req.listId, req.text)) throw new Error('to-do file not found');
+      if (!addItem(repos.notes, req.listId, req.text, { priority: req.priority as TodoPriority | undefined, due: req.due })) throw new Error('to-do file not found');
       return { ok: true as const };
     },
 

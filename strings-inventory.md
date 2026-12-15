@@ -748,10 +748,10 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.todoRemove` | "Remove" |
 | `workspace.notes.todoDetails` | "Priority and dates" |
 | `workspace.notes.todoPriority` | "Priority" |
-| `workspace.notes.todoPriorityNone` | "None" |
-| `workspace.notes.todoPriorityHigh` | "High" |
-| `workspace.notes.todoPriorityMedium` | "Medium" |
-| `workspace.notes.todoPriorityLow` | "Low" |
+| `workspace.notes.todoPriorityOf` | _(template, 1 arg)_ |
+| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least. Press the number again to clear it." |
+| `workspace.notes.todoDueDate` | "Due date" |
+| `workspace.notes.todoClearDate` | "Clear date" |
 | `workspace.notes.todoStart` | "Starts" |
 | `workspace.notes.todoDue` | "Due" |
 | `workspace.notes.todoClearDates` | "Clear dates" |

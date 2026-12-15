@@ -304,8 +304,18 @@ export function appendChecklistItemToDoc(doc: NoteDoc, text: string): NoteDoc {
   return { type: 'doc', content };
 }
 
-export type TodoPriority = 'high' | 'medium' | 'low';
-export const TODO_PRIORITIES: readonly TodoPriority[] = ['high', 'medium', 'low'];
+/** How urgent a to-do is: 1 is the most urgent, 5 the least. */
+export type TodoPriority = 1 | 2 | 3 | 4 | 5;
+export const TODO_PRIORITIES: readonly TodoPriority[] = [1, 2, 3, 4, 5];
+
+/** What a stored priority means: a number 1 to 5, or the words an earlier build wrote. */
+export function readPriority(value: unknown): TodoPriority | null {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 5) return value as TodoPriority;
+  if (value === 'high') return 1;
+  if (value === 'medium') return 3;
+  if (value === 'low') return 5;
+  return null;
+}
 
 /** What a to-do can carry besides its text: how important it is, and when it is meant to be done. Dates are YYYY-MM-DD. */
 export interface TodoDetails {
@@ -319,7 +329,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function detailsOf(node: DocNode): TodoDetails {
   const a = node.attrs ?? {};
   const out: TodoDetails = {};
-  if (a['priority'] === 'high' || a['priority'] === 'medium' || a['priority'] === 'low') out.priority = a['priority'];
+  const priority = readPriority(a['priority']);
+  if (priority) out.priority = priority;
   if (typeof a['start'] === 'string' && DATE_RE.test(a['start'])) out.start = a['start'];
   if (typeof a['due'] === 'string' && DATE_RE.test(a['due'])) out.due = a['due'];
   return out;

@@ -98,9 +98,15 @@ export const renameFolder = renameNote;
 export const renameList = renameNote;
 export { createTodoList as createList };
 
-export function addItem(notes: NotesRepo, listId: string, text: string): boolean {
+/** Adds a to-do at the end of a file, with its priority and due date when given. False when the file is gone. */
+export function addItem(notes: NotesRepo, listId: string, text: string, details: { priority?: TodoPriority; due?: string } = {}): boolean {
   if (!itemsOf(notes, listId)) return false;
   appendChecklistItem(notes, text, listId);
+  if (details.priority !== undefined || details.due !== undefined) {
+    const doc = notes.getDoc(listId);
+    const last = doc ? readChecklistFromDoc(doc).length - 1 : -1;
+    if (last >= 0) updateItem(notes, listId, last, details);
+  }
   return true;
 }
 
