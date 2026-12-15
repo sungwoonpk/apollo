@@ -685,3 +685,9 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 
 - Headings are Title Case; buttons, row labels and toggles are sentence case (Back up now, Open at login), as most of the app already was. Privacy and General were the odd ones out.
 - Blank lines in plain text that becomes a note (Apollo's own notes, older notes) are spacing, not empty paragraphs. The editor spaces paragraphs already, and an empty paragraph right under the first line opened the body with a gap.
+
+## 2026-12-15 Notes gestures
+
+- Pin is the right swipe, Delete the left one, and neither responds to a hover or a trackpad scroll, only to a press-and-drag. Up or down is a move, sideways is a swipe, decided by which way the first 6 pixels go, so one gesture cannot be both.
+- Folders are not draggable and cannot be pinned; only notes can. Dragging and swiping are off while searching (the list is flat) and in select mode.
+- "Main" was picked over "No folder" because it names a place the note is in, not an absence. Select mode ticks notes only; a folder is still deleted by swiping it.

@@ -571,3 +571,11 @@ The owner asked for a full check of every screen. The screenshot run now also co
 - README pictures retaken, with a To Do row added.
 
 Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screenshot run shows no console errors.
+
+## 2026-12-15 Notes: pin, move, select
+
+- Notes list: swiping left still shows the trash button, and swiping right now shows a pin button (Unpin for a pinned note). A swipe only counts while the button is held down; the two-finger trackpad scroll that used to open a row is gone, so moving over the list cannot trigger anything.
+- Drag a note up or down and let go over a folder to move it there. While dragging, a "Main" strip shows at the top of the list; let go on it to take the note out of its folder. Escape drops it where it was. The list scrolls near its edges while dragging.
+- "No folder" is now "Main" (the list and the folder picker in the editor).
+- Select: a button next to Trash puts the list in select mode with round check boxes. Ticked notes go to the Trash together with Delete, and one Undo brings all of them back.
+- Chat row menu is as wide as its longest word; To Do details show only Due.

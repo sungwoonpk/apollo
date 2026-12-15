@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 804 (703 literal, 101 templated)
+Total user-facing strings: 808 (705 literal, 103 templated)
 
 | key | copy |
 |-----|------|
@@ -765,7 +765,11 @@ Total user-facing strings: 804 (703 literal, 101 templated)
 | `workspace.notes.newFolder` | "New Folder" |
 | `workspace.notes.folderName` | "Folder name" |
 | `workspace.notes.folders` | "Folders" |
-| `workspace.notes.noFolder` | "No folder" |
+| `workspace.notes.noFolder` | "Main" |
+| `workspace.notes.select` | "Select" |
+| `workspace.notes.selectDone` | "Done" |
+| `workspace.notes.selectedCount` | _(template, 1 arg)_ |
+| `workspace.notes.deletedMany` | _(template, 1 arg)_ |
 | `workspace.notes.moveToFolder` | "Folder" |
 | `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
 | `workspace.notes.folderEmpty` | "No notes in this folder yet." |
