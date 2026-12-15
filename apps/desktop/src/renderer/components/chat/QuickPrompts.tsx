@@ -136,7 +136,7 @@ const labelStyle: React.CSSProperties = {
 
 const fieldStyle: React.CSSProperties = {
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', background: 'var(--bg)',
-  border: '1px solid var(--border)', borderRadius: 999, padding: 'var(--sp-2) var(--sp-3)', outline: 'none',
+  border: '1px solid var(--border)', borderRadius: 999, padding: 'var(--sp-2) var(--sp-3)',
 };
 
 const errorStyle: React.CSSProperties = { color: 'var(--danger)' };

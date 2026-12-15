@@ -268,7 +268,6 @@ const input: React.CSSProperties = {
   borderRadius: 'var(--radius-ctl)',
   background: 'var(--bg)',
   color: 'var(--text-1)',
-  outline: 'none',
 };
 const primary: React.CSSProperties = ui.primaryBtn;
 const ghost: React.CSSProperties = ui.secondaryBtn;

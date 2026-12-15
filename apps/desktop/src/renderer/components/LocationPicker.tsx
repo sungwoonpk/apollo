@@ -189,7 +189,7 @@ export const COUNTRY_COUNT = COUNTRIES.length;
 const input: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  background: 'var(--bg)', color: 'var(--text-1)',
 };
 const dropdown: React.CSSProperties = {
   position: 'absolute', top: '100%', left: 0, right: 0, margin: '2px 0 0', padding: 0, listStyle: 'none',

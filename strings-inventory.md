@@ -347,7 +347,7 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
 | `settings.proactive.outcomeLabels.snoozed` | "snoozed" |
 | `settings.proactive.outcomeLabels.expired` | "expired" |
-| `settings.general.launchAtLogin` | "Open at Login" |
+| `settings.general.launchAtLogin` | "Open at login" |
 | `settings.general.launchAtLoginInfo` | "Apollo starts by itself when you log in to your computer, so Hey Apollo works right away." |
 | `settings.general.advanced` | "Advanced" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |

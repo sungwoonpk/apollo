@@ -443,7 +443,7 @@ export const STRINGS = {
       outcomeLabels: { acted: 'acted', dismissed: 'dismissed', snoozed: 'snoozed', expired: 'expired' } as Record<string, string>,
     },
     general: {
-      launchAtLogin: 'Open at Login',
+      launchAtLogin: 'Open at login',
       launchAtLoginInfo: 'Apollo starts by itself when you log in to your computer, so Hey Apollo works right away.',
       advanced: 'Advanced',
       openWorkspaceOnLaunch: 'Open Workspace on launch',

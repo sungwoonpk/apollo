@@ -57,7 +57,7 @@ export const iconBtn: React.CSSProperties = {
 export const field: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  background: 'var(--bg)', color: 'var(--text-1)',
 };
 
 /** The top of a list sidebar (Chat, Notes, To Do): a search box and a full-width New / Add button. */
