@@ -554,3 +554,20 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-15 Sign-in after sign-out never shows the setup steps
 
 The sign-in screen for a finished setup waited only for the account mode, so while the saved settings were still being read the full setup (Step 1 of 4) could be drawn first. It now waits for both before drawing anything.
+
+## 2026-12-15 Design review pass over every screen
+
+The owner asked for a full check of every screen. The screenshot run now also covers To Do (the list, a to-do's details, the due date month), Edit Home, signing in again and the reset code boxes; all 89 pictures were read in light and dark and these were fixed:
+
+- To Do: the add card has small round date chips as tall as the priority numbers, lights up while it has focus, and its month opens where it fits; an empty date says Not set; an empty list says Empty; the month no longer marks today as picked when nothing is.
+- Sidebars: a folder's count lines up under its name.
+- Notes written as plain text no longer open with an empty line under the title.
+- Selects: one thin chevron everywhere, and the To Do and Notes selects show it again.
+- Focus: bordered fields show the focus ring again; a field with an error keeps it red.
+- Sign-in: the tagline only on sign in and sign up; the sign-in button as wide as Continue with Google everywhere.
+- Calendar and chat sidebar use the app's icons instead of typed arrows and plus signs.
+- Settings: Daily Brief time picks from the same list as quiet hours; nudges put their switches on the right like every other row; Google Calendar is a connector row like Gmail; profile fields run full width; button and row casing made consistent.
+- Home: to-dos lead with their priority dot, lined up with the schedule's dots.
+- README pictures retaken, with a To Do row added.
+
+Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screenshot run shows no console errors.

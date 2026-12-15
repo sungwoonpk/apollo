@@ -680,3 +680,8 @@ Signing out used to leave the Workspace open with "Not signed in" in the sidebar
 - Not locked: a build with no account service (BYOK from source), screenshot and smoke runs. Alerts that were already set (timers, reminders) still ring, since they belong to the person's own data.
 
 The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLock`).
+
+## 2026-12-15 Casing and plain-text notes
+
+- Headings are Title Case; buttons, row labels and toggles are sentence case (Back up now, Open at login), as most of the app already was. Privacy and General were the odd ones out.
+- Blank lines in plain text that becomes a note (Apollo's own notes, older notes) are spacing, not empty paragraphs. The editor spaces paragraphs already, and an empty paragraph right under the first line opened the body with a gap.

@@ -47,6 +47,7 @@ Your notes, calendar and chats are saved on your own computer. Apollo checks wit
 | **Chat** | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
 | **Calendar** | ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
 | **Notes** | ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
+| **To Do** | ![To Do, light](docs/images/todo.png) | ![To Do, dark](docs/images/todo-dark.png) |
 | **Settings** | ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
 
 ## Try It
