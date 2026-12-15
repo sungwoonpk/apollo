@@ -35,8 +35,10 @@ six-digit code that was emailed (six boxes; a pasted code fills them all; valid
 for 15 minutes), then a new password typed twice. A field's error shows after
 the button is pressed, not when you tab past it.
 
-Signing out closes the app's windows (Workspace, Settings, Quick Capture) and shows
-the sign-in screen alone; signing back in reopens Home without repeating setup.
+Signing out shuts the app: its windows (Workspace, Settings, Quick Capture) close,
+the wake word and push-to-talk stop listening, and the sign-in screen is the only
+way in (tray, hotkeys and notifications all lead to it). Signing back in reopens
+Home without repeating setup. A build with no account service is never locked.
 
 ## Two surfaces, one brain
 

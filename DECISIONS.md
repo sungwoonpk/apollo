@@ -672,4 +672,11 @@ The owner was tired of typing an email on every sign-in while working on the app
 
 ## 2026-12-15 Signing out closes the app
 
-Signing out used to leave the Workspace open with "Not signed in" in the sidebar. The owner wants the app to turn off and the sign-in screen to appear. Main now closes the Workspace, Settings and Quick Capture windows after a sign-out and opens the sign-in window. That window, when setup was finished before, shows only the sign-in form and, once signed in, reopens Home without the setup steps. The orb stays as it is (hidden when idle) and voice is not gated by sign-in; that is a larger change and was not asked for.
+Signing out used to leave the Workspace open with "Not signed in" in the sidebar. The owner wants the app turned off and the sign-in screen shown, and said to do all of it. With an account service (managed mode or demo), the app is now locked whenever nobody is signed in, once the saved session has been looked at at boot:
+
+- Workspace, Settings and Quick Capture windows are closed, and every way in (tray, Quick Capture hotkey, notification click, `app.open`) shows the sign-in window instead.
+- The wake word is switched off (its sensitivity is set to 0) and the push-to-talk hotkey and the orb do nothing, so nothing listens while locked. Signing in switches them back on.
+- The sign-in window shows only the sign-in form when setup was finished before, and signing in reopens Home without the setup steps.
+- Not locked: a build with no account service (BYOK from source), screenshot and smoke runs. Alerts that were already set (timers, reminders) still ring, since they belong to the person's own data.
+
+The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLock`).
