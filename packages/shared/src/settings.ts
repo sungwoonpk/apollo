@@ -22,9 +22,22 @@ export const quickPromptSchema = z.object({
 export type QuickPrompt = z.infer<typeof quickPromptSchema>;
 export const MAX_QUICK_PROMPTS = 12;
 
+/** Typefaces Apollo offers; each is one the system already has, so nothing is downloaded. */
+export const TEXT_FONTS = ['default', 'rounded', 'serif', 'mono'] as const;
+export const TEXT_SIZES = ['small', 'default', 'large', 'larger'] as const;
+export type TextFont = (typeof TEXT_FONTS)[number];
+export type TextSize = (typeof TEXT_SIZES)[number];
+
 export const SettingsSchema = z.object({
   /** Light, dark, or whatever the computer is set to. */
   appearance: z.enum(['system', 'light', 'dark']).default('system'),
+  /** The font and how big text is, in every window. */
+  text: z
+    .object({
+      font: z.enum(TEXT_FONTS).default('default').catch('default'),
+      size: z.enum(TEXT_SIZES).default('default').catch('default'),
+    })
+    .prefault({}),
   // PART K: the palette hotkey is gone. Legacy stored `hotkey` values are
   // silently stripped by zod on parse and never re-registered (K1).
   orb: z

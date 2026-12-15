@@ -254,6 +254,12 @@ export const STRINGS = {
 
   settings: {
     appearance: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Auto' },
+    text: {
+      font: 'Font',
+      size: 'Text size',
+      fonts: { default: 'Default', rounded: 'Rounded', serif: 'Serif', mono: 'Mono' },
+      sizes: { small: 'Small', default: 'Default', large: 'Large', larger: 'Larger' },
+    },
     customShortcut: 'Custom…',
     pressShortcut: 'Press your shortcut',
     // L5: 'account' (Apollo sign-in) is managed-only and first; 'keys' is

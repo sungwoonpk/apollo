@@ -174,6 +174,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.appearance.light` | "Light" |
 | `settings.appearance.dark` | "Dark" |
 | `settings.appearance.system` | "Auto" |
+| `settings.text.font` | "Font" |
+| `settings.text.size` | "Text size" |
+| `settings.text.fonts.default` | "Default" |
+| `settings.text.fonts.rounded` | "Rounded" |
+| `settings.text.fonts.serif` | "Serif" |
+| `settings.text.fonts.mono` | "Mono" |
+| `settings.text.sizes.small` | "Small" |
+| `settings.text.sizes.default` | "Default" |
+| `settings.text.sizes.large` | "Large" |
+| `settings.text.sizes.larger` | "Larger" |
 | `settings.customShortcut` | "Custom…" |
 | `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
