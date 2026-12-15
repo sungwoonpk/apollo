@@ -55,8 +55,11 @@ export function OnboardingApp(): React.JSX.Element {
   const askName = !accounts;
   if (returning && accounts) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
-        <AccountStep onSignedUp={finish} alwaysContinue />
+      // The same frame as the first run's account screen, so signing in again looks the same.
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
+        <div style={{ flex: 1 }}>
+          <AccountStep onSignedUp={finish} alwaysContinue />
+        </div>
       </div>
     );
   }
