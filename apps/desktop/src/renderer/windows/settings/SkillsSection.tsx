@@ -3,6 +3,7 @@ import { newId, STRINGS, type Settings } from '@apollo/shared';
 import { Toggle } from '../../components/Toggle';
 import { Icon } from '../../components/Icon';
 import { EmptyState } from '../../components/EmptyState';
+import * as ui from '../../ui/controls';
 
 /**
  * Skills v1: named instruction packs the user writes themselves, toggleable,
@@ -158,11 +159,5 @@ const field: React.CSSProperties = {
   width: '100%', padding: 'var(--sp-2)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
   background: 'var(--surface)', color: 'var(--text-1)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
-const saveBtn: React.CSSProperties = {
-  border: 'none', background: 'var(--accent)', color: '#fff', borderRadius: 'var(--radius-ctl)',
-  padding: 'var(--sp-1) var(--sp-3)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const cancelBtn: React.CSSProperties = {
-  border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-2)', borderRadius: 'var(--radius-ctl)',
-  padding: 'var(--sp-1) var(--sp-3)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
+const saveBtn: React.CSSProperties = ui.small(ui.primaryBtn);
+const cancelBtn: React.CSSProperties = ui.small(ui.secondaryBtn);

@@ -10,6 +10,7 @@ import { ScopeDialog } from './ScopeDialog';
 import { WeekView } from './WeekView';
 import { AgendaView } from './AgendaView';
 import { EmptyState } from '../../components/EmptyState';
+import * as ui from '../../ui/controls';
 
 type SubTab = 'month' | 'week' | 'agenda';
 
@@ -524,19 +525,7 @@ const jumpField: React.CSSProperties = {
   fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 
-const navBtn: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'var(--surface)', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const primary: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const ghost: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-1)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const linkBtn: React.CSSProperties = {
-  padding: 'var(--sp-1)', border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer',
-  fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const navBtn: React.CSSProperties = { ...ui.secondaryBtn, padding: 'var(--sp-1) var(--sp-3)' };
+const primary: React.CSSProperties = ui.primaryBtn;
+const ghost: React.CSSProperties = ui.secondaryBtn;
+const linkBtn: React.CSSProperties = { ...ui.linkBtn, padding: 'var(--sp-1)' };

@@ -3,6 +3,7 @@ import { type SuggestionDTO } from '@apollo/shared';
 import { CardView } from './cards/CardView';
 import { CopyButton } from './CopyButton';
 import { nudgeCopyText } from '../lib/stage';
+import * as ui from '../ui/controls';
 
 /**
  * F3 nudge presentation in the orb panel. A single suggestion or a grouped
@@ -47,11 +48,5 @@ export function NudgeGroupCard({ suggestions, onAction }: { suggestions: Suggest
   );
 }
 
-const primaryBtn: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
-const ghostBtn: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const primaryBtn: React.CSSProperties = ui.small(ui.primaryBtn);
+const ghostBtn: React.CSSProperties = ui.small(ui.secondaryBtn);

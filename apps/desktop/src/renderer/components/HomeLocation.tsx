@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { STRINGS, zoneAbbreviation } from '@apollo/shared';
 import { LocationPicker } from './LocationPicker';
+import * as ui from '../ui/controls';
 
 export interface HomePlace {
   label: string;
@@ -55,11 +56,5 @@ export function HomeLocation({ value, onChange }: { value: HomePlace | null; onC
   );
 }
 
-const pill: React.CSSProperties = {
-  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--accent-soft)',
-  color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-};
-const link: React.CSSProperties = {
-  border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer',
-  fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-};
+const pill: React.CSSProperties = ui.secondaryBtn;
+const link: React.CSSProperties = ui.linkBtn;

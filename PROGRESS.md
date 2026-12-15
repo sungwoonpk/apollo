@@ -526,3 +526,9 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 ## 2026-12-14 Continue with Google contrast
 
 - The Continue with Google button is outlined with normal text color instead of a pale blue pill, so it can be seen on the page and in the sign-in window, in light and dark.
+
+## 2026-12-15 Design consistency
+
+- One set of controls in renderer/ui/controls.ts: primary (solid blue), secondary (white with hairline, the New note look), danger, link, chip, icon, text field. About 30 copies of button styles across Calendar, Settings, Onboarding, cards, dialogs and Skills now use it.
+- Shapes: boxes use the control radius, chips and icon buttons are round. The calendar picker row in New event, the Empty Trash dialog and the sign-in button follow the same rules.
+- Chat list rows now look like Notes rows (same radius, same selected color).

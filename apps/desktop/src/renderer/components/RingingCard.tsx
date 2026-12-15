@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, ringState, type AlertKind } from '@apollo/shared';
+import * as ui from '../ui/controls';
 
 export interface RingingAlert {
   kind: AlertKind;
@@ -92,11 +93,5 @@ export function RingingCard({ alert, earconVolume, onAction }: {
   );
 }
 
-const primary: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-4)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--accent)',
-  background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-caption)',
-};
-const ghost: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)',
-  background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', fontSize: 'var(--fs-caption)',
-};
+const primary: React.CSSProperties = ui.small(ui.primaryBtn);
+const ghost: React.CSSProperties = ui.small(ui.secondaryBtn);
