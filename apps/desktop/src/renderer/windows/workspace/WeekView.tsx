@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
-import { calendarColor, fmtDate, fmtHour, fmtTime, STRINGS, type OccurrenceDTO } from '@apollo/shared';
+import { calendarColor, fmtDate, fmtHour, fmtRange, fmtTime, STRINGS, type OccurrenceDTO } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { ipcErrorText } from '../../lib/ipcError';
 import { layoutOverlaps, snap15 } from '../../lib/calendarLayout';
@@ -91,6 +91,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
             <DayColumn
               key={d.toISODate()}
               day={d}
+              dayIndex={i}
+              dayCount={days.length}
               events={timedByDay[i] ?? []}
               nowMs={nowMs}
               onCreate={(startTs, endTs) => {
@@ -165,6 +167,8 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
 
 function DayColumn({
   day,
+  dayIndex,
+  dayCount,
   events,
   nowMs,
   onCreate,
@@ -172,6 +176,8 @@ function DayColumn({
   onOpen,
 }: {
   day: DateTime;
+  dayIndex: number;
+  dayCount: number;
   events: OccurrenceDTO[];
   nowMs: number;
   onCreate: (startTs: number, endTs: number) => void;
@@ -221,7 +227,9 @@ function DayColumn({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      style={{ position: 'relative', borderLeft: '0.5px solid var(--border)', cursor: 'crosshair' }}
+      onPointerCancel={() => setDragCreate(null)}
+      data-day-col
+      style={{ position: 'relative', borderLeft: '0.5px solid var(--border)', cursor: 'crosshair', touchAction: 'none' }}
     >
       {Array.from({ length: 24 }, (_, h) => (
         <div key={h} style={{ position: 'absolute', top: h * HOUR_PX, left: 0, right: 0, borderTop: '0.5px solid var(--border)', opacity: 0.5 }} />
@@ -242,6 +250,8 @@ function DayColumn({
             left={left}
             width={width}
             hourPx={HOUR_PX}
+            dayIndex={dayIndex}
+            dayCount={dayCount}
             onOpen={() => onOpen(o)}
             onMove={onMove}
             dayStartMs={dayStart.toMillis()}
@@ -249,25 +259,80 @@ function DayColumn({
         );
       })}
 
-      {dragCreate ? (
-        <div
-          style={{
-            position: 'absolute',
-            top: Math.min(dragCreate.y0, dragCreate.y1),
-            height: Math.abs(dragCreate.y1 - dragCreate.y0),
-            left: 1,
-            right: 1,
-            background: 'var(--accent-soft)',
-            border: '1px solid var(--accent)',
-            borderRadius: 6,
-            pointerEvents: 'none',
-          }}
-        />
-      ) : null}
+      {dragCreate ? <CreateGhost dragCreate={dragCreate} dayStartMs={dayStart.toMillis()} yToMs={yToMs} /> : null}
 
       {isToday ? <div style={{ position: 'absolute', top: nowY, left: 0, right: 0, height: 2, background: 'var(--danger)', pointerEvents: 'none', zIndex: 5 }} /> : null}
     </div>
   );
+}
+
+/** While drawing a new event: the snapped slot, gliding from one quarter hour to the next, with its times. */
+function CreateGhost({
+  dragCreate,
+  dayStartMs,
+  yToMs,
+}: {
+  dragCreate: { y0: number; y1: number };
+  dayStartMs: number;
+  yToMs: (y: number) => number;
+}): React.JSX.Element {
+  const startTs = yToMs(Math.min(dragCreate.y0, dragCreate.y1));
+  const endTs = Math.max(startTs + QUARTER_MS, yToMs(Math.max(dragCreate.y0, dragCreate.y1)));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: msToPx(startTs - dayStartMs, HOUR_PX),
+        height: msToPx(endTs - startTs, HOUR_PX),
+        left: 1,
+        right: 1,
+        background: 'var(--accent-soft)',
+        border: '1px solid var(--accent)',
+        borderRadius: 6,
+        padding: '1px 4px',
+        fontSize: 'var(--fs-caption)',
+        color: 'var(--text-1)',
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        transition: GLIDE,
+        zIndex: 4,
+      }}
+    >
+      {fmtRange(startTs, endTs)}
+    </div>
+  );
+}
+
+const QUARTER_MS = 15 * 60_000;
+const DAY_MS = 24 * 3_600_000;
+/** Snapped steps glide instead of jumping: short enough to feel direct, long enough to look smooth. */
+const GLIDE = 'top 90ms ease-out, height 90ms ease-out, transform 140ms ease-out, box-shadow 140ms ease-out';
+const msToPx = (ms: number, hourPx: number): number => (ms / 3_600_000) * hourPx;
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
+type ChipMode = 'move' | 'top' | 'bottom';
+type ChipSpot = { start: number; end: number; shift: number; colW: number };
+
+/** Where a drag puts the event: times snap to quarter hours, a move can also slide to another day of the week. */
+export function dragSpot(
+  mode: ChipMode,
+  orig: { start: number; end: number },
+  dyMs: number,
+  dayShift: number,
+  dayStartMs: number,
+): { start: number; end: number; shift: number } {
+  const dayEnd = dayStartMs + DAY_MS;
+  if (mode === 'move') {
+    const dur = orig.end - orig.start;
+    const start = clamp(snap15(orig.start + dyMs), dayStartMs, Math.max(dayStartMs, dayEnd - dur));
+    return { start, end: start + dur, shift: dayShift };
+  }
+  if (mode === 'top') {
+    const start = clamp(snap15(orig.start + dyMs), dayStartMs, orig.end - QUARTER_MS);
+    return { start, end: orig.end, shift: 0 };
+  }
+  const end = clamp(snap15(orig.end + dyMs), orig.start + QUARTER_MS, dayEnd);
+  return { start: orig.start, end, shift: 0 };
 }
 
 function TimedChip({
@@ -278,6 +343,8 @@ function TimedChip({
   width,
   hourPx,
   dayStartMs,
+  dayIndex,
+  dayCount,
   onOpen,
   onMove,
 }: {
@@ -288,81 +355,111 @@ function TimedChip({
   width: string;
   hourPx: number;
   dayStartMs: number;
+  dayIndex: number;
+  dayCount: number;
   onOpen: () => void;
   onMove: (o: OccurrenceDTO, startTs: number, endTs: number) => void;
 }): React.JSX.Element {
-  const drag = useRef<{ mode: 'move' | 'resize'; startY: number; origStart: number; origEnd: number } | null>(null);
-  const [preview, setPreview] = useState<{ top: number; height: number } | null>(null);
+  const drag = useRef<{ mode: ChipMode; x: number; y: number; colW: number; moved: boolean } | null>(null);
+  // Where the chip is while it is held, and, after letting go, until the saved time comes back.
+  const [live, setLive] = useState<ChipSpot | null>(null);
+  const [held, setHeld] = useState<(ChipSpot & { base: string }) | null>(null);
+  const heldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (heldTimer.current) clearTimeout(heldTimer.current); }, []);
 
-  const pxToMs = (px: number): number => (px / hourPx) * 3_600_000;
+  const base = `${o.occStartTs}-${o.occEndTs}`;
+  const spot: ChipSpot | null = live ?? (held && held.base === base ? held : null);
 
-  const begin = (mode: 'move' | 'resize', e: React.PointerEvent): void => {
+  const spotFor = (e: React.PointerEvent): ChipSpot => {
+    const d = drag.current!;
+    const shift = d.mode === 'move' && d.colW > 0 ? clamp(Math.round((e.clientX - d.x) / d.colW), -dayIndex, dayCount - 1 - dayIndex) : 0;
+    const next = dragSpot(d.mode, { start: o.occStartTs, end: o.occEndTs }, ((e.clientY - d.y) / hourPx) * 3_600_000, shift, dayStartMs);
+    return { ...next, colW: d.colW };
+  };
+
+  const begin = (mode: ChipMode, e: React.PointerEvent): void => {
+    if (e.button !== 0) return;
     e.stopPropagation();
-    drag.current = { mode, startY: e.clientY, origStart: o.occStartTs, origEnd: o.occEndTs };
+    const col = (e.currentTarget as HTMLElement).closest('[data-day-col]');
+    drag.current = { mode, x: e.clientX, y: e.clientY, colW: col ? col.getBoundingClientRect().width : 0, moved: false };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const move = (e: React.PointerEvent): void => {
-    if (!drag.current) return;
+    const d = drag.current;
+    if (!d) return;
     e.stopPropagation();
-    const dy = e.clientY - drag.current.startY;
-    if (drag.current.mode === 'move') {
-      const newStart = snap15(drag.current.origStart + pxToMs(dy));
-      const dur = drag.current.origEnd - drag.current.origStart;
-      setPreview({ top: ((newStart - dayStartMs) / 3_600_000) * hourPx, height: (dur / 3_600_000) * hourPx });
-    } else {
-      const newEnd = Math.max(drag.current.origStart + 15 * 60_000, snap15(drag.current.origEnd + pxToMs(dy)));
-      setPreview({ top, height: ((newEnd - drag.current.origStart) / 3_600_000) * hourPx });
-    }
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+    d.moved = true;
+    setLive(spotFor(e));
   };
   const end = (e: React.PointerEvent): void => {
-    if (!drag.current) return;
+    const d = drag.current;
+    if (!d) return;
     e.stopPropagation();
-    const dy = e.clientY - drag.current.startY;
-    const moved = Math.abs(dy) > 3;
-    if (moved) {
-      if (drag.current.mode === 'move') {
-        const newStart = snap15(drag.current.origStart + pxToMs(dy));
-        const dur = drag.current.origEnd - drag.current.origStart;
-        onMove(o, newStart, newStart + dur);
-      } else {
-        const newEnd = Math.max(drag.current.origStart + 15 * 60_000, snap15(drag.current.origEnd + pxToMs(dy)));
-        onMove(o, drag.current.origStart, newEnd);
-      }
-    } else {
-      onOpen();
-    }
     drag.current = null;
-    setPreview(null);
+    if (!d.moved) {
+      setLive(null);
+      onOpen();
+      return;
+    }
+    const next = spotFor(e);
+    setLive(null);
+    const changed = next.start !== o.occStartTs || next.end !== o.occEndTs || next.shift !== 0;
+    if (!changed) return;
+    // Stay where it was dropped while the new time is saved, instead of jumping back first.
+    setHeld({ ...next, base });
+    if (heldTimer.current) clearTimeout(heldTimer.current);
+    heldTimer.current = setTimeout(() => setHeld(null), 1500);
+    const days = (ms: number): number => DateTime.fromMillis(ms, { zone: o.tz }).plus({ days: next.shift }).toMillis();
+    onMove(o, days(next.start), days(next.end));
   };
+  const cancel = (): void => {
+    drag.current = null;
+    setLive(null);
+  };
+
+  const lifted = live !== null;
+  const shownStart = spot?.start ?? o.occStartTs;
+  const shownEnd = spot?.end ?? o.occEndTs;
+  const edge = (mode: 'top' | 'bottom'): React.JSX.Element => (
+    <div
+      onPointerDown={(e) => begin(mode, e)}
+      style={{ position: 'absolute', [mode]: 0, left: 0, right: 0, height: 6, cursor: 'ns-resize' }}
+    />
+  );
 
   return (
     <div
       onPointerDown={(e) => begin('move', e)}
       onPointerMove={move}
       onPointerUp={end}
+      onPointerCancel={cancel}
       style={{
         position: 'absolute',
-        top: preview?.top ?? top,
-        height: preview?.height ?? height,
+        top: spot ? msToPx(spot.start - dayStartMs, hourPx) : top,
+        height: spot ? Math.max(14, msToPx(spot.end - spot.start, hourPx)) : height,
         left,
         width,
-        background: 'var(--accent-soft)',
+        transform: spot && spot.shift !== 0 ? `translateX(${spot.shift * spot.colW}px)` : 'none',
+        transition: GLIDE,
+        background: lifted ? 'color-mix(in srgb, var(--accent) 18%, var(--surface))' : 'var(--accent-soft)',
+        boxShadow: lifted ? 'var(--shadow-card)' : 'none',
         borderLeft: `3px solid ${calendarColor(o.calendarId)}`,
         borderRadius: 6,
         padding: '1px 4px',
         fontSize: 'var(--fs-caption)',
         overflow: 'hidden',
-        cursor: 'grab',
-        zIndex: 2,
+        cursor: lifted ? 'grabbing' : 'grab',
+        touchAction: 'none',
+        userSelect: 'none',
+        zIndex: lifted ? 10 : 2,
       }}
       title={o.title}
     >
       <div style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.title}</div>
-      <div style={{ color: 'var(--text-2)' }}>{fmtTime(o.occStartTs, { tz: o.tz })}</div>
-      <div
-        onPointerDown={(e) => begin('resize', e)}
-        style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 6, cursor: 'ns-resize' }}
-      />
+      <div style={{ color: 'var(--text-2)', whiteSpace: 'nowrap' }}>{lifted ? fmtRange(shownStart, shownEnd, { tz: o.tz }) : fmtTime(o.occStartTs, { tz: o.tz })}</div>
+      {edge('top')}
+      {edge('bottom')}
     </div>
   );
 }
