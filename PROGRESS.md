@@ -550,3 +550,7 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - To Do priority 1 to 5 (red to green), set when adding a to-do together with a due date; dates are picked from the small month everywhere.
 - Reset code is six boxes; field errors show after the button is pressed; Edit Home is a soft round button; add buttons say Note, Folder and To Do; hover wash is round on every button; Week drags follow page scrolling.
 - Docs refreshed: README, features, architecture, development.
+
+## 2026-12-15 Sign-in after sign-out never shows the setup steps
+
+The sign-in screen for a finished setup waited only for the account mode, so while the saved settings were still being read the full setup (Step 1 of 4) could be drawn first. It now waits for both before drawing anything.

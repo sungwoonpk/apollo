@@ -30,7 +30,8 @@ export function OnboardingApp(): React.JSX.Element {
   const [showKeys, setShowKeys] = useState(false);
   const [triedWithoutName, setTriedWithoutName] = useState(false);
   // Setup was finished before (this is a sign-in after signing out): only the sign-in screen, then back into the app.
-  const [returning, setReturning] = useState(false);
+  // Unknown (null) until settings have been read, so the full setup never flashes before it is known to be skipped.
+  const [returning, setReturning] = useState<boolean | null>(null);
 
   useEffect(() => {
     void window.apollo.call('settings.get', {}).then((s) => {
@@ -48,7 +49,7 @@ export function OnboardingApp(): React.JSX.Element {
   };
 
   // Nothing is drawn until the first screen is known, so it never swaps under the user.
-  if (accounts === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
+  if (accounts === null || returning === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
 
   // With accounts, the name comes from the account; Profile asks only when there are none.
   const askName = !accounts;
