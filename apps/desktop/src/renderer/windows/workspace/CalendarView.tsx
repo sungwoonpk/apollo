@@ -45,11 +45,11 @@ export function CalendarView({ settings, initialDateIso, openDay = false }: { se
           options={(['month', 'week', 'agenda'] as SubTab[]).map((t) => ({ value: t, label: c[t] }))}
         />
         <div style={{ flex: 1 }} />
-        <button onClick={() => setAnchor((a) => a.minus({ years: 1 }))} style={navBtn} aria-label={c.prevYear}>«</button>
-        <button onClick={() => step(-1)} style={navBtn} aria-label={c.prev}>‹</button>
+        <button onClick={() => setAnchor((a) => a.minus({ years: 1 }))} style={navBtn} aria-label={c.prevYear} title={c.prevYear}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevrons" size={14} /></span></button>
+        <button onClick={() => step(-1)} style={navBtn} aria-label={c.prev} title={c.prev}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevron" size={14} /></span></button>
         <button onClick={() => setAnchor(DateTime.now())} style={navBtn}>{c.today}</button>
-        <button onClick={() => step(1)} style={navBtn} aria-label={c.next}>›</button>
-        <button onClick={() => setAnchor((a) => a.plus({ years: 1 }))} style={navBtn} aria-label={c.nextYear}>»</button>
+        <button onClick={() => step(1)} style={navBtn} aria-label={c.next} title={c.next}><Icon name="chevron" size={14} /></button>
+        <button onClick={() => setAnchor((a) => a.plus({ years: 1 }))} style={navBtn} aria-label={c.nextYear} title={c.nextYear}><Icon name="chevrons" size={14} /></button>
         <GcalIndicator enabled={!!settings?.googleCalendar.enabled} />
         {/* The period label and the New event button stay together at the right edge. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', flexShrink: 0, marginLeft: 'auto' }}>
@@ -520,7 +520,8 @@ const jumpField: React.CSSProperties = {
   fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 
-const navBtn: React.CSSProperties = { ...ui.secondaryBtn, padding: 'var(--sp-1) var(--sp-3)' };
+// One height for the arrow buttons and Today, so the row lines up.
+const navBtn: React.CSSProperties = { ...ui.secondaryBtn, height: 32, padding: '0 var(--sp-3)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' };
 const primary: React.CSSProperties = ui.primaryBtn;
 const ghost: React.CSSProperties = ui.secondaryBtn;
 const linkBtn: React.CSSProperties = { ...ui.linkBtn, padding: 'var(--sp-1)' };
