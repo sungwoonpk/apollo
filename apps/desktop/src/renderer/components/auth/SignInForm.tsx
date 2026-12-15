@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CodeBoxes } from './CodeBoxes';
 import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
@@ -38,16 +38,9 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   const working = busy || sending;
   const recovering = mode === 'forgot' || mode === 'code' || mode === 'reset';
 
-  // Switching forms moves focus to the new first field, which blurs the old one.
-  // That blur is not the person leaving the field, so it must not validate it.
-  const switching = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    switching.current = false;
-  }, [mode]);
-  const touch = (field: 'name' | 'email' | 'password' | 'code' | 'confirm'): void => {
-    if (!switching.current) setTouched((t) => ({ ...t, [field]: true }));
-  };
+  // A field's error shows only after the button was pressed with something wrong or missing,
+  // never because Tab moved on. Once shown it follows the typing.
 
   const errors = validate(values, mode);
 
@@ -130,7 +123,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   };
 
   const goTo = (next: FormMode, keep?: { email: string; notice?: string; code?: string }): void => {
-    switching.current = true;
     setMode(next);
     // Each form starts empty: what was typed for one is not carried to the other.
     setValues({ ...EMPTY_FORM, email: keep?.email ?? '', code: keep?.code ?? '' });
@@ -170,7 +162,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           type="email"
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
-          onBlur={() => touch('email')}
           autoComplete="username"
           autoFocus={mode === 'signIn' || mode === 'forgot'}
           style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
@@ -189,7 +180,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
               value={values.code}
               invalid={Boolean(showError('code'))}
               onChange={(code) => set({ code })}
-              onBlur={() => touch('code')}
               // The last digit sends it, once the new value is in place.
               onComplete={() => window.setTimeout(() => formRef.current?.requestSubmit(), 0)}
             />
@@ -209,7 +199,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             type={reveal ? 'text' : 'password'}
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
-            onBlur={() => touch('password')}
             autoFocus={mode === 'reset'}
             autoComplete={mode === 'signUp' || mode === 'reset' ? 'new-password' : 'current-password'}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
@@ -235,7 +224,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             type={reveal ? 'text' : 'password'}
             value={values.confirm}
             onChange={(e) => set({ confirm: e.target.value })}
-            onBlur={() => touch('confirm')}
             autoComplete="new-password"
             style={{ ...inputStyle, ...(showError('confirm') ? errorBorder : {}) }}
           />

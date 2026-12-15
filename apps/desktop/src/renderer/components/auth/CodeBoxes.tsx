@@ -11,13 +11,11 @@ export function CodeBoxes({
   value,
   invalid,
   onChange,
-  onBlur,
   onComplete,
 }: {
   value: string;
   invalid: boolean;
   onChange: (code: string) => void;
-  onBlur: () => void;
   onComplete: (code: string) => void;
 }): React.JSX.Element {
   const a = STRINGS.settings.account;
@@ -58,10 +56,6 @@ export function CodeBoxes({
   return (
     <div
       style={{ display: 'flex', gap: 'var(--sp-2)', justifyContent: 'space-between' }}
-      // Leaving the boxes, not moving between them, counts as leaving the field.
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur();
-      }}
     >
       {boxes.map((digit, i) => (
         <input
