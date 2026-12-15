@@ -208,6 +208,13 @@ export function plainTextToDoc(text: string): NoteDoc {
   while (i < lines.length) {
     const line = lines[i]!;
 
+    // A blank line only spaces plain text out; paragraphs are spaced by the editor already, and an
+    // empty paragraph under the first line would open the note's body with a gap.
+    if (line.trim() === '') {
+      i += 1;
+      continue;
+    }
+
     const task = TASK_LINE.exec(line);
     if (task) {
       const items: DocNode[] = [];

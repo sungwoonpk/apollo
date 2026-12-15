@@ -134,6 +134,12 @@ describe('L4 markdown export (every block type round-trips)', () => {
 });
 
 describe('L4 migration: plain text → doc', () => {
+  it('drops blank lines, so the body under the first line does not open with a gap', () => {
+    const doc = plainTextToDoc('Weekend in Chicago\n\nBook the train.\n\n\nFind a hotel.');
+    expect(doc.content?.map((n) => n.type)).toEqual(['paragraph', 'paragraph', 'paragraph']);
+    expect(splitTitle(doc).body.content?.[0]?.content?.[0]?.text).toBe('Book the train.');
+  });
+
   it('wraps prose as paragraphs', () => {
     const doc = plainTextToDoc('First line\nSecond line');
     expect(doc.content.map((n) => n.type)).toEqual(['paragraph', 'paragraph']);
