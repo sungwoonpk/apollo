@@ -513,22 +513,11 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
       <div style={detailsLabel}>{n.todoPriority}</div>
       <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
-      <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
-        <div style={{ flex: 1 }}>
-          <div style={detailsLabel}>{n.todoStart}</div>
-          <DateButton compact value={item.start} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={detailsLabel}>{n.todoDue}</div>
-          <DateButton compact align="end" value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
-        </div>
+      <div style={{ marginTop: 'var(--sp-3)' }}>
+        <div style={detailsLabel}>{n.todoDue}</div>
+        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
-      {item.start || item.due ? (
-        <button type="button" onClick={() => change({ start: null, due: null })} style={{ ...ui.linkBtn, marginTop: 'var(--sp-2)' }}>
-          {n.todoClearDates}
-        </button>
-      ) : null}
     </div>
   );
 }
@@ -547,7 +536,7 @@ const rowIcon: React.CSSProperties = {
   cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
 };
 const detailsCard: React.CSSProperties = {
-  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 340,
+  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 260,
   padding: 'var(--sp-3)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
 };
 const detailsLabel: React.CSSProperties = { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' };
