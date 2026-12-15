@@ -20,7 +20,7 @@ export const primaryBtn: React.CSSProperties = { ...base, background: 'var(--acc
 export const secondaryBtn: React.CSSProperties = { ...base, background: 'var(--surface)', color: 'var(--text-1)' };
 export const dangerBtn: React.CSSProperties = { ...secondaryBtn, color: 'var(--danger)' };
 /** The confirming button of a destructive question (Delete Forever, Empty Trash). */
-export const dangerSolidBtn: React.CSSProperties = { ...primaryBtn, background: 'var(--danger)', borderColor: 'var(--danger)' };
+export const dangerSolidBtn: React.CSSProperties = { ...primaryBtn, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' };
 
 /** Smaller version of any box button, for tight places such as cards and toolbars. */
 export function small(style: React.CSSProperties): React.CSSProperties {
@@ -29,7 +29,7 @@ export function small(style: React.CSSProperties): React.CSSProperties {
 
 export const linkBtn: React.CSSProperties = {
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
-  background: 'transparent', border: 'none', padding: 0, color: 'var(--accent)',
+  background: 'transparent', border: 'none', padding: 0, color: 'var(--accent-text)',
 };
 
 export const chipBtn: React.CSSProperties = {

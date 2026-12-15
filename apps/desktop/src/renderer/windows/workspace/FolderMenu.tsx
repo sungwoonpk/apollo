@@ -50,7 +50,7 @@ export function FolderMenu({
           {open.map((p) => (
             <button key={p} type="button" role="menuitem" onClick={() => onCreate(p)} style={menuItem}>{p}</button>
           ))}
-          <button type="button" role="menuitem" onClick={() => setCustom(true)} style={{ ...menuItem, color: 'var(--accent)', fontWeight: 500 }}>{n.todoCustomName}</button>
+          <button type="button" role="menuitem" onClick={() => setCustom(true)} style={{ ...menuItem, color: 'var(--accent-text)', fontWeight: 500 }}>{n.todoCustomName}</button>
         </>
       ) : (
         <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-1)' }}>

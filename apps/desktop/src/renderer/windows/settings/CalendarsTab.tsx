@@ -80,7 +80,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
             {cal.kind === 'ics' ? <Badge text={c.linkBadge} /> : null}
             {cal.readOnly && cal.kind !== 'ics' ? <Badge text={c.readOnlyBadge} /> : null}
             {cal.id === defaultId ? (
-              <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--accent)' }}>{c.isDefault}</span>
+              <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--accent-text)' }}>{c.isDefault}</span>
             ) : cal.readOnly ? null : (
               <button onClick={() => void crud({ op: 'setDefault', id: cal.id })} style={linkBtn}>{c.makeDefault}</button>
             )}
@@ -166,7 +166,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
                 setDeleting(null);
                 void crud({ op: 'delete', id, reassignTo });
               }}
-              style={{ ...primary, background: 'var(--danger)', borderColor: 'var(--danger)' }}
+              style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' }}
             >
               {c.reassignConfirm}
             </button>

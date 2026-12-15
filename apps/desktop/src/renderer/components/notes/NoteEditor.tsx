@@ -217,7 +217,7 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
               e.preventDefault(); // keep the selection while the command runs
               t.run(editor);
             }}
-            style={{ ...toolbarBarBtn, ...(t.isActive(editor) ? { background: 'var(--accent-soft)', color: 'var(--accent)' } : {}) }}
+            style={{ ...toolbarBarBtn, ...(t.isActive(editor) ? { background: 'var(--accent-soft)', color: 'var(--accent-text)' } : {}) }}
           >
             <Icon name={t.icon} size={15} />
           </button>
@@ -262,7 +262,7 @@ function SelectionToolbar({ editor }: { editor: Editor }): React.JSX.Element {
         run();
       }}
       aria-pressed={active}
-      style={{ ...toolbarBtn, color: active ? 'var(--accent)' : 'var(--text-2)' }}
+      style={{ ...toolbarBtn, color: active ? 'var(--accent-text)' : 'var(--text-2)' }}
     >
       {label}
     </button>

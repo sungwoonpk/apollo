@@ -335,7 +335,7 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
         </div>
       ) : null}
       {adding ? (
-        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)' }}>
+        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)' }}>
           <input
             autoFocus
             value={name}

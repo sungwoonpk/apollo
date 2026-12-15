@@ -450,7 +450,7 @@ function TodoRow({
           title={n.todoDetails}
           aria-expanded={open}
           onClick={(e) => { e.preventDefault(); onOpen(); }}
-          style={{ ...rowIcon, color: open ? 'var(--accent)' : 'var(--text-3)' }}
+          style={{ ...rowIcon, color: open ? 'var(--accent-text)' : 'var(--text-3)' }}
         >
           <Icon name="flag" size={13} />
         </button>

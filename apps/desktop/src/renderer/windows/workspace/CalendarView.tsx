@@ -445,7 +445,7 @@ function GcalIndicator({ enabled }: { enabled: boolean }): React.JSX.Element | n
       <span aria-hidden>{st?.status === 'syncing' ? '↻' : st?.status === 'error' ? '⚠' : '✓'}</span>
       <span>{label}</span>
       {st?.status === 'error' ? (
-        <button onClick={() => void window.apollo.call('google.sync', {})} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{g.syncNow}</button>
+        <button onClick={() => void window.apollo.call('google.sync', {})} style={{ border: 'none', background: 'transparent', color: 'var(--accent-text)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{g.syncNow}</button>
       ) : null}
     </div>
   );

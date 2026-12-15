@@ -13,7 +13,7 @@ export function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: 
   return (
     <div style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
       <span style={{ fontSize: 'var(--fs-body)' }}>{STRINGS.workspace.notes.deletedToast}</span>
-      <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
+      <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent-inverse)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
         {STRINGS.workspace.notes.undo}
       </button>
     </div>
@@ -77,7 +77,7 @@ export function NoteRow({
           position: 'absolute', top: 0, right: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
           // Not there at all until the row is pulled aside, so a see-through row cannot show it.
           visibility: offset === 0 ? 'hidden' : 'visible',
-          background: 'var(--danger)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'var(--danger-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
         <Icon name="trash" size={18} />
@@ -136,7 +136,7 @@ export function NoteRow({
               sitting under the Pinned heading, search results mix both. */}
           {leading}
           {note.pinned ? (
-            <span style={{ color: 'var(--accent)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
+            <span style={{ color: 'var(--accent-text)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
               <Icon name="pin" size={12} filled />
             </span>
           ) : null}

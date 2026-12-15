@@ -256,7 +256,7 @@ function RailButton({ label, icon, active, onClick, folded }: { label: string; i
         border: 'none',
         cursor: 'pointer',
         background: active ? 'var(--accent-soft)' : 'transparent',
-        color: active ? 'var(--accent)' : 'var(--text-2)',
+        color: active ? 'var(--accent-text)' : 'var(--text-2)',
         display: 'flex',
         alignItems: 'center',
         gap: 'var(--sp-2)',

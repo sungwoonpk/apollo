@@ -80,7 +80,7 @@ export function QuickPrompts({ prompts, busy, onAsk, onChange }: QuickPromptsPro
               title={q.prompt}
               disabled={!editing && busy}
               onClick={() => (editing ? open({ ...q }) : onAsk(q.prompt))}
-              style={{ ...pill, ...(editing ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : null) }}
+              style={{ ...pill, ...(editing ? { borderColor: 'var(--accent)', color: 'var(--accent-text)' } : null) }}
             >
               {q.name}
               {editing ? <Icon name="edit" size={12} /> : null}

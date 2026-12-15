@@ -144,7 +144,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                         style={rowStyle}
                       >
                         {c.pinned ? (
-                          <span style={{ color: 'var(--accent)', display: 'flex' }} title={s.groupPinned}>
+                          <span style={{ color: 'var(--accent-text)', display: 'flex' }} title={s.groupPinned}>
                             <Icon name="pin" size={13} filled />
                           </span>
                         ) : null}

@@ -32,7 +32,7 @@ export function ShortcutChoice({ value, presets, onChange, ariaLabel }: {
         }}
         style={{
           width: 220, padding: 'var(--sp-1) var(--sp-3)', borderRadius: 999, border: '1.5px solid var(--accent)', background: 'var(--accent-soft)',
-          color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+          color: 'var(--accent-text)', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
         }}
       >
         {STRINGS.settings.pressShortcut}

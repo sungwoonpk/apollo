@@ -473,7 +473,7 @@ const toolBtn = (on: boolean): React.CSSProperties => ({
   alignItems: 'center',
   padding: 3,
   borderRadius: 8,
-  color: on ? 'var(--accent)' : 'var(--text-2)',
+  color: on ? 'var(--accent-text)' : 'var(--text-2)',
 });
 
 const roundBtn: React.CSSProperties = {

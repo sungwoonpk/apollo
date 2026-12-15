@@ -153,8 +153,8 @@ function GoogleCalendarSection(): React.JSX.Element {
           ))}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: 'var(--sp-3) 0' }}>
             <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{g.direction}:</span>
-            <button onClick={() => setDirection('read-only')} style={{ ...buttonStyle, ...(direction === 'read-only' ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : {}) }}>{g.readOnly}</button>
-            <button onClick={() => setDirection('two-way')} style={{ ...buttonStyle, ...(direction === 'two-way' ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : {}) }}>{g.twoWay}</button>
+            <button onClick={() => setDirection('read-only')} style={{ ...buttonStyle, ...(direction === 'read-only' ? { borderColor: 'var(--accent)', color: 'var(--accent-text)' } : {}) }}>{g.readOnly}</button>
+            <button onClick={() => setDirection('two-way')} style={{ ...buttonStyle, ...(direction === 'two-way' ? { borderColor: 'var(--accent)', color: 'var(--accent-text)' } : {}) }}>{g.twoWay}</button>
           </div>
           <button onClick={apply} style={{ ...buttonStyle, background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>{STRINGS.settings.accounts.connect}</button>
         </div>

@@ -650,3 +650,11 @@ The owner asked for calendars other than Google, and chose to start with the one
 - **Home is a set of widgets (owner request).** SPEC L2 said Home shows exactly schedule, weather and news. The owner asked that people choose, since not everyone wants news or weather, so Home now shows the widgets picked in Edit Home, in the order chosen. The set is fixed (schedule, To Do, weather, news, pinned notes); the removed Up next, Reminders and Latest brief sections stay removed.
 - **Font and text size** are settings (owner request). The current system font stays the default; the other choices are fonts every Mac already has, so nothing is downloaded.
 - **Dev runs watch the main process** (`electron-vite dev --watch`): the page reloaded with new code while main kept old code, so a new To Do call failed with "Couldn't add that".
+
+## 2026-12-15 Readable colors in light and dark
+
+- Every text color was checked against the page, card, raised and selected backgrounds. Text aims for 4.5:1.
+- Light: blue is #0066CC (fill and text), secondary grey #545459, faint grey #66666E, green #1A7A36.
+- Dark: blue text is a lighter #5AA9FF (`--accent-text`) and blue fills a deeper #0A74E0 (`--accent`), so both blue words and white words on blue buttons are readable. Red buttons use `--danger-fill` (#D93A32) so their white text is readable; red words keep #FF6961. Greys are #B4B4BB and #A0A0A8.
+- The dark Undo toast uses `--accent-inverse`, a blue picked for its reversed background.
+- One dim layer behind dialogs (`--scrim`).

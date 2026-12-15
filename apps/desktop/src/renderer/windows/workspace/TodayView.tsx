@@ -223,7 +223,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
       >
         <Row onClick={() => void window.apollo.call('settings.open', {})}>
           <span style={{ color: 'var(--text-2)' }}>{STRINGS.workspace.today.emptyWeather}</span>
-          <span style={{ color: 'var(--accent)', fontSize: 'var(--fs-caption)' }}>{STRINGS.workspace.today.setLocation}</span>
+          <span style={{ color: 'var(--accent-text)', fontSize: 'var(--fs-caption)' }}>{STRINGS.workspace.today.setLocation}</span>
         </Row>
       </Section>
     );
@@ -261,7 +261,7 @@ function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: ()
       {items.map((n) => (
         // A headline opens its story in the browser (windows.ts sends https links to the system browser).
         <Row key={n.url} href={n.url}>
-          {n.topic ? <span style={{ color: 'var(--accent)', fontSize: 'var(--fs-caption)', fontWeight: 600, flexShrink: 0, width: 96 }}>{n.topic}</span> : null}
+          {n.topic ? <span style={{ color: 'var(--accent-text)', fontSize: 'var(--fs-caption)', fontWeight: 600, flexShrink: 0, width: 96 }}>{n.topic}</span> : null}
           <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.title}</span>
           <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)' }}>{n.source}</span>
         </Row>
