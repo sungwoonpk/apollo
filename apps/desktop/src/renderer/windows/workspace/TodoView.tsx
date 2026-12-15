@@ -4,7 +4,9 @@ import { useDataSync } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { InfoTip } from '../../components/InfoTip';
+import { Highlight } from '../../components/Highlight';
 import { NoteRow, UndoToast } from './NoteRow';
+import { paneNewBtn, paneSearchInput } from './paneStyles';
 
 interface Folder {
   id: string;
@@ -19,50 +21,36 @@ interface Entry {
   checked: boolean;
 }
 
-export type NotesMode = 'notes' | 'todo';
-
-/** The Notes / To Do switch, shown at the top of both halves of Notes. */
-export function NotesModeTabs({ mode, onChange }: { mode: NotesMode; onChange: (mode: NotesMode) => void }): React.JSX.Element {
-  const n = STRINGS.workspace.notes;
-  const tab = (id: NotesMode, label: string): React.JSX.Element => (
-    <button
-      key={id}
-      type="button"
-      role="tab"
-      aria-selected={mode === id}
-      onClick={() => onChange(id)}
-      style={{
-        flex: 1, padding: 'var(--sp-1) var(--sp-3)', border: 'none', borderRadius: 999, cursor: 'pointer',
-        fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: mode === id ? 600 : 400,
-        background: mode === id ? 'var(--surface)' : 'transparent', color: mode === id ? 'var(--text-1)' : 'var(--text-2)',
-        boxShadow: mode === id ? 'var(--shadow-card)' : 'none',
-      }}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div role="tablist" style={{ display: 'flex', gap: 2, padding: 2, borderRadius: 999, background: 'var(--accent-soft)', marginBottom: 'var(--sp-3)' }}>
-      {tab('notes', n.notesTab)}
-      {tab('todo', n.todoTab)}
-    </div>
-  );
-}
-
 /**
  * To Do: folders on the left, the to-dos of the chosen folder on the right,
  * laid out like Notes. A folder is a note under the hood (see main/notes/todos.ts).
  */
-export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element {
+export function TodoView({ initialFolderId }: { initialFolderId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.folders', {}));
   const folders = data ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialFolderId ?? null);
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState<{ noteId: string; undoToken: string } | null>(null);
 
+  // Search: only the folders that have the typed words in their name or in a to-do.
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<Map<string, string>>(new Map());
+  const word = query.trim();
+  useEffect(() => {
+    const h = setTimeout(() => {
+      if (!word) { setFound(new Map()); return; }
+      void window.apollo
+        .call('notes.find', { query: word, limit: 50 })
+        .then((hits) => setFound(new Map(hits.filter((x) => x.todo).map((x) => [x.id, x.snippet]))))
+        .catch(() => setFound(new Map()));
+    }, 150);
+    return () => clearTimeout(h);
+  }, [word]);
+  const visible = word ? folders.filter((f) => found.has(f.id)) : folders;
+
   // Something is always open when there is something to open.
-  const selected = folders.find((f) => f.id === selectedId) ?? folders[0] ?? null;
+  const selected = visible.find((f) => f.id === selectedId) ?? visible[0] ?? null;
 
   const [failed, setFailed] = useState(false);
   const create = (name: string): void => {
@@ -91,7 +79,13 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
-          {tabs}
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={n.todoSearchPlaceholder}
+            aria-label={n.todoSearchPlaceholder}
+            style={{ ...paneSearchInput, marginBottom: 'var(--sp-2)' }}
+          />
           <div style={{ position: 'relative' }}>
             <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addMainBtn}>
               <Icon name="plus" size={14} />
@@ -104,10 +98,12 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
           {folders.length === 0 ? (
             <EmptyState text={n.todoNoFolders} />
+          ) : visible.length === 0 ? (
+            <EmptyState text={STRINGS.workspace.omni.empty} />
           ) : (
-            folders.map((f) => {
-              const row: NoteListItem = { id: f.id, title: f.title, snippet: n.todoProgress(f.done, f.open + f.done), pinned: false, updatedAt: 0 };
-              return <NoteRow key={f.id} note={row} active={f.id === selected?.id} onClick={() => setSelectedId(f.id)} onDelete={() => remove(f.id)} />;
+            visible.map((f) => {
+              const row: NoteListItem = { id: f.id, title: f.title, snippet: word ? (found.get(f.id) ?? '') : n.todoProgress(f.done, f.open + f.done), pinned: false, updatedAt: 0 };
+              return <NoteRow key={f.id} note={row} active={f.id === selected?.id} onClick={() => setSelectedId(f.id)} onDelete={() => remove(f.id)} highlight={word} />;
             })
           )}
         </div>
@@ -115,7 +111,7 @@ export function TodoView({ tabs }: { tabs: React.ReactNode }): React.JSX.Element
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         {selected ? (
-          <FolderPane key={selected.id} folder={selected} onChanged={reload} />
+          <FolderPane key={selected.id} folder={selected} onChanged={reload} highlight={word} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.todoPickFolder}</div>
         )}
@@ -193,7 +189,7 @@ function NewFolderMenu({ existing, onCreate, onClose }: { existing: string[]; on
 }
 
 /** One folder: its name, a box to add to-dos, and the to-dos with check marks. */
-function FolderPane({ folder, onChanged }: { folder: Folder; onChanged: () => void }): React.JSX.Element {
+function FolderPane({ folder, onChanged, highlight }: { folder: Folder; onChanged: () => void; highlight: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<Entry[]>(['note'], () => window.apollo.call('todos.items', { folderId: folder.id }), [folder.id]);
   const items = data ?? [];
@@ -263,7 +259,7 @@ function FolderPane({ folder, onChanged }: { folder: Folder; onChanged: () => vo
             />
             {/* A done to-do stays where it is, with a line through it. */}
             <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: i.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: i.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
-              {i.text}
+              <Highlight text={i.text} query={highlight} />
             </span>
             <button
               type="button"
@@ -281,10 +277,7 @@ function FolderPane({ folder, onChanged }: { folder: Folder; onChanged: () => vo
   );
 }
 
-const addMainBtn: React.CSSProperties = {
-  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 'var(--sp-2)', borderRadius: 999,
-  border: 'none', background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', fontWeight: 500,
-};
+const addMainBtn: React.CSSProperties = { ...paneNewBtn, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
 const menuCard: React.CSSProperties = {
   position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 30, maxHeight: 320, overflowY: 'auto',
   padding: 'var(--sp-1)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
@@ -294,12 +287,5 @@ const menuItem: React.CSSProperties = {
   textAlign: 'left', border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
   padding: 'var(--sp-2) var(--sp-3)', borderRadius: 10, fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
-const pillInput: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-4)', border: '1px solid var(--border)', borderRadius: 999,
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
-};
-const addBtn: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-4)', borderRadius: 999, border: 'none', background: 'var(--accent)', color: '#fff',
-  fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', flexShrink: 0,
-};
+const pillInput: React.CSSProperties = paneSearchInput;
+const addBtn: React.CSSProperties = { ...paneNewBtn, width: 'auto', padding: 'var(--sp-1) var(--sp-4)', flexShrink: 0 };

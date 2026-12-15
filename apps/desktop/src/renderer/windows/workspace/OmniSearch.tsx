@@ -1,23 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { fmtDate, STRINGS, type EventDTO, type RecallItem } from '@apollo/shared';
+import { fmtDate, STRINGS, type EventDTO, type InvokeRes, type RecallItem } from '@apollo/shared';
+import { Highlight } from '../../components/Highlight';
 
 const DEBOUNCE_MS = 150;
 const MAX_TOTAL = 10;
 
+type FoundNote = InvokeRes<'notes.find'>[number];
+
 type Row =
-  | { group: 'notes'; item: RecallItem }
+  | { group: 'notes'; item: FoundNote }
   | { group: 'events'; item: EventDTO }
   | { group: 'facts'; item: RecallItem };
 
 export interface OmniSearchProps {
   onClose: () => void;
-  onNavigate: (target: { view: 'notes'; noteId: string } | { view: 'calendar'; dateIso: string }) => void;
+  onNavigate: (target: { view: 'notes'; noteId: string; todo: boolean } | { view: 'calendar'; dateIso: string }) => void;
 }
 
 /** G6 omnisearch: one input, results grouped Notes / Events / Facts, keyboard nav. */
 export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.Element {
   const [query, setQuery] = useState('');
-  const [notes, setNotes] = useState<RecallItem[]>([]);
+  const [notes, setNotes] = useState<FoundNote[]>([]);
   const [facts, setFacts] = useState<RecallItem[]>([]);
   const [events, setEvents] = useState<EventDTO[]>([]);
   const [active, setActive] = useState(0);
@@ -36,8 +39,11 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
         setEvents([]);
         return;
       }
-      void window.apollo.call('recall.query', { query: q, kinds: ['note'], limit: 4 }).then(setNotes);
-      void window.apollo.call('recall.query', { query: q, kinds: ['fact'], limit: 4 }).then(setFacts);
+      void window.apollo.call('notes.find', { query: q, limit: 4 }).then(setNotes);
+      // Memory is matched by meaning, so keep only what really has the typed text in it.
+      void window.apollo
+        .call('recall.query', { query: q, kinds: ['fact'], limit: 8 })
+        .then((f) => setFacts(f.filter((x) => `${x.title} ${x.snippet}`.toLowerCase().includes(q.toLowerCase())).slice(0, 4)));
       void window.apollo.call('events.search', { query: q }).then((e) => setEvents(e.slice(0, 4)));
     }, DEBOUNCE_MS);
     return () => clearTimeout(h);
@@ -56,7 +62,7 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
   const activeIdx = rows.length === 0 ? 0 : Math.min(active, rows.length - 1);
 
   const activate = (row: Row): void => {
-    if (row.group === 'notes') onNavigate({ view: 'notes', noteId: row.item.refId });
+    if (row.group === 'notes') onNavigate({ view: 'notes', noteId: row.item.id, todo: row.item.todo });
     else if (row.group === 'events') onNavigate({ view: 'calendar', dateIso: new Date(row.item.startTs).toISOString().slice(0, 10) });
     else void window.apollo.call('settings.open', {}); // facts → Privacy memory table
     onClose();
@@ -90,9 +96,9 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
           {query.trim().length >= 2 && rows.length === 0 ? (
             <div style={{ padding: 'var(--sp-4)', color: 'var(--text-3)', fontSize: 'var(--fs-body)' }}>{STRINGS.workspace.omni.empty}</div>
           ) : null}
-          {renderGroup(STRINGS.workspace.omni.notes, rows, 'notes', activeIdx, rows, activate, setActive)}
-          {renderGroup(STRINGS.workspace.omni.events, rows, 'events', activeIdx, rows, activate, setActive)}
-          {renderGroup(STRINGS.workspace.omni.facts, rows, 'facts', activeIdx, rows, activate, setActive)}
+          {renderGroup(STRINGS.workspace.omni.notes, rows, 'notes', activeIdx, rows, activate, setActive, query)}
+          {renderGroup(STRINGS.workspace.omni.events, rows, 'events', activeIdx, rows, activate, setActive, query)}
+          {renderGroup(STRINGS.workspace.omni.facts, rows, 'facts', activeIdx, rows, activate, setActive, query)}
         </div>
       </div>
     </div>
@@ -107,6 +113,7 @@ function renderGroup(
   allRows: Row[],
   activate: (r: Row) => void,
   setActive: (i: number) => void,
+  query: string,
 ): React.JSX.Element | null {
   const groupRows = rows.filter((r) => r.group === group);
   if (groupRows.length === 0) return null;
@@ -115,17 +122,23 @@ function renderGroup(
       <div style={{ padding: 'var(--sp-2) var(--sp-4)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
       {groupRows.map((row) => {
         const idx = allRows.indexOf(row);
-        const title = row.group === 'events' ? row.item.title : row.item.title;
+        const title = row.item.title;
         const sub = row.group === 'events' ? fmtDate(row.item.startTs, 'short', { tz: row.item.tz }) : row.item.snippet;
+        const key = row.group === 'notes' ? row.item.id : row.group === 'events' ? row.item.id : row.item.chunkId;
         return (
           <button
-            key={`${row.group}-${row.group === 'events' ? row.item.id : row.item.chunkId}`}
+            key={`${row.group}-${key}`}
             onMouseEnter={() => setActive(idx)}
             onClick={() => activate(row)}
             style={{ display: 'block', width: '100%', textAlign: 'left', border: 'none', cursor: 'pointer', padding: 'var(--sp-2) var(--sp-4)', background: idx === active ? 'var(--accent-soft)' : 'transparent' }}
           >
-            <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
-            <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</div>
+            <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <Highlight text={title} query={query} />
+              {row.group === 'notes' && row.item.todo ? <span style={{ marginLeft: 'var(--sp-2)', fontSize: 'var(--fs-caption)', fontWeight: 500, color: 'var(--text-2)' }}>{STRINGS.workspace.omni.todoTag}</span> : null}
+            </div>
+            <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {row.group === 'events' ? sub : <Highlight text={sub} query={query} />}
+            </div>
           </button>
         );
       })}

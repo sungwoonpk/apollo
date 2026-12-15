@@ -517,3 +517,12 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Fixed: a selected note row showed the red trash button through its see-through highlight; the button is now hidden until a row is swiped.
 - To Do: one + Add button replaces the row of names. It opens a small menu with the common folder names and "Custom", which shows a box and Add.
 - Trash: Empty Trash and Delete Forever now ask in a small window (Cancel or the red button) instead of changing the button to "Sure?".
+- Search (Cmd+K) now matches the typed words exactly, in notes and in To Do folders, instead of by meaning, so nothing unrelated is listed. The matching text is highlighted in the title and the preview.
+- A search result that is a To Do folder opens the To Do tab with that folder on the right; a note opens in Notes with the note on the right. To Do results carry a small "To Do" tag.
+- Notes and To Do are two separate sidebar entries; the Notes / To Do tab switch inside Notes is gone.
+- To Do has its own search box: it lists only the folders with the typed words in their name or a to-do, and highlights them.
+- Sidebar tops are now one look in Chat, Notes and To Do: the same search box and the same New / Add button (shared paneStyles.ts, taken from New note).
+
+## 2026-12-14 Continue with Google contrast
+
+- The Continue with Google button is outlined with normal text color instead of a pale blue pill, so it can be seen on the page and in the sign-in window, in light and dark.

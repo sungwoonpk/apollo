@@ -240,7 +240,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         type="button"
         disabled={busy}
         onClick={() => void window.apollo.call('auth.signIn', {})}
-        style={{ ...buttonStyle, width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 }}
+        // Plain text and an outline, not the pale blue pill: that one disappears into the page color.
+        style={{ ...buttonStyle, width: '100%', padding: 'var(--sp-2)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', background: 'transparent', border: '1px solid var(--text-3)', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1 }}
       >
         {a.continueWithGoogle}
       </button>

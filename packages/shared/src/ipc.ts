@@ -260,6 +260,10 @@ export const invokeChannels = {
     req: z.object({ query: z.string().optional(), limit: z.number().int().positive().max(200).default(50) }),
     res: z.array(noteListItemSchema),
   },
+  'notes.find': {
+    req: z.object({ query: z.string().min(1), limit: z.number().int().positive().max(50).default(10) }),
+    res: z.array(z.object({ id: z.string(), title: z.string(), snippet: z.string(), todo: z.boolean() })),
+  },
   'notes.get': {
     req: z.object({ id: z.string() }),
     res: z.object({ id: z.string(), content: z.string(), pinned: z.boolean(), updatedAt: z.number() }),

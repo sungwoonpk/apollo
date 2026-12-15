@@ -668,7 +668,7 @@ export const STRINGS = {
   workspace: {
     // The rail label is Home; the view id stays 'today' everywhere else
     // (deep links, settings.workspace.defaultView, workspace.open).
-    nav: { appName: 'Apollo', chat: 'Chat', today: 'Home', calendar: 'Calendar', notes: 'Notes', settings: 'Settings', collapse: 'Hide Sidebar', expand: 'Show Sidebar' },
+    nav: { appName: 'Apollo', chat: 'Chat', today: 'Home', calendar: 'Calendar', notes: 'Notes', todo: 'To Do', settings: 'Settings', collapse: 'Hide Sidebar', expand: 'Show Sidebar' },
     accountMenu: {
       trigger: 'Account and settings',
       settings: 'Settings',
@@ -827,9 +827,8 @@ export const STRINGS = {
       blockMenu: 'Insert a block',
       blockMenuEmpty: 'No matching block',
       searchPlaceholder: 'Search notes…',
+      todoSearchPlaceholder: 'Search to-dos…',
       newNote: 'New note',
-      notesTab: 'Notes',
-      todoTab: 'To Do',
       todoInfo: 'Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder.',
       todoPresets: ['Work', 'School', 'Personal', 'Shopping', 'Home', 'Health', 'Travel', 'Finance'],
       todoCustomName: 'Custom',
@@ -874,8 +873,9 @@ export const STRINGS = {
       previewFailed: "Couldn't load a preview for that link.",
     },
     omni: {
-      placeholder: 'Search notes, events, and memory…',
-      notes: 'Notes',
+      placeholder: 'Search notes, to-dos, events, and memory…',
+      notes: 'Notes & To Do',
+      todoTag: 'To Do',
       events: 'Events',
       facts: 'Facts',
       empty: 'No matches.',
