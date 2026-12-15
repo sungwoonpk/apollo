@@ -1,5 +1,6 @@
 import { appendChecklistItemToDoc, EMPTY_DOC, readChecklistFromDoc } from '@apollo/shared';
-import { deriveTitleSnippet, TODO_FOLDER_TAG, type NotesRepo } from '../db/repos/notes';
+import { deriveTitleSnippet, folderOf, inFolderTag, NOTES_FOLDER_TAG, TODO_FOLDER_TAG, TODO_LIST_TAG, type NoteRow, type NotesRepo } from '../db/repos/notes';
+import { createFolder } from './folders';
 
 /**
  * L2/L4.4: checklists replace the removed To-dos surface. "add X to my list"
@@ -27,27 +28,43 @@ export function formatTaskLine(text: string, checked = false): string {
   return `- [${checked ? 'x' : ' '}] ${text}`;
 }
 
-/** The note that acts as the user's list: first note whose title matches. */
+/** Where "add X to my list" lands when no folder was chosen: the To-dos file in this folder. */
+export const INBOX_FOLDER = 'Inbox';
+
+const isListTitle = (r: NoteRow): boolean => deriveTitleSnippet(r.content).title.trim().toLowerCase() === LIST_NOTE_TITLE.toLowerCase();
+
+/** Turns an older list note (a plain note, or a folder from before folders held files) into a To Do file in the Inbox folder. */
+function adoptAsList(notes: NotesRepo, row: NoteRow): void {
+  const inbox = createFolder(notes, 'todo', INBOX_FOLDER).id;
+  const keep = row.tags.filter((t) => t !== TODO_FOLDER_TAG && folderOf([t]) === null);
+  notes.setTags(row.id, [...keep, TODO_LIST_TAG, inFolderTag(inbox)]);
+}
+
+/** The To Do file that acts as the user's list: the first one titled "To-dos". An older list note is adopted. */
 export function findListNote(notes: NotesRepo): { id: string; content: string } | null {
-  // allFull, not list: the list leaves out to-do folders, and this note is one of them.
-  for (const full of notes.allFull()) {
-    if (deriveTitleSnippet(full.content).title.trim().toLowerCase() === LIST_NOTE_TITLE.toLowerCase()) {
-      return { id: full.id, content: full.content };
-    }
+  // allFull, not list: the Notes list leaves out everything that belongs to To Do.
+  const all = notes.allFull();
+  const tagged = all.find((r) => r.tags.includes(TODO_LIST_TAG) && isListTitle(r));
+  if (tagged) return { id: tagged.id, content: tagged.content };
+  const older = all.find((r) => isListTitle(r) && !r.tags.includes(TODO_LIST_TAG) && !r.tags.includes(NOTES_FOLDER_TAG));
+  if (older) {
+    adoptAsList(notes, older);
+    return { id: older.id, content: older.content };
   }
   return null;
 }
 
 /**
- * Appends one checklist item to the list note, creating the note when absent.
- * Returns the note id and the appended text.
+ * Appends one checklist item to a To Do file (the To-dos file by default),
+ * creating that file when absent. Returns the note id and the appended text.
  */
-export function appendChecklistItem(notes: NotesRepo, text: string, folderId?: string): { noteId: string; text: string; created: boolean } {
+export function appendChecklistItem(notes: NotesRepo, text: string, listId?: string): { noteId: string; text: string; created: boolean } {
   const item = text.trim();
   if (!item) throw new Error('empty checklist item');
-  const existing = folderId ? { id: folderId } : findListNote(notes);
+  const existing = listId ? { id: listId } : findListNote(notes);
   if (!existing) {
-    const created = notes.save({ content: `${LIST_NOTE_TITLE}\n${formatTaskLine(item)}`, tags: [TODO_FOLDER_TAG] });
+    const inbox = createFolder(notes, 'todo', INBOX_FOLDER).id;
+    const created = notes.save({ content: `${LIST_NOTE_TITLE}\n${formatTaskLine(item)}`, tags: [TODO_LIST_TAG, inFolderTag(inbox)] });
     return { noteId: created.id, text: item, created: true };
   }
   // Through the document, not the plain-text mirror: the mirror has no checkbox lines once

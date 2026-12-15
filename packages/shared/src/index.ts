@@ -1,4 +1,5 @@
 export * from './ids';
+export * from './email';
 export * from './time';
 export * from './text';
 export * from './errors';

@@ -304,12 +304,33 @@ export function appendChecklistItemToDoc(doc: NoteDoc, text: string): NoteDoc {
   return { type: 'doc', content };
 }
 
+export type TodoPriority = 'high' | 'medium' | 'low';
+export const TODO_PRIORITIES: readonly TodoPriority[] = ['high', 'medium', 'low'];
+
+/** What a to-do can carry besides its text: how important it is, and when it is meant to be done. Dates are YYYY-MM-DD. */
+export interface TodoDetails {
+  priority?: TodoPriority;
+  start?: string;
+  due?: string;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function detailsOf(node: DocNode): TodoDetails {
+  const a = node.attrs ?? {};
+  const out: TodoDetails = {};
+  if (a['priority'] === 'high' || a['priority'] === 'medium' || a['priority'] === 'low') out.priority = a['priority'];
+  if (typeof a['start'] === 'string' && DATE_RE.test(a['start'])) out.start = a['start'];
+  if (typeof a['due'] === 'string' && DATE_RE.test(a['due'])) out.due = a['due'];
+  return out;
+}
+
 /** Every checklist item in the doc, in order. */
-export function readChecklistFromDoc(doc: NoteDoc): Array<{ checked: boolean; text: string }> {
-  const out: Array<{ checked: boolean; text: string }> = [];
+export function readChecklistFromDoc(doc: NoteDoc): Array<{ checked: boolean; text: string } & TodoDetails> {
+  const out: Array<{ checked: boolean; text: string } & TodoDetails> = [];
   const walk = (node: DocNode): void => {
     if (node.type === 'taskItem') {
-      out.push({ checked: node.attrs?.['checked'] === true, text: inlineText(node.content?.flatMap((c) => c.content ?? [])) });
+      out.push({ checked: node.attrs?.['checked'] === true, text: inlineText(node.content?.flatMap((c) => c.content ?? [])), ...detailsOf(node) });
       return;
     }
     for (const child of node.content ?? []) walk(child);
@@ -341,6 +362,30 @@ export function setChecklistItemChecked(doc: NoteDoc, index: number, checked: bo
     if (i !== index) return item;
     found = true;
     return { ...item, attrs: { ...(item.attrs ?? {}), checked } };
+  });
+  return found ? next : null;
+}
+
+/**
+ * Changes the details of one item (by its place in readChecklistFromDoc). A field
+ * set to null is cleared, a field left out stays as it was. Null when there is no such item.
+ */
+export function setChecklistItemDetails(
+  doc: NoteDoc,
+  index: number,
+  patch: { priority?: TodoPriority | null; start?: string | null; due?: string | null },
+): NoteDoc | null {
+  let found = false;
+  const next = mapChecklist(doc, (item, i) => {
+    if (i !== index) return item;
+    found = true;
+    const attrs: Record<string, unknown> = { ...(item.attrs ?? {}) };
+    for (const key of ['priority', 'start', 'due'] as const) {
+      if (patch[key] === undefined) continue;
+      if (patch[key] === null) delete attrs[key];
+      else attrs[key] = patch[key];
+    }
+    return { ...item, attrs };
   });
   return found ? next : null;
 }

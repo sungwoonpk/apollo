@@ -65,6 +65,7 @@ export interface HandlerDeps {
   authPasswordSignIn?: (email: string, password: string) => Promise<InvokeRes<'auth.signInWithPassword'>>;
   authPasswordSignUp?: (email: string, password: string, name?: string) => Promise<InvokeRes<'auth.signUpWithPassword'>>;
   authRequestPasswordReset?: (email: string) => Promise<InvokeRes<'auth.requestPasswordReset'>>;
+  authVerifyResetCode?: (email: string, code: string) => Promise<InvokeRes<'auth.verifyResetCode'>>;
   authResetPassword?: (email: string, code: string, password: string) => Promise<InvokeRes<'auth.resetPassword'>>;
   appMode?: () => 'managed' | 'byok';
   accountsAvailable?: () => boolean;
@@ -234,6 +235,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
     'auth.signInWithPassword': async (req) =>
       (await deps.authPasswordSignIn?.(req.email, req.password)) ?? { ok: false, error: 'unavailable' },
     'auth.requestPasswordReset': async (req) => (await deps.authRequestPasswordReset?.(req.email)) ?? { ok: false, error: 'unavailable' },
+    'auth.verifyResetCode': async (req) => (await deps.authVerifyResetCode?.(req.email, req.code)) ?? { ok: false, error: 'unavailable' },
     'auth.resetPassword': async (req) => (await deps.authResetPassword?.(req.email, req.code, req.password)) ?? { ok: false, error: 'unavailable' },
     'auth.signUpWithPassword': async (req) =>
       (await deps.authPasswordSignUp?.(req.email, req.password, req.name)) ?? { ok: false, error: 'unavailable' },

@@ -34,7 +34,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }): React.JSX.El
   return (
     <div
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}
+      style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}
     >
       <div
         role="dialog"

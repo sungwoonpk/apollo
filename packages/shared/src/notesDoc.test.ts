@@ -11,6 +11,7 @@ import {
   readChecklistFromDoc,
   removeLastChecklistItem,
   setChecklistItemChecked,
+  setChecklistItemDetails,
   type NoteDoc,
 } from './notesDoc';
 
@@ -292,5 +293,35 @@ describe('checklist check and remove by position', () => {
     const none = removeLastChecklistItem(one, 'buy milk')!;
     expect(none.content.map((n) => n.type)).toEqual(['paragraph']);
     expect(removeLastChecklistItem(none, 'buy milk')).toBeNull();
+  });
+});
+
+describe('checklist item details', () => {
+  const two = appendChecklistItemToDoc(appendChecklistItemToDoc(plainTextToDoc(''), 'send report'), 'buy milk');
+
+  it('reads no details until they are set, and keeps them with their item', () => {
+    expect(readChecklistFromDoc(two)).toEqual([{ checked: false, text: 'send report' }, { checked: false, text: 'buy milk' }]);
+    const next = setChecklistItemDetails(two, 1, { priority: 'high', start: '2026-12-18', due: '2026-12-20' });
+    expect(readChecklistFromDoc(next!)).toEqual([
+      { checked: false, text: 'send report' },
+      { checked: false, text: 'buy milk', priority: 'high', start: '2026-12-18', due: '2026-12-20' },
+    ]);
+  });
+
+  it('keeps what is left out and clears what is set to null', () => {
+    const set = setChecklistItemDetails(two, 0, { priority: 'low', due: '2026-12-20' })!;
+    const next = setChecklistItemDetails(set, 0, { priority: null })!;
+    expect(readChecklistFromDoc(next)[0]).toEqual({ checked: false, text: 'send report', due: '2026-12-20' });
+  });
+
+  it('ignores values that are not a priority or a date, and says when there is no such item', () => {
+    const odd = { ...two, content: [{ ...two.content![0]!, content: [{ ...two.content![0]!.content![0]!, attrs: { checked: false, priority: 'urgent', due: 'soon' } }] }] };
+    expect(readChecklistFromDoc(odd as typeof two)[0]).toEqual({ checked: false, text: 'send report' });
+    expect(setChecklistItemDetails(two, 9, { priority: 'high' })).toBeNull();
+  });
+
+  it('survives checking the item', () => {
+    const set = setChecklistItemDetails(two, 0, { priority: 'medium' })!;
+    expect(readChecklistFromDoc(setChecklistItemChecked(set, 0, true)!)[0]).toEqual({ checked: true, text: 'send report', priority: 'medium' });
   });
 });

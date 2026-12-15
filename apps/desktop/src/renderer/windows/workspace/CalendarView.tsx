@@ -11,6 +11,7 @@ import { WeekView } from './WeekView';
 import { AgendaView } from './AgendaView';
 import { EmptyState } from '../../components/EmptyState';
 import * as ui from '../../ui/controls';
+import { Segmented } from '../../components/Segmented';
 
 type SubTab = 'month' | 'week' | 'agenda';
 
@@ -37,13 +38,12 @@ export function CalendarView({ settings, initialDateIso, openDay = false }: { se
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sp-2) var(--sp-3)', padding: 'var(--sp-3) var(--sp-5)', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', gap: 'var(--sp-1)' }}>
-          {(['month', 'week', 'agenda'] as SubTab[]).map((t) => (
-            <button key={t} onClick={() => setSub(t)} style={tabBtn(sub === t)}>
-              {c[t]}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          ariaLabel={c.month}
+          value={sub}
+          onChange={setSub}
+          options={(['month', 'week', 'agenda'] as SubTab[]).map((t) => ({ value: t, label: c[t] }))}
+        />
         <div style={{ flex: 1 }} />
         <button onClick={() => setAnchor((a) => a.minus({ years: 1 }))} style={navBtn} aria-label={c.prevYear}>«</button>
         <button onClick={() => step(-1)} style={navBtn} aria-label={c.prev}>‹</button>
@@ -445,7 +445,7 @@ function GcalIndicator({ enabled }: { enabled: boolean }): React.JSX.Element | n
       <span aria-hidden>{st?.status === 'syncing' ? '↻' : st?.status === 'error' ? '⚠' : '✓'}</span>
       <span>{label}</span>
       {st?.status === 'error' ? (
-        <button onClick={() => void window.apollo.call('google.sync', {})} style={{ border: 'none', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{g.syncNow}</button>
+        <button onClick={() => void window.apollo.call('google.sync', {})} style={{ border: 'none', background: 'transparent', color: 'var(--accent-text)', cursor: 'pointer', fontSize: 'var(--fs-caption)' }}>{g.syncNow}</button>
       ) : null}
     </div>
   );
@@ -504,11 +504,6 @@ const chip: React.CSSProperties = {
   textOverflow: 'ellipsis',
   cursor: 'pointer',
 };
-const tabBtn = (active: boolean): React.CSSProperties => ({
-  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer',
-  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)',
-  background: active ? 'var(--accent-soft)' : 'transparent', color: active ? 'var(--accent)' : 'var(--text-2)',
-});
 const jumpPanel: React.CSSProperties = {
   position: 'absolute', top: '100%', right: 0, zIndex: 40, marginTop: 4,
   background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)',

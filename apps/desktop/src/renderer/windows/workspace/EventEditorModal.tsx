@@ -10,11 +10,13 @@ import { buildRRule, detectPreset, isValidRRule, weekdayOf, weeklyDays, weeklyRu
 import { Choice } from '../../components/Choice';
 import { numberOptions } from '../../lib/choices';
 import * as ui from '../../ui/controls';
+import { WhenPicker } from '../../components/WhenPicker';
+import { addMinutes, moveStart } from '../../lib/whenPicker';
 
 export interface EditorInitial {
   id?: string;
   title: string;
-  startIso: string;         // local-zone ISO for the datetime-local inputs
+  startIso: string;         // local-zone ISO, YYYY-MM-DDTHH:mm, in the event's zone
   endIso: string;
   allDay: boolean;
   tz: string;
@@ -79,6 +81,7 @@ export function EventEditorModal({
   const calendars: CalendarCollection[] = settings?.calendars.active ?? calendarsSnapshot();
   const [calendarId, setCalendarId] = useState(initial.calendarId ?? settings?.calendars.defaultCalendarId ?? calendars[0]?.id ?? 'default');
 
+  const sundayFirst = settings?.profile.weekStart === 'sunday';
   const weekdayLabel = useMemo(() => fmtDateIso(startIso, 'weekday-long'), [startIso]);
   const dayOfMonth = useMemo(() => DateTime.fromISO(startIso).day, [startIso]);
 
@@ -121,14 +124,31 @@ export function EventEditorModal({
         <Toggle checked={allDay} onChange={setAllDay} ariaLabel={e.allDay} />
       </label>
 
-      <div>
-        <Field label={e.start}>
-          <input type={allDay ? 'date' : 'datetime-local'} value={allDay ? startIso.slice(0, 10) : startIso} onChange={(ev) => setStartIso(allDay ? `${ev.target.value}T00:00` : ev.target.value)} style={input} />
-        </Field>
-        <Field label={e.end}>
-          <input type={allDay ? 'date' : 'datetime-local'} value={allDay ? endIso.slice(0, 10) : endIso} onChange={(ev) => setEndIso(allDay ? `${ev.target.value}T23:59` : ev.target.value)} style={input} />
-        </Field>
-      </div>
+      <WhenPicker
+        label={e.start}
+        date={startIso.slice(0, 10)}
+        time={allDay ? null : startIso.slice(11, 16)}
+        sundayFirst={sundayFirst}
+        onChange={(d, t) => {
+          // A new start keeps the event as long as it was.
+          const next = moveStart(startIso, endIso, `${d}T${t ?? '00:00'}`);
+          setStartIso(next.startIso);
+          setEndIso(next.endIso);
+        }}
+      />
+      <WhenPicker
+        label={e.end}
+        date={endIso.slice(0, 10)}
+        time={allDay ? null : endIso.slice(11, 16)}
+        sundayFirst={sundayFirst}
+        minDate={startIso.slice(0, 10)}
+        lengthFrom={allDay ? undefined : startIso}
+        onChange={(d, t) => {
+          const next = `${d}T${t ?? '23:59'}`;
+          // An end picked before the start becomes an hour after it instead.
+          setEndIso(next > startIso ? next : addMinutes(startIso, 60));
+        }}
+      />
       {!timesValid ? <ErrorLine text={e.invalidTime} /> : null}
 
       <CalendarField calendars={calendars} value={calendarId} onChange={setCalendarId} />
@@ -163,7 +183,7 @@ export function EventEditorModal({
       {preset === 'custom' ? (
         // A rule that is not just days (every other week, say) shows no day picked and is kept unless one is.
         <div style={{ marginBottom: 'var(--sp-3)' }}>
-          <DayPicker value={weeklyDays(customRrule) ?? []} sundayFirst={settings?.profile.weekStart === 'sunday'} onChange={(days) => setCustomRrule(weeklyRule(days))} />
+          <DayPicker value={weeklyDays(customRrule) ?? []} sundayFirst={sundayFirst} onChange={(days) => setCustomRrule(weeklyRule(days))} />
           {!customValid ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{e.invalidRrule}</div> : null}
         </div>
       ) : null}
@@ -315,7 +335,7 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
         </div>
       ) : null}
       {adding ? (
-        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--border)' }}>
+        <div style={{ marginTop: 'var(--sp-3)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)' }}>
           <input
             autoFocus
             value={name}

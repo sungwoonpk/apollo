@@ -640,3 +640,21 @@ The owner asked for calendars other than Google, and chose to start with the one
 - **A moved single occurrence** becomes its own event (`UID#day`), and the repeating event skips that day.
 - **The link is stored in settings.** A private calendar link works like a password: anyone who has it can read the calendar. It stays on this computer; it is not part of the account setup that travels to the server.
 - **No own parser dependency.** A small reader covers what Apollo shows; an ICS file it cannot read in part (an unknown repeat rule) keeps the event and drops only that part.
+
+## 2026-12-15 Folders, To Do files, Home widgets, text settings
+
+- **To Do folders hold To Do files.** The owner asked that a folder (Personal) hold files with names they choose, and the to-dos live in the files. A folder is a note tagged `todo-folder`; a file is a note tagged `todo-list` plus `in:<folder id>`, and its checklist items are the to-dos. This replaces the 2026-12-14 shape where the folder itself held the to-dos; old folder items are moved into a file named To Do the first time the page opens.
+- **Voice and Quick Capture add to Inbox / To-dos.** That file is made when first needed, and an older To-dos note is adopted into it.
+- **Priority and dates are attributes of the checklist item** (`priority`, `start`, `due`), so they travel with the note and the editor keeps them.
+- **Notes folders use the same idea:** a note tagged `notes-folder`, and a note in it carries `in:<folder id>`. Deleting a folder sends it and its notes to the Trash as one undoable step.
+- **Home is a set of widgets (owner request).** SPEC L2 said Home shows exactly schedule, weather and news. The owner asked that people choose, since not everyone wants news or weather, so Home now shows the widgets picked in Edit Home, in the order chosen. The set is fixed (schedule, To Do, weather, news, pinned notes); the removed Up next, Reminders and Latest brief sections stay removed.
+- **Font and text size** are settings (owner request). The current system font stays the default; the other choices are fonts every Mac already has, so nothing is downloaded.
+- **Dev runs watch the main process** (`electron-vite dev --watch`): the page reloaded with new code while main kept old code, so a new To Do call failed with "Couldn't add that".
+
+## 2026-12-15 Readable colors in light and dark
+
+- Every text color was checked against the page, card, raised and selected backgrounds. Text aims for 4.5:1.
+- Light: blue is #0066CC (fill and text), secondary grey #545459, faint grey #66666E, green #1A7A36.
+- Dark: blue text is a lighter #5AA9FF (`--accent-text`) and blue fills a deeper #0A74E0 (`--accent`), so both blue words and white words on blue buttons are readable. Red buttons use `--danger-fill` (#D93A32) so their white text is readable; red words keep #FF6961. Greys are #B4B4BB and #A0A0A8.
+- The dark Undo toast uses `--accent-inverse`, a blue picked for its reversed background.
+- One dim layer behind dialogs (`--scrim`).

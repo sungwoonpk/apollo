@@ -138,7 +138,7 @@ export function PrivacyTab(): React.JSX.Element {
           <button
             onClick={wipe}
             disabled={!wipeReady}
-            style={{ ...buttonStyle, color: '#fff', background: wipeReady ? 'var(--danger)' : 'var(--text-3)', borderColor: 'transparent' }}
+            style={{ ...buttonStyle, color: wipeReady ? '#fff' : 'var(--text-3)', background: wipeReady ? 'var(--danger-fill)' : 'var(--surface-2)', borderColor: 'transparent' }}
           >
             {p.wipe}
           </button>

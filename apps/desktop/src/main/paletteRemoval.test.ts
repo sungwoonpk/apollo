@@ -103,13 +103,13 @@ describe('L5 settings surface (12.3)', () => {
 });
 
 describe('L2 rail, Today, and To-dos removal (12.4)', () => {
-  it('the rail lists Today first, then Chat, Calendar, Notes, To Do', () => {
+  it('the rail lists Today first, then Calendar, Chat, Notes, To Do', () => {
     const src = readFileSync(join(REPO, 'apps/desktop/src/renderer/windows/workspace/WorkspaceApp.tsx'), 'utf8');
     const order = [...src.matchAll(/<RailButton\s+folded=\{folded\}\s+label=\{STRINGS\.workspace\.nav\.(\w+)\}/g)].map((m) => m[1]);
     // Settings is no longer a rail button: it moved into the account menu at
     // the foot of the rail, alongside Log out. The nav order itself is
     // unchanged, which is what L2.4 pinned.
-    expect(order).toEqual(['today', 'chat', 'calendar', 'notes', 'todo']);
+    expect(order).toEqual(['today', 'calendar', 'chat', 'notes', 'todo']);
     expect(src).toContain('<AccountMenu');
   });
 
@@ -119,15 +119,16 @@ describe('L2 rail, Today, and To-dos removal (12.4)', () => {
     expect(src).toContain("window.apollo.call('auth.signOut'");
   });
 
-  it('Today renders exactly the header plus schedule, weather, and news', () => {
+  it('Home shows only the widgets the person picked, from a fixed set', () => {
+    // L2 is superseded by the user's request (2026-12-15): Home is a set of widgets to show, hide and reorder.
     const src = readFileSync(join(REPO, 'apps/desktop/src/renderer/windows/workspace/TodayView.tsx'), 'utf8');
-    const sections = [...src.matchAll(/<Section\s+title=\{STRINGS\.workspace\.today\.(\w+)\}/g)].map((m) => m[1]);
-    expect(sections).toEqual(['todaysEvents', 'weather', 'weather', 'news']); // weather has empty + populated branches
-    // The removed sections are gone.
-    for (const gone of ['upNext', 'reminders', 'todos', 'latestBrief']) {
+    const titles = [...src.matchAll(/<Section\s+(?:key=\{id\}\s+)?title=\{(?:STRINGS\.workspace\.today|t)\.widgets\.(\w+)\}/g)].map((m) => m[1]);
+    expect(new Set(titles)).toEqual(new Set(['schedule', 'todo', 'weather', 'news', 'notes']));
+    expect(src).toContain('layout.filter((w) => w.shown)');
+    // The removed sections stay gone.
+    for (const gone of ['upNext', 'reminders', 'latestBrief']) {
       expect(src).not.toContain(`today.${gone}`);
     }
-    expect(src).not.toContain('todos.');
   });
 
   it('no todo tool, IPC channel, or proactive rule survives', () => {

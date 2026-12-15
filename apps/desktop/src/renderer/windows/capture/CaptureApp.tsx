@@ -112,7 +112,7 @@ export function CaptureApp(): React.JSX.Element {
           padding: 'var(--sp-1) var(--sp-3)',
           borderRadius: 'var(--radius-ctl)',
           background: status === 'saved' ? 'var(--success)' : 'var(--accent-soft)',
-          color: status === 'saved' ? '#fff' : 'var(--accent)',
+          color: status === 'saved' ? '#fff' : 'var(--accent-text)',
           transition: 'all var(--dur) var(--ease)',
         }}
       >

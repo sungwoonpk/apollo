@@ -227,6 +227,24 @@ export function createSession(deps: SessionDeps) {
       }
     },
 
+    /** Checks the emailed code without using it up, so the next screen can ask for the new password. */
+    async verifyResetCode(email: string, code: string): Promise<{ ok: boolean; error?: string }> {
+      try {
+        const res = await deps.fetchFn(`${deps.baseUrl}/auth/password/verify`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email, code }),
+        });
+        if (res.ok) return { ok: true };
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        deps.log?.(`password reset code rejected: ${res.status} ${body.error ?? ''}`);
+        return { ok: false, error: errorCodeFor(res.status, body) };
+      } catch (e) {
+        deps.log?.(`password reset code check failed (network): ${e instanceof Error ? e.message : String(e)}`);
+        return { ok: false, error: 'network' };
+      }
+    },
+
     /** Invalidates the refresh token at the backend, then clears local state. */
     async signOut(): Promise<void> {
       const token = accessToken;

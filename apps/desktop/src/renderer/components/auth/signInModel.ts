@@ -1,4 +1,4 @@
-import { passwordProblem, STRINGS } from '@apollo/shared';
+import { isPlausibleEmail, passwordProblem, STRINGS } from '@apollo/shared';
 
 /**
  * L1.4 sign-in form logic, kept pure so it is testable without a DOM (the
@@ -8,14 +8,20 @@ import { passwordProblem, STRINGS } from '@apollo/shared';
  * matters, the backend re-validates everything and is the only authority on
  * whether an account exists or a password is correct.
  */
-/** forgot: ask for a code by email. reset: type that code with a new password. */
-export type FormMode = 'signIn' | 'signUp' | 'forgot' | 'reset';
+/**
+ * Forgotten password is three screens: forgot (ask for a code by email), code
+ * (type it in, it is checked on its own) and reset (choose the new password
+ * twice, so a typing slip cannot lock the person out).
+ */
+export type FormMode = 'signIn' | 'signUp' | 'forgot' | 'code' | 'reset';
 
 export interface FormValues {
   email: string;
   password: string;
   name: string;
   code: string;
+  /** The new password typed a second time. */
+  confirm: string;
 }
 
 export interface FieldErrors {
@@ -23,12 +29,10 @@ export interface FieldErrors {
   code?: string;
   email?: string;
   password?: string;
+  confirm?: string;
 }
 
-export const EMPTY_FORM: FormValues = { email: '', password: '', name: '', code: '' };
-
-/** Same shape the backend accepts; deliberately permissive beyond that. */
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMPTY_FORM: FormValues = { email: '', password: '', name: '', code: '', confirm: '' };
 
 /** The emailed code is six digits. */
 const CODE_RE = /^\d{6}$/;
@@ -37,9 +41,12 @@ export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const errors: FieldErrors = {};
   const a = STRINGS.settings.account;
   if (mode === 'signUp' && !values.name.trim()) errors.name = a.errNameRequired;
-  if (!EMAIL_RE.test(values.email.trim())) errors.email = a.errEmailInvalid;
+  if (!isPlausibleEmail(values.email)) errors.email = a.errEmailInvalid;
   if (mode === 'forgot') return errors;
-  if (mode === 'reset' && !CODE_RE.test(values.code.trim())) errors.code = a.errCodeInvalid;
+  if (mode === 'code') {
+    if (!CODE_RE.test(values.code.trim())) errors.code = a.errCodeInvalid;
+    return errors;
+  }
   if (values.password.length === 0) errors.password = a.errPasswordRequired;
   // The rule is enforced whenever a password is being chosen. Applying it at
   // sign-in would lock out anyone whose existing password predates the rule.
@@ -47,6 +54,7 @@ export function validate(values: FormValues, mode: FormMode): FieldErrors {
     const problem = passwordProblem(values.password);
     if (problem) errors.password = problem === 'common' ? a.errPasswordCommon : a.errPasswordWeak;
   }
+  if (mode === 'reset' && values.confirm !== values.password) errors.confirm = a.errPasswordMismatch;
   return errors;
 }
 

@@ -17,6 +17,7 @@ const PER_MINUTE: Partial<Record<InvokeChannelName, number>> = {
   // throttles per email independently; this bounds the client side.
   'auth.signInWithPassword': 10,
   'auth.signUpWithPassword': 5,
+  'auth.verifyResetCode': 10,
   // local mutation channels
   'data.mutate': 120,
   'notes.save': 120,
@@ -27,6 +28,13 @@ const PER_MINUTE: Partial<Record<InvokeChannelName, number>> = {
   'todos.renameFolder': 120,
   'todos.addItem': 120,
   'todos.setItem': 120,
+  'todos.updateItem': 120,
+  'todos.createList': 120,
+  'todos.renameList': 120,
+  'folders.delete': 120,
+  'noteFolders.create': 120,
+  'noteFolders.rename': 120,
+  'notes.move': 120,
   'todos.removeItem': 120,
   'notes.restore': 120,
   'notes.purge': 120,

@@ -3,7 +3,7 @@ import { openDb } from '../db/connection';
 import { migrate } from '../db/migrate';
 import { createRepos, type Repos } from '../db/repos/index';
 import { findNotes } from './find';
-import { addItem, createFolder } from './todos';
+import { addItem, createFolder, createList } from './todos';
 
 let repos: Repos;
 
@@ -23,12 +23,13 @@ describe('findNotes', () => {
     expect(found[0]?.todo).toBe(false);
   });
 
-  it('finds a to-do inside a folder and says it is a To Do folder', () => {
+  it('finds a to-do inside a To Do file and says it belongs to To Do', () => {
     const folder = createFolder(repos.notes, 'Work');
-    addItem(repos.notes, folder.id, 'Aim');
+    const list = createList(repos.notes, folder.id, 'Goals');
+    addItem(repos.notes, list.id, 'Aim');
     const found = findNotes(repos.notes, 'Aim', 10);
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatchObject({ id: folder.id, title: 'Work', todo: true });
+    expect(found[0]).toMatchObject({ id: list.id, title: 'Goals', todo: true });
   });
 
   it('puts title matches first and returns nothing for blank text', () => {

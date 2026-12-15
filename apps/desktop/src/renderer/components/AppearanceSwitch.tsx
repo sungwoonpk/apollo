@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
+import { Segmented } from './Segmented';
 
 type Appearance = Settings['appearance'];
 const CHOICES: Appearance[] = ['light', 'dark', 'system'];
@@ -16,23 +17,11 @@ export function AppearanceSwitch(): React.JSX.Element {
     void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, appearance }));
   };
   return (
-    <div role="radiogroup" aria-label={STRINGS.settings.appearance.label} style={{ display: 'inline-flex', padding: 2, gap: 2, borderRadius: 999, background: 'var(--accent-soft)' }}>
-      {CHOICES.map((choice) => (
-        <button
-          key={choice}
-          type="button"
-          role="radio"
-          aria-checked={value === choice}
-          onClick={() => pick(choice)}
-          style={{
-            padding: '3px var(--sp-3)', border: 'none', borderRadius: 999, cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
-            background: value === choice ? 'var(--surface)' : 'transparent', color: value === choice ? 'var(--text-1)' : 'var(--text-2)',
-            fontWeight: value === choice ? 600 : 400,
-          }}
-        >
-          {STRINGS.settings.appearance[choice]}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      ariaLabel={STRINGS.settings.appearance.label}
+      value={value}
+      onChange={pick}
+      options={CHOICES.map((choice) => ({ value: choice, label: STRINGS.settings.appearance[choice] }))}
+    />
   );
 }

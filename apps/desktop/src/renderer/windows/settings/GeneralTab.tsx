@@ -5,7 +5,8 @@ import { Toggle } from '../../components/Toggle';
 import { InfoTip } from '../../components/InfoTip';
 import { ProfileTab } from './ProfileTab';
 import { AppearanceSwitch } from '../../components/AppearanceSwitch';
-import { STRINGS, type Settings } from '@apollo/shared';
+import { STRINGS, TEXT_FONTS, TEXT_SIZES, type Settings } from '@apollo/shared';
+import { Segmented } from '../../components/Segmented';
 
 export function GeneralTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -27,6 +28,22 @@ export function GeneralTab(): React.JSX.Element {
 
       <Row label={STRINGS.settings.appearance.label}>
         <AppearanceSwitch />
+      </Row>
+      <Row label={STRINGS.settings.text.font}>
+        <Segmented
+          ariaLabel={STRINGS.settings.text.font}
+          value={settings.text.font}
+          options={TEXT_FONTS.map((f) => ({ value: f, label: STRINGS.settings.text.fonts[f] }))}
+          onChange={(font) => patch({ ...settings, text: { ...settings.text, font } })}
+        />
+      </Row>
+      <Row label={STRINGS.settings.text.size}>
+        <Segmented
+          ariaLabel={STRINGS.settings.text.size}
+          value={settings.text.size}
+          options={TEXT_SIZES.map((z) => ({ value: z, label: STRINGS.settings.text.sizes[z] }))}
+          onChange={(size) => patch({ ...settings, text: { ...settings.text, size } })}
+        />
       </Row>
       <Row label={STRINGS.settings.general.launchAtLogin} info={STRINGS.settings.general.launchAtLoginInfo}>
         <Toggle checked={settings.launchAtLogin} onChange={(v: boolean) => patch({ ...settings, launchAtLogin: v })} />

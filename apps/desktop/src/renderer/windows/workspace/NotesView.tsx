@@ -9,18 +9,27 @@ import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
 import { NoteRow, UndoToast } from './NoteRow';
 import { Modal } from './Modal';
-import { paneNewBtn, paneSearchInput } from '../../ui/controls';
+import { FolderMark, FolderMenu } from './FolderMenu';
+import { paneSearchInput } from '../../ui/controls';
 import * as ui from '../../ui/controls';
 
 type SaveState = 'idle' | 'saving' | 'saved';
+
+type NoteFolder = { id: string; title: string; count: number };
+type Sel = { kind: 'note' | 'folder'; id: string } | null;
 
 export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(initialNoteId ?? null);
+  const [sel, setSel] = useState<Sel>(initialNoteId ? { kind: 'note', id: initialNoteId } : null);
+  const selectedId = sel?.kind === 'note' ? sel.id : null;
+  const setSelectedId = (id: string | null): void => setSel(id ? { kind: 'note', id } : null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 
   // FTS as-you-type, 200ms debounce (E3.3)
   const searchDebounce = useMemo(() => debounce((q: string) => setDebouncedQuery(q), 200), []);
@@ -28,14 +37,23 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     searchDebounce(query);
   }, [query, searchDebounce]);
 
-  const { data: notes, reload } = useDataSync<NoteListItem[]>(['note'], () =>
+  const { data: notes, reload: reloadNotes } = useDataSync<NoteListItem[]>(['note'], () =>
     window.apollo.call('notes.list', { query: debouncedQuery || undefined, limit: 200 }),
+  );
+  const { data: folderData, reload: reloadFolders } = useDataSync<NoteFolder[]>(['note'], () => window.apollo.call('noteFolders.list', {}));
+  const folders = folderData ?? [];
+  const reload = useMemo(
+    () => (): void => {
+      reloadNotes();
+      reloadFolders();
+    },
+    [reloadNotes, reloadFolders],
   );
 
   // Re-run the search loader when the debounced query changes.
   useEffect(() => {
-    reload();
-  }, [debouncedQuery, reload]);
+    reloadNotes();
+  }, [debouncedQuery, reloadNotes]);
 
   // Cmd/Ctrl+F focuses search
   useEffect(() => {
@@ -49,28 +67,79 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const [toast, setToast] = useState<{ noteId: string; undoToken: string } | null>(null);
+  const [toast, setToast] = useState<{ restore: Sel; undoToken: string } | null>(null);
 
-  const pinned = (notes ?? []).filter((x) => x.pinned);
-  const unpinned = (notes ?? []).filter((x) => !x.pinned);
+  const all = notes ?? [];
+  const searching = Boolean(debouncedQuery);
+  const folderIds = new Set(folders.map((f) => f.id));
+  const inFolder = (note: NoteListItem): string | null => (note.folderId && folderIds.has(note.folderId) ? note.folderId : null);
+  // Searching shows every match in one flat list; otherwise loose pinned notes, folders, then loose notes.
+  const pinned = all.filter((x) => x.pinned && (searching || !inFolder(x)));
+  const loose = all.filter((x) => !x.pinned && (searching || !inFolder(x)));
+  const childrenOf = (folderId: string): NoteListItem[] => {
+    const mine = all.filter((x) => inFolder(x) === folderId);
+    return [...mine.filter((x) => x.pinned), ...mine.filter((x) => !x.pinned)];
+  };
+  const selFolder = sel?.kind === 'folder' ? folders.find((f) => f.id === sel.id) ?? null : null;
+  const selNote = selectedId ? all.find((x) => x.id === selectedId) ?? null : null;
+
+  const toggle = (id: string): void =>
+    setCollapsed((c) => {
+      const next = new Set(c);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Deleting from the list works like deleting in the editor: to the Trash, with Undo.
   const deleteFromList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
-      setToast({ noteId: id, undoToken });
+      setToast({ restore: { kind: 'note', id }, undoToken });
       if (selectedId === id) setSelectedId(null);
       reload();
     });
   };
 
-  const createNote = (): void => {
-    void window.apollo.call('notes.save', { content: '' }).then((saved) => {
-      setSelectedId(saved.id);
+  // A folder goes to the Trash with every note in it; Undo brings them all back.
+  const deleteFolder = (id: string): void => {
+    void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
+      setToast({ restore: { kind: 'folder', id }, undoToken });
+      if ((sel?.kind === 'folder' && sel.id === id) || (selNote && inFolder(selNote) === id)) setSel(null);
       reload();
     });
   };
 
+  const createNote = (folderId?: string): void => {
+    void window.apollo
+      .call('notes.save', { content: '' })
+      .then(async (saved) => {
+        if (folderId) await window.apollo.call('notes.move', { id: saved.id, folderId });
+        setSelectedId(saved.id);
+        reload();
+      })
+      .catch(() => setFailed(true));
+  };
+
+  const createFolder = (name: string): void => {
+    setFailed(false);
+    void window.apollo
+      .call('noteFolders.create', { name })
+      .then(({ id }) => {
+        setCreatingFolder(false);
+        setSel({ kind: 'folder', id });
+        reload();
+      })
+      .catch(() => {
+        setCreatingFolder(false);
+        setFailed(true);
+      });
+  };
+
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
+
+  const noteRow = (note: NoteListItem): React.JSX.Element => (
+    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} highlight={debouncedQuery} />
+  );
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
@@ -81,26 +150,65 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={n.searchPlaceholder}
+            aria-label={n.searchPlaceholder}
             style={paneSearchInput}
           />
-          <button onClick={createNote} style={{ ...paneNewBtn, marginTop: 'var(--sp-2)' }}>{n.newNote}</button>
+          <div style={{ position: 'relative', display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
+            <button onClick={() => createNote()} style={addBtn}>
+              <Icon name="plus" size={14} />
+              {n.newNote}
+            </button>
+            <button onClick={() => setCreatingFolder((c) => !c)} aria-expanded={creatingFolder} aria-haspopup="menu" style={addBtn}>
+              <Icon name="folder" size={14} />
+              {n.newFolder}
+            </button>
+            {creatingFolder ? (
+              <FolderMenu existing={folders.map((f) => f.title)} addLabel={n.folderAdd} onCreate={createFolder} onClose={() => setCreatingFolder(false)} />
+            ) : null}
+          </div>
+          {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
-          {(notes ?? []).length === 0 ? (
-            <EmptyState text={n.empty} />
+          {all.length === 0 && (searching || folders.length === 0) ? (
+            notes !== null ? <EmptyState text={searching ? STRINGS.workspace.omni.empty : n.empty} /> : null
           ) : (
             <>
               {pinned.length > 0 ? (
                 <>
                   <SectionLabel text={n.pinned} />
-                  {pinned.map((note) => (
-                    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
-                  ))}
+                  {pinned.map(noteRow)}
                 </>
               ) : null}
-              {unpinned.map((note) => (
-                <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} />
-              ))}
+              {!searching
+                ? folders.map((f) => {
+                    const open = !collapsed.has(f.id);
+                    const row: NoteListItem = { id: f.id, title: f.title, snippet: n.folderNoteCount(f.count), pinned: false, updatedAt: 0 };
+                    return (
+                      <div key={f.id}>
+                        <NoteRow
+                          note={row}
+                          active={sel?.kind === 'folder' && sel.id === f.id}
+                          leading={<FolderMark open={open} />}
+                          onClick={() => {
+                            setSel({ kind: 'folder', id: f.id });
+                            toggle(f.id);
+                          }}
+                          onDelete={() => deleteFolder(f.id)}
+                        />
+                        {open ? (
+                          <div style={{ paddingLeft: 'var(--sp-5)' }}>
+                            {childrenOf(f.id).map(noteRow)}
+                            <button type="button" onClick={() => createNote(f.id)} style={newInFolderBtn}>
+                              <Icon name="plus" size={13} />
+                              {n.newNote}
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })
+                : null}
+              {loose.map(noteRow)}
             </>
           )}
         </div>
@@ -112,18 +220,22 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
         </div>
       </aside>
 
-      <main style={{ flex: 1, position: 'relative' }}>
+      <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         {selectedId ? (
           <NoteEditorPane
             key={selectedId}
             noteId={selectedId}
+            folders={folders}
+            folderId={selNote ? inFolder(selNote) : null}
             onChanged={reload}
             onDeleted={(undoToken) => {
-              setToast({ noteId: selectedId, undoToken });
+              setToast({ restore: { kind: 'note', id: selectedId }, undoToken });
               setSelectedId(null);
               reload();
             }}
           />
+        ) : selFolder ? (
+          <FolderPane key={selFolder.id} folder={selFolder} notes={childrenOf(selFolder.id)} onChanged={reload} onOpen={setSelectedId} onCreate={() => createNote(selFolder.id)} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.emptyEditor}</div>
         )}
@@ -133,7 +245,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
         <UndoToast
           onUndo={() => {
             void window.apollo.call('undo.apply', { undoToken: toast.undoToken }).then(() => {
-              setSelectedId(toast.noteId);
+              setSel(toast.restore);
               setToast(null);
               reload();
             });
@@ -141,6 +253,61 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
           onExpire={() => setToast(null)}
         />
       ) : null}
+    </div>
+  );
+}
+
+/** A folder: its name, and the notes in it. */
+function FolderPane({
+  folder,
+  notes,
+  onChanged,
+  onOpen,
+  onCreate,
+}: {
+  folder: NoteFolder;
+  notes: NoteListItem[];
+  onChanged: () => void;
+  onOpen: (id: string) => void;
+  onCreate: () => void;
+}): React.JSX.Element {
+  const n = STRINGS.workspace.notes;
+  const [title, setTitle] = useState(folder.title);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const save = (): void => {
+    const next = title.trim();
+    if (!next) {
+      setTitle(folder.title);
+      return;
+    }
+    if (next !== folder.title) void window.apollo.call('noteFolders.rename', { id: folder.id, name: next }).then(onChanged).catch(() => setTitle(folder.title));
+  };
+  return (
+    <div style={{ height: '100%', overflow: 'auto' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
+        <input
+          ref={titleRef}
+          value={title}
+          maxLength={60}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={save}
+          onKeyDown={(e) => { if (e.key === 'Enter') titleRef.current?.blur(); }}
+          aria-label={n.folderName}
+          style={folderTitleInput}
+        />
+        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>{n.folderNoteCount(folder.count)}</div>
+        {notes.length === 0 ? <EmptyState text={n.folderEmpty} /> : null}
+        {notes.map((note) => (
+          <button key={note.id} type="button" onClick={() => onOpen(note.id)} style={noteCard}>
+            <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{note.title || n.untitled}</span>
+            <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{plainSnippet(note.snippet ?? '')}</span>
+          </button>
+        ))}
+        <button type="button" onClick={onCreate} style={{ ...newInFolderBtn, marginTop: 'var(--sp-2)' }}>
+          <Icon name="plus" size={13} />
+          {n.newNote}
+        </button>
+      </div>
     </div>
   );
 }
@@ -221,7 +388,19 @@ function TrashPane({ onClose }: { onClose: () => void }): React.JSX.Element {
   );
 }
 
-function NoteEditorPane({ noteId, onChanged, onDeleted }: { noteId: string; onChanged: () => void; onDeleted: (undoToken: string) => void }): React.JSX.Element {
+function NoteEditorPane({
+  noteId,
+  folders,
+  folderId,
+  onChanged,
+  onDeleted,
+}: {
+  noteId: string;
+  folders: NoteFolder[];
+  folderId: string | null;
+  onChanged: () => void;
+  onDeleted: (undoToken: string) => void;
+}): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   // L4: the note is a TipTap document; `content` is the derived plain-text
   // mirror main regenerates on save (used here for word count + link previews).
@@ -283,6 +462,10 @@ function NoteEditorPane({ noteId, onChanged, onDeleted }: { noteId: string; onCh
     void window.apollo.call('notes.pin', { id: noteId, pinned: next }).then(onChanged);
   };
 
+  const move = (next: string): void => {
+    void window.apollo.call('notes.move', { id: noteId, folderId: next || null }).then(onChanged);
+  };
+
   const del = (): void => {
     save.cancel();
     void window.apollo.call('notes.delete', { id: noteId }).then((r) => onDeleted(r.undoToken));
@@ -294,6 +477,21 @@ function NoteEditorPane({ noteId, onChanged, onDeleted }: { noteId: string; onCh
         <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginRight: 'auto' }}>
           {saveState === 'saving' ? n.saving : saveState === 'saved' ? n.saved : ''}
         </span>
+        {folders.length > 0 ? (
+          <select
+            className="apollo-select"
+            value={folderId ?? ''}
+            onChange={(e) => move(e.target.value)}
+            aria-label={n.moveToFolder}
+            title={n.moveToFolder}
+            style={folderSelect}
+          >
+            <option value="">{n.noFolder}</option>
+            {folders.map((f) => (
+              <option key={f.id} value={f.id}>{f.title}</option>
+            ))}
+          </select>
+        ) : null}
         <button onClick={togglePin} style={toolBtn}>{pinned ? n.unpin : n.pin}</button>
         <button onClick={del} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.delete}</button>
       </div>
@@ -378,3 +576,16 @@ const trashBtn: React.CSSProperties = {
   cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', textAlign: 'left',
 };
 const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);
+const folderSelect: React.CSSProperties = { ...ui.small(ui.field), width: 'auto', maxWidth: 180, backgroundColor: 'var(--surface)', paddingRight: 28 };
+const addBtn: React.CSSProperties = { ...ui.paneNewBtn, flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
+const newInFolderBtn: React.CSSProperties = {
+  ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)',
+};
+const folderTitleInput: React.CSSProperties = {
+  width: '100%', border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)',
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-display)', fontWeight: 700, padding: 0,
+};
+const noteCard: React.CSSProperties = {
+  ...ui.secondaryBtn, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2,
+  textAlign: 'left', marginBottom: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-4)', minWidth: 0,
+};

@@ -26,6 +26,8 @@ const s = STRINGS.settings;
 export const SETTINGS_INDEX: readonly SettingEntry[] = [
   // General
   { id: 'appearance', tab: 'general', label: s.appearance.label, keywords: ['dark mode', 'light mode', 'theme', 'color'] },
+  { id: 'font', tab: 'general', label: s.text.font, keywords: ['typeface', 'letters', 'serif', 'rounded', 'mono'] },
+  { id: 'textSize', tab: 'general', label: s.text.size, keywords: ['font size', 'bigger text', 'smaller text', 'zoom', 'readability'] },
   { id: 'launchAtLogin', tab: 'general', label: s.general.launchAtLogin, keywords: ['startup', 'boot', 'open on login'] },
   { id: 'orbEdge', tab: 'capabilities', label: s.voice.screenSide, keywords: ['orb', 'position', 'side', 'screen', 'left', 'right', 'voice screen'] },
   { id: 'openWorkspaceOnLaunch', tab: 'general', label: s.general.openWorkspaceOnLaunch, keywords: ['window', 'startup'] },

@@ -612,6 +612,8 @@ describe('forgotten password', () => {
   const ask = (app: ReturnType<typeof server>, email = CREDS.email) => app.inject({ method: 'POST', url: '/auth/password/forgot', payload: { email } });
   const reset = (app: ReturnType<typeof server>, code: string, password = NEW_PASSWORD, email = CREDS.email) =>
     app.inject({ method: 'POST', url: '/auth/password/reset', payload: { email, code, password } });
+  const verify = (app: ReturnType<typeof server>, code: string, email = CREDS.email) =>
+    app.inject({ method: 'POST', url: '/auth/password/verify', payload: { email, code } });
   const login = (app: ReturnType<typeof server>, password: string) => app.inject({ method: 'POST', url: '/auth/login', payload: { email: CREDS.email, password } });
   async function withAccount() {
     const app = server({ mailer });
@@ -631,6 +633,24 @@ describe('forgotten password', () => {
     expect(res.json()).toMatchObject({ user: { email: CREDS.email } });
     expect((await login(app, NEW_PASSWORD)).statusCode).toBe(200);
     expect((await login(app, CREDS.password)).statusCode).toBe(401);
+  });
+
+  it('checks the code on its own, without using it up, so the new password can be asked for next', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const code = sent[0]!.code;
+    const wrong = code === '000000' ? '000001' : '000000';
+    expect((await verify(app, wrong)).json()).toEqual({ error: 'invalid_code' });
+    expect((await verify(app, code)).json()).toEqual({ ok: true });
+    expect((await verify(app, code)).json()).toEqual({ ok: true });
+    expect((await reset(app, code)).statusCode).toBe(200);
+    // Once the password is reset the code is gone.
+    expect((await verify(app, code)).json()).toEqual({ error: 'invalid_code' });
+  });
+
+  it('says a code is wrong for an address with no account, like any other wrong code', async () => {
+    const app = await withAccount();
+    expect((await verify(app, '123456', 'nobody@example.com')).json()).toEqual({ error: 'invalid_code' });
   });
 
   it('gives the same answer for an address with no account and sends nothing', async () => {

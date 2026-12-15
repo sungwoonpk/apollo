@@ -174,6 +174,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.appearance.light` | "Light" |
 | `settings.appearance.dark` | "Dark" |
 | `settings.appearance.system` | "Auto" |
+| `settings.text.font` | "Font" |
+| `settings.text.size` | "Text size" |
+| `settings.text.fonts.default` | "Default" |
+| `settings.text.fonts.rounded` | "Rounded" |
+| `settings.text.fonts.serif` | "Serif" |
+| `settings.text.fonts.mono` | "Mono" |
+| `settings.text.sizes.small` | "Small" |
+| `settings.text.sizes.default` | "Default" |
+| `settings.text.sizes.large` | "Large" |
+| `settings.text.sizes.larger` | "Larger" |
 | `settings.customShortcut` | "Custom…" |
 | `settings.pressShortcut` | "Press your shortcut" |
 | `settings.tabs.general` | "General" |
@@ -251,9 +261,14 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.forgotPassword` | "Forgot password?" |
 | `settings.account.forgotTitle` | "Forgot Password" |
 | `settings.account.resetTitle` | "Reset Password" |
+| `settings.account.codeTitle` | "Check Your Email" |
+| `settings.account.continueLabel` | "Continue" |
+| `settings.account.checkingCode` | "Checking…" |
+| `settings.account.newPasswordLabel` | "New password *" |
+| `settings.account.confirmPasswordLabel` | "Confirm new password *" |
 | `settings.account.sendCode` | "Send Code" |
 | `settings.account.sendingCode` | "Sending…" |
-| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It works for 15 minutes." |
+| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It is valid for 15 minutes." |
 | `settings.account.codeLabel` | "Code *" |
 | `settings.account.resetPassword` | "Reset Password" |
 | `settings.account.resettingPassword` | "Resetting…" |
@@ -269,6 +284,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.errPasswordRequired` | "Enter your password." |
 | `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errPasswordCommon` | "That password is too common." |
+| `settings.account.errPasswordMismatch` | "The two passwords do not match." |
 | `settings.account.errInvalidCredentials` | "That email and password do not match." |
 | `settings.account.errEmailTaken` | "That email cannot be used. Try signing in instead." |
 | `settings.account.errTooManyAttempts` | "Too many attempts. Try again in 15 minutes." |
@@ -611,15 +627,25 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.groupOlder` | "Older" |
 | `workspace.chat.messageCount` | _(template, 1 arg)_ |
 | `workspace.greeting` | _(template, 2 args)_ |
-| `workspace.today.todaysEvents` | "Today's Schedule" |
-| `workspace.today.weather` | "Weather" |
-| `workspace.today.news` | "Today's News" |
 | `workspace.today.refresh` | "Refresh" |
 | `workspace.today.emptyEvents` | "Nothing scheduled today." |
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |
 | `workspace.today.setLocation` | "Set your location" |
 | `workspace.today.emptyNews` | "No headlines right now." |
 | `workspace.today.newEvent` | "New event" |
+| `workspace.today.edit` | "Edit Home" |
+| `workspace.today.editTitle` | "Home Widgets" |
+| `workspace.today.editDone` | "Done" |
+| `workspace.today.dragToMove` | "Drag to move" |
+| `workspace.today.showWidget` | _(template, 1 arg)_ |
+| `workspace.today.widgets.schedule` | "Today's Schedule" |
+| `workspace.today.widgets.todo` | "To Do" |
+| `workspace.today.widgets.weather` | "Weather" |
+| `workspace.today.widgets.news` | "Today's News" |
+| `workspace.today.widgets.notes` | "Pinned Notes" |
+| `workspace.today.emptyTodo` | "Nothing due or urgent." |
+| `workspace.today.emptyNotes` | "Pin a note to keep it here." |
+| `workspace.today.nothingShown` | "Home is empty. Press Edit Home to pick what to show." |
 | `workspace.calendar.month` | "Month" |
 | `workspace.calendar.week` | "Week" |
 | `workspace.calendar.agenda` | "Agenda" |
@@ -675,6 +701,11 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.editor.cancel` | "Cancel" |
 | `workspace.editor.invalidRrule` | "Pick at least one day." |
 | `workspace.editor.invalidTime` | "Please enter a valid start and end time." |
+| `workspace.editor.pickDate` | "Pick a date" |
+| `workspace.editor.pickTime` | "Pick a time" |
+| `workspace.editor.prevMonth` | "Previous month" |
+| `workspace.editor.nextMonth` | "Next month" |
+| `workspace.editor.eventLength` | _(template, 1 arg)_ |
 | `workspace.editor.saveFailed` | "Couldn't save the event." |
 | `workspace.editor.readOnlyCalendar` | "That calendar is read-only, so its events cannot be added, changed, or moved here." |
 | `workspace.notes.editorPlaceholder` | "Start writing, or press / for blocks…" |
@@ -682,7 +713,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.blockMenuEmpty` | "No matching block" |
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
-| `workspace.notes.newNote` | "New note" |
+| `workspace.notes.newNote` | "New Note" |
 | `workspace.notes.pinned` | "Pinned" |
 | `workspace.notes.titlePlaceholder` | "Untitled" |
 | `workspace.notes.titleLabel` | "Note title" |
@@ -697,18 +728,48 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
-| `workspace.notes.todoInfo` | "Keep a folder for each part of your life, with its to-dos inside. A done to-do gets a line through it. New to-dos from voice go to the To-dos folder." |
 | `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
 | `workspace.notes.todoCustomName` | "Custom" |
-| `workspace.notes.todoCreateFailed` | "Couldn't add that folder. Restart Apollo and try again." |
-| `workspace.notes.todoAddFolder` | "Add" |
+| `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
+| `workspace.notes.todoAddFolder` | "Add Folder" |
 | `workspace.notes.todoNoFolders` | "No folders yet." |
-| `workspace.notes.todoPickFolder` | "Pick a folder." |
+| `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
 | `workspace.notes.todoFolderName` | "Folder name" |
+| `workspace.notes.todoListName` | "To Do name" |
+| `workspace.notes.todoNewList` | "New To Do" |
+| `workspace.notes.todoNoLists` | "No To Dos in this folder yet." |
+| `workspace.notes.todoListCount` | _(template, 1 arg)_ |
 | `workspace.notes.todoAdd` | "Add a to-do" |
 | `workspace.notes.todoEmpty` | "Nothing here yet." |
 | `workspace.notes.todoRemove` | "Remove" |
+| `workspace.notes.todoDetails` | "Priority and dates" |
+| `workspace.notes.todoPriority` | "Priority" |
+| `workspace.notes.todoPriorityNone` | "None" |
+| `workspace.notes.todoPriorityHigh` | "High" |
+| `workspace.notes.todoPriorityMedium` | "Medium" |
+| `workspace.notes.todoPriorityLow` | "Low" |
+| `workspace.notes.todoStart` | "Starts" |
+| `workspace.notes.todoDue` | "Due" |
+| `workspace.notes.todoClearDates` | "Clear dates" |
+| `workspace.notes.todoDueOn` | _(template, 1 arg)_ |
+| `workspace.notes.todoStartsOn` | _(template, 1 arg)_ |
+| `workspace.notes.todoRange` | _(template, 2 args)_ |
+| `workspace.notes.todoOverdue` | "Overdue" |
+| `workspace.notes.todoBadDates` | "The start has to be on or before the due date." |
+| `workspace.notes.todoSort` | "Sort" |
+| `workspace.notes.todoSortOldest` | "Oldest first" |
+| `workspace.notes.todoSortNewest` | "Newest first" |
+| `workspace.notes.todoSortPriority` | "Priority" |
+| `workspace.notes.todoSortDue` | "Due date" |
 | `workspace.notes.todoProgress` | _(template, 2 args)_ |
+| `workspace.notes.newFolder` | "New Folder" |
+| `workspace.notes.folderName` | "Folder name" |
+| `workspace.notes.folders` | "Folders" |
+| `workspace.notes.noFolder` | "No folder" |
+| `workspace.notes.moveToFolder` | "Folder" |
+| `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
+| `workspace.notes.folderEmpty` | "No notes in this folder yet." |
+| `workspace.notes.folderAdd` | "Add" |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

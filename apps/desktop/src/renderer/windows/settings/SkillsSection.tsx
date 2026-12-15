@@ -151,7 +151,7 @@ const iconBtn: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)', display: 'flex', padding: 'var(--sp-1)',
 };
 const addBtn: React.CSSProperties = {
-  marginTop: 'var(--sp-2)', border: '1px dashed var(--border)', background: 'transparent', color: 'var(--accent)',
+  marginTop: 'var(--sp-2)', border: '1px dashed var(--border)', background: 'transparent', color: 'var(--accent-text)',
   borderRadius: 'var(--radius-ctl)', padding: 'var(--sp-2) var(--sp-3)', cursor: 'pointer',
   fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };

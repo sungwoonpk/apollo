@@ -3,6 +3,7 @@ import { STRINGS, type ToolDef } from '@apollo/shared';
 import { type NotesRepo } from '../db/repos/notes';
 import { type UndoRepo } from '../db/repos/undo';
 import { appendChecklistItem, readChecklist } from '../notes/listNote';
+import { listItems, todoTree } from '../notes/todos';
 
 export interface NoteToolDeps {
   notes: NotesRepo;
@@ -68,21 +69,39 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
     },
   };
 
-  /** L4.4 read-back: "what's on my list". */
-  const readList: ToolDef<z.ZodType<Record<string, never>>> = {
+  /** Read-back of every To Do: "what's on my list", "what is due this week", "what's in my Work folder". */
+  const readList: ToolDef<z.ZodType<{ folder?: string }>> = {
     name: 'note.readList',
     tier: 1,
-    description: "Read back the user's list (\"what's on my list\", \"what do I still need to do\"). Returns the checklist items and whether each is done.",
-    params: z.object({}) as unknown as z.ZodType<Record<string, never>>,
-    async execute() {
-      const items = readChecklist(deps.notes);
-      if (items.length === 0) return { llmText: STRINGS.spoken.listEmpty };
-      const open = items.filter((i) => !i.checked);
+    description:
+      "Read the user's to-dos: every To Do folder and file, each to-do with whether it is done, its priority and its start and due dates (YYYY-MM-DD). Use it for \"what's on my list\", \"what do I still need to do\", \"what is due soon\". Give folder to read only one folder.",
+    params: z.object({ folder: z.string().max(60).optional() }),
+    async execute(a) {
+      const want = a.folder?.trim().toLowerCase();
+      const folders = todoTree(deps.notes).filter((f) => !want || f.title.toLowerCase() === want);
+      const lines: string[] = [];
+      const card: string[] = [];
+      let total = 0;
+      let open = 0;
+      for (const f of folders) {
+        for (const l of f.lists) {
+          const items = listItems(deps.notes, l.id) ?? [];
+          if (items.length === 0) continue;
+          lines.push(`${f.title} / ${l.title}:`);
+          card.push(`${f.title} / ${l.title}`);
+          for (const i of items) {
+            total += 1;
+            if (!i.checked) open += 1;
+            const extra = [i.priority ? `priority ${i.priority}` : '', i.start ? `starts ${i.start}` : '', i.due ? `due ${i.due}` : ''].filter(Boolean).join(', ');
+            lines.push(`${i.checked ? '[done]' : '[open]'} ${i.text}${extra ? ` (${extra})` : ''}`);
+            card.push(`${i.checked ? '\u2611' : '\u2610'} ${i.text}`);
+          }
+        }
+      }
+      if (total === 0) return { llmText: STRINGS.spoken.listEmpty };
       return {
-        llmText: `${items.length} item${items.length === 1 ? '' : 's'} on the list, ${open.length} still open:\n${items
-          .map((i) => `${i.checked ? '[done]' : '[open]'} ${i.text}`)
-          .join('\n')}`,
-        card: { kind: 'text', body: items.map((i) => `${i.checked ? '\u2611' : '\u2610'} ${i.text}`).join('\n') },
+        llmText: `${total} to-do${total === 1 ? '' : 's'}, ${open} still open:\n${lines.join('\n')}`,
+        card: { kind: 'text', body: card.join('\n') },
       };
     },
   };

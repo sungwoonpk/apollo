@@ -78,7 +78,7 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
   return (
     <div
       onClick={onClose}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.32)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '14vh', zIndex: 1000 }}
+      style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '14vh', zIndex: 1000 }}
     >
       <div
         onClick={(e) => e.stopPropagation()}

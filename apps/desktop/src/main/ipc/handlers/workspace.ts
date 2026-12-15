@@ -3,7 +3,8 @@ import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, 
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
 import { findNotes } from '../../notes/find';
-import { addItem, createFolder, folderItems, listFolders, removeItem, renameFolder, setItemChecked } from '../../notes/todos';
+import { addItem, createFolder, createList, listItems, removeItem, renameFolder, renameList, setItemChecked, todoTree, updateItem } from '../../notes/todos';
+import { createFolder as createNotesFolder, deleteFolder, moveNote, notesFolders, renameNote } from '../../notes/folders';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
 /**
@@ -45,6 +46,10 @@ registerInverse('workspace.event.detach', (r, d) => {
 registerInverse('workspace.event.exdate', (r, d) => {
   r.events.removeExdate(String(d['id']), String(d['dateIso']));
   return 'restored the occurrence';
+});
+registerInverse('workspace.folder.delete', (r, d) => {
+  for (const id of (d['ids'] as string[]) ?? []) r.notes.restore(id);
+  return 'restored the folder';
 });
 registerInverse('workspace.note.delete', (r, d) => {
   r.notes.restore(String(d['id']));
@@ -189,8 +194,11 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { ok: true as const };
     },
 
-    'notes.list': (req: InvokeReq<'notes.list'>): InvokeRes<'notes.list'> =>
-      repos.notes.list({ query: req.query, limit: req.limit }),
+    'notes.list': (req: InvokeReq<'notes.list'>): InvokeRes<'notes.list'> => {
+      // A note whose folder went to the Trash without it shows outside any folder.
+      const live = new Set(notesFolders(repos.notes).map((f) => f.id));
+      return repos.notes.list({ query: req.query, limit: req.limit }).map((n) => ({ ...n, folderId: n.folderId && live.has(n.folderId) ? n.folderId : null }));
+    },
 
     'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit),
 
@@ -244,9 +252,9 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { removed };
     },
 
-    'todos.folders': (): InvokeRes<'todos.folders'> => listFolders(repos.notes),
+    'todos.tree': (): InvokeRes<'todos.tree'> => todoTree(repos.notes),
 
-    'todos.items': (req: InvokeReq<'todos.items'>): InvokeRes<'todos.items'> => folderItems(repos.notes, req.folderId) ?? [],
+    'todos.items': (req: InvokeReq<'todos.items'>): InvokeRes<'todos.items'> => listItems(repos.notes, req.listId) ?? [],
 
     'todos.createFolder': (req: InvokeReq<'todos.createFolder'>): InvokeRes<'todos.createFolder'> => createFolder(repos.notes, req.name),
 
@@ -255,18 +263,52 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { ok: true as const };
     },
 
+    'todos.createList': (req: InvokeReq<'todos.createList'>): InvokeRes<'todos.createList'> => createList(repos.notes, req.folderId, req.name),
+
+    'todos.renameList': (req: InvokeReq<'todos.renameList'>): InvokeRes<'todos.renameList'> => {
+      if (!renameList(repos.notes, req.id, req.name)) throw new Error('to-do file not found');
+      return { ok: true as const };
+    },
+
     'todos.addItem': (req: InvokeReq<'todos.addItem'>): InvokeRes<'todos.addItem'> => {
-      if (!addItem(repos.notes, req.folderId, req.text)) throw new Error('folder not found');
+      if (!addItem(repos.notes, req.listId, req.text)) throw new Error('to-do file not found');
       return { ok: true as const };
     },
 
     'todos.setItem': (req: InvokeReq<'todos.setItem'>): InvokeRes<'todos.setItem'> => {
-      if (!setItemChecked(repos.notes, req.folderId, req.index, req.checked)) throw new Error('to-do not found');
+      if (!setItemChecked(repos.notes, req.listId, req.index, req.checked)) throw new Error('to-do not found');
+      return { ok: true as const };
+    },
+
+    'todos.updateItem': (req: InvokeReq<'todos.updateItem'>): InvokeRes<'todos.updateItem'> => {
+      const { listId, index, ...patch } = req;
+      if (!updateItem(repos.notes, listId, index, patch)) throw new Error('to-do not found, or the dates do not fit');
       return { ok: true as const };
     },
 
     'todos.removeItem': (req: InvokeReq<'todos.removeItem'>): InvokeRes<'todos.removeItem'> => {
-      if (!removeItem(repos.notes, req.folderId, req.index)) throw new Error('to-do not found');
+      if (!removeItem(repos.notes, req.listId, req.index)) throw new Error('to-do not found');
+      return { ok: true as const };
+    },
+
+    'folders.delete': (req: InvokeReq<'folders.delete'>): InvokeRes<'folders.delete'> => {
+      const ids = deleteFolder(repos, req.id);
+      if (ids.length === 0) throw new Error('folder not found');
+      const undoToken = repos.undo.push({ turnId: UI_CONV, convId: UI_CONV, tool: 'workspace.folder.delete', data: { ids } });
+      return { undoToken };
+    },
+
+    'noteFolders.list': (): InvokeRes<'noteFolders.list'> => notesFolders(repos.notes),
+
+    'noteFolders.create': (req: InvokeReq<'noteFolders.create'>): InvokeRes<'noteFolders.create'> => createNotesFolder(repos.notes, 'notes', req.name),
+
+    'noteFolders.rename': (req: InvokeReq<'noteFolders.rename'>): InvokeRes<'noteFolders.rename'> => {
+      if (!renameNote(repos.notes, req.id, req.name)) throw new Error('folder not found');
+      return { ok: true as const };
+    },
+
+    'notes.move': (req: InvokeReq<'notes.move'>): InvokeRes<'notes.move'> => {
+      if (!moveNote(repos.notes, req.id, req.folderId)) throw new Error('note or folder not found');
       return { ok: true as const };
     },
 

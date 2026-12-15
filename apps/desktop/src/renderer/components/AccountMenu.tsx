@@ -220,7 +220,7 @@ const avatar: React.CSSProperties = {
   flexShrink: 0,
   borderRadius: '50%',
   background: 'var(--accent-soft)',
-  color: 'var(--accent)',
+  color: 'var(--accent-text)',
   display: 'grid',
   placeContent: 'center',
   fontSize: 'var(--fs-caption)',

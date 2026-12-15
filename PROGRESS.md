@@ -532,3 +532,18 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - One set of controls in renderer/ui/controls.ts: primary (solid blue), secondary (white with hairline, the New note look), danger, link, chip, icon, text field. About 30 copies of button styles across Calendar, Settings, Onboarding, cards, dialogs and Skills now use it.
 - Shapes: boxes use the control radius, chips and icon buttons are round. The calendar picker row in New event, the Empty Trash dialog and the sign-in button follow the same rules.
 - Chat list rows now look like Notes rows (same radius, same selected color).
+- Sidebar order is Home, Calendar, Chat, Notes, To Do. Shortcuts follow it (Mod+2 Calendar, Mod+3 Chat, Mod+4 Notes, Mod+5 To Do).
+- Forgotten password is three screens: email, then the emailed code (checked on its own, with Send a new code under the box), then Reset Password with the new password typed twice.
+- Email addresses must end in a real top-level domain (IANA list), so a@d.sda is refused in the form and by the server.
+- One segmented switch (soft track, white pill) for Light / Dark / Auto, Month / Week / Agenda and the unit settings.
+- The code mail text says the code is valid for 15 minutes.
+
+## 2026-12-15 To Do files, Notes folders, calendar editing, Home widgets, text settings
+
+- To Do: folders hold named To Do files; each to-do has a priority, start and due date; sort by oldest, newest, priority or due date; Chat reads every To Do.
+- Notes: folders in the sidebar, a folder page, a Folder picker in the editor.
+- Week view: dragged events glide in quarter-hour steps, lift while held, show their times, slide to another day, stretch from the top, and stay put after dropping.
+- Event editor: date from a small month, time from a quarter-hour list; a new start keeps the length; end times show how long the event runs.
+- Home: Edit Home shows, hides and reorders widgets; new To Do and Pinned Notes widgets.
+- Settings > General: Font and Text size.
+- Checks: typecheck and lint clean; tests shared 303, backend 96 (6 skipped), desktop 1246 (1 skipped).

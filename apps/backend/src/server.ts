@@ -6,6 +6,7 @@ import {
   accountSetupSchema,
   availableModels,
   encodeSse,
+  emailSchema,
   entitlementsSchema,
   llmRequestSchema,
   resolveModelChoice,
@@ -155,7 +156,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   // stolen password list cannot be replayed at speed.
 
   const credsBody = z.object({
-    email: z.string().email().max(254),
+    email: emailSchema,
     password: z.string().min(1).max(200),
     name: z.string().min(1).max(80).optional(),
   });
@@ -256,7 +257,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   const hashCode = (code: string, userId: string): string => createHash('sha256').update(`${userId}:${code}`).digest('hex');
 
   app.post('/auth/password/forgot', async (req, reply) => {
-    const parsed = z.object({ email: z.string().email().max(254) }).safeParse(req.body);
+    const parsed = z.object({ email: emailSchema }).safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
     const email = normalizeEmail(parsed.data.email);
 
@@ -284,27 +285,43 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     return reply.send({ ok: true });
   });
 
+  /** Checks an emailed code. A wrong guess counts, and too many wipe the code. Null means it is not good. */
+  const checkResetCode = async (email: string, code: string): Promise<User | null> => {
+    const user = await deps.store.getUserByEmail(email);
+    const rec = user ? await deps.store.getPasswordReset(user.id) : null;
+    if (!user || !rec || now() > rec.expiresAt) return null;
+
+    const guesses = await deps.store.notePasswordResetAttempt(user.id);
+    if (guesses > RESET_MAX_GUESSES) {
+      await deps.store.deletePasswordReset(user.id);
+      return null;
+    }
+    const given = Buffer.from(hashCode(code, user.id));
+    const wanted = Buffer.from(rec.codeHash);
+    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return null;
+    return user;
+  };
+
+  // Step two of a reset: is the emailed code right? It is not used up, the reset call still needs it.
+  app.post('/auth/password/verify', async (req, reply) => {
+    const parsed = z.object({ email: emailSchema, code: z.string().regex(/^\d{6}$/) }).safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
+    const user = await checkResetCode(normalizeEmail(parsed.data.email), parsed.data.code);
+    if (!user) return reply.code(400).send({ error: 'invalid_code' });
+    return reply.send({ ok: true });
+  });
+
   app.post('/auth/password/reset', async (req, reply) => {
     const parsed = z
-      .object({ email: z.string().email().max(254), code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) })
+      .object({ email: emailSchema, code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) })
       .safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
     const email = normalizeEmail(parsed.data.email);
     const policy = validatePassword(parsed.data.password);
     if (!policy.ok) return reply.code(400).send({ error: 'weak_password', message: policy.reason });
 
-    const user = await deps.store.getUserByEmail(email);
-    const rec = user ? await deps.store.getPasswordReset(user.id) : null;
-    if (!user || !rec || now() > rec.expiresAt) return reply.code(400).send({ error: 'invalid_code' });
-
-    const guesses = await deps.store.notePasswordResetAttempt(user.id);
-    if (guesses > RESET_MAX_GUESSES) {
-      await deps.store.deletePasswordReset(user.id);
-      return reply.code(400).send({ error: 'invalid_code' });
-    }
-    const given = Buffer.from(hashCode(parsed.data.code, user.id));
-    const wanted = Buffer.from(rec.codeHash);
-    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return reply.code(400).send({ error: 'invalid_code' });
+    const user = await checkResetCode(email, parsed.data.code);
+    if (!user) return reply.code(400).send({ error: 'invalid_code' });
 
     await deps.store.setPasswordHash(user.id, await hashPassword(parsed.data.password));
     await deps.store.deletePasswordReset(user.id);

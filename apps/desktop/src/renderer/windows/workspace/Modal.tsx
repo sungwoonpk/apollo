@@ -19,7 +19,7 @@ export function Modal({ children, onClose, width = 460 }: { children: React.Reac
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,0.32)',
+        background: 'var(--scrim)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

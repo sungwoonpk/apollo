@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { HomeLocation } from '../../components/HomeLocation';
 import { InfoTip } from '../../components/InfoTip';
+import { Segmented } from '../../components/Segmented';
 
 /** E7 Profile tab: name, home location (autocomplete), units, time format, week start. */
 export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): React.JSX.Element {
@@ -40,46 +41,30 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
 
       <Field label={p.units}>
         <Segmented
-          options={[{ v: 'imperial', label: p.imperial }, { v: 'metric', label: p.metric }]}
+          ariaLabel={p.units}
+          options={[{ value: 'imperial', label: p.imperial }, { value: 'metric', label: p.metric }]}
           value={prof.units}
-          onChange={(v) => patch({ units: v as 'imperial' | 'metric' })}
+          onChange={(v) => patch({ units: v })}
         />
       </Field>
 
       <Field label={p.timeFormat}>
         <Segmented
-          options={[{ v: '12h', label: p.h12 }, { v: '24h', label: p.h24 }]}
+          ariaLabel={p.timeFormat}
+          options={[{ value: '12h', label: p.h12 }, { value: '24h', label: p.h24 }]}
           value={prof.timeFormat}
-          onChange={(v) => patch({ timeFormat: v as '12h' | '24h' })}
+          onChange={(v) => patch({ timeFormat: v })}
         />
       </Field>
 
       <Field label={p.weekStart}>
         <Segmented
-          options={[{ v: 'monday', label: p.monday }, { v: 'sunday', label: p.sunday }]}
+          ariaLabel={p.weekStart}
+          options={[{ value: 'monday', label: p.monday }, { value: 'sunday', label: p.sunday }]}
           value={prof.weekStart}
-          onChange={(v) => patch({ weekStart: v as 'monday' | 'sunday' })}
+          onChange={(v) => patch({ weekStart: v })}
         />
       </Field>
-    </div>
-  );
-}
-
-function Segmented({ options, value, onChange }: { options: Array<{ v: string; label: string }>; value: string; onChange: (v: string) => void }): React.JSX.Element {
-  return (
-    <div style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', overflow: 'hidden' }}>
-      {options.map((o) => (
-        <button
-          key={o.v}
-          onClick={() => onChange(o.v)}
-          style={{
-            padding: 'var(--sp-2) var(--sp-4)', border: 'none', cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
-            background: value === o.v ? 'var(--accent)' : 'transparent', color: value === o.v ? '#fff' : 'var(--text-1)',
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
     </div>
   );
 }

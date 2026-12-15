@@ -17,9 +17,11 @@ describe('I6 shortcuts registry (single source)', () => {
 
   it('L2: Today is Mod+1 (supersedes K2) and the palette hotkey entry is gone', () => {
     expect(shortcut('workspace.today')?.binding).toEqual({ key: '1', mod: true });
-    expect(shortcut('workspace.chat')?.binding).toEqual({ key: '2', mod: true });
-    expect(shortcut('workspace.calendar')?.binding).toEqual({ key: '3', mod: true });
+    // The numbers follow the sidebar order: Home, Calendar, Chat, Notes, To Do.
+    expect(shortcut('workspace.calendar')?.binding).toEqual({ key: '2', mod: true });
+    expect(shortcut('workspace.chat')?.binding).toEqual({ key: '3', mod: true });
     expect(shortcut('workspace.notes')?.binding).toEqual({ key: '4', mod: true });
+    expect(shortcut('workspace.todo')?.binding).toEqual({ key: '5', mod: true });
     expect(shortcut('global.toggle')).toBeUndefined(); // palette hotkey removed
     expect(shortcut('global.ptt')?.keys).toBe('Alt+Space'); // PTT retained (K0)
   });

@@ -1,4 +1,4 @@
-import { deriveTitleSnippet, TODO_FOLDER_TAG, type NotesRepo } from '../db/repos/notes';
+import { deriveTitleSnippet, TODO_FOLDER_TAG, TODO_LIST_TAG, type NotesRepo } from '../db/repos/notes';
 
 export interface NoteFind {
   id: string;
@@ -30,7 +30,7 @@ export function findNotes(notes: NotesRepo, query: string, limit: number): NoteF
     const piece = flat.slice(start, start + SNIPPET_LENGTH);
     const snippet = `${start > 0 ? '…' : ''}${piece}${start + SNIPPET_LENGTH < flat.length ? '…' : ''}`;
     hits.push({
-      find: { id: row.id, title, snippet, todo: row.tags.includes(TODO_FOLDER_TAG) },
+      find: { id: row.id, title, snippet, todo: row.tags.includes(TODO_FOLDER_TAG) || row.tags.includes(TODO_LIST_TAG) },
       inTitle: title.toLowerCase().includes(needle),
     });
   }

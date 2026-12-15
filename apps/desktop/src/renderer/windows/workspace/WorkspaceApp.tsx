@@ -121,6 +121,7 @@ export function WorkspaceApp(): React.JSX.Element {
       else if (isShortcut('workspace.today', e)) { go('today'); e.preventDefault(); }
       else if (isShortcut('workspace.calendar', e)) { go('calendar'); e.preventDefault(); }
       else if (isShortcut('workspace.notes', e)) { go('notes'); e.preventDefault(); }
+      else if (isShortcut('workspace.todo', e)) { go('todo'); e.preventDefault(); }
       else if (isShortcut('calendar.today', e) && !isTyping(e)) { go('today'); }
     };
     window.addEventListener('keydown', onKey);
@@ -179,8 +180,8 @@ export function WorkspaceApp(): React.JSX.Element {
           {folded ? null : <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
         </div>
         <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
-        <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.todo} active={view === 'todo'} onClick={() => go('todo')} icon="checklist" />
         <div style={{ flex: 1 }} />
@@ -193,11 +194,16 @@ export function WorkspaceApp(): React.JSX.Element {
         {view === 'chat' ? (
           <ChatView settings={settings} initialConvId={navConvId} />
         ) : view === 'today' ? (
-          <TodayView settings={settings} onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }} />
+          <TodayView
+            settings={settings}
+            onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }}
+            onOpenTodo={(listId) => { setView('todo'); setNavNoteId(listId); setNavTick((n) => n + 1); }}
+            onOpenNote={(noteId) => { setView('notes'); setNavNoteId(noteId); setNavTick((n) => n + 1); }}
+          />
         ) : view === 'calendar' ? (
           <CalendarView key={`calendar-${navTick}`} settings={settings} initialDateIso={navDateIso} openDay={navDateIso !== undefined} />
         ) : view === 'todo' ? (
-          <TodoView key={`todo-${navTick}`} initialFolderId={navNoteId} />
+          <TodoView key={`todo-${navTick}`} initialId={navNoteId} />
         ) : (
           <NotesView key={`notes-${navTick}`} initialNoteId={navNoteId} />
         )}
@@ -250,7 +256,7 @@ function RailButton({ label, icon, active, onClick, folded }: { label: string; i
         border: 'none',
         cursor: 'pointer',
         background: active ? 'var(--accent-soft)' : 'transparent',
-        color: active ? 'var(--accent)' : 'var(--text-2)',
+        color: active ? 'var(--accent-text)' : 'var(--text-2)',
         display: 'flex',
         alignItems: 'center',
         gap: 'var(--sp-2)',

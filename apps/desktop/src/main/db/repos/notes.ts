@@ -8,9 +8,27 @@ export interface NoteRow {
   createdAt: number; updatedAt: number; deletedAt: number | null;
 }
 
-/** Notes tagged this way are to-do folders: the To Do tab shows them, the Notes list does not. */
+/**
+ * Notes that stand in for something else carry a tag, and the Notes list leaves them out:
+ *   todo-folder   a folder of the To Do page
+ *   todo-list     a To Do "file" inside such a folder
+ *   notes-folder  a folder of the Notes page
+ * A note or To Do file that lives in a folder also carries `in:<folder id>`.
+ */
 export const TODO_FOLDER_TAG = 'todo-folder';
-const HIDDEN_TAG = `%"${TODO_FOLDER_TAG}"%`;
+export const TODO_LIST_TAG = 'todo-list';
+export const NOTES_FOLDER_TAG = 'notes-folder';
+const IN_PREFIX = 'in:';
+export const inFolderTag = (folderId: string): string => `${IN_PREFIX}${folderId}`;
+/** The folder a note lives in, from its tags. */
+export function folderOf(tags: string[]): string | null {
+  const t = tags.find((x) => x.startsWith(IN_PREFIX));
+  return t ? t.slice(IN_PREFIX.length) : null;
+}
+const HIDDEN_TAGS = [TODO_FOLDER_TAG, TODO_LIST_TAG, NOTES_FOLDER_TAG];
+const HIDDEN_SQL = HIDDEN_TAGS.map(() => 'tags NOT LIKE ?').join(' AND ');
+const HIDDEN_SQL_N = HIDDEN_TAGS.map(() => 'n.tags NOT LIKE ?').join(' AND ');
+const HIDDEN_ARGS = HIDDEN_TAGS.map((t) => `%"${t}"%`);
 
 export interface NoteHit { id: string; snippet: string; content: string }
 
@@ -49,7 +67,8 @@ export function deriveTitleSnippet(content: string): { title: string; snippet: s
 
 function toListItem(r: Raw): NoteListItem {
   const { title, snippet } = deriveTitleSnippet(r.content);
-  return { id: r.id, title, snippet, updatedAt: r.updated_at, pinned: r.pinned === 1 };
+  const folderId = r.tags ? folderOf(JSON.parse(r.tags) as string[]) : null;
+  return { id: r.id, title, snippet, updatedAt: r.updated_at, pinned: r.pinned === 1, folderId };
 }
 
 // FTS sync is owned by the 0002 triggers (notes_ai/notes_au/notes_ad); this repo
@@ -137,16 +156,16 @@ export function createNotesRepo(db: Db) {
           db
             .prepare(
               `SELECT n.* FROM notes_fts JOIN notes n ON n.rowid = notes_fts.rowid
-               WHERE notes_fts MATCH ? AND n.deleted_at IS NULL AND (n.tags IS NULL OR n.tags NOT LIKE ?)
+               WHERE notes_fts MATCH ? AND n.deleted_at IS NULL AND (n.tags IS NULL OR (${HIDDEN_SQL_N}))
                ORDER BY n.pinned DESC, rank LIMIT ?`,
             )
-            .all(query, HIDDEN_TAG, limit) as Raw[]
+            .all(query, ...HIDDEN_ARGS, limit) as Raw[]
         ).map(toListItem);
       }
       return (
         db
-          .prepare('SELECT * FROM notes WHERE deleted_at IS NULL AND (tags IS NULL OR tags NOT LIKE ?) ORDER BY pinned DESC, updated_at DESC LIMIT ?')
-          .all(HIDDEN_TAG, limit) as Raw[]
+          .prepare(`SELECT * FROM notes WHERE deleted_at IS NULL AND (tags IS NULL OR (${HIDDEN_SQL})) ORDER BY pinned DESC, updated_at DESC LIMIT ?`)
+          .all(...HIDDEN_ARGS, limit) as Raw[]
       ).map(toListItem);
     },
     search(q: string, limit = 10): NoteHit[] {

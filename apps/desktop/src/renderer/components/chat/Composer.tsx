@@ -88,7 +88,7 @@ export function Composer(p: ComposerProps): React.JSX.Element {
             style={textareaStyle}
           />
           {p.streaming ? (
-            <button onClick={p.onStop} title={STRINGS.workspace.chat.stop} aria-label={STRINGS.workspace.chat.stop} style={{ ...sendStyle, background: 'var(--danger)' }}>
+            <button onClick={p.onStop} title={STRINGS.workspace.chat.stop} aria-label={STRINGS.workspace.chat.stop} style={{ ...sendStyle, background: 'var(--danger-fill)' }}>
               <Icon name="stop" size={14} />
             </button>
           ) : (

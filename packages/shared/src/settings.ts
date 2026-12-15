@@ -22,9 +22,57 @@ export const quickPromptSchema = z.object({
 export type QuickPrompt = z.infer<typeof quickPromptSchema>;
 export const MAX_QUICK_PROMPTS = 12;
 
+/** Typefaces Apollo offers; each is one the system already has, so nothing is downloaded. */
+export const TEXT_FONTS = ['default', 'rounded', 'serif', 'mono'] as const;
+export const TEXT_SIZES = ['small', 'default', 'large', 'larger'] as const;
+export type TextFont = (typeof TEXT_FONTS)[number];
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** What Home can show, in the order a new person sees them. */
+export const HOME_WIDGETS = ['schedule', 'todo', 'weather', 'news', 'notes'] as const;
+export type HomeWidget = (typeof HOME_WIDGETS)[number];
+export type HomeWidgetSlot = { id: HomeWidget; shown: boolean };
+const HIDDEN_AT_FIRST: ReadonlySet<HomeWidget> = new Set(['notes']);
+export const DEFAULT_HOME_WIDGETS: HomeWidgetSlot[] = HOME_WIDGETS.map((id) => ({ id, shown: !HIDDEN_AT_FIRST.has(id) }));
+
+/**
+ * The person's Home layout made whole: each widget once, in their order, and
+ * any widget added in a later version placed at the end as it ships.
+ */
+export function homeLayout(saved: readonly HomeWidgetSlot[] | undefined): HomeWidgetSlot[] {
+  const seen = new Set<HomeWidget>();
+  const out: HomeWidgetSlot[] = [];
+  for (const slot of saved ?? []) {
+    if (!seen.has(slot.id) && (HOME_WIDGETS as readonly string[]).includes(slot.id)) {
+      seen.add(slot.id);
+      out.push({ id: slot.id, shown: slot.shown });
+    }
+  }
+  for (const d of DEFAULT_HOME_WIDGETS) if (!seen.has(d.id)) out.push({ ...d });
+  return out;
+}
+
 export const SettingsSchema = z.object({
   /** Light, dark, or whatever the computer is set to. */
   appearance: z.enum(['system', 'light', 'dark']).default('system'),
+  /** Which widgets Home shows, and in what order. */
+  home: z
+    .object({
+      widgets: z
+        .array(z.object({ id: z.string(), shown: z.boolean() }))
+        .max(20)
+        .default([])
+        .catch([])
+        .transform((list) => homeLayout(list as HomeWidgetSlot[])),
+    })
+    .prefault({}),
+  /** The font and how big text is, in every window. */
+  text: z
+    .object({
+      font: z.enum(TEXT_FONTS).default('default').catch('default'),
+      size: z.enum(TEXT_SIZES).default('default').catch('default'),
+    })
+    .prefault({}),
   // PART K: the palette hotkey is gone. Legacy stored `hotkey` values are
   // silently stripped by zod on parse and never re-registered (K1).
   orb: z
