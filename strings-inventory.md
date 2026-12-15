@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 805 (704 literal, 101 templated)
+Total user-facing strings: 806 (705 literal, 101 templated)
 
 | key | copy |
 |-----|------|
@@ -752,6 +752,7 @@ Total user-facing strings: 805 (704 literal, 101 templated)
 | `workspace.notes.todoStart` | "Starts" |
 | `workspace.notes.todoDue` | "Due" |
 | `workspace.notes.todoClearDates` | "Clear dates" |
+| `workspace.notes.todoNoDate` | "Not set" |
 | `workspace.notes.todoDueOn` | _(template, 1 arg)_ |
 | `workspace.notes.todoStartsOn` | _(template, 1 arg)_ |
 | `workspace.notes.todoRange` | _(template, 2 args)_ |

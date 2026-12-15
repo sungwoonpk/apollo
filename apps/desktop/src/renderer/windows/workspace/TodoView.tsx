@@ -391,9 +391,9 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-4)' }}>
             <PriorityPicker value={newPriority} onChange={setNewPriority} />
             <InfoTip text={n.todoPriorityInfo} align="start" />
-            <DateButton value={newDue} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
+            <DateButton compact value={newDue} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
             <div style={{ flex: 1 }} />
-            <button type="button" onClick={add} disabled={!text.trim()} style={{ ...ui.softBtn, opacity: text.trim() ? 1 : 0.5, cursor: text.trim() ? 'pointer' : 'default' }}>
+            <button type="button" onClick={add} disabled={!text.trim()} style={{ ...ui.softBtn, height: 30, padding: '0 var(--sp-4)', opacity: text.trim() ? 1 : 0.5, cursor: text.trim() ? 'pointer' : 'default' }}>
               {n.folderAdd}
             </button>
           </div>
@@ -516,11 +516,11 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
       <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
         <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoStart}</div>
-          <DateButton value={item.start} placeholder={n.todoStart} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
+          <DateButton compact value={item.start} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
         </div>
         <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoDue}</div>
-          <DateButton value={item.due} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
+          <DateButton compact align="end" value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
         </div>
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}

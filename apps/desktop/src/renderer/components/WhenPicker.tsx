@@ -110,9 +110,18 @@ function wallTime(hhmm: string): string {
   return fmtTime(DateTime.fromISO(`2000-01-01T${hhmm}`, { zone: 'utc' }).toMillis(), { tz: 'UTC' });
 }
 
-function MonthCard({ value, minDate, maxDate, sundayFirst, onPick }: { value: string; minDate?: string; maxDate?: string; sundayFirst: boolean; onPick: (date: string) => void }): React.JSX.Element {
+function MonthCard({ value, minDate, maxDate, sundayFirst, align = 'start', onPick }: {
+  /** The picked day, or null when none is picked yet (the month of today opens). */
+  value: string | null;
+  minDate?: string;
+  maxDate?: string;
+  sundayFirst: boolean;
+  /** Which edge of the button the card lines up with: the end keeps a button near the right edge from pushing it out. */
+  align?: 'start' | 'end';
+  onPick: (date: string) => void;
+}): React.JSX.Element {
   const e = STRINGS.workspace.editor;
-  const [page, setPage] = useState(() => DateTime.fromISO(value, { zone: 'utc' }).startOf('month'));
+  const [page, setPage] = useState(() => DateTime.fromISO(value ?? DateTime.local().toISODate() ?? '', { zone: 'utc' }).startOf('month'));
   const days = monthGrid(page.year, page.month, sundayFirst);
   const today = DateTime.local().toISODate() ?? '';
   const week = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] as const;
@@ -120,7 +129,7 @@ function MonthCard({ value, minDate, maxDate, sundayFirst, onPick }: { value: st
   const turn = (months: number): void => setPage((p) => p.plus({ months }));
 
   return (
-    <div role="dialog" aria-label={e.pickDate} style={{ ...card, left: 0, width: 280, padding: 'var(--sp-3)' }}>
+    <div role="dialog" aria-label={e.pickDate} style={{ ...card, ...(align === 'end' ? { right: 0 } : { left: 0 }), width: 280, padding: 'var(--sp-3)' }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
         <span style={{ flex: 1, fontWeight: 600, fontSize: 'var(--fs-body)', paddingLeft: 'var(--sp-1)' }}>{fmtDate(page.toMillis(), 'month-year', { tz: 'UTC' })}</span>
         <button type="button" aria-label={e.prevMonth} onClick={() => turn(-1)} style={roundBtn}>
@@ -136,7 +145,7 @@ function MonthCard({ value, minDate, maxDate, sundayFirst, onPick }: { value: st
         ))}
         {days.map((d) => {
           const inMonth = Number(d.slice(5, 7)) === page.month;
-          const picked = d === value;
+          const picked = value !== null && d === value;
           const blocked = (minDate !== undefined && d < minDate) || (maxDate !== undefined && d > maxDate);
           return (
             <button
@@ -204,9 +213,13 @@ function TimeList({ value, date, lengthFrom, onPick }: { value: string; date: st
 
 const pill: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-2)', minWidth: 0, whiteSpace: 'nowrap', lineHeight: 1.25,
-  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)', background: 'var(--bg)',
+  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 'var(--radius-ctl)', borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)', background: 'var(--bg)',
   color: 'var(--text-1)', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', cursor: 'pointer', textAlign: 'left',
   transition: 'border-color 120ms ease, box-shadow 120ms ease',
+};
+/** The compact size: as tall as the priority numbers, fully round, on the same soft wash. */
+const chip: React.CSSProperties = {
+  height: 26, padding: '0 10px', gap: 6, borderRadius: 999, borderColor: 'transparent', background: 'var(--accent-soft)', fontSize: 'var(--fs-caption)',
 };
 const pillOn: React.CSSProperties = { borderColor: 'var(--accent)', boxShadow: '0 0 0 3px var(--accent-soft)' };
 const card: React.CSSProperties = {
@@ -237,6 +250,8 @@ export function DateButton({
   sundayFirst,
   minDate,
   maxDate,
+  compact = false,
+  align = 'start',
   onChange,
 }: {
   value: string | null;
@@ -245,6 +260,10 @@ export function DateButton({
   sundayFirst: boolean;
   minDate?: string;
   maxDate?: string;
+  /** The small round size that sits in a row of chips, such as the priority numbers. */
+  compact?: boolean;
+  /** Line the month up with the button's right edge, for a button near the right of a card. */
+  align?: 'start' | 'end';
   onChange: (date: string | null) => void;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
@@ -276,9 +295,9 @@ export function DateButton({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        style={{ ...pill, ...(open ? pillOn : null), color: value ? 'var(--text-1)' : 'var(--text-2)', paddingRight: value ? 30 : undefined }}
+        style={{ ...pill, ...(compact ? chip : null), ...(open ? pillOn : null), color: value ? 'var(--text-1)' : 'var(--text-2)', paddingRight: value ? (compact ? 26 : 30) : undefined }}
       >
-        <Icon name="calendar" size={14} />
+        <Icon name="calendar" size={compact ? 12 : 14} />
         {value ? `${fmtDateIso(value, 'date')}${value.slice(0, 4) !== thisYear ? `, ${value.slice(0, 4)}` : ''}` : placeholder}
       </button>
       {value ? (
@@ -287,17 +306,18 @@ export function DateButton({
           aria-label={clearLabel}
           title={clearLabel}
           onClick={() => onChange(null)}
-          style={{ ...roundBtn, position: 'absolute', right: 4, width: 22, height: 22 }}
+          style={{ ...roundBtn, position: 'absolute', right: compact ? 2 : 4, width: 22, height: 22 }}
         >
           <Icon name="close" size={11} />
         </button>
       ) : null}
       {open ? (
         <MonthCard
-          value={value ?? DateTime.local().toISODate() ?? ''}
+          value={value}
           minDate={minDate}
           maxDate={maxDate}
           sundayFirst={sundayFirst}
+          align={align}
           onPick={(d) => {
             setOpen(false);
             onChange(d);
