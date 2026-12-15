@@ -131,21 +131,26 @@ export function NoteRow({
           position: 'relative',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-          {/* A pinned note has to read as pinned wherever it appears, not only by
-              sitting under the Pinned heading, search results mix both. */}
-          {leading}
-          {note.pinned ? (
-            <span style={{ color: 'var(--accent-text)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
-              <Icon name="pin" size={12} filled />
-            </span>
-          ) : null}
-          <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            <Highlight text={note.title || STRINGS.workspace.notes.untitled} query={highlight} />
+        {/* A folder's mark sits in its own column, so the count lines up under the name, not under the mark. */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-1)' }}>
+          {leading ? <span style={{ display: 'flex', alignItems: 'center', height: '1lh', fontSize: 'var(--fs-body)' }}>{leading}</span> : null}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+              {/* A pinned note has to read as pinned wherever it appears, not only by
+                  sitting under the Pinned heading, search results mix both. */}
+              {note.pinned ? (
+                <span style={{ color: 'var(--accent-text)', display: 'flex' }} title={STRINGS.workspace.notes.pinned}>
+                  <Icon name="pin" size={12} filled />
+                </span>
+              ) : null}
+              <div style={{ flex: 1, fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <Highlight text={note.title || STRINGS.workspace.notes.untitled} query={highlight} />
+              </div>
+            </div>
+            <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {highlight ? <Highlight text={plainSnippet(note.snippet ?? '')} query={highlight} /> : plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
+            </div>
           </div>
-        </div>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {highlight ? <Highlight text={plainSnippet(note.snippet ?? '')} query={highlight} /> : plainSnippet(note.snippet ?? '') || fmtRelative(note.updatedAt)}
         </div>
       </button>
     </div>
