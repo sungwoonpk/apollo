@@ -1127,6 +1127,7 @@ function boot(): void {
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },
     authRequestPasswordReset: (email) => authSession.requestPasswordReset(email),
+    authVerifyResetCode: (email, code) => authSession.verifyResetCode(email, code),
     authResetPassword: async (email, code, password) => {
       const result = await authSession.signInWithPassword(email, password, { resetCode: code });
       const userId = authSession.state().user?.id;

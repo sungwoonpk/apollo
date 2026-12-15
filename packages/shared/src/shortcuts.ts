@@ -30,9 +30,10 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // Workspace (L2 supersedes K2: Today is first in the rail; Mod+1 = Today)
   { id: 'workspace.omnisearch', scope: 'Workspace', keys: 'Mod+K', description: 'Search everything', binding: { key: 'k', mod: true } },
   { id: 'workspace.today', scope: 'Workspace', keys: 'Mod+1', description: 'Go to Home', binding: { key: '1', mod: true } },
-  { id: 'workspace.chat', scope: 'Workspace', keys: 'Mod+2', description: 'Go to Chat', binding: { key: '2', mod: true } },
-  { id: 'workspace.calendar', scope: 'Workspace', keys: 'Mod+3', description: 'Go to Calendar', binding: { key: '3', mod: true } },
+  { id: 'workspace.calendar', scope: 'Workspace', keys: 'Mod+2', description: 'Go to Calendar', binding: { key: '2', mod: true } },
+  { id: 'workspace.chat', scope: 'Workspace', keys: 'Mod+3', description: 'Go to Chat', binding: { key: '3', mod: true } },
   { id: 'workspace.notes', scope: 'Workspace', keys: 'Mod+4', description: 'Go to Notes', binding: { key: '4', mod: true } },
+  { id: 'workspace.todo', scope: 'Workspace', keys: 'Mod+5', description: 'Go to To Do', binding: { key: '5', mod: true } },
   { id: 'workspace.undo', scope: 'Workspace', keys: 'Mod+Z', description: 'Undo the last change', binding: { key: 'z', mod: true } },
   { id: 'workspace.help', scope: 'Workspace', keys: '?', description: 'Show keyboard shortcuts', binding: { key: '?' } },
   { id: 'workspace.helpAlt', scope: 'Workspace', keys: 'Mod+/', description: 'Show keyboard shortcuts', binding: { key: '/', mod: true } },

@@ -56,6 +56,9 @@ export function createDemoAccountFetch(): typeof fetch {
       return a && a.password === body['password'] ? session(a) : json({ error: 'invalid_credentials' }, 401);
     }
     if (path === '/auth/password/forgot') return json({ ok: true });
+    if (path === '/auth/password/verify') {
+      return accounts.has(email) && body['code'] === DEMO_RESET_CODE ? json({ ok: true }) : json({ error: 'invalid_code' }, 400);
+    }
     if (path === '/auth/password/reset') {
       const a = accounts.get(email);
       if (!a || body['code'] !== DEMO_RESET_CODE) return json({ error: 'invalid_code' }, 400);

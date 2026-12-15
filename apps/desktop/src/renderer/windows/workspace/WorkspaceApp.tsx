@@ -121,6 +121,7 @@ export function WorkspaceApp(): React.JSX.Element {
       else if (isShortcut('workspace.today', e)) { go('today'); e.preventDefault(); }
       else if (isShortcut('workspace.calendar', e)) { go('calendar'); e.preventDefault(); }
       else if (isShortcut('workspace.notes', e)) { go('notes'); e.preventDefault(); }
+      else if (isShortcut('workspace.todo', e)) { go('todo'); e.preventDefault(); }
       else if (isShortcut('calendar.today', e) && !isTyping(e)) { go('today'); }
     };
     window.addEventListener('keydown', onKey);
@@ -179,8 +180,8 @@ export function WorkspaceApp(): React.JSX.Element {
           {folded ? null : <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3, color: 'var(--text-1)' }}>{STRINGS.workspace.nav.appName}</span>}
         </div>
         <RailButton folded={folded} label={STRINGS.workspace.nav.today} active={view === 'today'} onClick={() => go('today')} icon="home" />
-        <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.calendar} active={view === 'calendar'} onClick={() => go('calendar')} icon="calendar" />
+        <RailButton folded={folded} label={STRINGS.workspace.nav.chat} active={view === 'chat'} onClick={() => go('chat')} icon="chat" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.notes} active={view === 'notes'} onClick={() => go('notes')} icon="note" />
         <RailButton folded={folded} label={STRINGS.workspace.nav.todo} active={view === 'todo'} onClick={() => go('todo')} icon="checklist" />
         <div style={{ flex: 1 }} />

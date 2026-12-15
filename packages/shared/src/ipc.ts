@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { emailSchema } from './email';
 import { availableModelsSchema } from './providerCatalog';
 import { agentEventSchema, messageSourceSchema } from './agent';
 import { voiceStateSchema } from './voice';
@@ -141,7 +142,7 @@ export const invokeChannels = {
    * response carries only status + profile, never a token).
    */
   'auth.signInWithPassword': {
-    req: z.object({ email: z.string().email().max(254), password: z.string().min(1).max(200) }),
+    req: z.object({ email: emailSchema, password: z.string().min(1).max(200) }),
     // restored: the account's saved setup is now applied here, so first-run setup is over.
     res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
@@ -149,16 +150,21 @@ export const invokeChannels = {
   // password sign the person in. Asking answers the same whether or not the
   // address has an account.
   'auth.requestPasswordReset': {
-    req: z.object({ email: z.string().email().max(254) }),
+    req: z.object({ email: emailSchema }),
+    res: z.object({ ok: z.boolean(), error: z.string().optional() }),
+  },
+  // Step two: is the emailed code right? The code is not used up; the reset call still needs it.
+  'auth.verifyResetCode': {
+    req: z.object({ email: emailSchema, code: z.string().regex(/^\d{6}$/) }),
     res: z.object({ ok: z.boolean(), error: z.string().optional() }),
   },
   'auth.resetPassword': {
-    req: z.object({ email: z.string().email().max(254), code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) }),
+    req: z.object({ email: emailSchema, code: z.string().regex(/^\d{6}$/), password: z.string().min(1).max(200) }),
     res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
   'auth.signUpWithPassword': {
     req: z.object({
-      email: z.string().email().max(254),
+      email: emailSchema,
       password: z.string().min(1).max(200),
       name: z.string().max(80).optional(),
     }),

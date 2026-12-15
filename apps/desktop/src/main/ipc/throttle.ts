@@ -17,6 +17,7 @@ const PER_MINUTE: Partial<Record<InvokeChannelName, number>> = {
   // throttles per email independently; this bounds the client side.
   'auth.signInWithPassword': 10,
   'auth.signUpWithPassword': 5,
+  'auth.verifyResetCode': 10,
   // local mutation channels
   'data.mutate': 120,
   'notes.save': 120,

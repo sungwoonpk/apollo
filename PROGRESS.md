@@ -532,3 +532,8 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - One set of controls in renderer/ui/controls.ts: primary (solid blue), secondary (white with hairline, the New note look), danger, link, chip, icon, text field. About 30 copies of button styles across Calendar, Settings, Onboarding, cards, dialogs and Skills now use it.
 - Shapes: boxes use the control radius, chips and icon buttons are round. The calendar picker row in New event, the Empty Trash dialog and the sign-in button follow the same rules.
 - Chat list rows now look like Notes rows (same radius, same selected color).
+- Sidebar order is Home, Calendar, Chat, Notes, To Do. Shortcuts follow it (Mod+2 Calendar, Mod+3 Chat, Mod+4 Notes, Mod+5 To Do).
+- Forgotten password is three screens: email, then the emailed code (checked on its own, with Send a new code under the box), then Reset Password with the new password typed twice.
+- Email addresses must end in a real top-level domain (IANA list), so a@d.sda is refused in the form and by the server.
+- One segmented switch (soft track, white pill) for Light / Dark / Auto, Month / Week / Agenda and the unit settings.
+- The code mail text says the code is valid for 15 minutes.

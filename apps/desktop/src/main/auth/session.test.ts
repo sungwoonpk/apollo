@@ -268,6 +268,19 @@ describe('L1.4 password sign-in', () => {
     expect(s.state()).toMatchObject({ status: 'signedIn' });
   });
 
+  it('checks the emailed code on its own at /auth/password/verify, and says when it is wrong', async () => {
+    const good = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
+    const s = createSession(passwordDeps({ fetchFn: good as unknown as typeof fetch }));
+    expect(await s.verifyResetCode('sam@example.com', '123456')).toEqual({ ok: true });
+    expect(good.mock.calls[0]![0]).toBe(`${BASE}/auth/password/verify`);
+    expect(JSON.parse((good.mock.calls[0]![1] as { body: string }).body)).toEqual({ email: 'sam@example.com', code: '123456' });
+
+    const bad = vi.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: 'invalid_code' }) });
+    const s2 = createSession(passwordDeps({ fetchFn: bad as unknown as typeof fetch }));
+    expect(await s2.verifyResetCode('sam@example.com', '000000')).toEqual({ ok: false, error: 'invalidCode' });
+    expect(s2.state().status).toBe('signedOut');
+  });
+
   it('reports a wrong code with its own error and stays signed out', async () => {
     const fetchFn = vi.fn().mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: 'invalid_code' }) });
     const s = createSession(passwordDeps({ fetchFn: fetchFn as unknown as typeof fetch }));

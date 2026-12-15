@@ -29,13 +29,13 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   const a = STRINGS.settings.account;
   const [mode, setMode] = useState<FormMode>(initialMode);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
-  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean; code?: boolean }>({});
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean; code?: boolean; confirm?: boolean }>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
   const [sending, setSending] = useState(false); // a forgot-password request is in flight
   const [notice, setNotice] = useState<string | null>(null);
   const working = busy || sending;
-  const recovering = mode === 'forgot' || mode === 'reset';
+  const recovering = mode === 'forgot' || mode === 'code' || mode === 'reset';
 
   // Switching forms moves focus to the new first field, which blurs the old one.
   // That blur is not the person leaving the field, so it must not validate it.
@@ -43,7 +43,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   useEffect(() => {
     switching.current = false;
   }, [mode]);
-  const touch = (field: 'name' | 'email' | 'password' | 'code'): void => {
+  const touch = (field: 'name' | 'email' | 'password' | 'code' | 'confirm'): void => {
     if (!switching.current) setTouched((t) => ({ ...t, [field]: true }));
   };
 
@@ -58,7 +58,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     e.preventDefault();
     // The button stays pressable, so pressing it early says what is missing.
     if (!canSubmit(values, mode, working)) {
-      setTouched({ name: true, email: true, password: true, code: true });
+      setTouched({ name: true, email: true, password: true, code: true, confirm: true });
       return;
     }
     const { email, password, name, code } = forSubmit(values);
@@ -71,7 +71,20 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           return;
         }
         // The answer is the same whether or not the address has an account, so this says nothing about that.
-        goTo('reset', { email, notice: a.codeSent });
+        goTo('code', { email, notice: a.codeSent });
+      });
+      return;
+    }
+    if (mode === 'code') {
+      setSending(true);
+      void window.apollo.call('auth.verifyResetCode', { email, code }).then((res) => {
+        setSending(false);
+        if (!res.ok) {
+          setFailure(errorMessage(res.error));
+          return;
+        }
+        // The code is right: on to choosing the new password. It is kept for the final step.
+        goTo('reset', { email, code });
       });
       return;
     }
@@ -88,15 +101,37 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         onDone?.({ restored: 'restored' in res && res.restored === true });
         return;
       }
+      // A code that ran out while the new password was being typed: back to asking for one.
+      if (mode === 'reset' && res.error === 'invalidCode') {
+        goTo('forgot', { email, notice: a.errCodeWrong });
+        return;
+      }
       setFailure(errorMessage(res.error));
     });
   };
 
-  const goTo = (next: FormMode, keep?: { email: string; notice?: string }): void => {
+  // A fresh code without leaving the code screen.
+  const resend = (): void => {
+    const email = values.email.trim();
+    setSending(true);
+    void window.apollo.call('auth.requestPasswordReset', { email }).then((res) => {
+      setSending(false);
+      setValues((v) => ({ ...v, code: '' }));
+      setTouched({});
+      if (!res.ok) {
+        setFailure(errorMessage(res.error));
+        return;
+      }
+      setFailure(null);
+      setNotice(a.codeSent);
+    });
+  };
+
+  const goTo = (next: FormMode, keep?: { email: string; notice?: string; code?: string }): void => {
     switching.current = true;
     setMode(next);
     // Each form starts empty: what was typed for one is not carried to the other.
-    setValues({ ...EMPTY_FORM, email: keep?.email ?? '' });
+    setValues({ ...EMPTY_FORM, email: keep?.email ?? '', code: keep?.code ?? '' });
     setReveal(false);
     setFailure(null);
     setNotice(keep?.notice ?? null);
@@ -104,14 +139,14 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   };
   const switchMode = (): void => goTo(mode === 'signIn' ? 'signUp' : 'signIn');
 
-  const showError = (field: 'name' | 'email' | 'password' | 'code'): string | null =>
+  const showError = (field: 'name' | 'email' | 'password' | 'code' | 'confirm'): string | null =>
     touched[field] && errors[field] ? (errors[field] as string) : null;
 
   return (
     <form onSubmit={submit} noValidate>
       {heading ? (
         <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
-          <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'code' ? a.codeTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
           {subtitle ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
         </div>
       ) : null}
@@ -127,6 +162,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         </Field>
       ) : null}
 
+      {mode !== 'code' && mode !== 'reset' ? (
       <Field label={a.emailLabel} error={showError('email')}>
         <input
           type="email"
@@ -138,34 +174,43 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
         />
       </Field>
+      ) : null}
 
       {notice ? (
         <p role="status" style={{ margin: '0 0 var(--sp-3)', fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{notice}</p>
       ) : null}
 
-      {mode === 'reset' ? (
-        <Field label={a.codeLabel} error={showError('code')}>
-          <input
-            value={values.code}
-            onChange={(e) => set({ code: e.target.value })}
-            onBlur={() => touch('code')}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            autoFocus
-            style={{ ...inputStyle, letterSpacing: 4, ...(showError('code') ? errorBorder : {}) }}
-          />
-        </Field>
+      {mode === 'code' ? (
+        <>
+          <Field label={a.codeLabel} error={showError('code')}>
+            <input
+              value={values.code}
+              onChange={(e) => set({ code: e.target.value })}
+              onBlur={() => touch('code')}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              autoFocus
+              style={{ ...inputStyle, letterSpacing: 4, ...(showError('code') ? errorBorder : {}) }}
+            />
+          </Field>
+          <div style={{ textAlign: 'right', margin: 'calc(-1 * var(--sp-1)) 0 var(--sp-3)', fontSize: 'var(--fs-caption)' }}>
+            <button type="button" onMouseDown={keepFocus} onClick={resend} disabled={working} style={plainLinkButton}>
+              {a.resendCode}
+            </button>
+          </div>
+        </>
       ) : null}
 
-      {mode !== 'forgot' ? (
-      <Field label={a.passwordLabel} info={mode === 'signUp' || mode === 'reset' ? a.passwordHint : undefined} error={showError('password')}>
+      {mode !== 'forgot' && mode !== 'code' ? (
+      <Field label={mode === 'reset' ? a.newPasswordLabel : a.passwordLabel} info={mode === 'signUp' || mode === 'reset' ? a.passwordHint : undefined} error={showError('password')}>
         <div style={{ position: 'relative', display: 'flex' }}>
           <input
             type={reveal ? 'text' : 'password'}
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
             onBlur={() => touch('password')}
+            autoFocus={mode === 'reset'}
             autoComplete={mode === 'signUp' || mode === 'reset' ? 'new-password' : 'current-password'}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
@@ -182,6 +227,19 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           </button>
         </div>
       </Field>
+      ) : null}
+
+      {mode === 'reset' ? (
+        <Field label={a.confirmPasswordLabel} error={showError('confirm')}>
+          <input
+            type={reveal ? 'text' : 'password'}
+            value={values.confirm}
+            onChange={(e) => set({ confirm: e.target.value })}
+            onBlur={() => touch('confirm')}
+            autoComplete="new-password"
+            style={{ ...inputStyle, ...(showError('confirm') ? errorBorder : {}) }}
+          />
+        </Field>
       ) : null}
 
       {mode === 'signIn' ? (
@@ -215,14 +273,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
 
       {recovering ? (
         <div style={{ textAlign: 'center', marginTop: 'var(--sp-4)', fontSize: 'var(--fs-caption)' }}>
-          {mode === 'reset' ? (
-            <>
-              <button type="button" onMouseDown={keepFocus} onClick={() => goTo('forgot', { email: values.email.trim() })} style={plainLinkButton}>
-                {a.resendCode}
-              </button>
-              {' · '}
-            </>
-          ) : null}
           <button type="button" onMouseDown={keepFocus} onClick={() => goTo('signIn')} style={plainLinkButton}>
             {a.backToSignIn}
           </button>
@@ -265,6 +315,8 @@ function submitLabel(mode: FormMode, working: boolean): string {
       return working ? a.creatingAccount : a.createAccount;
     case 'forgot':
       return working ? a.sendingCode : a.sendCode;
+    case 'code':
+      return working ? a.checkingCode : a.continueLabel;
     case 'reset':
       return working ? a.resettingPassword : a.resetPassword;
     default:

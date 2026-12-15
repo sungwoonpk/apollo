@@ -158,6 +158,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   'chat.models': { req: {}, res: { providers: [{ id: 'anthropic', label: 'Claude', models: [{ id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' }], defaultModel: 'claude-sonnet-4-6' }] } },
   'auth.signInWithPassword': { req: { email: 'a@example.com', password: 'a password here' }, res: { ok: true } },
   'auth.requestPasswordReset': { req: { email: 'a@b.co' }, res: { ok: true } },
+  'auth.verifyResetCode': { req: { email: 'a@b.co', code: '123456' }, res: { ok: true } },
   'auth.resetPassword': { req: { email: 'a@b.co', code: '123456', password: 'New password 1!' }, res: { ok: true } },
   'auth.signUpWithPassword': { req: { email: 'a@example.com', password: 'a password here', name: 'Sam' }, res: { ok: true } },
   'auth.signOut': { req: {}, res: { ok: true } },

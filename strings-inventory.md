@@ -251,9 +251,14 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.forgotPassword` | "Forgot password?" |
 | `settings.account.forgotTitle` | "Forgot Password" |
 | `settings.account.resetTitle` | "Reset Password" |
+| `settings.account.codeTitle` | "Check Your Email" |
+| `settings.account.continueLabel` | "Continue" |
+| `settings.account.checkingCode` | "Checking…" |
+| `settings.account.newPasswordLabel` | "New password *" |
+| `settings.account.confirmPasswordLabel` | "Confirm new password *" |
 | `settings.account.sendCode` | "Send Code" |
 | `settings.account.sendingCode` | "Sending…" |
-| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It works for 15 minutes." |
+| `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It is valid for 15 minutes." |
 | `settings.account.codeLabel` | "Code *" |
 | `settings.account.resetPassword` | "Reset Password" |
 | `settings.account.resettingPassword` | "Resetting…" |
@@ -269,6 +274,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.errPasswordRequired` | "Enter your password." |
 | `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errPasswordCommon` | "That password is too common." |
+| `settings.account.errPasswordMismatch` | "The two passwords do not match." |
 | `settings.account.errInvalidCredentials` | "That email and password do not match." |
 | `settings.account.errEmailTaken` | "That email cannot be used. Try signing in instead." |
 | `settings.account.errTooManyAttempts` | "Too many attempts. Try again in 15 minutes." |

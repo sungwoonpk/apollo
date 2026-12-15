@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormValues } from './signInModel';
 
-const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam', code: '123456' };
+const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam', code: '123456', confirm: 'A good long password!' };
 
 describe('L1.4 sign-in form validation', () => {
   it('accepts a well-formed submission in both modes', () => {
@@ -10,7 +10,7 @@ describe('L1.4 sign-in form validation', () => {
   });
 
   it('rejects malformed emails', () => {
-    for (const email of ['', 'nope', 'a@b', 'a b@example.com', '@example.com']) {
+    for (const email of ['', 'nope', 'a@b', 'a b@example.com', '@example.com', 'a@d.sda']) {
       expect(validate({ ...filled, email }, 'signIn').email).toBeTruthy();
     }
   });
@@ -40,12 +40,22 @@ describe('forgotten password forms', () => {
     expect(validate(EMPTY_FORM, 'forgot').password).toBeUndefined();
   });
 
-  it('needs a six digit code and a password that meets the rule to reset', () => {
-    expect(validate(filled, 'reset')).toEqual({});
+  it('needs a six digit code on the code screen', () => {
+    expect(validate(filled, 'code')).toEqual({});
     for (const code of ['', '12345', '1234567', 'abcdef', '12 456']) {
-      expect(validate({ ...filled, code }, 'reset').code).toBeTruthy();
+      expect(validate({ ...filled, code }, 'code').code).toBeTruthy();
     }
-    expect(validate({ ...filled, password: 'short' }, 'reset').password).toBeTruthy();
+    // That screen does not ask for a password.
+    expect(validate({ ...filled, password: '', confirm: '' }, 'code')).toEqual({});
+  });
+
+  it('needs a password that meets the rule, typed twice the same, on the reset screen', () => {
+    expect(validate(filled, 'reset')).toEqual({});
+    expect(validate({ ...filled, password: 'short', confirm: 'short' }, 'reset').password).toBeTruthy();
+    expect(validate({ ...filled, confirm: 'A good long password?' }, 'reset').confirm).toBeTruthy();
+    expect(validate({ ...filled, confirm: '' }, 'reset').confirm).toBeTruthy();
+    // Only the reset screen has a second box.
+    expect(validate({ ...filled, confirm: '' }, 'signUp')).toEqual({});
   });
 
   it('trims the code for submission and maps a wrong code to its own message', () => {
@@ -67,7 +77,7 @@ describe('L1.4 submit gating', () => {
 
 describe('L1.4 submission shaping', () => {
   it('trims the email and the name but never the password', () => {
-    const out = forSubmit({ email: '  Sam@Example.com ', password: '  pad  ded  ', name: '  Sam  ', code: '' });
+    const out = forSubmit({ email: '  Sam@Example.com ', password: '  pad  ded  ', name: '  Sam  ', code: '', confirm: '' });
     expect(out.email).toBe('Sam@Example.com');
     expect(out.name).toBe('Sam');
     // Leading/trailing spaces are legitimate password characters; trimming them
