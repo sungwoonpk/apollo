@@ -825,6 +825,16 @@ export const STRINGS = {
       cancel: 'Cancel',
       invalidRrule: 'Pick at least one day.',
       invalidTime: 'Please enter a valid start and end time.',
+      pickDate: 'Pick a date',
+      pickTime: 'Pick a time',
+      prevMonth: 'Previous month',
+      nextMonth: 'Next month',
+      eventLength: (minutes: number) => {
+        const h = Math.floor(minutes / 60);
+        const m = minutes % 60;
+        if (h === 0) return `${m} min`;
+        return m === 0 ? `${h} hr` : `${h} hr ${m} min`;
+      },
       saveFailed: "Couldn't save the event.",
       readOnlyCalendar: 'That calendar is read-only, so its events cannot be added, changed, or moved here.',
     },

@@ -681,6 +681,11 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.editor.cancel` | "Cancel" |
 | `workspace.editor.invalidRrule` | "Pick at least one day." |
 | `workspace.editor.invalidTime` | "Please enter a valid start and end time." |
+| `workspace.editor.pickDate` | "Pick a date" |
+| `workspace.editor.pickTime` | "Pick a time" |
+| `workspace.editor.prevMonth` | "Previous month" |
+| `workspace.editor.nextMonth` | "Next month" |
+| `workspace.editor.eventLength` | _(template, 1 arg)_ |
 | `workspace.editor.saveFailed` | "Couldn't save the event." |
 | `workspace.editor.readOnlyCalendar` | "That calendar is read-only, so its events cannot be added, changed, or moved here." |
 | `workspace.notes.editorPlaceholder` | "Start writing, or press / for blocks…" |
