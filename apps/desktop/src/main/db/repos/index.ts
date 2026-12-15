@@ -69,6 +69,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         update: { op: 'update', id: 'arg0' },
         saveDoc: { op: 'update', id: 'arg0' },
         setPinned: { op: 'update', id: 'arg0' },
+        setTags: { op: 'update', id: 'arg0' },
         softDelete: { op: 'delete', id: 'arg0' },
         restore: { op: 'update', id: 'arg0' },
         purge: { op: 'delete', id: 'arg0' },

@@ -688,7 +688,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.blockMenuEmpty` | "No matching block" |
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
-| `workspace.notes.newNote` | "New note" |
+| `workspace.notes.newNote` | "New Note" |
 | `workspace.notes.pinned` | "Pinned" |
 | `workspace.notes.titlePlaceholder` | "Untitled" |
 | `workspace.notes.titleLabel` | "Note title" |
@@ -744,6 +744,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.moveToFolder` | "Folder" |
 | `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
 | `workspace.notes.folderEmpty` | "No notes in this folder yet." |
+| `workspace.notes.folderAdd` | "Add" |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

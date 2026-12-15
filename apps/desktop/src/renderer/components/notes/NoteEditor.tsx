@@ -50,7 +50,18 @@ const EXTENSIONS = [
     link: false, // configured separately below so we control the attributes
   }),
   TaskList,
-  TaskItem.configure({ nested: false }),
+  // To Do details live as attrs on the item; keeping them here means editing
+  // the note never drops a to-do's priority or dates.
+  TaskItem.extend({
+    addAttributes() {
+      return {
+        ...this.parent?.(),
+        priority: { default: null, rendered: false },
+        start: { default: null, rendered: false },
+        due: { default: null, rendered: false },
+      };
+    },
+  }).configure({ nested: false }),
   Table.configure({ resizable: false }), // simple tables only: no cell merging
   TableRow,
   TableHeader,
