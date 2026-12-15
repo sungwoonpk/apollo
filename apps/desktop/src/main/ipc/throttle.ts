@@ -36,6 +36,7 @@ const PER_MINUTE: Partial<Record<InvokeChannelName, number>> = {
   'noteFolders.rename': 120,
   'notes.move': 120,
   'todos.removeItem': 120,
+  'todos.removeItems': 60,
   'notes.restore': 120,
   'notes.purge': 120,
   'notes.emptyTrash': 120,

@@ -1,4 +1,4 @@
-import { readChecklistFromDoc, removeChecklistItemAt, setChecklistItemChecked, setChecklistItemDetails, splitTitle, joinTitle, EMPTY_DOC, type TodoPriority } from '@apollo/shared';
+import { readChecklistFromDoc, removeChecklistItemAt, setChecklistItemChecked, setChecklistItemDetails, splitTitle, joinTitle, EMPTY_DOC, type NoteDoc, type TodoPriority } from '@apollo/shared';
 import { TODO_LIST_TAG, type NotesRepo } from '../db/repos/notes';
 import { appendChecklistItem, findListNote } from './listNote';
 import { childRows, createFolder as createFolderOf, createTodoList, folderRows, renameNote, titleOf } from './folders';
@@ -140,7 +140,20 @@ export function updateItem(
 }
 
 export function removeItem(notes: NotesRepo, listId: string, index: number): boolean {
-  const doc = itemsOf(notes, listId) ? notes.getDoc(listId) : null;
-  const next = doc ? removeChecklistItemAt(doc, index) : null;
-  return next ? notes.saveDoc(listId, next) !== null : false;
+  return removeItems(notes, listId, [index]) !== null;
+}
+
+/**
+ * Removes several items at once. Returns the file as it was before, for Undo, or
+ * null when the file is gone or an index does not match an item.
+ */
+export function removeItems(notes: NotesRepo, listId: string, indices: number[]): NoteDoc | null {
+  const before = itemsOf(notes, listId) ? notes.getDoc(listId) : null;
+  if (!before || indices.length === 0) return null;
+  // From the last item up, so each index still points at the item it was given for.
+  let doc: NoteDoc | null = before;
+  for (const index of [...new Set(indices)].sort((a, b) => b - a)) {
+    doc = doc ? removeChecklistItemAt(doc, index) : null;
+  }
+  return doc && notes.saveDoc(listId, doc) !== null ? before : null;
 }

@@ -349,7 +349,9 @@ export const invokeChannels = {
     }),
     res: ackSchema,
   },
-  'todos.removeItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0) }), res: ackSchema },
+  // Removing to-dos sends back an Undo token: the file comes back as it was.
+  'todos.removeItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0) }), res: z.object({ undoToken: z.string() }) },
+  'todos.removeItems': { req: z.object({ listId: z.string(), indices: z.array(z.number().int().min(0)).min(1).max(200) }), res: z.object({ undoToken: z.string() }) },
   // Folders of either page: deleting one sends it and everything inside to the Trash, with one Undo.
   'folders.delete': { req: z.object({ id: z.string() }), res: z.object({ undoToken: z.string() }) },
   'noteFolders.list': { req: z.object({}), res: z.array(z.object({ id: z.string(), title: z.string(), count: z.number().int() })) },
