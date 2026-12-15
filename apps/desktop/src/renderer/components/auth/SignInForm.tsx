@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CodeBoxes } from './CodeBoxes';
 import { STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
@@ -40,6 +41,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   // Switching forms moves focus to the new first field, which blurs the old one.
   // That blur is not the person leaving the field, so it must not validate it.
   const switching = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     switching.current = false;
   }, [mode]);
@@ -143,7 +145,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     touched[field] && errors[field] ? (errors[field] as string) : null;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form ref={formRef} onSubmit={submit} noValidate>
       {heading ? (
         <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
           <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'code' ? a.codeTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
@@ -183,15 +185,13 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
       {mode === 'code' ? (
         <>
           <Field label={a.codeLabel} error={showError('code')}>
-            <input
+            <CodeBoxes
               value={values.code}
-              onChange={(e) => set({ code: e.target.value })}
+              invalid={Boolean(showError('code'))}
+              onChange={(code) => set({ code })}
               onBlur={() => touch('code')}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              autoFocus
-              style={{ ...inputStyle, letterSpacing: 4, ...(showError('code') ? errorBorder : {}) }}
+              // The last digit sends it, once the new value is in place.
+              onComplete={() => window.setTimeout(() => formRef.current?.requestSubmit(), 0)}
             />
           </Field>
           <div style={{ textAlign: 'right', margin: 'calc(-1 * var(--sp-1)) 0 var(--sp-3)', fontSize: 'var(--fs-caption)' }}>

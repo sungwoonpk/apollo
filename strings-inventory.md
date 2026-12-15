@@ -270,6 +270,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.sendingCode` | "Sending…" |
 | `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It is valid for 15 minutes." |
 | `settings.account.codeLabel` | "Code *" |
+| `settings.account.codeDigit` | _(template, 1 arg)_ |
 | `settings.account.resetPassword` | "Reset Password" |
 | `settings.account.resettingPassword` | "Resetting…" |
 | `settings.account.backToSignIn` | "Back to sign in" |

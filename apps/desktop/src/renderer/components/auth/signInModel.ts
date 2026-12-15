@@ -35,7 +35,41 @@ export interface FieldErrors {
 export const EMPTY_FORM: FormValues = { email: '', password: '', name: '', code: '', confirm: '' };
 
 /** The emailed code is six digits. */
+export const CODE_LENGTH = 6;
 const CODE_RE = /^\d{6}$/;
+
+/** The six boxes of a code; an empty box inside the code is kept as a space so later digits keep their place. */
+export function codeBoxes(code: string): string[] {
+  return Array.from({ length: CODE_LENGTH }, (_, i) => (code[i] && code[i] !== ' ' ? code[i]! : ''));
+}
+
+function joinBoxes(boxes: string[]): string {
+  return boxes.map((b) => b || ' ').join('').trimEnd();
+}
+
+/**
+ * Puts typed or pasted digits into the code starting at one box, and says which
+ * box gets the cursor next. Anything that is not a digit is ignored.
+ */
+export function fillCode(code: string, at: number, typed: string): { code: string; next: number } {
+  const digits = typed.replace(/\D/g, '');
+  if (!digits) return { code, next: at };
+  const boxes = codeBoxes(code);
+  let i = at;
+  for (const d of digits) {
+    if (i >= CODE_LENGTH) break;
+    boxes[i] = d;
+    i += 1;
+  }
+  return { code: joinBoxes(boxes), next: Math.min(i, CODE_LENGTH - 1) };
+}
+
+/** Empties one box. */
+export function clearCodeBox(code: string, at: number): string {
+  const boxes = codeBoxes(code);
+  boxes[at] = '';
+  return joinBoxes(boxes);
+}
 
 export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const errors: FieldErrors = {};

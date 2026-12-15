@@ -361,6 +361,7 @@ export const STRINGS = {
       sendingCode: 'Sending…',
       codeSent: 'If that email has an account, we sent a 6-digit code. It is valid for 15 minutes.',
       codeLabel: 'Code *',
+      codeDigit: (n: number) => `Digit ${n} of 6`,
       resetPassword: 'Reset Password',
       resettingPassword: 'Resetting…',
       backToSignIn: 'Back to sign in',
