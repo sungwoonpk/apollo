@@ -235,7 +235,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             }}
           />
         ) : selFolder ? (
-          <FolderPane key={selFolder.id} folder={selFolder} notes={childrenOf(selFolder.id)} onChanged={reload} onOpen={setSelectedId} onCreate={() => createNote(selFolder.id)} />
+          <FolderPane key={selFolder.id} folder={selFolder} notes={childrenOf(selFolder.id)} onChanged={reload} onOpen={setSelectedId} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.emptyEditor}</div>
         )}
@@ -263,13 +263,11 @@ function FolderPane({
   notes,
   onChanged,
   onOpen,
-  onCreate,
 }: {
   folder: NoteFolder;
   notes: NoteListItem[];
   onChanged: () => void;
   onOpen: (id: string) => void;
-  onCreate: () => void;
 }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [title, setTitle] = useState(folder.title);
@@ -303,10 +301,6 @@ function FolderPane({
             <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{plainSnippet(note.snippet ?? '')}</span>
           </button>
         ))}
-        <button type="button" onClick={onCreate} aria-label={n.newNote} title={n.newNote} style={{ ...newInFolderBtn, marginTop: 'var(--sp-2)' }}>
-          <Icon name="plus" size={13} />
-          {n.shortNote}
-        </button>
       </div>
     </div>
   );

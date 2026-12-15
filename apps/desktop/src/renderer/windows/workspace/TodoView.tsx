@@ -197,7 +197,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
         {selList && selFolder ? (
           <ListPane key={selList.id} list={selList} folderTitle={selFolder.title} highlight={word} onChanged={reload} />
         ) : selFolder ? (
-          <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} onCreate={(name) => createList(selFolder.id, name)} />
+          <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.todoNoFolders}</div>
         )}
@@ -257,7 +257,7 @@ function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.J
 }
 
 /** A folder: its name and the To Do files in it. */
-function FolderPane({ folder, onChanged, onOpen, onCreate }: { folder: Folder; onChanged: () => void; onOpen: (id: string) => void; onCreate: (name: string) => void }): React.JSX.Element {
+function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: () => void; onOpen: (id: string) => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [title, setTitle] = useState(folder.title);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -287,9 +287,6 @@ function FolderPane({ folder, onChanged, onOpen, onCreate }: { folder: Folder; o
             <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{n.todoProgress(l.done, l.open + l.done)}</span>
           </button>
         ))}
-        <div style={{ marginTop: 'var(--sp-3)' }}>
-          <NewListRow onCreate={onCreate} />
-        </div>
       </div>
     </div>
   );
