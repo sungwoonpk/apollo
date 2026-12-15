@@ -4,7 +4,7 @@
 
 | Command | What it does |
 |---------|--------------|
-| `pnpm dev` | run the app in development |
+| `pnpm dev` | run the app in development; it restarts the main process when main code changes |
 | `pnpm -r typecheck` | TypeScript strict check across packages |
 | `pnpm lint` | ESLint (no `any`, no `console`, hook rules) |
 | `pnpm -r test` | all unit/integration suites (Vitest) |
@@ -15,7 +15,9 @@
 
 Tests run under the Node ABI and dev/packaging under the Electron ABI; the
 `native-abi.mjs` script swaps `better-sqlite3`'s binary automatically via the
-`pretest`/`predev`/`prepackage` hooks.
+`pretest`/`predev`/`prepackage` hooks. While `pnpm dev` is running the binary is the
+Electron one, so run `node apps/desktop/scripts/native-abi.mjs node` (or stop dev) before
+tests, or most main-process suites fail to load.
 
 ## Screenshots
 

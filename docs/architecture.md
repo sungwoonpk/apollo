@@ -27,13 +27,16 @@ apollo/
       auth/                managed-mode session, sign-in flow, LLM transports (managed vs BYOK)
       calendars/           local calendar collections (CRUD, default calendar)
       gcal/                opt-in Google Calendar sync engine (inert until enabled)
-      notes/               list-note (checklist) helpers
+      notes/               folders, To Do files and to-do items: all notes, told apart by tags
       data/                export / import
       workspace/           Home view data provider (weather strip + news headlines)
     src/audio-worker/      utilityProcess: wake adapters + Silero VAD
     src/preload/           the single typed window.apollo bridge
-    src/renderer/          orb, workspace (Home/Chat/Calendar/Notes), settings, onboarding, audio windows
-                           (React + zustand); lib/ holds pure calendar/stage/debounce logic
+    src/renderer/          orb, workspace (Home/Calendar/Chat/Notes/To Do), settings, onboarding, audio windows
+                           (React + zustand); lib/ holds pure calendar/stage/debounce logic;
+                           ui/controls.ts is the one set of button and field styles;
+                           styles/tokens.css holds the colors, sizes and fonts (text colors are
+                           checked for 4.5:1 contrast in light and dark)
   apps/backend/            Fastify + PostgreSQL server: accounts, synced settings, usage limits,
                            model proxy (not deployed yet)
   eval/                    golden.jsonl (agent eval), injection/ (prompt-injection suite)

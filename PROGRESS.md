@@ -547,3 +547,6 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Home: Edit Home shows, hides and reorders widgets; new To Do and Pinned Notes widgets.
 - Settings > General: Font and Text size.
 - Checks: typecheck and lint clean; tests shared 303, backend 96 (6 skipped), desktop 1246 (1 skipped).
+- To Do priority 1 to 5 (red to green), set when adding a to-do together with a due date; dates are picked from the small month everywhere.
+- Reset code is six boxes; field errors show after the button is pressed; Edit Home is a soft round button; add buttons say Note, Folder and To Do; hover wash is round on every button; Week drags follow page scrolling.
+- Docs refreshed: README, features, architecture, development.

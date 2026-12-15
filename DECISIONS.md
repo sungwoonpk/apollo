@@ -658,3 +658,10 @@ The owner asked for calendars other than Google, and chose to start with the one
 - Dark: blue text is a lighter #5AA9FF (`--accent-text`) and blue fills a deeper #0A74E0 (`--accent`), so both blue words and white words on blue buttons are readable. Red buttons use `--danger-fill` (#D93A32) so their white text is readable; red words keep #FF6961. Greys are #B4B4BB and #A0A0A8.
 - The dark Undo toast uses `--accent-inverse`, a blue picked for its reversed background.
 - One dim layer behind dialogs (`--scrim`).
+
+## 2026-12-15 To Do priority is 1 to 5
+
+- The owner asked for priority as 1 to 5, 1 the most urgent and red, 5 green, settable when adding a to-do. It replaces High / Medium / Low. The number is stored as an attribute of the checklist item; an item written by the earlier build (high, medium, low) is read as 1, 3 and 5.
+- The five colors are fills with their own number color, the same in light and dark. Home's To Do widget shows open items that are overdue, due within a week, or 1 or 2.
+- Sign-in: a field's error shows after the button is pressed, not when a field loses focus (the owner found it fired while tabbing). The reset code is six boxes.
+- Every button gets round corners by default, because the hover wash follows the button's corners and a button with none lit up as a hard rectangle.
