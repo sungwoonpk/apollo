@@ -41,18 +41,27 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   deep-links a voice answer into its conversation so you can continue by typing;
   the right-click menu offers **Open chat** and **Open Apollo** (Home).
 - **Workspace**: a full window (tray click, orb menu, `app.open`, or a card deep
-  link) with five views in rail order. **Home** (Mod+1): a greeting, today's
-  schedule, weather and headlines, nothing else. **Calendar** (Mod+2):
-  Month / Week with drag create-move-resize / Agenda; recurring edits prompt
+  link) with five views in rail order. **Home** (Mod+1): a greeting and
+  widgets you pick and order with **Edit Home** (today's schedule, To Do items
+  that are overdue, due within a week or high, weather, headlines, pinned
+  notes). **Calendar** (Mod+2): Month / Week / Agenda. In Week, drag to create,
+  move (also to another day) or stretch from either edge; the event glides in
+  quarter-hour steps and shows its new times. The event editor picks dates from
+  a small month and times from a quarter-hour list. Recurring edits prompt
   *this event* vs *all events*. **Chat** (Mod+3): the typed
   surface, with a message thread and streaming replies, inline cards,
   per-message copy/regenerate/edit/speak, a conversation sidebar with
   rename/pin/delete, dictation into the composer, and **quick questions**: your
   own frequent questions, each saved under a short nickname (up to 12).
   **Notes** (Mod+4): a block editor (headings, lists, checklists, tables), FTS
-  search, autosave, pin, delete-with-undo. **To Do** (Mod+5): folders (Work,
-  School, your own) with check-off to-dos; a folder is a note under the hood, so
-  voice ("Add milk to my list") and search see them too.
+  search, autosave, pin, delete-with-undo, and folders (make one, add notes in
+  it, move a note with the Folder picker). **To Do** (Mod+5): folders (Work,
+  School, your own) hold named To Do files; each to-do can have a priority, a
+  start and a due date, and a file sorts by oldest, newest, priority or due
+  date. All of it is notes under the hood, so voice ("Add milk to my list", which
+  goes to Inbox / To-dos), Chat and search see it too.
+- **Text**: Settings > General picks the font (Default, Rounded, Serif, Mono;
+  all already on the computer) and the text size, for every window.
 
 Because voice tools, the Chat tab, and the Workspace views all mutate the same repos,
 changes propagate live: an event created by voice appears in an open Calendar

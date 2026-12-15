@@ -537,3 +537,13 @@ Verify: `pnpm i && pnpm -r typecheck && pnpm dev` opens tray + palette (smoke-ve
 - Email addresses must end in a real top-level domain (IANA list), so a@d.sda is refused in the form and by the server.
 - One segmented switch (soft track, white pill) for Light / Dark / Auto, Month / Week / Agenda and the unit settings.
 - The code mail text says the code is valid for 15 minutes.
+
+## 2026-12-15 To Do files, Notes folders, calendar editing, Home widgets, text settings
+
+- To Do: folders hold named To Do files; each to-do has a priority, start and due date; sort by oldest, newest, priority or due date; Chat reads every To Do.
+- Notes: folders in the sidebar, a folder page, a Folder picker in the editor.
+- Week view: dragged events glide in quarter-hour steps, lift while held, show their times, slide to another day, stretch from the top, and stay put after dropping.
+- Event editor: date from a small month, time from a quarter-hour list; a new start keeps the length; end times show how long the event runs.
+- Home: Edit Home shows, hides and reorders widgets; new To Do and Pinned Notes widgets.
+- Settings > General: Font and Text size.
+- Checks: typecheck and lint clean; tests shared 303, backend 96 (6 skipped), desktop 1246 (1 skipped).
