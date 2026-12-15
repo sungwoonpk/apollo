@@ -219,7 +219,8 @@ const pill: React.CSSProperties = {
 };
 /** The compact size: as tall as the priority numbers, fully round, on the same soft wash. */
 const chip: React.CSSProperties = {
-  height: 26, padding: '0 10px', gap: 6, borderRadius: 999, borderColor: 'transparent', background: 'var(--accent-soft)', fontSize: 'var(--fs-caption)',
+  // The icon has about 2px of empty space inside its frame; take it off the left so the icon and the word sit centered together.
+  height: 26, padding: '0 10px 0 8px', gap: 6, borderRadius: 999, borderColor: 'transparent', background: 'var(--accent-soft)', fontSize: 'var(--fs-caption)',
 };
 const pillOn: React.CSSProperties = { borderColor: 'var(--accent)', boxShadow: '0 0 0 3px var(--accent-soft)' };
 const card: React.CSSProperties = {
@@ -295,7 +296,7 @@ export function DateButton({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        style={{ ...pill, ...(compact ? chip : null), ...(open ? pillOn : null), color: value ? 'var(--text-1)' : 'var(--text-2)', paddingRight: value ? (compact ? 26 : 30) : undefined }}
+        style={{ ...pill, ...(compact ? chip : null), ...(open ? pillOn : null), color: value ? 'var(--text-1)' : 'var(--text-2)', ...(compact ? null : { paddingLeft: 'calc(var(--sp-3) - 2px)' }), paddingRight: value ? (compact ? 26 : 30) : undefined }}
       >
         <Icon name="calendar" size={compact ? 12 : 14} />
         {value ? `${fmtDateIso(value, 'date')}${value.slice(0, 4) !== thisYear ? `, ${value.slice(0, 4)}` : ''}` : placeholder}
