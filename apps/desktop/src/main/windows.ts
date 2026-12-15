@@ -266,3 +266,10 @@ export function openSettingsWindow(): BrowserWindow {
   }
   return settingsWin;
 }
+
+/** Signing out: the app's own windows (Workspace, Settings, Quick Capture) go away; the sign-in window comes up in their place. */
+export function closeAppWindows(): void {
+  for (const win of [workspaceWin, settingsWin, captureWin]) {
+    if (win && !win.isDestroyed()) win.close();
+  }
+}

@@ -10,6 +10,7 @@ import { plainSnippet } from '../../lib/snippet';
 import { Modal } from './Modal';
 import { dayLabel, homeTodos, isOverdue, priorityLabel, todayIso, type HomeTodo } from './todoModel';
 import * as ui from '../../ui/controls';
+import { PriorityDot } from './PriorityPicker';
 
 type Today = InvokeRes<'workspace.today'>;
 
@@ -82,7 +83,7 @@ export function TodayView({
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 'var(--sp-6)' }}>
-      <header style={{ marginBottom: 'var(--sp-5)', display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-3)' }}>
+      <header style={{ marginBottom: 'var(--sp-5)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
             {fmtDate(now.toMillis(), 'full')}
@@ -91,8 +92,7 @@ export function TodayView({
             {STRINGS.workspace.greeting(name, partOfDay)}
           </h1>
         </div>
-        <button type="button" onClick={() => setEditing(true)} style={{ ...ui.small(ui.secondaryBtn), display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-          <Icon name="edit" size={13} />
+        <button type="button" onClick={() => setEditing(true)} style={{ ...ui.softBtn, flexShrink: 0 }}>
           {t.edit}
         </button>
       </header>
@@ -181,6 +181,10 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
         const when = item.due ? STRINGS.workspace.notes.todoDueOn(dayLabel(item.due, today)) : item.priority ? priorityLabel(item.priority) : '';
         return (
           <Row key={`${listId}-${item.index}`} onClick={() => onOpen(listId)}>
+            {/* The priority's colored dot, where the schedule shows its calendar's dot; a ring when there is none. */}
+            <span style={{ marginRight: 6, display: 'flex' }} title={item.priority ? priorityLabel(item.priority) : undefined}>
+              <PriorityDot priority={item.priority} />
+            </span>
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.text}</span>
             <span style={{ fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)', color: late ? 'var(--danger)' : 'var(--text-2)' }}>
               {late ? STRINGS.workspace.notes.todoOverdue : when}

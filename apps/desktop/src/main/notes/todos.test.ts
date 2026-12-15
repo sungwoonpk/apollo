@@ -107,21 +107,21 @@ describe('To Do details', () => {
     const { listId } = fileIn('Work', 'This week');
     addItem(repos.notes, listId, 'send report');
     addItem(repos.notes, listId, 'call mom');
-    expect(updateItem(repos.notes, listId, 1, { priority: 'high', start: '2026-12-18', due: '2026-12-20' })).toBe(true);
+    expect(updateItem(repos.notes, listId, 1, { priority: 1, start: '2026-12-18', due: '2026-12-20' })).toBe(true);
     expect(listItems(repos.notes, listId)).toEqual([
       { index: 0, text: 'send report', checked: false, priority: null, start: null, due: null },
-      { index: 1, text: 'call mom', checked: false, priority: 'high', start: '2026-12-18', due: '2026-12-20' },
+      { index: 1, text: 'call mom', checked: false, priority: 1, start: '2026-12-18', due: '2026-12-20' },
     ]);
   });
 
   it('keeps details when the item is checked, and clears one with null', () => {
     const { listId } = fileIn('Work', 'This week');
     addItem(repos.notes, listId, 'send report');
-    updateItem(repos.notes, listId, 0, { priority: 'low', due: '2026-12-20' });
+    updateItem(repos.notes, listId, 0, { priority: 5, due: '2026-12-20' });
     setItemChecked(repos.notes, listId, 0, true);
-    expect(listItems(repos.notes, listId)![0]).toMatchObject({ checked: true, priority: 'low', due: '2026-12-20' });
+    expect(listItems(repos.notes, listId)![0]).toMatchObject({ checked: true, priority: 5, due: '2026-12-20' });
     updateItem(repos.notes, listId, 0, { due: null });
-    expect(listItems(repos.notes, listId)![0]).toMatchObject({ priority: 'low', due: null });
+    expect(listItems(repos.notes, listId)![0]).toMatchObject({ priority: 5, due: null });
   });
 
   it('refuses a start after the due date, and a missing file or item', () => {
@@ -130,7 +130,7 @@ describe('To Do details', () => {
     expect(updateItem(repos.notes, listId, 0, { start: '2026-12-22', due: '2026-12-20' })).toBe(false);
     updateItem(repos.notes, listId, 0, { due: '2026-12-20' });
     expect(updateItem(repos.notes, listId, 0, { start: '2026-12-21' })).toBe(false);
-    expect(updateItem(repos.notes, listId, 5, { priority: 'high' })).toBe(false);
-    expect(updateItem(repos.notes, 'nope', 0, { priority: 'high' })).toBe(false);
+    expect(updateItem(repos.notes, listId, 5, { priority: 1 })).toBe(false);
+    expect(updateItem(repos.notes, 'nope', 0, { priority: 1 })).toBe(false);
   });
 });

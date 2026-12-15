@@ -154,13 +154,13 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             style={paneSearchInput}
           />
           <div style={{ position: 'relative', display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-            <button onClick={() => createNote()} style={addBtn}>
+            <button onClick={() => createNote()} aria-label={n.newNote} title={n.newNote} style={addBtn}>
               <Icon name="plus" size={14} />
-              {n.newNote}
+              {n.shortNote}
             </button>
-            <button onClick={() => setCreatingFolder((c) => !c)} aria-expanded={creatingFolder} aria-haspopup="menu" style={addBtn}>
-              <Icon name="folder" size={14} />
-              {n.newFolder}
+            <button onClick={() => setCreatingFolder((c) => !c)} aria-label={n.newFolder} title={n.newFolder} aria-expanded={creatingFolder} aria-haspopup="menu" style={addBtn}>
+              <Icon name="plus" size={14} />
+              {n.shortFolder}
             </button>
             {creatingFolder ? (
               <FolderMenu existing={folders.map((f) => f.title)} addLabel={n.folderAdd} onCreate={createFolder} onClose={() => setCreatingFolder(false)} />
@@ -198,9 +198,9 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                         {open ? (
                           <div style={{ paddingLeft: 'var(--sp-5)' }}>
                             {childrenOf(f.id).map(noteRow)}
-                            <button type="button" onClick={() => createNote(f.id)} style={newInFolderBtn}>
+                            <button type="button" onClick={() => createNote(f.id)} aria-label={n.newNote} title={n.newNote} style={newInFolderBtn}>
                               <Icon name="plus" size={13} />
-                              {n.newNote}
+                              {n.shortNote}
                             </button>
                           </div>
                         ) : null}
@@ -235,7 +235,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             }}
           />
         ) : selFolder ? (
-          <FolderPane key={selFolder.id} folder={selFolder} notes={childrenOf(selFolder.id)} onChanged={reload} onOpen={setSelectedId} onCreate={() => createNote(selFolder.id)} />
+          <FolderPane key={selFolder.id} folder={selFolder} notes={childrenOf(selFolder.id)} onChanged={reload} onOpen={setSelectedId} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.emptyEditor}</div>
         )}
@@ -263,13 +263,11 @@ function FolderPane({
   notes,
   onChanged,
   onOpen,
-  onCreate,
 }: {
   folder: NoteFolder;
   notes: NoteListItem[];
   onChanged: () => void;
   onOpen: (id: string) => void;
-  onCreate: () => void;
 }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [title, setTitle] = useState(folder.title);
@@ -303,10 +301,6 @@ function FolderPane({
             <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{plainSnippet(note.snippet ?? '')}</span>
           </button>
         ))}
-        <button type="button" onClick={onCreate} style={{ ...newInFolderBtn, marginTop: 'var(--sp-2)' }}>
-          <Icon name="plus" size={13} />
-          {n.newNote}
-        </button>
       </div>
     </div>
   );
@@ -571,9 +565,9 @@ function SectionLabel({ text }: { text: string }): React.JSX.Element {
 }
 
 const trashBtn: React.CSSProperties = {
-  width: '100%', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
+  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
   borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',
-  cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)', textAlign: 'left',
+  cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);
 const folderSelect: React.CSSProperties = { ...ui.small(ui.field), width: 'auto', maxWidth: 180, backgroundColor: 'var(--surface)', paddingRight: 28 };

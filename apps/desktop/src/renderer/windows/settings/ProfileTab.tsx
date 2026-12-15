@@ -24,13 +24,15 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
   const prof = settings.profile;
 
   return (
-    <div style={{ maxWidth: 460 }}>
+    // Inside General the fields run as wide as the rows above them.
+    <div style={{ maxWidth: embedded ? undefined : 460 }}>
       {embedded ? null : <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-4)' }}>{p.title}</h2>}
 
       <Field label={p.nameRequired}>
         <input
           value={prof.name}
           onChange={(e) => patch({ name: e.target.value.slice(0, 60) })}
+          aria-invalid={prof.name.trim() ? undefined : true}
           style={{ ...input, ...(prof.name.trim() ? {} : { borderColor: 'var(--danger)' }) }}
         />
       </Field>
@@ -83,6 +85,6 @@ function Field({ label, info, children }: { label: string; info?: string; childr
 
 const input: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  padding: 'var(--sp-2) var(--sp-3)', borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)', borderRadius: 'var(--radius-ctl)',
+  background: 'var(--bg)', color: 'var(--text-1)',
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormValues } from './signInModel';
+import { canSubmit, clearCodeBox, codeBoxes, EMPTY_FORM, errorMessage, fillCode, forSubmit, validate, type FormValues } from './signInModel';
 
 const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam', code: '123456', confirm: 'A good long password!' };
 
@@ -105,5 +105,25 @@ describe('L1.4 error copy', () => {
     // message. Copy that said "no such account" would undo it client-side.
     const msg = errorMessage('invalidCredentials').toLowerCase();
     expect(msg).not.toMatch(/no such|not found|does not exist|unregistered/);
+  });
+});
+
+describe('code boxes', () => {
+  it('fills from a box and moves on', () => {
+    expect(fillCode('', 0, '1')).toEqual({ code: '1', next: 1 });
+    expect(fillCode('12', 2, '3')).toEqual({ code: '123', next: 3 });
+  });
+  it('spreads a pasted code over the boxes and ignores what is not a digit', () => {
+    expect(fillCode('', 0, '12 34-56')).toEqual({ code: '123456', next: 5 });
+    expect(fillCode('', 3, '987654')).toEqual({ code: '   987', next: 5 });
+  });
+  it('keeps the other digits in place when one box is emptied', () => {
+    expect(clearCodeBox('123456', 1)).toBe('1 3456');
+    expect(codeBoxes('1 3456')).toEqual(['1', '', '3', '4', '5', '6']);
+    expect(clearCodeBox('123', 2)).toBe('12');
+  });
+  it('a code with an empty box is not complete', () => {
+    expect(validate({ ...EMPTY_FORM, code: '1 3456' }, 'code').code).toBeTruthy();
+    expect(validate({ ...EMPTY_FORM, code: '123456' }, 'code').code).toBeUndefined();
   });
 });

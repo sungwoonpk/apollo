@@ -29,6 +29,17 @@ Disturb preferences, quick questions, skills), so signing in on another computer
 Notes, calendar, conversations and keys never leave the computer. A change made
 while offline is sent the next time you are signed in and online.
 
+An email address must end in a real top-level domain (the IANA list), in the form
+and on the server. A forgotten password takes three screens: your email, then the
+six-digit code that was emailed (six boxes; a pasted code fills them all; valid
+for 15 minutes), then a new password typed twice. A field's error shows after
+the button is pressed, not when you tab past it.
+
+Signing out shuts the app: its windows (Workspace, Settings, Quick Capture) close,
+the wake word and push-to-talk stop listening, and the sign-in screen is the only
+way in (tray, hotkeys and notifications all lead to it). Signing back in reopens
+Home without repeating setup. A build with no account service is never locked.
+
 ## Two surfaces, one brain
 
 Apollo has exactly two ways in, both reading and writing the **same** local repos:
@@ -56,8 +67,9 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   **Notes** (Mod+4): a block editor (headings, lists, checklists, tables), FTS
   search, autosave, pin, delete-with-undo, and folders (make one, add notes in
   it, move a note with the Folder picker). **To Do** (Mod+5): folders (Work,
-  School, your own) hold named To Do files; each to-do can have a priority, a
-  start and a due date, and a file sorts by oldest, newest, priority or due
+  School, your own) hold named To Do files; each to-do can have a priority
+  (1 is the most urgent, shown red, to 5, green), a start and a due date, set
+  when adding it or later, and a file sorts by oldest, newest, priority or due
   date. All of it is notes under the hood, so voice ("Add milk to my list", which
   goes to Inbox / To-dos), Chat and search see it too.
 - **Text**: Settings > General picks the font (Default, Rounded, Serif, Mono;

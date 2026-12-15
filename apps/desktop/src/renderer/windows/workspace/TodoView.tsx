@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS, type InvokeRes, type NoteListItem, type TodoPriority } from '@apollo/shared';
-import { useDataSync } from '../../lib/useLive';
+import { useDataSync, useSettings } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { Highlight } from '../../components/Highlight';
-import { Segmented } from '../../components/Segmented';
+import { InfoTip } from '../../components/InfoTip';
+import { DateButton } from '../../components/WhenPicker';
+import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
 import { FolderMark, FolderMenu } from './FolderMenu';
 import * as ui from '../../ui/controls';
-import { datesLabel, isOverdue, priorityLabel, sortTodos, TODO_SORTS, type TodoItem, type TodoSort } from './todoModel';
+import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
 type Folder = InvokeRes<'todos.tree'>[number];
 type List = Folder['lists'][number];
@@ -130,9 +132,9 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             style={{ ...ui.paneSearchInput, marginBottom: 'var(--sp-2)' }}
           />
           <div style={{ position: 'relative' }}>
-            <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
+            <button onClick={() => setCreating((c) => !c)} aria-label={n.todoAddFolder} title={n.todoAddFolder} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
               <Icon name="plus" size={14} />
-              {n.todoAddFolder}
+              {n.shortFolder}
             </button>
             {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
             {creating ? (
@@ -197,7 +199,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
         {selList && selFolder ? (
           <ListPane key={selList.id} list={selList} folderTitle={selFolder.title} highlight={word} onChanged={reload} />
         ) : selFolder ? (
-          <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} onCreate={(name) => createList(selFolder.id, name)} />
+          <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} />
         ) : (
           <div style={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center', color: 'var(--text-3)' }}>{n.todoNoFolders}</div>
         )}
@@ -226,9 +228,9 @@ function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.J
   const [name, setName] = useState('');
   if (!editing) {
     return (
-      <button type="button" onClick={() => setEditing(true)} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
+      <button type="button" onClick={() => setEditing(true)} aria-label={n.todoNewList} title={n.todoNewList} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
         <Icon name="plus" size={13} />
-        {n.todoNewList}
+        {n.shortTodo}
       </button>
     );
   }
@@ -257,7 +259,7 @@ function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.J
 }
 
 /** A folder: its name and the To Do files in it. */
-function FolderPane({ folder, onChanged, onOpen, onCreate }: { folder: Folder; onChanged: () => void; onOpen: (id: string) => void; onCreate: (name: string) => void }): React.JSX.Element {
+function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: () => void; onOpen: (id: string) => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const [title, setTitle] = useState(folder.title);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -287,9 +289,6 @@ function FolderPane({ folder, onChanged, onOpen, onCreate }: { folder: Folder; o
             <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{n.todoProgress(l.done, l.open + l.done)}</span>
           </button>
         ))}
-        <div style={{ marginTop: 'var(--sp-3)' }}>
-          <NewListRow onCreate={onCreate} />
-        </div>
       </div>
     </div>
   );
@@ -302,6 +301,11 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   const items = data ?? [];
   const [title, setTitle] = useState(list.title);
   const [text, setText] = useState('');
+  // The priority and due date a new to-do is added with; they clear once it is added.
+  const [newPriority, setNewPriority] = useState<TodoPriority | null>(null);
+  const [newDue, setNewDue] = useState<string | null>(null);
+  const settings = useSettings();
+  const sundayFirst = settings?.profile.weekStart === 'sunday';
   const [sort, setSort] = useState<TodoSort>(savedSort);
   const [open, setOpen] = useState<number | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -319,7 +323,10 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
     const value = text.trim();
     if (!value) return;
     setText('');
-    void window.apollo.call('todos.addItem', { listId: list.id, text: value }).then(both).catch(both);
+    const details = { ...(newPriority ? { priority: newPriority } : {}), ...(newDue ? { due: newDue } : {}) };
+    setNewPriority(null);
+    setNewDue(null);
+    void window.apollo.call('todos.addItem', { listId: list.id, text: value, ...details }).then(both).catch(both);
   };
   const toggle = (i: TodoItem): void => {
     void window.apollo.call('todos.setItem', { listId: list.id, index: i.index, checked: !i.checked }).then(both).catch(both);
@@ -353,31 +360,43 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
           aria-label={n.todoListName}
           style={titleInput}
         />
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
-          {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
-        </div>
-
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center', marginBottom: 'var(--sp-3)' }}>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
-            placeholder={n.todoAdd}
-            aria-label={n.todoAdd}
-            style={{ ...ui.field, flex: 1 }}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
+          <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
+            {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+          </span>
           <select
             className="apollo-select"
             value={sort}
             onChange={(e) => pickSort(e.target.value as TodoSort)}
             aria-label={n.todoSort}
             title={n.todoSort}
-            style={{ ...ui.field, width: 'auto', backgroundColor: 'var(--surface)', paddingRight: 28 }}
+            style={{ ...ui.field, width: 'auto', height: 28, padding: '0 28px', borderRadius: 999, textAlign: 'center', textAlignLast: 'center', fontSize: 'var(--fs-caption)', backgroundColor: 'transparent', cursor: 'pointer' }}
           >
             {TODO_SORTS.map((s) => (
               <option key={s} value={s}>{sortLabel[s]}</option>
             ))}
           </select>
+        </div>
+
+        {/* One card for adding: the words first, then the priority and due date, then Add. */}
+        <div className="apollo-compose" style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', marginBottom: 'var(--sp-4)' }}>
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
+            placeholder={n.todoAdd}
+            aria-label={n.todoAdd}
+            style={{ ...ui.field, border: 'none', outline: 'none', backgroundColor: 'transparent', boxShadow: 'none', borderRadius: 'var(--radius-card) var(--radius-card) 0 0', padding: 'var(--sp-3) var(--sp-4)', fontSize: 'var(--fs-body)' }}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-4)' }}>
+            <PriorityPicker value={newPriority} onChange={setNewPriority} />
+            <InfoTip text={n.todoPriorityInfo} align="start" />
+            <DateButton compact value={newDue} placeholder={n.todoDue} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={todayIso()} onChange={setNewDue} />
+            <div style={{ flex: 1 }} />
+            <button type="button" onClick={add} disabled={!text.trim()} style={{ ...ui.softBtn, height: 30, padding: '0 var(--sp-4)', opacity: text.trim() ? 1 : 0.5, cursor: text.trim() ? 'pointer' : 'default' }}>
+              {n.folderAdd}
+            </button>
+          </div>
         </div>
 
         {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}
@@ -439,7 +458,7 @@ function TodoRow({
           </span>
           {item.priority || dates ? (
             <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)', marginTop: 2, fontSize: 'var(--fs-caption)' }}>
-              {item.priority ? <PriorityTag priority={item.priority} /> : null}
+              {item.priority ? <PriorityChip priority={item.priority} /> : null}
               {dates ? <span style={{ color: late ? 'var(--danger)' : 'var(--text-2)' }}>{late ? `${n.todoOverdue} · ${dates}` : dates}</span> : null}
             </span>
           ) : null}
@@ -452,7 +471,7 @@ function TodoRow({
           onClick={(e) => { e.preventDefault(); onOpen(); }}
           style={{ ...rowIcon, color: open ? 'var(--accent-text)' : 'var(--text-3)' }}
         >
-          <Icon name="flag" size={13} />
+          <Icon name="edit" size={13} />
         </button>
         <button type="button" aria-label={n.todoRemove} title={n.todoRemove} onClick={(e) => { e.preventDefault(); onRemove(); }} style={rowIcon}>
           <Icon name="close" size={13} />
@@ -460,16 +479,6 @@ function TodoRow({
       </label>
       {open ? <DetailsCard item={item} onUpdate={onUpdate} onClose={onClose} /> : null}
     </div>
-  );
-}
-
-function PriorityTag({ priority }: { priority: TodoPriority }): React.JSX.Element {
-  const color = priority === 'high' ? 'var(--danger)' : priority === 'medium' ? 'var(--accent)' : 'var(--text-2)';
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color, fontWeight: 500 }}>
-      <Icon name="flag" size={11} />
-      {priorityLabel(priority)}
-    </span>
   );
 }
 
@@ -497,27 +506,22 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const change = (patch: Patch): void => {
     void onUpdate(patch).then((ok) => setBad(!ok));
   };
-  type P = 'none' | TodoPriority;
-  const options: Array<{ value: P; label: string }> = [
-    { value: 'none', label: n.todoPriorityNone },
-    { value: 'low', label: n.todoPriorityLow },
-    { value: 'medium', label: n.todoPriorityMedium },
-    { value: 'high', label: n.todoPriorityHigh },
-  ];
+  const settings = useSettings();
+  const sundayFirst = settings?.profile.weekStart === 'sunday';
 
   return (
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
       <div style={detailsLabel}>{n.todoPriority}</div>
-      <Segmented<P> ariaLabel={n.todoPriority} options={options} value={item.priority ?? 'none'} onChange={(v) => change({ priority: v === 'none' ? null : v })} />
+      <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
       <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
-        <label style={{ flex: 1 }}>
+        <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoStart}</div>
-          <input type="date" value={item.start ?? ''} max={item.due ?? undefined} onChange={(e) => change({ start: e.target.value || null })} style={ui.field} />
-        </label>
-        <label style={{ flex: 1 }}>
+          <DateButton compact value={item.start} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
+        </div>
+        <div style={{ flex: 1 }}>
           <div style={detailsLabel}>{n.todoDue}</div>
-          <input type="date" value={item.due ?? ''} min={item.start ?? undefined} onChange={(e) => change({ due: e.target.value || null })} style={ui.field} />
-        </label>
+          <DateButton compact align="end" value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
+        </div>
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
       {item.start || item.due ? (

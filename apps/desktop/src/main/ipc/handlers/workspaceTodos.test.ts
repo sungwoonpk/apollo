@@ -24,9 +24,9 @@ describe('To Do page through the workspace handlers', () => {
     expect(h['todos.tree']()).toEqual([{ id: folderId, title: 'Personal', open: 0, done: 0, lists: [{ id: listId, title: 'Weekend', open: 0, done: 0 }] }]);
 
     h['todos.addItem']({ listId, text: 'send report' });
-    h['todos.updateItem']({ listId, index: 0, priority: 'high', due: '2026-12-20' });
+    h['todos.updateItem']({ listId, index: 0, priority: 1, due: '2026-12-20' });
     h['todos.setItem']({ listId, index: 0, checked: true });
-    expect(h['todos.items']({ listId })).toEqual([{ index: 0, text: 'send report', checked: true, priority: 'high', start: null, due: '2026-12-20' }]);
+    expect(h['todos.items']({ listId })).toEqual([{ index: 0, text: 'send report', checked: true, priority: 1, start: null, due: '2026-12-20' }]);
     expect(() => h['todos.updateItem']({ listId, index: 0, start: '2026-12-25' })).toThrow();
 
     h['todos.removeItem']({ listId, index: 0 });

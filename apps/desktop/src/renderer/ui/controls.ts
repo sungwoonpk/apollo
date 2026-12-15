@@ -9,6 +9,7 @@ import type React from 'react';
  *   link      an inline action: blue text, no box, no underline
  *   chip      a small rounded choice (quick prompts, suggestions)
  *   icon      a round button that holds only an icon
+ *   soft      a quiet round button in the blue wash of a selected row (Edit Home)
  * Shapes: boxes use --radius-ctl, chips and icons are round, cards use --radius-card.
  */
 const base: React.CSSProperties = {
@@ -22,6 +23,13 @@ export const dangerBtn: React.CSSProperties = { ...secondaryBtn, color: 'var(--d
 /** The confirming button of a destructive question (Delete Forever, Empty Trash). */
 export const dangerSolidBtn: React.CSSProperties = { ...primaryBtn, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' };
 
+/** A quiet round button: blue words on the soft blue wash, no border. For an action that edits the page it sits on. */
+export const softBtn: React.CSSProperties = {
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', fontWeight: 500, cursor: 'pointer',
+  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 999, border: 'none',
+  background: 'var(--accent-soft)', color: 'var(--accent-text)',
+};
+
 /** Smaller version of any box button, for tight places such as cards and toolbars. */
 export function small(style: React.CSSProperties): React.CSSProperties {
   return { ...style, fontSize: 'var(--fs-caption)', padding: 'var(--sp-1) var(--sp-3)' };
@@ -30,6 +38,8 @@ export function small(style: React.CSSProperties): React.CSSProperties {
 export const linkBtn: React.CSSProperties = {
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
   background: 'transparent', border: 'none', padding: 0, color: 'var(--accent-text)',
+  // The hover wash takes the button's corners, so a link that has none would light up as a hard rectangle.
+  borderRadius: 'var(--radius-ctl)',
 };
 
 export const chipBtn: React.CSSProperties = {
@@ -47,7 +57,8 @@ export const iconBtn: React.CSSProperties = {
 export const field: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  // backgroundColor, not background: the shorthand would wipe a styled select's arrow.
+  backgroundColor: 'var(--bg)', color: 'var(--text-1)',
 };
 
 /** The top of a list sidebar (Chat, Notes, To Do): a search box and a full-width New / Add button. */

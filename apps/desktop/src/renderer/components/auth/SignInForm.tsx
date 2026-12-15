@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { STRINGS } from '@apollo/shared';
+import React, { useRef, useState } from 'react';
+import { CodeBoxes } from './CodeBoxes';
+import { DEV_ADMIN, isDevAdminLogin, STRINGS } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
@@ -37,15 +38,9 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   const working = busy || sending;
   const recovering = mode === 'forgot' || mode === 'code' || mode === 'reset';
 
-  // Switching forms moves focus to the new first field, which blurs the old one.
-  // That blur is not the person leaving the field, so it must not validate it.
-  const switching = useRef(false);
-  useEffect(() => {
-    switching.current = false;
-  }, [mode]);
-  const touch = (field: 'name' | 'email' | 'password' | 'code' | 'confirm'): void => {
-    if (!switching.current) setTouched((t) => ({ ...t, [field]: true }));
-  };
+  const formRef = useRef<HTMLFormElement>(null);
+  // A field's error shows only after the button was pressed with something wrong or missing,
+  // never because Tab moved on. Once shown it follows the typing.
 
   const errors = validate(values, mode);
 
@@ -56,12 +51,14 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
 
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
+    // Working on Apollo (run from source only): admin / admin signs in to a local account made for it.
+    const devAdmin = import.meta.env.DEV && mode === 'signIn' && !working && isDevAdminLogin(values.email, values.password);
     // The button stays pressable, so pressing it early says what is missing.
-    if (!canSubmit(values, mode, working)) {
+    if (!devAdmin && !canSubmit(values, mode, working)) {
       setTouched({ name: true, email: true, password: true, code: true, confirm: true });
       return;
     }
-    const { email, password, name, code } = forSubmit(values);
+    const { email, password, name, code } = devAdmin ? { email: DEV_ADMIN.email, password: DEV_ADMIN.password, name: '', code: '' } : forSubmit(values);
     if (mode === 'forgot') {
       setSending(true);
       void window.apollo.call('auth.requestPasswordReset', { email }).then((res) => {
@@ -128,7 +125,6 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   };
 
   const goTo = (next: FormMode, keep?: { email: string; notice?: string; code?: string }): void => {
-    switching.current = true;
     setMode(next);
     // Each form starts empty: what was typed for one is not carried to the other.
     setValues({ ...EMPTY_FORM, email: keep?.email ?? '', code: keep?.code ?? '' });
@@ -143,11 +139,12 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     touched[field] && errors[field] ? (errors[field] as string) : null;
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form ref={formRef} onSubmit={submit} noValidate>
       {heading ? (
         <div style={{ textAlign: 'center', marginBottom: 'var(--sp-4)' }}>
           <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, margin: 0 }}>{mode === 'signUp' ? a.welcomeToApollo : mode === 'forgot' ? a.forgotTitle : mode === 'code' ? a.codeTitle : mode === 'reset' ? a.resetTitle : a.welcomeBack}</h2>
-          {subtitle ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
+          {/* The tagline belongs to signing in and up; the password steps say only what they are. */}
+          {subtitle && !recovering ? <p style={{ margin: 'var(--sp-1) 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{subtitle}</p> : null}
         </div>
       ) : null}
       {mode === 'signUp' ? (
@@ -157,6 +154,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             onChange={(e) => set({ name: e.target.value })}
             autoComplete="name"
             autoFocus
+            aria-invalid={showError('name') ? true : undefined}
             style={{ ...inputStyle, ...(showError('name') ? errorBorder : {}) }}
           />
         </Field>
@@ -168,10 +166,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
           type="email"
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
-          onBlur={() => touch('email')}
           autoComplete="username"
           autoFocus={mode === 'signIn' || mode === 'forgot'}
-          style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
+          aria-invalid={showError('email') ? true : undefined}
+            style={{ ...inputStyle, ...(showError('email') ? errorBorder : {}) }}
         />
       </Field>
       ) : null}
@@ -183,15 +181,12 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
       {mode === 'code' ? (
         <>
           <Field label={a.codeLabel} error={showError('code')}>
-            <input
+            <CodeBoxes
               value={values.code}
-              onChange={(e) => set({ code: e.target.value })}
-              onBlur={() => touch('code')}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              autoFocus
-              style={{ ...inputStyle, letterSpacing: 4, ...(showError('code') ? errorBorder : {}) }}
+              invalid={Boolean(showError('code'))}
+              onChange={(code) => set({ code })}
+              // The last digit sends it, once the new value is in place.
+              onComplete={() => window.setTimeout(() => formRef.current?.requestSubmit(), 0)}
             />
           </Field>
           <div style={{ textAlign: 'right', margin: 'calc(-1 * var(--sp-1)) 0 var(--sp-3)', fontSize: 'var(--fs-caption)' }}>
@@ -209,9 +204,9 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             type={reveal ? 'text' : 'password'}
             value={values.password}
             onChange={(e) => set({ password: e.target.value })}
-            onBlur={() => touch('password')}
             autoFocus={mode === 'reset'}
             autoComplete={mode === 'signUp' || mode === 'reset' ? 'new-password' : 'current-password'}
+            aria-invalid={showError('password') ? true : undefined}
             style={{ ...inputStyle, flex: 1, paddingRight: 40, ...(showError('password') ? errorBorder : {}) }}
           />
           <button
@@ -235,8 +230,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             type={reveal ? 'text' : 'password'}
             value={values.confirm}
             onChange={(e) => set({ confirm: e.target.value })}
-            onBlur={() => touch('confirm')}
             autoComplete="new-password"
+            aria-invalid={showError('confirm') ? true : undefined}
             style={{ ...inputStyle, ...(showError('confirm') ? errorBorder : {}) }}
           />
         </Field>
@@ -264,7 +259,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             ...ui.primaryBtn,
             opacity: working ? 0.6 : 1,
             cursor: working ? 'default' : 'pointer',
-            ...(welcome ? { width: '100%' } : {}),
+            // As wide as Continue with Google below it, in every place the form appears.
+            width: '100%',
           }}
         >
           {submitLabel(mode, working)}
@@ -353,7 +349,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: 'var(--sp-2)',
   borderRadius: 'var(--radius-ctl)',
-  border: '1px solid var(--border)',
+  borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)',
   background: 'var(--surface)',
   color: 'var(--text-1)',
   fontSize: 'var(--fs-body)',

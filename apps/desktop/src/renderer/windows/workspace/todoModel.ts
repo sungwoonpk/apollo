@@ -13,8 +13,6 @@ export interface TodoItem {
 export type TodoSort = 'oldest' | 'newest' | 'priority' | 'due';
 export const TODO_SORTS: TodoSort[] = ['oldest', 'newest', 'priority', 'due'];
 
-const RANK: Record<TodoPriority, number> = { high: 0, medium: 1, low: 2 };
-
 /**
  * The order to show to-dos in. Oldest and newest follow when they were added.
  * Priority and due date put open to-dos first, and among them the most
@@ -25,7 +23,7 @@ export function sortTodos(items: TodoItem[], sort: TodoSort): TodoItem[] {
   if (sort === 'oldest') return list.sort((a, b) => a.index - b.index);
   if (sort === 'newest') return list.sort((a, b) => b.index - a.index);
   const key = (i: TodoItem): number | string =>
-    sort === 'priority' ? (i.priority ? RANK[i.priority] : 9) : (i.due ?? '9999-99-99');
+    sort === 'priority' ? (i.priority ?? 9) : (i.due ?? '9999-99-99');
   return list.sort((a, b) => {
     if (a.checked !== b.checked) return a.checked ? 1 : -1;
     const ka = key(a);
@@ -62,8 +60,22 @@ export function isOverdue(item: Pick<TodoItem, 'due' | 'checked'>, today = today
 }
 
 export function priorityLabel(p: TodoPriority): string {
-  const n = STRINGS.workspace.notes;
-  return p === 'high' ? n.todoPriorityHigh : p === 'medium' ? n.todoPriorityMedium : n.todoPriorityLow;
+  return STRINGS.workspace.notes.todoPriorityOf(p);
+}
+
+/**
+ * The color of a priority, red for 1 (most urgent) through orange and yellow to green for 5,
+ * with the color of the number written on it. The same in light and dark: a dot is a fill, not text.
+ */
+export function priorityColors(p: TodoPriority): { fill: string; ink: string } {
+  const fills: Record<TodoPriority, { fill: string; ink: string }> = {
+    1: { fill: '#D93A32', ink: '#FFFFFF' },
+    2: { fill: '#F08A24', ink: '#1D1D1F' },
+    3: { fill: '#F2C230', ink: '#1D1D1F' },
+    4: { fill: '#8CC152', ink: '#1D1D1F' },
+    5: { fill: '#1A7A36', ink: '#FFFFFF' },
+  };
+  return fills[p];
 }
 
 /** A to-do with the To Do file it lives in, for Home. */
@@ -75,22 +87,20 @@ export interface HomeTodo {
 
 /**
  * What Home's To Do widget shows: open to-dos that are overdue, due within a
- * week, or marked high. Overdue first, then by due date, then high ones with no date.
+ * week, or marked 1 or 2. Soonest due first, then the most urgent.
  */
 export function homeTodos(all: HomeTodo[], today = todayIso(), max = 6): HomeTodo[] {
   const weekOut = new Date(`${today}T12:00:00`);
   weekOut.setDate(weekOut.getDate() + 7);
   const horizon = todayIso(weekOut);
-  const wanted = all.filter(({ item }) => !item.checked && ((item.due !== null && item.due <= horizon) || item.priority === 'high'));
+  const wanted = all.filter(({ item }) => !item.checked && ((item.due !== null && item.due <= horizon) || (item.priority !== null && item.priority <= 2)));
   const key = (t: HomeTodo): string => t.item.due ?? '9999-99-99';
   return wanted
     .sort((a, b) => {
       const ka = key(a);
       const kb = key(b);
       if (ka !== kb) return ka < kb ? -1 : 1;
-      const ra = a.item.priority ? RANK[a.item.priority] : 9;
-      const rb = b.item.priority ? RANK[b.item.priority] : 9;
-      return ra - rb;
+      return (a.item.priority ?? 9) - (b.item.priority ?? 9);
     })
     .slice(0, max);
 }

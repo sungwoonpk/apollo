@@ -117,7 +117,7 @@ describe('note.readList reads every To Do', () => {
     const work = createFolder(repos.notes, 'Work').id;
     const week = createList(repos.notes, work, 'This week').id;
     addItem(repos.notes, week, 'send report');
-    updateItem(repos.notes, week, 0, { priority: 'high', due: '2026-12-20' });
+    updateItem(repos.notes, week, 0, { priority: 1, due: '2026-12-20' });
     const home = createFolder(repos.notes, 'Home').id;
     const chores = createList(repos.notes, home, 'Chores').id;
     addItem(repos.notes, chores, 'fix the sink');
@@ -126,7 +126,7 @@ describe('note.readList reads every To Do', () => {
     const all = await reg.execute('note.readList', {}, makeCtx());
     expect(all.llmText).toContain('2 to-dos, 1 still open');
     expect(all.llmText).toContain('Work / This week:');
-    expect(all.llmText).toContain('[open] send report (priority high, due 2026-12-20)');
+    expect(all.llmText).toContain('[open] send report (priority 1, due 2026-12-20)');
     expect(all.llmText).toContain('[done] fix the sink');
 
     const one = await reg.execute('note.readList', { folder: 'home' }, makeCtx());

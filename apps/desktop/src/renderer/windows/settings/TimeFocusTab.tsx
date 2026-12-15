@@ -93,13 +93,20 @@ export function TimeFocusTab(): React.JSX.Element {
 
       <Section title={t.dailyBrief} info={t.dailyBriefBody}>
         <Row label={t.briefTime}>
-          <input
-            type="time"
+          {/* The same kind of list as the quiet hours, in quarter hours, instead of the system time box. */}
+          <select
+            className="apollo-select"
             value={settings.brief.timeHHMM}
             onChange={(e) => patch({ ...settings, brief: { timeHHMM: e.target.value } })}
             aria-label={t.briefTime}
-            style={field}
-          />
+            style={{ ...field, width: 120 }}
+          >
+            {quarterHourChoices(settings.brief.timeHHMM).map((hhmm) => (
+              <option key={hhmm} value={hhmm}>
+                {timeLabel(hhmm)}
+              </option>
+            ))}
+          </select>
         </Row>
       </Section>
 
@@ -168,9 +175,21 @@ function HourField({
 }
 
 function hourLabel(h: number): string {
+  return timeLabel(`${String(h).padStart(2, '0')}:00`);
+}
+
+/** 8:30 AM for "08:30". */
+function timeLabel(hhmm: string): string {
+  const [h = 0, m = 0] = hhmm.split(':').map(Number);
   const suffix = h < 12 ? 'AM' : 'PM';
   const twelve = h % 12 === 0 ? 12 : h % 12;
-  return `${twelve}:00 ${suffix}`;
+  return `${twelve}:${String(m).padStart(2, '0')} ${suffix}`;
+}
+
+/** Every quarter hour of the day, plus the saved time if it falls between them. */
+function quarterHourChoices(current: string): string[] {
+  const all = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
+  return all.includes(current) ? all : [...all, current].sort();
 }
 
 /** A titled group. `control` sits at the right of the title, so the name is not written twice. */
@@ -202,7 +221,8 @@ const field: React.CSSProperties = {
   padding: 'var(--sp-1) var(--sp-2)',
   borderRadius: 'var(--radius-ctl)',
   border: '1px solid var(--border)',
-  background: 'var(--surface)',
+  // backgroundColor, not background: the shorthand would wipe the select's arrow.
+  backgroundColor: 'var(--surface)',
   color: 'var(--text-1)',
   fontSize: 'var(--fs-body)',
   fontFamily: 'var(--font-sans)',

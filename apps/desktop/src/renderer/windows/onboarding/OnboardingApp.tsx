@@ -29,9 +29,15 @@ export function OnboardingApp(): React.JSX.Element {
   const [accounts, setAccounts] = useState<boolean | null>(null);
   const [showKeys, setShowKeys] = useState(false);
   const [triedWithoutName, setTriedWithoutName] = useState(false);
+  // Setup was finished before (this is a sign-in after signing out): only the sign-in screen, then back into the app.
+  // Unknown (null) until settings have been read, so the full setup never flashes before it is known to be skipped.
+  const [returning, setReturning] = useState<boolean | null>(null);
 
   useEffect(() => {
-    void window.apollo.call('settings.get', {}).then((s) => setProfileName(s.profile.name));
+    void window.apollo.call('settings.get', {}).then((s) => {
+      setProfileName(s.profile.name);
+      setReturning(s.onboarded);
+    });
     void window.apollo.call('app.mode', {}).then((m) => {
       setAccounts(m.accounts);
       setShowKeys(m.showKeys);
@@ -43,10 +49,20 @@ export function OnboardingApp(): React.JSX.Element {
   };
 
   // Nothing is drawn until the first screen is known, so it never swaps under the user.
-  if (accounts === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
+  if (accounts === null || returning === null) return <div style={{ height: '100vh', background: 'var(--bg)' }} />;
 
   // With accounts, the name comes from the account; Profile asks only when there are none.
   const askName = !accounts;
+  if (returning && accounts) {
+    return (
+      // The same frame as the first run's account screen, so signing in again looks the same.
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', padding: 'var(--sp-6)', background: 'var(--bg)', color: 'var(--text-1)' }}>
+        <div style={{ flex: 1 }}>
+          <AccountStep onSignedUp={finish} alwaysContinue />
+        </div>
+      </div>
+    );
+  }
   const steps = [
     accounts ? (
       <AccountStep key="a" onSignedUp={() => setStep(1)} />
@@ -162,7 +178,7 @@ function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): R
  * The form is the same one Settings uses, so there is one sign-in implementation.
  * There is no way to carry on without an account for now.
  */
-function AccountStep({ onSignedUp }: { onSignedUp: () => void }): React.JSX.Element {
+function AccountStep({ onSignedUp, alwaysContinue = false }: { onSignedUp: () => void; alwaysContinue?: boolean }): React.JSX.Element {
   const [status, setStatus] = useState<AuthStatus>('signedOut');
   const [email, setEmail] = useState('');
   useEffect(() => {
@@ -188,7 +204,7 @@ function AccountStep({ onSignedUp }: { onSignedUp: () => void }): React.JSX.Elem
       ) : (
         <>
           {/* A restored account closes this window from main; anything else carries on with setup. */}
-          <SignInForm busy={status === 'signingIn'} welcome heading subtitle={STRINGS.onboarding.welcomeBody} onDone={({ restored }) => { if (!restored) onSignedUp(); }} />
+          <SignInForm busy={status === 'signingIn'} welcome heading subtitle={STRINGS.onboarding.welcomeBody} onDone={({ restored }) => { if (!restored || alwaysContinue) onSignedUp(); }} />
         </>
       )}
     </div>

@@ -184,7 +184,7 @@ function Badge({ text }: { text: string }): React.JSX.Element {
 const input: React.CSSProperties = {
   boxSizing: 'border-box', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)',
   padding: 'var(--sp-2) var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)',
-  background: 'var(--bg)', color: 'var(--text-1)', outline: 'none',
+  background: 'var(--bg)', color: 'var(--text-1)',
 };
 const primary: React.CSSProperties = { ...ui.primaryBtn, whiteSpace: 'nowrap' };
 const ghost: React.CSSProperties = ui.secondaryBtn;

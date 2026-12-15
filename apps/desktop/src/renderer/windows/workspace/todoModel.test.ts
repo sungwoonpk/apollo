@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { datesLabel, dayLabel, homeTodos, isOverdue, sortTodos, type HomeTodo, type TodoItem } from './todoModel';
+import { datesLabel, dayLabel, homeTodos, isOverdue, priorityColors, sortTodos, type HomeTodo, type TodoItem } from './todoModel';
 
 const item = (index: number, extra: Partial<TodoItem> = {}): TodoItem => ({ index, text: `t${index}`, checked: false, priority: null, start: null, due: null, ...extra });
 
 describe('sortTodos', () => {
   const items = [
-    item(0, { priority: 'low', due: '2026-12-30' }),
-    item(1, { priority: 'high', due: '2026-12-20', checked: true }),
-    item(2, { priority: 'high' }),
+    item(0, { priority: 5, due: '2026-12-30' }),
+    item(1, { priority: 1, due: '2026-12-20', checked: true }),
+    item(2, { priority: 1 }),
     item(3, { due: '2026-12-18' }),
-    item(4, { priority: 'medium', due: '2026-12-25' }),
+    item(4, { priority: 3, due: '2026-12-25' }),
   ];
   const order = (sort: Parameters<typeof sortTodos>[1]): number[] => sortTodos(items, sort).map((i) => i.index);
 
@@ -61,12 +61,20 @@ describe('homeTodos', () => {
         mk(0, {}),
         mk(1, { due: '2026-12-20' }),
         mk(2, { due: '2026-12-10' }),
-        mk(3, { priority: 'high' }),
+        mk(3, { priority: 2 }),
         mk(4, { due: '2027-02-01' }),
         mk(5, { due: '2026-12-16', checked: true }),
       ],
       '2026-12-15',
     );
     expect(out.map((t) => t.item.index)).toEqual([2, 1, 3]);
+  });
+});
+
+describe('priorityColors', () => {
+  it('runs from red to green with readable numbers', () => {
+    expect(priorityColors(1).fill).toBe('#D93A32');
+    expect(priorityColors(5).fill).toBe('#1A7A36');
+    expect([1, 2, 3, 4, 5].every((p) => priorityColors(p as 1 | 2 | 3 | 4 | 5).ink.length === 7)).toBe(true);
   });
 });

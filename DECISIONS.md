@@ -654,7 +654,34 @@ The owner asked for calendars other than Google, and chose to start with the one
 ## 2026-12-15 Readable colors in light and dark
 
 - Every text color was checked against the page, card, raised and selected backgrounds. Text aims for 4.5:1.
-- Light: blue is #0066CC (fill and text), secondary grey #545459, faint grey #66666E, green #1A7A36.
+- Light: blue is #0066CC for fills and #0060C0 for blue words (so they stay readable on the pale blue wash), secondary grey #545459, faint grey #66666E, green #1A7A36.
 - Dark: blue text is a lighter #5AA9FF (`--accent-text`) and blue fills a deeper #0A74E0 (`--accent`), so both blue words and white words on blue buttons are readable. Red buttons use `--danger-fill` (#D93A32) so their white text is readable; red words keep #FF6961. Greys are #B4B4BB and #A0A0A8.
 - The dark Undo toast uses `--accent-inverse`, a blue picked for its reversed background.
 - One dim layer behind dialogs (`--scrim`).
+
+## 2026-12-15 To Do priority is 1 to 5
+
+- The owner asked for priority as 1 to 5, 1 the most urgent and red, 5 green, settable when adding a to-do. It replaces High / Medium / Low. The number is stored as an attribute of the checklist item; an item written by the earlier build (high, medium, low) is read as 1, 3 and 5.
+- The five colors are fills with their own number color, the same in light and dark. Home's To Do widget shows open items that are overdue, due within a week, or 1 or 2.
+- Sign-in: a field's error shows after the button is pressed, not when a field loses focus (the owner found it fired while tabbing). The reset code is six boxes.
+- Every button gets round corners by default, because the hover wash follows the button's corners and a button with none lit up as a hard rectangle.
+
+## 2026-12-15 Sign-in shortcut for development
+
+The owner was tired of typing an email on every sign-in while working on the app, and asked for `admin` / `admin`. A password that works everywhere would be a back door, so it is limited to apps run from source: the form accepts it only when `import.meta.env.DEV`, and the main process signs in to the made-for-it account (`admin@apollo.dev`, created on first use) only when `!app.isPackaged`. The installed app refuses it twice. The account's real password is long, so it also passes the backend's password rule.
+
+## 2026-12-15 Signing out closes the app
+
+Signing out used to leave the Workspace open with "Not signed in" in the sidebar. The owner wants the app turned off and the sign-in screen shown, and said to do all of it. With an account service (managed mode or demo), the app is now locked whenever nobody is signed in, once the saved session has been looked at at boot:
+
+- Workspace, Settings and Quick Capture windows are closed, and every way in (tray, Quick Capture hotkey, notification click, `app.open`) shows the sign-in window instead.
+- The wake word is switched off (its sensitivity is set to 0) and the push-to-talk hotkey and the orb do nothing, so nothing listens while locked. Signing in switches them back on.
+- The sign-in window shows only the sign-in form when setup was finished before, and signing in reopens Home without the setup steps.
+- Not locked: a build with no account service (BYOK from source), screenshot and smoke runs. Alerts that were already set (timers, reminders) still ring, since they belong to the person's own data.
+
+The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLock`).
+
+## 2026-12-15 Casing and plain-text notes
+
+- Headings are Title Case; buttons, row labels and toggles are sentence case (Back up now, Open at login), as most of the app already was. Privacy and General were the odd ones out.
+- Blank lines in plain text that becomes a note (Apollo's own notes, older notes) are spacing, not empty paragraphs. The editor spaces paragraphs already, and an empty paragraph right under the first line opened the body with a gap.

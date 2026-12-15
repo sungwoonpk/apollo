@@ -78,7 +78,7 @@ export function WeekView({ anchor, localTz }: { anchor: DateTime; localTz: strin
         ))}
       </div>
 
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
+      <div ref={scrollRef} data-week-scroll style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
         <div style={{ display: 'grid', gridTemplateColumns: `48px repeat(7, 1fr)`, height: 24 * HOUR_PX, position: 'relative' }}>
           {/* hour gutter */}
           <div style={{ position: 'relative' }}>
@@ -196,17 +196,34 @@ function DayColumn({
 
   const yToMs = (y: number): number => snap15(dayStart.toMillis() + (y / HOUR_PX) * 3_600_000);
 
+  // The pointer's last place, so drawing a new event can follow the page when it scrolls under a still pointer.
+  const lastY = useRef(0);
+  const stopFollow = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopFollow.current?.(), []);
+  const yNow = (): number => lastY.current - colRef.current!.getBoundingClientRect().top;
+
   const onPointerDown = (e: React.PointerEvent): void => {
     if (e.target !== colRef.current) return; // only empty space
-    const rect = colRef.current!.getBoundingClientRect();
-    const y0 = e.clientY - rect.top;
+    const y0 = e.clientY - colRef.current!.getBoundingClientRect().top;
+    lastY.current = e.clientY;
     setDragCreate({ y0, y1: y0 });
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    const scroller = colRef.current!.closest<HTMLElement>('[data-week-scroll]');
+    const follow = (): void => setDragCreate((d) => (d ? { y0: d.y0, y1: yNow() } : d));
+    scroller?.addEventListener('scroll', follow, { passive: true });
+    stopFollow.current = () => {
+      scroller?.removeEventListener('scroll', follow);
+      stopFollow.current = null;
+    };
   };
   const onPointerMove = (e: React.PointerEvent): void => {
     if (!dragCreate) return;
-    const rect = colRef.current!.getBoundingClientRect();
-    setDragCreate({ y0: dragCreate.y0, y1: e.clientY - rect.top });
+    lastY.current = e.clientY;
+    setDragCreate({ y0: dragCreate.y0, y1: yNow() });
+  };
+  const finish = (): void => {
+    stopFollow.current?.();
+    setDragCreate(null);
   };
   const onPointerUp = (): void => {
     if (!dragCreate) return;
@@ -214,7 +231,7 @@ function DayColumn({
     const b = Math.max(dragCreate.y0, dragCreate.y1);
     const startTs = yToMs(a);
     const endTs = Math.max(startTs + 15 * 60_000, yToMs(b));
-    setDragCreate(null);
+    finish();
     onCreate(startTs, endTs);
   };
 
@@ -227,7 +244,7 @@ function DayColumn({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => setDragCreate(null)}
+      onPointerCancel={finish}
       data-day-col
       style={{ position: 'relative', borderLeft: '0.5px solid var(--border)', cursor: 'crosshair', touchAction: 'none' }}
     >
@@ -360,20 +377,29 @@ function TimedChip({
   onOpen: () => void;
   onMove: (o: OccurrenceDTO, startTs: number, endTs: number) => void;
 }): React.JSX.Element {
-  const drag = useRef<{ mode: ChipMode; x: number; y: number; colW: number; moved: boolean } | null>(null);
+  // What a held drag needs: where the pointer started and is now, and how far the page had scrolled,
+  // so the block follows the pointer even when the page scrolls under it.
+  type Hold = { mode: ChipMode; x: number; y: number; px: number; py: number; colW: number; moved: boolean; scroller: HTMLElement | null; scroll0: number };
+  const drag = useRef<Hold | null>(null);
   // Where the chip is while it is held, and, after letting go, until the saved time comes back.
   const [live, setLive] = useState<ChipSpot | null>(null);
   const [held, setHeld] = useState<(ChipSpot & { base: string }) | null>(null);
   const heldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (heldTimer.current) clearTimeout(heldTimer.current); }, []);
+  const stopHold = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    if (heldTimer.current) clearTimeout(heldTimer.current);
+    stopHold.current?.();
+  }, []);
 
   const base = `${o.occStartTs}-${o.occEndTs}`;
   const spot: ChipSpot | null = live ?? (held && held.base === base ? held : null);
 
-  const spotFor = (e: React.PointerEvent): ChipSpot => {
+  /** The spot under the pointer right now, counting any scrolling since the press. */
+  const spotNow = (): ChipSpot => {
     const d = drag.current!;
-    const shift = d.mode === 'move' && d.colW > 0 ? clamp(Math.round((e.clientX - d.x) / d.colW), -dayIndex, dayCount - 1 - dayIndex) : 0;
-    const next = dragSpot(d.mode, { start: o.occStartTs, end: o.occEndTs }, ((e.clientY - d.y) / hourPx) * 3_600_000, shift, dayStartMs);
+    const scrolled = d.scroller ? d.scroller.scrollTop - d.scroll0 : 0;
+    const shift = d.mode === 'move' && d.colW > 0 ? clamp(Math.round((d.px - d.x) / d.colW), -dayIndex, dayCount - 1 - dayIndex) : 0;
+    const next = dragSpot(d.mode, { start: o.occStartTs, end: o.occEndTs }, ((d.py - d.y + scrolled) / hourPx) * 3_600_000, shift, dayStartMs);
     return { ...next, colW: d.colW };
   };
 
@@ -381,29 +407,58 @@ function TimedChip({
     if (e.button !== 0) return;
     e.stopPropagation();
     const col = (e.currentTarget as HTMLElement).closest('[data-day-col]');
-    drag.current = { mode, x: e.clientX, y: e.clientY, colW: col ? col.getBoundingClientRect().width : 0, moved: false };
+    const scroller = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-week-scroll]');
+    drag.current = { mode, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, colW: col ? col.getBoundingClientRect().width : 0, moved: false, scroller, scroll0: scroller?.scrollTop ?? 0 };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+
+    // Scrolling while holding (wheel, trackpad) moves the page under a still pointer: follow it.
+    const onScroll = (): void => {
+      if (drag.current?.moved) setLive(spotNow());
+    };
+    // Near the top or bottom edge the page scrolls by itself, faster the closer to the edge.
+    let raf = 0;
+    const EDGE = 56;
+    const tick = (): void => {
+      const d = drag.current;
+      if (!d?.scroller) return;
+      const r = d.scroller.getBoundingClientRect();
+      const speed = d.py < r.top + EDGE ? -(r.top + EDGE - d.py) / 4 : d.py > r.bottom - EDGE ? (d.py - (r.bottom - EDGE)) / 4 : 0;
+      if (d.moved && speed !== 0) d.scroller.scrollTop += clamp(speed, -18, 18);
+      raf = requestAnimationFrame(tick);
+    };
+    scroller?.addEventListener('scroll', onScroll, { passive: true });
+    raf = requestAnimationFrame(tick);
+    stopHold.current = () => {
+      scroller?.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      stopHold.current = null;
+    };
   };
   const move = (e: React.PointerEvent): void => {
     const d = drag.current;
     if (!d) return;
     e.stopPropagation();
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+    d.px = e.clientX;
+    d.py = e.clientY;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
     d.moved = true;
-    setLive(spotFor(e));
+    setLive(spotNow());
   };
   const end = (e: React.PointerEvent): void => {
     const d = drag.current;
     if (!d) return;
     e.stopPropagation();
+    d.px = e.clientX;
+    d.py = e.clientY;
+    const next = d.moved ? spotNow() : null;
+    const wasClick = !d.moved;
     drag.current = null;
-    if (!d.moved) {
-      setLive(null);
+    stopHold.current?.();
+    setLive(null);
+    if (wasClick || !next) {
       onOpen();
       return;
     }
-    const next = spotFor(e);
-    setLive(null);
     const changed = next.start !== o.occStartTs || next.end !== o.occEndTs || next.shift !== 0;
     if (!changed) return;
     // Stay where it was dropped while the new time is saved, instead of jumping back first.
@@ -415,6 +470,7 @@ function TimedChip({
   };
   const cancel = (): void => {
     drag.current = null;
+    stopHold.current?.();
     setLive(null);
   };
 

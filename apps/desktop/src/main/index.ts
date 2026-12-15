@@ -3,7 +3,7 @@ import { lockDownSession, defaultSessionAllows, audioSessionAllows } from './sec
 import { join } from 'node:path';
 import { configureCalendars, configureFormat, localDateKey, STRINGS, TRASH_RETENTION_DAYS, type AgentEvent, type Settings } from '@apollo/shared';
 import { createTray, getTray } from './tray';
-import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
+import { AUDIO_SESSION_PARTITION, createAudioWindow, createOnboardingWindow, closeOnboardingWindow, closeAppWindows, createOrbWindow, dockOrbWindow, openCaptureWindow, openSettingsWindow, openWorkspaceWindow, getWorkspaceWindow } from './windows';
 import { createTodayProvider } from './workspace/today';
 import { type CardPayload, type WorkspaceNavigate } from '@apollo/shared';
 import { createOrbController, createOrbTurnGate, type OrbController } from './orbController';
@@ -18,7 +18,7 @@ import { createDeepgramStt } from './voice/sttDeepgram';
 import { FakeStt, type FakeSttFixture } from './voice/sttFake';
 import { wavToFrames } from './voice/wav';
 import { readFileSync, rmSync } from 'node:fs';
-import { AppError, AUDIO_PORT_CHANNEL, type VoiceState } from '@apollo/shared';
+import { AppError, AUDIO_PORT_CHANNEL, DEV_ADMIN, type VoiceState } from '@apollo/shared';
 import { createLogger, readLogTail } from './logger';
 import { loadConfig } from './config';
 import { openDb } from './db/connection';
@@ -86,6 +86,8 @@ import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
+import { signInDevAdmin } from './auth/devAdmin';
+import { isLocked } from './auth/lock';
 import { createAccountSync, type AccountSync } from './auth/accountSync';
 import { createDemoAccountFetch } from './auth/demoAccounts';
 import { runSignInFlow } from './auth/signInFlow';
@@ -204,7 +206,7 @@ function boot(): void {
   let reRegisterHotkeys: (() => void) | null = null;
   const onHotkeyPress = (): void => {
     // PART K: the hotkey is push-to-talk only; typed input lives in the Chat tab.
-    if (settings.get().ptt.enabled && !voiceController.isVoiceDisabled()) {
+    if (!locked() && settings.get().ptt.enabled && !voiceController.isVoiceDisabled()) {
       ensureWorker(); // H8: PTT spawns the audio worker on demand
       voiceController.onHotkey();
     }
@@ -398,6 +400,14 @@ function boot(): void {
 
   const accountFetch = demoAccounts ? createDemoAccountFetch() : egressCheckedFetch;
 
+  // Signed out means the app is shut: with an account service, nothing opens and nothing listens
+  // until someone has signed in. A screenshot or smoke run is exempt. `applyLock` is set once the
+  // audio worker exists; before then there is nothing to switch off.
+  let restoreDone = false;
+  const lockExempt = shotsProfile !== undefined || process.env['APOLLO_SMOKE'] === '1';
+  const locked = (): boolean => isLocked({ accounts, restoreDone, exempt: lockExempt, status: authSession.state().status });
+  let applyLock: () => void = () => undefined;
+
   // L1 session: refresh token in safeStorage, access token in memory only.
   const authSession = createSession({
     baseUrl: config.backendBaseUrl,
@@ -421,6 +431,7 @@ function boot(): void {
       if (state.status === 'signedIn' && state.user) void accountSync.signedIn(state.user.id);
       else if (state.status === 'signedOut') accountSync.signedOut();
       for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) pushTo(win.webContents, 'auth.state', state);
+      applyLock();
     },
     log,
   });
@@ -449,7 +460,10 @@ function boot(): void {
   // refresh token at every boot. This call was MISSING, the token was saved
   // and never read back, so each launch started signed out. Only an explicit
   // sign-out (or a revoked token family) lands on the sign-in form again.
-  void authSession.restore();
+  void authSession.restore().finally(() => {
+    restoreDone = true;
+    applyLock();
+  });
 
   /**
    * L0.2 transport selection. Both branches satisfy the same LlmClient, so the
@@ -576,6 +590,11 @@ function boot(): void {
   // E3 Workspace: single instance, bounds persisted in the settings blob under a
   // reserved key; opened from tray, orb menu, app.open tool, and card deep links.
   function openWorkspace(target?: WorkspaceNavigate): void {
+    // Locked: the way in is the sign-in screen.
+    if (locked()) {
+      createOnboardingWindow();
+      return;
+    }
     const win = openWorkspaceWindow({
       getBounds: () => settings.get().workspaceBounds ?? null,
       saveBounds: (b) => settings.patch({ workspaceBounds: b }),
@@ -587,6 +606,14 @@ function boot(): void {
     else nav();
   }
   openWorkspaceRef = () => openWorkspace({ view: settings.get().workspace.defaultView });
+  const openSettings = (): void => {
+    if (locked()) createOnboardingWindow();
+    else openSettingsWindow();
+  };
+  const openCapture = (): void => {
+    if (locked()) createOnboardingWindow();
+    else openCaptureWindow();
+  };
 
   // H4 usage warn card: at most once per local day when Anthropic tokens cross the limit.
   let lastUsageWarnDay: string | null = null;
@@ -692,6 +719,16 @@ function boot(): void {
     },
     log,
   });
+  // Locking switches the wake word off and closes the app's windows; unlocking brings the wake word back.
+  applyLock = (): void => {
+    const lock = locked();
+    workerHost.send({ t: 'setSensitivity', v: lock ? 0 : settings.get().wake.sensitivity });
+    if (lock && authSession.state().status === 'signedOut') {
+      closeAppWindows();
+      if (settings.get().onboarded) createOnboardingWindow();
+    }
+  };
+  applyLock();
   function pushVoiceState(state: VoiceState): void {
     orbController.onVoiceState(state); // L3.1: show on wake/PTT, hide when idle
     if (state === 'idle') indexer.pump(); // G3: index queue may drain once voice is idle
@@ -1036,7 +1073,7 @@ function boot(): void {
     oauthRevoke: () => emailService.revoke(),
     oauthStatus: () => ({ connected: emailService.isConnected(), address: emailService.address(), needsReauth: emailService.needsReauth() }),
     openWorkspace: (target) => openWorkspace(target),
-    openSettings: () => openSettingsWindow(),
+    openSettings,
     todayData: () => todayProvider.get(),
     detectLocation: async () => {
       try {
@@ -1117,7 +1154,11 @@ function boot(): void {
       await authSession.signOut();
     },
     authPasswordSignIn: async (email, password) => {
-      const result = await authSession.signInWithPassword(email, password);
+      // Working on Apollo: the account behind the admin / admin shortcut (never in an installed app).
+      const result =
+        email === DEV_ADMIN.email && password === DEV_ADMIN.password
+          ? await signInDevAdmin((e, p, o) => authSession.signInWithPassword(e, p, o), dev)
+          : await authSession.signInWithPassword(email, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
       // An account that has no saved setup yet still has a name: greet by it.
@@ -1192,7 +1233,7 @@ function boot(): void {
         rssMB: Math.round((m.memory?.workingSetSize ?? 0) / 1024), // KB → MB
       })),
     suggestionAction: (suggestionId, actionId) => proactiveRef?.handleAction(suggestionId, actionId),
-    openCapture: () => openCaptureWindow(),
+    openCapture,
     captureSubmit: (req) => {
       if (!quickCaptureRef) throw new Error('capture not ready');
       return quickCaptureRef.submit(req);
@@ -1221,10 +1262,10 @@ function boot(): void {
   });
 
   createTray({
-    onOpenSettings: () => openSettingsWindow(),
+    onOpenSettings: openSettings,
     onOpenWorkspace: () => openWorkspace({ view: 'today' }),
     onOpenChat: () => openWorkspace({ view: 'chat' }),
-    onQuickCapture: () => openCaptureWindow(),
+    onQuickCapture: openCapture,
   });
   // H8 boot spans: tray + db-ready + windows recorded to perf_spans (budget: boot_to_tray p95 < 2500ms).
   repos.perf.record('boot', 'boot_db_ready', bootDbReadyMs);
@@ -1383,7 +1424,7 @@ function boot(): void {
   reRegisterHotkeys = (): void => {
     registerHotkey(settings.get().voice.pttHotkey, onHotkeyPress, log);
     try {
-      globalShortcut.register(settings.get().quickCapture.hotkey, () => openCaptureWindow());
+      globalShortcut.register(settings.get().quickCapture.hotkey, openCapture);
     } catch (e) {
       log(`quick-capture hotkey failed: ${e instanceof Error ? e.message : String(e)}`);
     }

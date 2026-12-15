@@ -70,7 +70,6 @@ export function KeysTab(): React.JSX.Element {
                 borderRadius: 'var(--radius-ctl)',
                 background: 'var(--surface)',
                 color: 'var(--text-1)',
-                outline: 'none',
               }}
             />
             <button

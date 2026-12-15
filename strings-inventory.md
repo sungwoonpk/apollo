@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 673 (585 literal, 88 templated)
+Total user-facing strings: 806 (705 literal, 101 templated)
 
 | key | copy |
 |-----|------|
@@ -54,7 +54,6 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `confirm.emailSummary` | _(template, 2 args)_ |
 | `confirm.taintWarning` | _(template, 1 arg)_ |
 | `gcal.title` | "Google Calendar" |
-| `gcal.connect` | "Connect Google Calendar" |
 | `gcal.connecting` | "Connecting…" |
 | `gcal.connectError` | "Couldn't connect to Google. Check that this build has a Google client set up, then try again." |
 | `gcal.reauthNeeded` | "Google signed Apollo out of your calendar. Reconnect to keep syncing." |
@@ -93,6 +92,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `orbControls.progress` | _(template, 2 args)_ |
 | `orbControls.openChat` | "Open chat" |
 | `orbControls.openApollo` | "Open Apollo" |
+| `orbControls.moveLeft` | "Move to the left" |
+| `orbControls.moveRight` | "Move to the right" |
 | `cards.dismiss` | "Dismiss" |
 | `cards.open` | "Open" |
 | `cards.preview` | "Preview" |
@@ -158,7 +159,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `onboarding.profileHomeInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
-| `onboarding.wakeBody(key)` | "Say \"Hey Apollo\", or hold {key} while you talk." |
+| `onboarding.wakeBody` | _(template, 1 arg)_ |
 | `onboarding.wakeToggle` | "Enable wake word" |
 | `onboarding.doneTitle` | _(template, 1 arg)_ |
 | `onboarding.doneBody` | "Ask Apollo Anything" |
@@ -212,8 +213,8 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
+| `settings.timeFocus.followUp` | "Follow-up Window" |
 | `settings.timeFocus.followUpFor` | "Keep listening for" |
-| `settings.timeFocus.followUp` | "Follow-up window" |
 | `settings.timeFocus.followUpBody` | "How long Apollo keeps listening after it answers, so you can reply without the wake word." |
 | `settings.capabilities.title` | "Capabilities" |
 | `settings.capabilities.subtitle` | "What Apollo is allowed to do, and how it talks." |
@@ -270,18 +271,19 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.account.sendingCode` | "Sending…" |
 | `settings.account.codeSent` | "If that email has an account, we sent a 6-digit code. It is valid for 15 minutes." |
 | `settings.account.codeLabel` | "Code *" |
+| `settings.account.codeDigit` | _(template, 1 arg)_ |
 | `settings.account.resetPassword` | "Reset Password" |
 | `settings.account.resettingPassword` | "Resetting…" |
 | `settings.account.backToSignIn` | "Back to sign in" |
 | `settings.account.resendCode` | "Send a new code" |
-| `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
-| `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |
 | `settings.account.showPassword` | "Show password" |
 | `settings.account.hidePassword` | "Hide password" |
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
+| `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
+| `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |
 | `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errPasswordCommon` | "That password is too common." |
 | `settings.account.errPasswordMismatch` | "The two passwords do not match." |
@@ -344,7 +346,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.proactive.outcomeLabels.dismissed` | "dismissed" |
 | `settings.proactive.outcomeLabels.snoozed` | "snoozed" |
 | `settings.proactive.outcomeLabels.expired` | "expired" |
-| `settings.general.launchAtLogin` | "Open at Login" |
+| `settings.general.launchAtLogin` | "Open at login" |
 | `settings.general.launchAtLoginInfo` | "Apollo starts by itself when you log in to your computer, so Hey Apollo works right away." |
 | `settings.general.advanced` | "Advanced" |
 | `settings.general.openWorkspaceOnLaunch` | "Open Workspace on launch" |
@@ -404,6 +406,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.voice.outputDevice` | "Speaker" |
 | `settings.voice.systemDefault` | "System default" |
 | `settings.voice.ttsRate` | "Speech rate" |
+| `settings.voice.screenSide` | "Voice screen side" |
+| `settings.voice.left` | "Left" |
+| `settings.voice.right` | "Right" |
 | `settings.voice.earconVolume` | "Sound volume" |
 | `settings.voice.followup` | "Follow-up window" |
 | `settings.voice.off` | "Off" |
@@ -414,6 +419,7 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.accounts.reconnect` | "Reconnect" |
 | `settings.accounts.reauthBadge` | "Reconnect needed" |
 | `settings.accounts.connectedAs` | _(template, 1 arg)_ |
+| `settings.accounts.notConnected` | "Not connected" |
 | `settings.keys.title` | "API Keys" |
 | `settings.keys.test` | "Test" |
 | `settings.keys.ok` | "Key works." |
@@ -428,14 +434,14 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.keys.pastePlaceholder` | "Paste key (write-only)" |
 | `settings.privacy.intro` | "What Apollo keeps on this device, and how to remove it." |
 | `settings.privacy.noFacts` | "Nothing remembered yet." |
-| `settings.privacy.weeklyBackup` | "Weekly Auto-Backup" |
+| `settings.privacy.weeklyBackup` | "Weekly auto-backup" |
 | `settings.privacy.history` | "Keep Conversation History" |
 | `settings.privacy.historyHint` | "Lets Apollo remember your past chats so it can find them for you later. Turning this off also removes them from what Apollo can search." |
 | `settings.privacy.memoryFacts` | "Remembered Facts" |
 | `settings.privacy.egress` | "Apollo Only Talks to These Hosts" |
 | `settings.privacy.approvedDirs` | "Folders Apollo May Search" |
-| `settings.privacy.addFolder` | "Add Folder…" |
-| `settings.privacy.wipe` | "Wipe All Data" |
+| `settings.privacy.addFolder` | "Add folder…" |
+| `settings.privacy.wipe` | "Wipe all data" |
 | `settings.privacy.wipeConfirmPrompt` | "Type ERASE to delete everything." |
 | `settings.privacy.wipeConfirmWord` | "ERASE" |
 | `settings.privacy.memoryIndex` | "Memory Index" |
@@ -443,16 +449,16 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `settings.privacy.memoryIndexCounts` | _(template, 4 args)_ |
 | `settings.privacy.memoryIndexDisabled` | "Search is off. Rebuild to turn it back on." |
 | `settings.privacy.memoryIndexPending` | _(template, 1 arg)_ |
-| `settings.privacy.rebuildIndex` | "Rebuild Index" |
-| `settings.privacy.clearIndex` | "Clear Index" |
+| `settings.privacy.rebuildIndex` | "Rebuild index" |
+| `settings.privacy.clearIndex` | "Clear index" |
 | `settings.privacy.embedderState` | _(template, 1 arg)_ |
 | `settings.privacy.data` | "Your Data" |
-| `settings.privacy.backupNow` | "Back Up Now" |
+| `settings.privacy.backupNow` | "Back up now" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |
 | `settings.privacy.export` | "Export…" |
-| `settings.privacy.exportWithChats` | "Include Conversations in Export" |
+| `settings.privacy.exportWithChats` | "Include conversations in export" |
 | `settings.privacy.import` | "Import…" |
 | `settings.privacy.exportDone` | _(template, 1 arg)_ |
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
@@ -549,13 +555,13 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `usage.month` | "This month" |
 | `permissions.accessibilityHint` | "I need Accessibility permission to see the active window. Grant it in System Settings > Privacy & Security > Accessibility, then enable Apollo." |
 | `permissions.micHint` | "I need microphone permission to hear you. Grant it in System Settings > Privacy & Security > Microphone." |
+| `workspace.nav.appName` | "Apollo" |
 | `workspace.nav.chat` | "Chat" |
 | `workspace.nav.today` | "Home" |
 | `workspace.nav.calendar` | "Calendar" |
 | `workspace.nav.notes` | "Notes" |
 | `workspace.nav.todo` | "To Do" |
 | `workspace.nav.settings` | "Settings" |
-| `workspace.nav.appName` | "Apollo" |
 | `workspace.nav.collapse` | "Hide Sidebar" |
 | `workspace.nav.expand` | "Show Sidebar" |
 | `workspace.accountMenu.trigger` | "Account and settings" |
@@ -714,28 +720,24 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
 | `workspace.notes.newNote` | "New Note" |
-| `workspace.notes.pinned` | "Pinned" |
-| `workspace.notes.titlePlaceholder` | "Untitled" |
-| `workspace.notes.titleLabel` | "Note title" |
-| `workspace.notes.formatting` | "Formatting" |
-| `workspace.notes.untitled` | "Untitled" |
-| `workspace.notes.saving` | "Saving…" |
-| `workspace.notes.saved` | "Saved" |
-| `workspace.notes.words` | _(template, 1 arg)_ |
-| `workspace.notes.pin` | "Pin" |
-| `workspace.notes.unpin` | "Unpin" |
-| `workspace.notes.delete` | "Delete" |
-| `workspace.notes.deletedToast` | "Note deleted." |
-| `workspace.notes.trash` | "Trash" |
-| `workspace.notes.trashInfo` | _(template, 1 arg)_ |
-| `workspace.notes.todoPresets` | _(list of 8 common folder names)_ |
+| `workspace.notes.shortNote` | "Note" |
+| `workspace.notes.shortFolder` | "Folder" |
+| `workspace.notes.shortTodo` | "To Do" |
+| `workspace.notes.todoPresets[0]` | "Work" |
+| `workspace.notes.todoPresets[1]` | "School" |
+| `workspace.notes.todoPresets[2]` | "Personal" |
+| `workspace.notes.todoPresets[3]` | "Shopping" |
+| `workspace.notes.todoPresets[4]` | "Home" |
+| `workspace.notes.todoPresets[5]` | "Health" |
+| `workspace.notes.todoPresets[6]` | "Travel" |
+| `workspace.notes.todoPresets[7]` | "Finance" |
 | `workspace.notes.todoCustomName` | "Custom" |
 | `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
 | `workspace.notes.todoAddFolder` | "Add Folder" |
 | `workspace.notes.todoNoFolders` | "No folders yet." |
 | `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
 | `workspace.notes.todoFolderName` | "Folder name" |
-| `workspace.notes.todoListName` | "To Do name" |
+| `workspace.notes.todoListName` | "List name" |
 | `workspace.notes.todoNewList` | "New To Do" |
 | `workspace.notes.todoNoLists` | "No To Dos in this folder yet." |
 | `workspace.notes.todoListCount` | _(template, 1 arg)_ |
@@ -744,13 +746,13 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.todoRemove` | "Remove" |
 | `workspace.notes.todoDetails` | "Priority and dates" |
 | `workspace.notes.todoPriority` | "Priority" |
-| `workspace.notes.todoPriorityNone` | "None" |
-| `workspace.notes.todoPriorityHigh` | "High" |
-| `workspace.notes.todoPriorityMedium` | "Medium" |
-| `workspace.notes.todoPriorityLow` | "Low" |
+| `workspace.notes.todoPriorityOf` | _(template, 1 arg)_ |
+| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least. Press the number again to clear it." |
+| `workspace.notes.todoClearDate` | "Clear date" |
 | `workspace.notes.todoStart` | "Starts" |
 | `workspace.notes.todoDue` | "Due" |
 | `workspace.notes.todoClearDates` | "Clear dates" |
+| `workspace.notes.todoNoDate` | "Not set" |
 | `workspace.notes.todoDueOn` | _(template, 1 arg)_ |
 | `workspace.notes.todoStartsOn` | _(template, 1 arg)_ |
 | `workspace.notes.todoRange` | _(template, 2 args)_ |
@@ -770,6 +772,20 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
 | `workspace.notes.folderEmpty` | "No notes in this folder yet." |
 | `workspace.notes.folderAdd` | "Add" |
+| `workspace.notes.pinned` | "Pinned" |
+| `workspace.notes.titlePlaceholder` | "Untitled" |
+| `workspace.notes.titleLabel` | "Note title" |
+| `workspace.notes.formatting` | "Formatting" |
+| `workspace.notes.untitled` | "Untitled" |
+| `workspace.notes.saving` | "Saving…" |
+| `workspace.notes.saved` | "Saved" |
+| `workspace.notes.words` | _(template, 1 arg)_ |
+| `workspace.notes.pin` | "Pin" |
+| `workspace.notes.unpin` | "Unpin" |
+| `workspace.notes.delete` | "Delete" |
+| `workspace.notes.deletedToast` | "Note deleted." |
+| `workspace.notes.trash` | "Trash" |
+| `workspace.notes.trashInfo` | _(template, 1 arg)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back to Notes" |
 | `workspace.notes.restore` | "Restore" |

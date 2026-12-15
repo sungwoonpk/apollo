@@ -26,11 +26,11 @@ Just say **"Hey Apollo"** and ask. You can also press a keyboard shortcut to sta
 <tr>
 <td align="center" width="33%"><img src="docs/images/icons/calendar.svg" alt="" width="48"><br><b>Calendar</b><br>Add, move or cancel events by asking. It works with Google Calendar, and any calendar link (.ics) can be added to read.</td>
 <td align="center" width="33%"><img src="docs/images/icons/reminder.svg" alt="" width="48"><br><b>Reminders</b><br>Set reminders and timers. It'll also tell you when a meeting is coming up or rain is on the way.</td>
-<td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes</b><br>Write notes and checklists, and find them later even if you don't remember the exact words.</td>
+<td align="center" width="33%"><img src="docs/images/icons/note.svg" alt="" width="48"><br><b>Notes and To Do</b><br>Write notes in folders and keep To Do lists with priorities and due dates. Find them later even if you don't remember the exact words.</td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/images/icons/email.svg" alt="" width="48"><br><b>Email</b><br>Search and read your email, or have it write a first draft of your reply.</td>
-<td align="center" width="33%"><img src="docs/images/icons/day.svg" alt="" width="48"><br><b>Your Day</b><br>See today's schedule, the weather and the news on one screen.</td>
+<td align="center" width="33%"><img src="docs/images/icons/day.svg" alt="" width="48"><br><b>Your Day</b><br>Your schedule, urgent to-dos, the weather and the news on one screen. You choose what Home shows and in what order.</td>
 <td align="center" width="33%"><img src="docs/images/icons/answers.svg" alt="" width="48"><br><b>Quick Answers</b><br>Do some math, convert units, check the time in another city or get the gist of a web page.</td>
 </tr>
 </table>
@@ -47,6 +47,7 @@ Your notes, calendar and chats are saved on your own computer. Apollo checks wit
 | **Chat** | ![Chat, light](docs/images/chat.png) | ![Chat, dark](docs/images/chat-dark.png) |
 | **Calendar** | ![Calendar, light](docs/images/calendar.png) | ![Calendar, dark](docs/images/calendar-dark.png) |
 | **Notes** | ![Notes, light](docs/images/notes.png) | ![Notes, dark](docs/images/notes-dark.png) |
+| **To Do** | ![To Do, light](docs/images/todo.png) | ![To Do, dark](docs/images/todo-dark.png) |
 | **Settings** | ![Settings, light](docs/images/settings.png) | ![Settings, dark](docs/images/settings-dark.png) |
 
 ## Try It

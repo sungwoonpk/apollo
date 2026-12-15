@@ -61,8 +61,8 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   if (collapsed) {
     return (
       <aside style={{ width: 44, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 'var(--sp-3)', gap: 'var(--sp-2)' }}>
-        <button onClick={toggleCollapsed} title={s.expandSidebar} aria-label={s.expandSidebar} style={iconBtn}>»</button>
-        <button onClick={onNewChat} title={s.newChat} aria-label={s.newChat} style={iconBtn}>+</button>
+        <button onClick={toggleCollapsed} title={s.expandSidebar} aria-label={s.expandSidebar} style={iconBtn}><Icon name="chevrons" size={14} /></button>
+        <button onClick={onNewChat} title={s.newChat} aria-label={s.newChat} style={iconBtn}><Icon name="plus" size={14} /></button>
       </aside>
     );
   }
@@ -88,8 +88,11 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   return (
     <aside style={{ width: 260, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-3) var(--sp-2)' }}>
-        <button onClick={onNewChat} style={newChatStyle}>+ {s.newChat}</button>
-        <button onClick={toggleCollapsed} title={s.collapseSidebar} aria-label={s.collapseSidebar} style={iconBtn}>«</button>
+        <button onClick={onNewChat} style={newChatStyle}>
+          <Icon name="plus" size={14} />
+          {s.newChat}
+        </button>
+        <button onClick={toggleCollapsed} title={s.collapseSidebar} aria-label={s.collapseSidebar} style={iconBtn}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevrons" size={14} /></span></button>
       </div>
       {!historyEnabled ? (
         <div style={{ padding: 'var(--sp-3)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', lineHeight: 1.5 }}>
@@ -189,11 +192,12 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   );
 }
 
-const newChatStyle: React.CSSProperties = { ...paneNewBtn, flex: 1, width: 'auto' };
+const newChatStyle: React.CSSProperties = { ...paneNewBtn, flex: 1, width: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
 
 const iconBtn: React.CSSProperties = {
   width: 32, height: 32, border: 'none', background: 'transparent', color: 'var(--text-2)',
   borderRadius: '50%', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)', flexShrink: 0,
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0,
 };
 
 const filterStyle: React.CSSProperties = paneSearchInput;
