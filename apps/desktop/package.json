@@ -8,7 +8,7 @@
   "main": "out/main/index.js",
   "scripts": {
     "predev": "node scripts/gen-assets.mjs && node scripts/native-abi.mjs electron",
-    "dev": "electron-vite dev",
+    "dev": "electron-vite dev --watch",
     "prebuild": "node scripts/gen-assets.mjs",
     "build": "electron-vite build",
     "prepackage": "node scripts/gen-assets.mjs && node scripts/native-abi.mjs electron",
