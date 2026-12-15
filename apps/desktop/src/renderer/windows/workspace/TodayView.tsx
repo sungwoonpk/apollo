@@ -10,6 +10,7 @@ import { plainSnippet } from '../../lib/snippet';
 import { Modal } from './Modal';
 import { dayLabel, homeTodos, isOverdue, priorityLabel, todayIso, type HomeTodo } from './todoModel';
 import * as ui from '../../ui/controls';
+import { PriorityDot } from './PriorityPicker';
 
 type Today = InvokeRes<'workspace.today'>;
 
@@ -180,6 +181,10 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
         const when = item.due ? STRINGS.workspace.notes.todoDueOn(dayLabel(item.due, today)) : item.priority ? priorityLabel(item.priority) : '';
         return (
           <Row key={`${listId}-${item.index}`} onClick={() => onOpen(listId)}>
+            {/* The priority's colored dot, where the schedule shows its calendar's dot; a ring when there is none. */}
+            <span style={{ marginRight: 6, display: 'flex' }} title={item.priority ? priorityLabel(item.priority) : undefined}>
+              <PriorityDot priority={item.priority} />
+            </span>
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.text}</span>
             <span style={{ fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)', color: late ? 'var(--danger)' : 'var(--text-2)' }}>
               {late ? STRINGS.workspace.notes.todoOverdue : when}
