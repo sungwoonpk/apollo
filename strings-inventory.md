@@ -737,7 +737,7 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `workspace.notes.todoNoFolders` | "No folders yet." |
 | `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
 | `workspace.notes.todoFolderName` | "Folder name" |
-| `workspace.notes.todoListName` | "To Do name" |
+| `workspace.notes.todoListName` | "List name" |
 | `workspace.notes.todoNewList` | "New To Do" |
 | `workspace.notes.todoNoLists` | "No To Dos in this folder yet." |
 | `workspace.notes.todoListCount` | _(template, 1 arg)_ |

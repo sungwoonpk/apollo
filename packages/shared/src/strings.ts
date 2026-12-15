@@ -869,7 +869,7 @@ export const STRINGS = {
       todoNoFolders: 'No folders yet.',
       todoPickFolder: 'Pick a To Do, or make a new one.',
       todoFolderName: 'Folder name',
-      todoListName: 'To Do name',
+      todoListName: 'List name',
       todoNewList: 'New To Do',
       todoNoLists: 'No To Dos in this folder yet.',
       todoListCount: (n: number) => (n === 1 ? '1 To Do' : `${n} To Dos`),
