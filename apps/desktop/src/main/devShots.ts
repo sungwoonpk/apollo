@@ -62,7 +62,7 @@ const typeIntoName = (value: string): string => `(() => {
 })()`;
 
 /** Every first-run page: signing in, then signing up. */
-async function onboardingShots(outDir: string, theme: string): Promise<void> {
+async function onboardingShots(outDir: string, theme: string, setOnboarded: (on: boolean) => Promise<unknown>): Promise<void> {
   const a = STRINGS.settings.account;
   const p = STRINGS.settings.profile;
   const open = async (): Promise<BrowserWindow> => {
@@ -76,6 +76,21 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
     await save(win, outDir, `onboarding-${name}-${theme}`);
   };
 
+  // Signing in again after signing out: setup was finished, so only the sign-in form.
+  await setOnboarded(true);
+  const back = await open();
+  await step(back, '0-returning');
+  // Forgot password, then the six code boxes.
+  await back.webContents.executeJavaScript(pressButton(a.forgotPassword));
+  await sleep(300);
+  await back.webContents.executeJavaScript(typeIntoType('email', `park-${theme}@example.com`));
+  await sleep(200);
+  await step(back, '0-code', pressButton(a.sendCode));
+  back.close();
+  await sleep(300);
+
+  // The first run.
+  await setOnboarded(false);
   const guest = await open();
   await step(guest, '1-account');
   await step(guest, '2-account-signup', pressButton(a.signUpLink));
@@ -105,6 +120,7 @@ async function onboardingShots(outDir: string, theme: string): Promise<void> {
   await step(member, '10-located', pressButton(p.useMyLocation));
   member.close();
   await sleep(300);
+  await setOnboarded(true);
 }
 
 export async function runDevShots(deps: ShotDeps): Promise<void> {
@@ -146,6 +162,25 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       await new Promise((r) => setTimeout(r, 1200));
     }
     await window.apollo.call('notes.save', { content: 'Weekend in Chicago\\n\\nBook the train for Friday evening.\\nFind a hotel near the lake.\\nDinner reservation on Saturday.' });
+    // To Do: one folder, one list, to-dos with priorities and due dates.
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    const work = await window.apollo.call('todos.createFolder', { name: 'Work' });
+    await window.apollo.call('todos.createFolder', { name: 'Personal' });
+    const launch = await window.apollo.call('todos.createList', { folderId: work.id, name: 'Launch' });
+    await window.apollo.call('todos.createList', { folderId: work.id, name: 'Hiring' });
+    const items = [
+      { text: 'Write the release notes', priority: 1, due: day(1) },
+      { text: 'Check the sign-in screens', priority: 2, due: day(3) },
+      { text: 'Book the launch room', priority: 3 },
+      { text: 'Order team lunch', due: day(6) },
+      { text: 'Send the beta invite' },
+    ];
+    for (const it of items) await window.apollo.call('todos.addItem', { listId: launch.id, ...it });
+    await window.apollo.call('todos.setItem', { listId: launch.id, index: 4, checked: true });
+    // Notes: a folder holding one note.
+    const trips = await window.apollo.call('noteFolders.create', { name: 'Trips' });
+    const pack = await window.apollo.call('notes.save', { content: 'Packing list\\n\\nCharger, passport, rain jacket.' });
+    await window.apollo.call('notes.move', { id: pack.id, folderId: trips.id });
     return [a.id, b.id];
   })()`;
   orb.showInactive();
@@ -242,6 +277,35 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       await save(win, deps.outDir, `${view}-${theme}`);
     }
 
+    // To Do: the Launch list, then a to-do's details open.
+    const todo = deps.openWorkspace('notes');
+    await sleep(500);
+    await todo.webContents.executeJavaScript(pressLabel(STRINGS.workspace.nav.todo));
+    await sleep(800);
+    await todo.webContents.executeJavaScript(`[...document.querySelectorAll('button, [role="button"], li')].filter((e) => e.textContent.trim().startsWith('Launch')).pop()?.click(); 0`);
+    await sleep(800);
+    await save(todo, deps.outDir, `todo-${theme}`);
+    await todo.webContents.executeJavaScript(pressLabel(STRINGS.workspace.notes.todoDetails));
+    await sleep(500);
+    await save(todo, deps.outDir, `todo-details-${theme}`);
+    await todo.webContents.executeJavaScript(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await sleep(300);
+    // The due date calendar of the add card.
+    await todo.webContents.executeJavaScript(pressButton(STRINGS.workspace.notes.todoDue));
+    await sleep(500);
+    await save(todo, deps.outDir, `todo-due-${theme}`);
+    await todo.webContents.executeJavaScript(pressButton(STRINGS.workspace.notes.todoDue));
+    await sleep(300);
+
+    // Edit Home.
+    const home = deps.openWorkspace('today');
+    await sleep(800);
+    await home.webContents.executeJavaScript(pressButton(STRINGS.workspace.today.edit));
+    await sleep(600);
+    await save(home, deps.outDir, `home-edit-${theme}`);
+    await home.webContents.executeJavaScript(pressButton(STRINGS.workspace.today.editDone));
+    await sleep(300);
+
     // A new chat, adding a quick question to it, and the account menu.
     const fresh = deps.openWorkspace('chat');
     await sleep(500);
@@ -284,6 +348,14 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     deps.openWorkspace('calendar');
     await sleep(900);
     await save(ws, deps.outDir, `calendar-small-${theme}`);
+    await ws.webContents.executeJavaScript(pressLabel(STRINGS.workspace.nav.todo));
+    await sleep(800);
+    await save(ws, deps.outDir, `todo-small-${theme}`);
+    deps.openWorkspace('notes');
+    await sleep(900);
+    await save(ws, deps.outDir, `notes-small-${theme}`);
+    deps.openWorkspace('calendar');
+    await sleep(600);
     // The event editor must fit the smallest window too.
     await ws.webContents.executeJavaScript(pressButton('New event'));
     await sleep(600);
@@ -335,7 +407,9 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     }
     settings.close();
     if (linked.ok && linked.id) await ws.webContents.executeJavaScript(`window.apollo.call('calendars.crud', { op: 'delete', id: ${JSON.stringify(linked.id)} })`);
-    await onboardingShots(deps.outDir, theme);
+    await onboardingShots(deps.outDir, theme, (on) =>
+      orbCall(`window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, onboarded: ${on} }))`),
+    );
     const capture = openCaptureWindow();
     await sleep(1200);
     await save(capture, deps.outDir, `capture-${theme}`);
