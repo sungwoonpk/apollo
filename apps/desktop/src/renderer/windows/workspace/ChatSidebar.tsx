@@ -216,12 +216,13 @@ const rowStyle: React.CSSProperties = {
 const menuStyle: React.CSSProperties = {
   position: 'absolute', right: 4, top: 26, zIndex: 20, background: 'var(--surface)',
   border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)',
-  display: 'flex', flexDirection: 'column', minWidth: 120,
+  // As wide as its longest word (plus padding), no wider.
+  display: 'flex', flexDirection: 'column', width: 'max-content', padding: 4,
 };
 
 const menuItem: React.CSSProperties = {
   border: 'none', background: 'transparent', color: 'var(--text-1)', textAlign: 'left',
-  padding: 'var(--sp-1) var(--sp-2)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
+  padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', cursor: 'pointer', fontSize: 'var(--fs-caption)', fontFamily: 'var(--font-sans)',
 };
 
 const linkStyle: React.CSSProperties = { ...ui.linkBtn, display: 'block', marginTop: 'var(--sp-2)' };
