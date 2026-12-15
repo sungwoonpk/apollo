@@ -56,15 +56,14 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
   const ruleEnabled = (id: string): boolean => pro.rules[id]?.enabled ?? true;
   const ruleParamValue = (id: string, key: string, def: number): number => Number(pro.rules[id]?.params[key] ?? def);
 
+  // Every row reads like the rest of Settings: the words on the left, the switch or list on the right.
   return (
-    <div style={{ maxWidth: 520 }}>
+    <div style={{ maxWidth: embedded ? undefined : 520 }}>
       {embedded ? null : <h2 style={{ fontSize: 'var(--fs-display)', margin: '0 0 var(--sp-3)' }}>{p.title}</h2>}
 
       <Row>
-        <label style={toggleLabel}>
-          <Toggle checked={pro.enabled} onChange={(v: boolean) => patch({ ...settings, proactive: { ...pro, enabled: v } })} />
-          {p.master}
-        </label>
+        <span>{p.master}</span>
+        <Toggle checked={pro.enabled} ariaLabel={p.master} onChange={(v: boolean) => patch({ ...settings, proactive: { ...pro, enabled: v } })} />
       </Row>
 
       <Row>
@@ -79,41 +78,43 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
       </Row>
 
       <Row>
-        <label style={toggleLabel}>
-          <Toggle checked={pro.voiceOnNudges} onChange={(v: boolean) => patch({ ...settings, proactive: { ...pro, voiceOnNudges: v } })} />
-          {p.voiceOnNudges}
-        </label>
+        <span>{p.voiceOnNudges}</span>
+        <Toggle checked={pro.voiceOnNudges} ariaLabel={p.voiceOnNudges} onChange={(v: boolean) => patch({ ...settings, proactive: { ...pro, voiceOnNudges: v } })} />
       </Row>
 
-      {RULE_META.map((r) => (
-        <div key={r.id} style={{ borderTop: '1px solid var(--border)', padding: 'var(--sp-3) 0' }}>
-          <label style={{ ...toggleLabel, fontWeight: 500 }}>
-            <Toggle checked={ruleEnabled(r.id) && pro.enabled} onChange={(v: boolean) => setRule(r.id, v)} disabled={!pro.enabled} />
-            {STRINGS.nudges.ruleTitles[r.id] ?? r.id}
-            {STRINGS.nudges.ruleDescriptions[r.id] ? <InfoTip text={STRINGS.nudges.ruleDescriptions[r.id] ?? ''} align="start" /> : null}
-          </label>
-          {r.params.map((param) => (
-            <div key={param.key} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', margin: '0 0 var(--sp-1) 24px' }}>
-              <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{param.label}</span>
-              <Choice
-                value={ruleParamValue(r.id, param.key, param.def)}
-                options={paramOptions(param.kind)}
-                currentLabel={paramLabel(param.kind)}
-                onChange={(v) => setParam(r.id, param.key, v)}
-                ariaLabel={param.label}
-                width={190}
-              />
-            </div>
-          ))}
-        </div>
-      ))}
-
+      {RULE_META.map((r) => {
+        const title = STRINGS.nudges.ruleTitles[r.id] ?? r.id;
+        const on = ruleEnabled(r.id) && pro.enabled;
+        return (
+          <div key={r.id} style={{ borderTop: '1px solid var(--border)', padding: 'var(--sp-2) 0' }}>
+            <Row>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)', fontWeight: 500 }}>
+                {title}
+                {STRINGS.nudges.ruleDescriptions[r.id] ? <InfoTip text={STRINGS.nudges.ruleDescriptions[r.id] ?? ''} align="start" /> : null}
+              </span>
+              <Toggle checked={on} ariaLabel={title} onChange={(v: boolean) => setRule(r.id, v)} disabled={!pro.enabled} />
+            </Row>
+            {r.params.map((param) => (
+              <Row key={param.key}>
+                <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', opacity: on ? 1 : 0.6 }}>{param.label}</span>
+                <Choice
+                  value={ruleParamValue(r.id, param.key, param.def)}
+                  options={paramOptions(param.kind)}
+                  currentLabel={paramLabel(param.kind)}
+                  onChange={(v) => setParam(r.id, param.key, v)}
+                  ariaLabel={param.label}
+                  width={190}
+                />
+              </Row>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 function Row({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--sp-2) 0' }}>{children}</div>;
+  return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', padding: 'var(--sp-2) 0', fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{children}</div>;
 }
 
-const toggleLabel: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', cursor: 'pointer' };

@@ -259,7 +259,8 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             ...ui.primaryBtn,
             opacity: working ? 0.6 : 1,
             cursor: working ? 'default' : 'pointer',
-            ...(welcome ? { width: '100%' } : {}),
+            // As wide as Continue with Google below it, in every place the form appears.
+            width: '100%',
           }}
         >
           {submitLabel(mode, working)}
