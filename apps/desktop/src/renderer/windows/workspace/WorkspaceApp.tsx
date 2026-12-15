@@ -194,7 +194,12 @@ export function WorkspaceApp(): React.JSX.Element {
         {view === 'chat' ? (
           <ChatView settings={settings} initialConvId={navConvId} />
         ) : view === 'today' ? (
-          <TodayView settings={settings} onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }} />
+          <TodayView
+            settings={settings}
+            onOpenCalendar={(dateIso) => { setView('calendar'); setNavDateIso(dateIso); }}
+            onOpenTodo={(listId) => { setView('todo'); setNavNoteId(listId); setNavTick((n) => n + 1); }}
+            onOpenNote={(noteId) => { setView('notes'); setNavNoteId(noteId); setNavTick((n) => n + 1); }}
+          />
         ) : view === 'calendar' ? (
           <CalendarView key={`calendar-${navTick}`} settings={settings} initialDateIso={navDateIso} openDay={navDateIso !== undefined} />
         ) : view === 'todo' ? (

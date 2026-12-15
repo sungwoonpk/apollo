@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datesLabel, dayLabel, isOverdue, sortTodos, type TodoItem } from './todoModel';
+import { datesLabel, dayLabel, homeTodos, isOverdue, sortTodos, type HomeTodo, type TodoItem } from './todoModel';
 
 const item = (index: number, extra: Partial<TodoItem> = {}): TodoItem => ({ index, text: `t${index}`, checked: false, priority: null, start: null, due: null, ...extra });
 
@@ -50,5 +50,23 @@ describe('date labels', () => {
     expect(isOverdue({ due: '2026-12-14', checked: true }, '2026-12-15')).toBe(false);
     expect(isOverdue({ due: '2026-12-15', checked: false }, '2026-12-15')).toBe(false);
     expect(isOverdue({ due: null, checked: false }, '2026-12-15')).toBe(false);
+  });
+});
+
+describe('homeTodos', () => {
+  const mk = (index: number, over: Partial<TodoItem>): HomeTodo => ({ listId: 'l', listTitle: 'L', item: { index, text: `t${index}`, checked: false, priority: null, start: null, due: null, ...over } });
+  it('keeps overdue, due soon and high ones, overdue first', () => {
+    const out = homeTodos(
+      [
+        mk(0, {}),
+        mk(1, { due: '2026-12-20' }),
+        mk(2, { due: '2026-12-10' }),
+        mk(3, { priority: 'high' }),
+        mk(4, { due: '2027-02-01' }),
+        mk(5, { due: '2026-12-16', checked: true }),
+      ],
+      '2026-12-15',
+    );
+    expect(out.map((t) => t.item.index)).toEqual([2, 1, 3]);
   });
 });

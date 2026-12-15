@@ -1,4 +1,4 @@
-import { STRINGS, type TodoPriority } from '@apollo/shared';
+import { fmtDateIso, STRINGS, type TodoPriority } from '@apollo/shared';
 
 /** One to-do as the To Do page gets it. `index` is its place in the file, which never changes with sorting. */
 export interface TodoItem {
@@ -43,10 +43,8 @@ export function todayIso(now = new Date()): string {
 
 /** "Dec 20", with the year only when it is not this year. */
 export function dayLabel(iso: string, today = todayIso()): string {
-  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
-  const date = new Date(y, m - 1, d);
-  const sameYear = iso.slice(0, 4) === today.slice(0, 4);
-  return date.toLocaleDateString('en-US', sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  const day = fmtDateIso(iso, 'date');
+  return iso.slice(0, 4) === today.slice(0, 4) ? day : `${day}, ${iso.slice(0, 4)}`;
 }
 
 /** What the dates of a to-do say in one line, or null when it has none. */
@@ -66,4 +64,33 @@ export function isOverdue(item: Pick<TodoItem, 'due' | 'checked'>, today = today
 export function priorityLabel(p: TodoPriority): string {
   const n = STRINGS.workspace.notes;
   return p === 'high' ? n.todoPriorityHigh : p === 'medium' ? n.todoPriorityMedium : n.todoPriorityLow;
+}
+
+/** A to-do with the To Do file it lives in, for Home. */
+export interface HomeTodo {
+  listId: string;
+  listTitle: string;
+  item: TodoItem;
+}
+
+/**
+ * What Home's To Do widget shows: open to-dos that are overdue, due within a
+ * week, or marked high. Overdue first, then by due date, then high ones with no date.
+ */
+export function homeTodos(all: HomeTodo[], today = todayIso(), max = 6): HomeTodo[] {
+  const weekOut = new Date(`${today}T12:00:00`);
+  weekOut.setDate(weekOut.getDate() + 7);
+  const horizon = todayIso(weekOut);
+  const wanted = all.filter(({ item }) => !item.checked && ((item.due !== null && item.due <= horizon) || item.priority === 'high'));
+  const key = (t: HomeTodo): string => t.item.due ?? '9999-99-99';
+  return wanted
+    .sort((a, b) => {
+      const ka = key(a);
+      const kb = key(b);
+      if (ka !== kb) return ka < kb ? -1 : 1;
+      const ra = a.item.priority ? RANK[a.item.priority] : 9;
+      const rb = b.item.priority ? RANK[b.item.priority] : 9;
+      return ra - rb;
+    })
+    .slice(0, max);
 }

@@ -1,23 +1,42 @@
 import React, { useState } from 'react';
 import { DateTime } from 'luxon';
-import { calendarColor, fmtDate, fmtHour, fmtTime, STRINGS, type InvokeRes, type OccurrenceDTO, type Settings } from '@apollo/shared';
+import { calendarColor, fmtDate, fmtHour, fmtTime, homeLayout, STRINGS, type HomeWidget, type HomeWidgetSlot, type InvokeRes, type NoteListItem, type OccurrenceDTO, type Settings } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
+import { Toggle } from '../../components/Toggle';
+import { plainSnippet } from '../../lib/snippet';
+import { Modal } from './Modal';
+import { dayLabel, homeTodos, isOverdue, priorityLabel, todayIso, type HomeTodo } from './todoModel';
+import * as ui from '../../ui/controls';
 
 type Today = InvokeRes<'workspace.today'>;
 
 /**
- * L2 Today: exactly a header, today's schedule, weather, and today's news,
- * nothing else. The prior Up-next, Reminders, To-dos, and Latest-brief sections
- * are removed (reminders still fire; they surface via notifications and nudges).
+ * Home: a header, then the widgets the person picked, in their order (Edit Home).
+ * By default today's schedule, To Do, weather and news; pinned notes can be added.
  */
-export function TodayView({ settings, onOpenCalendar }: { settings: Settings | null; onOpenCalendar: (dateIso: string) => void }): React.JSX.Element {
+export function TodayView({
+  settings,
+  onOpenCalendar,
+  onOpenTodo,
+  onOpenNote,
+}: {
+  settings: Settings | null;
+  onOpenCalendar: (dateIso: string) => void;
+  onOpenTodo: (listId: string) => void;
+  onOpenNote: (noteId: string) => void;
+}): React.JSX.Element {
+  const t = STRINGS.workspace.today;
   // Captured once at mount; the Today window is short-lived and re-opened fresh.
   const [now] = useState(() => DateTime.now());
   const partOfDay = now.hour < 12 ? 'morning' : now.hour < 18 ? 'afternoon' : 'evening';
   const name = settings?.profile.name ?? '';
+  const [editing, setEditing] = useState(false);
+  // What was just picked shows at once; the saved settings catch up a moment later.
+  const [picked, setPicked] = useState<HomeWidgetSlot[] | null>(null);
+  const layout = picked ?? homeLayout(settings?.home.widgets);
 
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
@@ -25,35 +44,171 @@ export function TodayView({ settings, onOpenCalendar }: { settings: Settings | n
   const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
   const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
 
+  const saveLayout = (next: HomeWidgetSlot[]): void => {
+    setPicked(next);
+    void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }));
+  };
+
+  const widget = (id: HomeWidget): React.JSX.Element => {
+    switch (id) {
+      case 'schedule':
+        return (
+          <Section key={id} title={t.widgets.schedule} empty={(occ ?? []).length === 0 ? t.emptyEvents : null}>
+            {(occ ?? []).map((o) => (
+              <Row key={`${o.eventId}-${o.occStartTs}`} onClick={() => onOpenCalendar(o.dateIso)}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: calendarColor(o.calendarId), flexShrink: 0 }} />
+                  {o.title}
+                </span>
+                <span style={{ color: 'var(--text-2)', fontSize: 'var(--fs-caption)' }}>
+                  {o.allDay ? STRINGS.cards.allDay : `${fmtTime(o.occStartTs, { tz: o.tz })}–${fmtTime(o.occEndTs, { tz: o.tz })}`}
+                </span>
+              </Row>
+            ))}
+          </Section>
+        );
+      case 'todo':
+        return <TodoWidget key={id} onOpen={onOpenTodo} />;
+      case 'weather':
+        return <WeatherStrip key={id} weather={today?.weather ?? null} onRefresh={reloadToday} />;
+      case 'news':
+        return <NewsSection key={id} items={today?.news ?? []} onRefresh={reloadToday} />;
+      case 'notes':
+        return <NotesWidget key={id} onOpen={onOpenNote} />;
+    }
+  };
+
+  const shown = layout.filter((w) => w.shown);
+
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 'var(--sp-6)' }}>
-      <header style={{ marginBottom: 'var(--sp-5)' }}>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-          {fmtDate(now.toMillis(), 'full')}
+      <header style={{ marginBottom: 'var(--sp-5)', display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-3)' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            {fmtDate(now.toMillis(), 'full')}
+          </div>
+          <h1 style={{ fontSize: 'var(--fs-display)', margin: 'var(--sp-1) 0 0', fontWeight: 600 }}>
+            {STRINGS.workspace.greeting(name, partOfDay)}
+          </h1>
         </div>
-        <h1 style={{ fontSize: 'var(--fs-display)', margin: 'var(--sp-1) 0 0', fontWeight: 600 }}>
-          {STRINGS.workspace.greeting(name, partOfDay)}
-        </h1>
+        <button type="button" onClick={() => setEditing(true)} style={{ ...ui.small(ui.secondaryBtn), display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <Icon name="edit" size={13} />
+          {t.edit}
+        </button>
       </header>
 
-      <Section title={STRINGS.workspace.today.todaysEvents} empty={(occ ?? []).length === 0 ? STRINGS.workspace.today.emptyEvents : null}>
-        {(occ ?? []).map((o) => (
-          <Row key={`${o.eventId}-${o.occStartTs}`} onClick={() => onOpenCalendar(o.dateIso)}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: calendarColor(o.calendarId), flexShrink: 0 }} />
-              {o.title}
-            </span>
-            <span style={{ color: 'var(--text-2)', fontSize: 'var(--fs-caption)' }}>
-              {o.allDay ? STRINGS.cards.allDay : `${fmtTime(o.occStartTs, { tz: o.tz })}–${fmtTime(o.occEndTs, { tz: o.tz })}`}
+      {shown.length === 0 ? <EmptyState text={t.nothingShown} /> : shown.map((w) => widget(w.id))}
+
+      {editing ? <EditHome layout={layout} onChange={saveLayout} onClose={() => setEditing(false)} /> : null}
+    </div>
+  );
+}
+
+/** Edit Home: each widget with a switch to show it, and a handle to drag it up or down. */
+function EditHome({ layout, onChange, onClose }: { layout: HomeWidgetSlot[]; onChange: (next: HomeWidgetSlot[]) => void; onClose: () => void }): React.JSX.Element {
+  const t = STRINGS.workspace.today;
+  const [dragging, setDragging] = useState<HomeWidget | null>(null);
+
+  const moveOver = (over: HomeWidget): void => {
+    if (!dragging || dragging === over) return;
+    const from = layout.findIndex((w) => w.id === dragging);
+    const to = layout.findIndex((w) => w.id === over);
+    const next = [...layout];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved!);
+    onChange(next);
+  };
+
+  return (
+    <Modal onClose={onClose} width={380}>
+      <h2 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-3)' }}>{t.editTitle}</h2>
+      <div role="list">
+        {layout.map((w) => {
+          const label = t.widgets[w.id];
+          return (
+            <div
+              key={w.id}
+              role="listitem"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                setDragging(w.id);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                moveOver(w.id);
+              }}
+              onDragEnd={() => setDragging(null)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', marginBottom: 'var(--sp-1)',
+                borderRadius: 'var(--radius-ctl)', border: '1px solid var(--border)', background: 'var(--surface)',
+                opacity: dragging === w.id ? 0.5 : 1, transition: 'opacity 120ms ease',
+              }}
+            >
+              <span title={t.dragToMove} aria-label={t.dragToMove} style={{ display: 'inline-flex', color: 'var(--text-3)', cursor: 'grab' }}>
+                <Icon name="grip" size={16} />
+              </span>
+              <span style={{ flex: 1, fontSize: 'var(--fs-body)', color: w.shown ? 'var(--text-1)' : 'var(--text-3)' }}>{label}</span>
+              <Toggle checked={w.shown} ariaLabel={t.showWidget(label)} onChange={(shown: boolean) => onChange(layout.map((x) => (x.id === w.id ? { ...x, shown } : x)))} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--sp-4)' }}>
+        <button type="button" onClick={onClose} style={ui.primaryBtn}>{t.editDone}</button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Open to-dos that are overdue, due soon, or high, from every To Do file. */
+function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX.Element {
+  const t = STRINGS.workspace.today;
+  const { data } = useDataSync<HomeTodo[]>(['note'], async () => {
+    const tree = await window.apollo.call('todos.tree', {});
+    const lists = tree.flatMap((f) => f.lists.filter((l) => l.open > 0));
+    const per = await Promise.all(
+      lists.map((l) => window.apollo.call('todos.items', { listId: l.id }).then((items) => items.map((item) => ({ listId: l.id, listTitle: l.title, item })))),
+    );
+    return per.flat();
+  });
+  const today = todayIso();
+  const items = homeTodos(data ?? [], today);
+  return (
+    <Section title={t.widgets.todo} empty={data !== null && items.length === 0 ? t.emptyTodo : null}>
+      {items.map(({ listId, listTitle, item }) => {
+        const late = isOverdue(item, today);
+        const when = item.due ? STRINGS.workspace.notes.todoDueOn(dayLabel(item.due, today)) : item.priority ? priorityLabel(item.priority) : '';
+        return (
+          <Row key={`${listId}-${item.index}`} onClick={() => onOpen(listId)}>
+            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.text}</span>
+            <span style={{ fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)', color: late ? 'var(--danger)' : 'var(--text-2)' }}>
+              {late ? STRINGS.workspace.notes.todoOverdue : when}
+              <span style={{ color: 'var(--text-3)' }}> · {listTitle}</span>
             </span>
           </Row>
-        ))}
-      </Section>
+        );
+      })}
+    </Section>
+  );
+}
 
-      <WeatherStrip weather={today?.weather ?? null} onRefresh={reloadToday} />
-
-      <NewsSection items={today?.news ?? []} onRefresh={reloadToday} />
-    </div>
+/** Pinned notes, to open in one press. */
+function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JSX.Element {
+  const t = STRINGS.workspace.today;
+  const { data } = useDataSync<NoteListItem[]>(['note'], () => window.apollo.call('notes.list', { limit: 200 }));
+  const pinned = (data ?? []).filter((n) => n.pinned).slice(0, 6);
+  return (
+    <Section title={t.widgets.notes} empty={data !== null && pinned.length === 0 ? t.emptyNotes : null}>
+      {pinned.map((n) => (
+        <Row key={n.id} onClick={() => onOpen(n.id)}>
+          <span style={{ flexShrink: 0, fontWeight: 500 }}>{n.title || STRINGS.workspace.notes.untitled}</span>
+          <span style={{ flex: 1, minWidth: 0, marginLeft: 'var(--sp-3)', color: 'var(--text-3)', fontSize: 'var(--fs-caption)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'right' }}>
+            {plainSnippet(n.snippet ?? '')}
+          </span>
+        </Row>
+      ))}
+    </Section>
   );
 }
 
@@ -62,7 +217,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
   if (weather === null) {
     return (
       <Section
-        title={STRINGS.workspace.today.weather}
+        title={STRINGS.workspace.today.widgets.weather}
         empty={null}
         action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}
       >
@@ -74,7 +229,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
     );
   }
   return (
-    <Section title={STRINGS.workspace.today.weather} empty={null} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}>
+    <Section title={STRINGS.workspace.today.widgets.weather} empty={null} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
           <WeatherGlyph condition={weather.now.condition} size={28} />
@@ -99,7 +254,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
 function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: () => void }): React.JSX.Element {
   return (
     <Section
-      title={STRINGS.workspace.today.news}
+      title={STRINGS.workspace.today.widgets.news}
       empty={items.length === 0 ? STRINGS.workspace.today.emptyNews : null}
       action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}
     >

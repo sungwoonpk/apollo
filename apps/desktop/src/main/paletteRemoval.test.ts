@@ -119,15 +119,16 @@ describe('L2 rail, Today, and To-dos removal (12.4)', () => {
     expect(src).toContain("window.apollo.call('auth.signOut'");
   });
 
-  it('Today renders exactly the header plus schedule, weather, and news', () => {
+  it('Home shows only the widgets the person picked, from a fixed set', () => {
+    // L2 is superseded by the user's request (2026-12-15): Home is a set of widgets to show, hide and reorder.
     const src = readFileSync(join(REPO, 'apps/desktop/src/renderer/windows/workspace/TodayView.tsx'), 'utf8');
-    const sections = [...src.matchAll(/<Section\s+title=\{STRINGS\.workspace\.today\.(\w+)\}/g)].map((m) => m[1]);
-    expect(sections).toEqual(['todaysEvents', 'weather', 'weather', 'news']); // weather has empty + populated branches
-    // The removed sections are gone.
-    for (const gone of ['upNext', 'reminders', 'todos', 'latestBrief']) {
+    const titles = [...src.matchAll(/<Section\s+(?:key=\{id\}\s+)?title=\{(?:STRINGS\.workspace\.today|t)\.widgets\.(\w+)\}/g)].map((m) => m[1]);
+    expect(new Set(titles)).toEqual(new Set(['schedule', 'todo', 'weather', 'news', 'notes']));
+    expect(src).toContain('layout.filter((w) => w.shown)');
+    // The removed sections stay gone.
+    for (const gone of ['upNext', 'reminders', 'latestBrief']) {
       expect(src).not.toContain(`today.${gone}`);
     }
-    expect(src).not.toContain('todos.');
   });
 
   it('no todo tool, IPC channel, or proactive rule survives', () => {

@@ -627,15 +627,25 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.chat.groupOlder` | "Older" |
 | `workspace.chat.messageCount` | _(template, 1 arg)_ |
 | `workspace.greeting` | _(template, 2 args)_ |
-| `workspace.today.todaysEvents` | "Today's Schedule" |
-| `workspace.today.weather` | "Weather" |
-| `workspace.today.news` | "Today's News" |
 | `workspace.today.refresh` | "Refresh" |
 | `workspace.today.emptyEvents` | "Nothing scheduled today." |
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |
 | `workspace.today.setLocation` | "Set your location" |
 | `workspace.today.emptyNews` | "No headlines right now." |
 | `workspace.today.newEvent` | "New event" |
+| `workspace.today.edit` | "Edit Home" |
+| `workspace.today.editTitle` | "Home Widgets" |
+| `workspace.today.editDone` | "Done" |
+| `workspace.today.dragToMove` | "Drag to move" |
+| `workspace.today.showWidget` | _(template, 1 arg)_ |
+| `workspace.today.widgets.schedule` | "Today's Schedule" |
+| `workspace.today.widgets.todo` | "To Do" |
+| `workspace.today.widgets.weather` | "Weather" |
+| `workspace.today.widgets.news` | "Today's News" |
+| `workspace.today.widgets.notes` | "Pinned Notes" |
+| `workspace.today.emptyTodo` | "Nothing due or urgent." |
+| `workspace.today.emptyNotes` | "Pin a note to keep it here." |
+| `workspace.today.nothingShown` | "Home is empty. Press Edit Home to pick what to show." |
 | `workspace.calendar.month` | "Month" |
 | `workspace.calendar.week` | "Week" |
 | `workspace.calendar.agenda` | "Agenda" |

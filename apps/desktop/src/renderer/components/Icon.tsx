@@ -10,7 +10,7 @@ import React from 'react';
  * Deliberately minimal: 1.5px strokes on a 16px grid, matching the rest of the
  * chrome. Add icons here rather than reaching for a glyph inline.
  */
-export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'moveLeft' | 'moveRight' | 'signIn' | 'signOut' | 'trash' | 'sidebar' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff' | 'plus' | 'folder' | 'chevron' | 'flag';
+export type IconName = 'pin' | 'close' | 'copy' | 'speak' | 'retry' | 'edit' | 'home' | 'chat' | 'calendar' | 'note' | 'settings' | 'help' | 'moveLeft' | 'moveRight' | 'signIn' | 'signOut' | 'trash' | 'sidebar' | 'search' | 'bold' | 'italic' | 'code' | 'bulletList' | 'orderedList' | 'checklist' | 'quote' | 'h1' | 'h2' | 'h3' | 'mic' | 'send' | 'stop' | 'skip' | 'info' | 'eye' | 'eyeOff' | 'plus' | 'folder' | 'chevron' | 'flag' | 'grip';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   mic: (
@@ -65,6 +65,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   folder: <path d="M1.8 4.3a1.1 1.1 0 0 1 1.1-1.1h3l1.5 1.7h5.7a1.1 1.1 0 0 1 1.1 1.1v6.2a1.1 1.1 0 0 1-1.1 1.1H2.9a1.1 1.1 0 0 1-1.1-1.1z" />,
   chevron: <path d="M6 3.5 10.5 8 6 12.5" />,
+  // The reorder handle: three short bars, as iOS lists use.
+  grip: <path d="M3 5h10M3 8h10M3 11h10" />,
   flag: (
     <>
       <path d="M3.5 14V2.5" />
