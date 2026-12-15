@@ -654,7 +654,7 @@ The owner asked for calendars other than Google, and chose to start with the one
 ## 2026-12-15 Readable colors in light and dark
 
 - Every text color was checked against the page, card, raised and selected backgrounds. Text aims for 4.5:1.
-- Light: blue is #0066CC (fill and text), secondary grey #545459, faint grey #66666E, green #1A7A36.
+- Light: blue is #0066CC for fills and #0060C0 for blue words (so they stay readable on the pale blue wash), secondary grey #545459, faint grey #66666E, green #1A7A36.
 - Dark: blue text is a lighter #5AA9FF (`--accent-text`) and blue fills a deeper #0A74E0 (`--accent`), so both blue words and white words on blue buttons are readable. Red buttons use `--danger-fill` (#D93A32) so their white text is readable; red words keep #FF6961. Greys are #B4B4BB and #A0A0A8.
 - The dark Undo toast uses `--accent-inverse`, a blue picked for its reversed background.
 - One dim layer behind dialogs (`--scrim`).

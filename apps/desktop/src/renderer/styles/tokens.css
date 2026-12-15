@@ -3,7 +3,7 @@
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   /* Colors are checked for contrast (4.5:1 for text) on bg, surface and accent-soft; see DECISIONS.md. */
-  --accent: #0066CC; --accent-soft: rgba(0, 102, 204, 0.12); --accent-text: #0066CC;
+  --accent: #0066CC; --accent-soft: rgba(0, 102, 204, 0.12); --accent-text: #0060C0;
   /* Blue text on the dark toast (text-1 background). */
   --accent-inverse: #5AA9FF;
   --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #EDEDF0; --border: rgba(60, 60, 67, 0.16);

@@ -9,6 +9,7 @@ import type React from 'react';
  *   link      an inline action: blue text, no box, no underline
  *   chip      a small rounded choice (quick prompts, suggestions)
  *   icon      a round button that holds only an icon
+ *   soft      a quiet round button in the blue wash of a selected row (Edit Home)
  * Shapes: boxes use --radius-ctl, chips and icons are round, cards use --radius-card.
  */
 const base: React.CSSProperties = {
@@ -21,6 +22,13 @@ export const secondaryBtn: React.CSSProperties = { ...base, background: 'var(--s
 export const dangerBtn: React.CSSProperties = { ...secondaryBtn, color: 'var(--danger)' };
 /** The confirming button of a destructive question (Delete Forever, Empty Trash). */
 export const dangerSolidBtn: React.CSSProperties = { ...primaryBtn, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' };
+
+/** A quiet round button: blue words on the soft blue wash, no border. For an action that edits the page it sits on. */
+export const softBtn: React.CSSProperties = {
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', fontWeight: 500, cursor: 'pointer',
+  padding: 'var(--sp-2) var(--sp-4)', borderRadius: 999, border: 'none',
+  background: 'var(--accent-soft)', color: 'var(--accent-text)',
+};
 
 /** Smaller version of any box button, for tight places such as cards and toolbars. */
 export function small(style: React.CSSProperties): React.CSSProperties {

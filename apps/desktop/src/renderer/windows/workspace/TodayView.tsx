@@ -82,7 +82,7 @@ export function TodayView({
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: 'var(--sp-6)' }}>
-      <header style={{ marginBottom: 'var(--sp-5)', display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-3)' }}>
+      <header style={{ marginBottom: 'var(--sp-5)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
             {fmtDate(now.toMillis(), 'full')}
@@ -91,8 +91,7 @@ export function TodayView({
             {STRINGS.workspace.greeting(name, partOfDay)}
           </h1>
         </div>
-        <button type="button" onClick={() => setEditing(true)} style={{ ...ui.small(ui.secondaryBtn), display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-          <Icon name="edit" size={13} />
+        <button type="button" onClick={() => setEditing(true)} style={{ ...ui.softBtn, flexShrink: 0 }}>
           {t.edit}
         </button>
       </header>
