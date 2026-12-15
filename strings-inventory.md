@@ -715,6 +715,9 @@ Total user-facing strings: 673 (585 literal, 88 templated)
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
 | `workspace.notes.newNote` | "New Note" |
+| `workspace.notes.shortNote` | "Note" |
+| `workspace.notes.shortFolder` | "Folder" |
+| `workspace.notes.shortTodo` | "To Do" |
 | `workspace.notes.pinned` | "Pinned" |
 | `workspace.notes.titlePlaceholder` | "Untitled" |
 | `workspace.notes.titleLabel` | "Note title" |

@@ -217,6 +217,8 @@ body {
 button, summary, [role='button'], [role='option'], [role='menuitem'] {
   position: relative;
 }
+/* A button that sets no corners of its own still gets round ones, so its hover wash is never a hard rectangle. */
+button { border-radius: var(--radius-ctl); }
 button::after, summary::after,
 [role='button']::after, [role='option']::after, [role='menuitem']::after {
   content: '';

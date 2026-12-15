@@ -858,6 +858,10 @@ export const STRINGS = {
       searchPlaceholder: 'Search notes…',
       todoSearchPlaceholder: 'Search to-dos…',
       newNote: 'New Note',
+      // The short words on the add buttons; the full names are their tooltips and screen-reader labels.
+      shortNote: 'Note',
+      shortFolder: 'Folder',
+      shortTodo: 'To Do',
       todoPresets: ['Work', 'School', 'Personal', 'Shopping', 'Home', 'Health', 'Travel', 'Finance'],
       todoCustomName: 'Custom',
       todoCreateFailed: "Couldn't add that. Restart Apollo and try again.",

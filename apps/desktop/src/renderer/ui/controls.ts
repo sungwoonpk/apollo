@@ -38,6 +38,8 @@ export function small(style: React.CSSProperties): React.CSSProperties {
 export const linkBtn: React.CSSProperties = {
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
   background: 'transparent', border: 'none', padding: 0, color: 'var(--accent-text)',
+  // The hover wash takes the button's corners, so a link that has none would light up as a hard rectangle.
+  borderRadius: 'var(--radius-ctl)',
 };
 
 export const chipBtn: React.CSSProperties = {

@@ -130,9 +130,9 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             style={{ ...ui.paneSearchInput, marginBottom: 'var(--sp-2)' }}
           />
           <div style={{ position: 'relative' }}>
-            <button onClick={() => setCreating((c) => !c)} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
+            <button onClick={() => setCreating((c) => !c)} aria-label={n.todoAddFolder} title={n.todoAddFolder} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
               <Icon name="plus" size={14} />
-              {n.todoAddFolder}
+              {n.shortFolder}
             </button>
             {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
             {creating ? (
@@ -226,9 +226,9 @@ function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.J
   const [name, setName] = useState('');
   if (!editing) {
     return (
-      <button type="button" onClick={() => setEditing(true)} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
+      <button type="button" onClick={() => setEditing(true)} aria-label={n.todoNewList} title={n.todoNewList} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
         <Icon name="plus" size={13} />
-        {n.todoNewList}
+        {n.shortTodo}
       </button>
     );
   }
