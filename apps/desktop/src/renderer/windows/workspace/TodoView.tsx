@@ -386,7 +386,7 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
             placeholder={n.todoAdd}
             aria-label={n.todoAdd}
-            style={{ ...ui.field, border: 'none', outline: 'none', background: 'transparent', boxShadow: 'none', borderRadius: 'var(--radius-card) var(--radius-card) 0 0', padding: 'var(--sp-3) var(--sp-4)', fontSize: 'var(--fs-body)' }}
+            style={{ ...ui.field, border: 'none', outline: 'none', backgroundColor: 'transparent', boxShadow: 'none', borderRadius: 'var(--radius-card) var(--radius-card) 0 0', padding: 'var(--sp-3) var(--sp-4)', fontSize: 'var(--fs-body)' }}
           />
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3) var(--sp-3) var(--sp-4)' }}>
             <PriorityPicker value={newPriority} onChange={setNewPriority} />
