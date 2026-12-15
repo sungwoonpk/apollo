@@ -54,7 +54,6 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `confirm.emailSummary` | _(template, 2 args)_ |
 | `confirm.taintWarning` | _(template, 1 arg)_ |
 | `gcal.title` | "Google Calendar" |
-| `gcal.connect` | "Connect Google Calendar" |
 | `gcal.connecting` | "Connecting…" |
 | `gcal.connectError` | "Couldn't connect to Google. Check that this build has a Google client set up, then try again." |
 | `gcal.reauthNeeded` | "Google signed Apollo out of your calendar. Reconnect to keep syncing." |
@@ -420,6 +419,7 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `settings.accounts.reconnect` | "Reconnect" |
 | `settings.accounts.reauthBadge` | "Reconnect needed" |
 | `settings.accounts.connectedAs` | _(template, 1 arg)_ |
+| `settings.accounts.notConnected` | "Not connected" |
 | `settings.keys.title` | "API Keys" |
 | `settings.keys.test` | "Test" |
 | `settings.keys.ok` | "Key works." |

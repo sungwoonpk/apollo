@@ -104,7 +104,6 @@ export const STRINGS = {
 
   gcal: {
     title: 'Google Calendar',
-    connect: 'Connect Google Calendar',
     connecting: 'Connecting…',
     connectError: "Couldn't connect to Google. Check that this build has a Google client set up, then try again.",
     reauthNeeded: 'Google signed Apollo out of your calendar. Reconnect to keep syncing.',
@@ -502,7 +501,7 @@ export const STRINGS = {
       inputDevice: 'Microphone', outputDevice: 'Speaker', systemDefault: 'System default',
       ttsRate: 'Speech rate', screenSide: 'Voice screen side', left: 'Left', right: 'Right', earconVolume: 'Sound volume', followup: 'Follow-up window', off: 'Off', pauseWakeOnBattery: 'Pause wake word on battery',
     },
-    accounts: { gmail: 'Gmail', connect: 'Connect', disconnect: 'Disconnect', reconnect: 'Reconnect', reauthBadge: 'Reconnect needed', connectedAs: (a: string) => `Connected as ${a}` },
+    accounts: { gmail: 'Gmail', connect: 'Connect', disconnect: 'Disconnect', reconnect: 'Reconnect', reauthBadge: 'Reconnect needed', connectedAs: (a: string) => `Connected as ${a}`, notConnected: 'Not connected' },
     keys: {
       title: 'API Keys',
       test: 'Test',

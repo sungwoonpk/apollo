@@ -49,7 +49,7 @@ export function AccountsTab({ embedded = false }: { embedded?: boolean } = {}): 
             ) : null}
           </div>
           <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-            {address ? STRINGS.settings.accounts.connectedAs(address) : 'Not connected'}
+            {address ? STRINGS.settings.accounts.connectedAs(address) : STRINGS.settings.accounts.notConnected}
           </div>
         </div>
         {needsReauth ? (
@@ -131,15 +131,22 @@ function GoogleCalendarSection(): React.JSX.Element {
   };
 
   return (
-    <div style={{ marginTop: 'var(--sp-5)' }}>
-      <h3 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)' }}>{g.title}</h3>
-
+    <div style={{ marginTop: connected || picker ? 'var(--sp-5)' : 0 }}>
+      {/* Before it is connected it is one more connector row, like Gmail above it. */}
       {!connected && !picker ? (
-        <>
-          <button onClick={connect} disabled={busy} style={buttonStyle}>{busy ? g.connecting : g.connect}</button>
-          {error ? <div style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{error}</div> : null}
-        </>
-      ) : null}
+        <div style={{ padding: 'var(--sp-3) 0', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{g.title}</div>
+              <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{STRINGS.settings.accounts.notConnected}</div>
+            </div>
+            <button onClick={connect} disabled={busy} style={buttonStyle}>{busy ? g.connecting : STRINGS.settings.accounts.connect}</button>
+          </div>
+          {error ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{error}</div> : null}
+        </div>
+      ) : (
+        <h3 style={{ fontSize: 'var(--fs-title)', margin: '0 0 var(--sp-2)' }}>{g.title}</h3>
+      )}
 
       {picker ? (
         <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', padding: 'var(--sp-3)' }}>
