@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { seedAdminDemo } from './adminDemo';
 
 /** A stand-in for the handlers that remembers what was asked of it. */
-function recorder(existing: { notes?: number; folders?: number; loose?: number } = {}) {
+function recorder(existing: { notes?: number; noteFolders?: number; folders?: number; loose?: number } = {}) {
   const calls: Array<{ channel: string; req: Record<string, unknown> }> = [];
   let id = 0;
   const call = (async (channel: string, req: Record<string, unknown>) => {
     calls.push({ channel, req });
     if (channel === 'notes.list') return Array.from({ length: existing.notes ?? 0 }, () => ({}));
+    if (channel === 'noteFolders.list') return Array.from({ length: existing.noteFolders ?? 0 }, () => ({}));
     if (channel === 'todos.tree') return Array.from({ length: existing.folders ?? 0 }, () => ({}));
     if (channel === 'todos.loose') return Array.from({ length: existing.loose ?? 0 }, () => ({}));
     return { id: `id${++id}` };
@@ -71,10 +72,10 @@ describe('the admin account\'s sample data', () => {
   });
 
   it('adds nothing when there is already data, so signing in again never doubles it', async () => {
-    for (const existing of [{ notes: 1 }, { folders: 1 }, { loose: 1 }]) {
+    for (const existing of [{ notes: 1 }, { noteFolders: 1 }, { folders: 1 }, { loose: 1 }]) {
       const r = recorder(existing);
       expect(await seedAdminDemo(r.call, NOW)).toBe(false);
-      expect(r.calls.every((c) => ['notes.list', 'todos.tree', 'todos.loose'].includes(c.channel))).toBe(true);
+      expect(r.calls.every((c) => ['notes.list', 'noteFolders.list', 'todos.tree', 'todos.loose'].includes(c.channel))).toBe(true);
     }
   });
 });

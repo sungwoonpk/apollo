@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { CALENDAR_PALETTE, type InvokeReq, type InvokeRes } from '@apollo/shared';
 
 /** The handler channels the sample data is made through, the same ones the app's own screens use. */
-type Call = <C extends 'events.create' | 'calendars.crud' | 'notes.save' | 'notes.pin' | 'notes.move' | 'noteFolders.create' | 'notes.list' | 'todos.tree' | 'todos.loose' | 'todos.createFolder' | 'todos.createList' | 'todos.addItem' | 'todos.setItem' | 'todos.updateItem'>(
+type Call = <C extends 'events.create' | 'calendars.crud' | 'notes.save' | 'notes.pin' | 'notes.move' | 'noteFolders.create' | 'notes.list' | 'noteFolders.list' | 'todos.tree' | 'todos.loose' | 'todos.createFolder' | 'todos.createList' | 'todos.addItem' | 'todos.setItem' | 'todos.updateItem'>(
   channel: C,
   req: InvokeReq<C>,
 ) => Promise<InvokeRes<C>>;
@@ -17,8 +17,8 @@ const at = (day: DateTime, hhmm: string): string => `${day.toISODate()}T${hhmm}`
  * Returns whether anything was added.
  */
 export async function seedAdminDemo(call: Call, now: DateTime = DateTime.now()): Promise<boolean> {
-  const [notes, tree, loose] = await Promise.all([call('notes.list', { limit: 1 }), call('todos.tree', {}), call('todos.loose', {})]);
-  if (notes.length > 0 || tree.length > 0 || loose.length > 0) return false;
+  const [notes, noteFolders, tree, loose] = await Promise.all([call('notes.list', { limit: 1 }), call('noteFolders.list', {}), call('todos.tree', {}), call('todos.loose', {})]);
+  if (notes.length > 0 || noteFolders.length > 0 || tree.length > 0 || loose.length > 0) return false;
 
   const today = now.startOf('day');
   const day = (n: number): DateTime => today.plus({ days: n });
@@ -27,27 +27,6 @@ export async function seedAdminDemo(call: Call, now: DateTime = DateTime.now()):
   const untilWednesday = (3 - today.weekday + 7) % 7;
   // The coming Saturday, for the weekend trip.
   const saturday = today.plus({ days: (6 - today.weekday + 7) % 7 || 7 });
-
-  // ---- Calendar ----
-  // One calendar per part of life, each with its own color, so the week reads at a glance.
-  // Personal is the calendar every account starts with (blue), so it is left as it is.
-  const makeCalendar = async (name: string, color: string | undefined): Promise<string | undefined> => (await call('calendars.crud', { op: 'create', name, ...(color ? { color } : {}) })).id;
-  const workCal = await makeCalendar('Work', CALENDAR_PALETTE[2]); // purple
-  const healthCal = await makeCalendar('Health', CALENDAR_PALETTE[1]); // green
-  const travelCal = await makeCalendar('Travel', CALENDAR_PALETTE[3]); // orange
-  const inCal = (id: string | undefined): { calendarId?: string } => (id ? { calendarId: id } : {});
-  const events: Array<InvokeReq<'events.create'>> = [
-    { title: 'Team standup', ...inCal(workCal), startIso: at(day(0), '09:30'), endIso: at(day(0), '09:45'), tz: 'LOCAL', rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', location: 'Zoom' },
-    { title: 'Design review', ...inCal(workCal), startIso: at(day(0), '14:00'), endIso: at(day(0), '15:00'), tz: 'LOCAL', location: 'Room 4B', reminderMin: 10 },
-    { title: 'Lunch with Jamie', startIso: at(day(1), '12:30'), endIso: at(day(1), '13:30'), tz: 'LOCAL', location: 'Cafe Rialto' },
-    { title: '1:1 with Priya', ...inCal(workCal), startIso: at(day(2), '11:00'), endIso: at(day(2), '11:30'), tz: 'LOCAL', reminderMin: 15 },
-    { title: 'Yoga class', ...inCal(healthCal), startIso: at(day(untilWednesday), '18:30'), endIso: at(day(untilWednesday), '19:30'), tz: 'LOCAL', rrule: 'FREQ=WEEKLY;BYDAY=WE', location: 'Riverside Studio' },
-    { title: 'Dentist appointment', ...inCal(healthCal), startIso: at(day(3), '16:00'), endIso: at(day(3), '17:00'), tz: 'LOCAL', location: 'Maple Dental', reminderMin: 60 },
-    { title: 'Weekend in Chicago', ...inCal(travelCal), startIso: at(saturday, '00:00'), endIso: at(saturday.plus({ days: 2 }), '00:00'), tz: 'LOCAL', allDay: true },
-    { title: 'Launch day', ...inCal(workCal), startIso: at(day(9), '00:00'), endIso: at(day(10), '00:00'), tz: 'LOCAL', allDay: true },
-    { title: 'Team offsite planning', ...inCal(workCal), startIso: at(day(-1), '10:00'), endIso: at(day(-1), '11:30'), tz: 'LOCAL' },
-  ];
-  for (const ev of events) await call('events.create', ev);
 
   // ---- Notes ----
   const trips = await call('noteFolders.create', { name: 'Trips' });
@@ -115,5 +94,27 @@ export async function seedAdminDemo(call: Call, now: DateTime = DateTime.now()):
     { text: 'Pick up the dry cleaning', due: iso(3) },
     { text: 'Renew the library card' },
   ]);
+  // ---- Calendar ----
+  // Last on purpose: the emptiness check above does not look at events, so if anything
+  // above failed part-way, the notes and folders already made keep a second sign-in from starting over.
+  // One calendar per part of life, each with its own color, so the week reads at a glance.
+  // Personal is the calendar every account starts with (blue), so it is left as it is.
+  const makeCalendar = async (name: string, color: string | undefined): Promise<string | undefined> => (await call('calendars.crud', { op: 'create', name, ...(color ? { color } : {}) })).id;
+  const workCal = await makeCalendar('Work', CALENDAR_PALETTE[2]); // purple
+  const healthCal = await makeCalendar('Health', CALENDAR_PALETTE[1]); // green
+  const travelCal = await makeCalendar('Travel', CALENDAR_PALETTE[3]); // orange
+  const inCal = (id: string | undefined): { calendarId?: string } => (id ? { calendarId: id } : {});
+  const events: Array<InvokeReq<'events.create'>> = [
+    { title: 'Team standup', ...inCal(workCal), startIso: at(day(0), '09:30'), endIso: at(day(0), '09:45'), tz: 'LOCAL', rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', location: 'Zoom' },
+    { title: 'Design review', ...inCal(workCal), startIso: at(day(0), '14:00'), endIso: at(day(0), '15:00'), tz: 'LOCAL', location: 'Room 4B', reminderMin: 10 },
+    { title: 'Lunch with Jamie', startIso: at(day(1), '12:30'), endIso: at(day(1), '13:30'), tz: 'LOCAL', location: 'Cafe Rialto' },
+    { title: '1:1 with Priya', ...inCal(workCal), startIso: at(day(2), '11:00'), endIso: at(day(2), '11:30'), tz: 'LOCAL', reminderMin: 15 },
+    { title: 'Yoga class', ...inCal(healthCal), startIso: at(day(untilWednesday), '18:30'), endIso: at(day(untilWednesday), '19:30'), tz: 'LOCAL', rrule: 'FREQ=WEEKLY;BYDAY=WE', location: 'Riverside Studio' },
+    { title: 'Dentist appointment', ...inCal(healthCal), startIso: at(day(3), '16:00'), endIso: at(day(3), '17:00'), tz: 'LOCAL', location: 'Maple Dental', reminderMin: 60 },
+    { title: 'Weekend in Chicago', ...inCal(travelCal), startIso: at(saturday, '00:00'), endIso: at(saturday.plus({ days: 2 }), '00:00'), tz: 'LOCAL', allDay: true },
+    { title: 'Launch day', ...inCal(workCal), startIso: at(day(9), '00:00'), endIso: at(day(10), '00:00'), tz: 'LOCAL', allDay: true },
+    { title: 'Team offsite planning', ...inCal(workCal), startIso: at(day(-1), '10:00'), endIso: at(day(-1), '11:30'), tz: 'LOCAL' },
+  ];
+  for (const ev of events) await call('events.create', ev);
   return true;
 }

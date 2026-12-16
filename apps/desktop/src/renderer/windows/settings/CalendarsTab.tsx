@@ -180,16 +180,21 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
         {linkError ? <div style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{linkError}</div> : null}
       </div>
 
-      {deleting ? (
+      {deleting ? (() => {
+        // Where the events go: the pick if it is still a choice, else the first other calendar
+        // (the pick can be the calendar being deleted, left over from an earlier delete).
+        const targets = calendars.filter((x) => x.id !== deleting.cal.id && !x.readOnly).map((x) => ({ value: x.id, label: x.name }));
+        const target = targets.some((t) => t.value === reassignTo) ? reassignTo : (targets[0]?.value ?? reassignTo);
+        return (
         <div style={{ marginTop: 'var(--sp-4)', padding: 'var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', background: 'var(--surface)' }}>
           <div style={{ fontSize: 'var(--fs-body)', marginBottom: 'var(--sp-2)' }}>{c.deleteHasEvents(deleting.count)}</div>
           <div style={{ marginBottom: 'var(--sp-2)' }}>
             <Select
               variant="field"
-              value={reassignTo}
+              value={target}
               onChange={setReassignTo}
               ariaLabel={c.deleteHasEvents(deleting.count)}
-              options={calendars.filter((x) => x.id !== deleting.cal.id && !x.readOnly).map((x) => ({ value: x.id, label: x.name }))}
+              options={targets}
             />
           </div>
           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
@@ -198,7 +203,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
               onClick={() => {
                 const id = deleting.cal.id;
                 setDeleting(null);
-                void crud({ op: 'delete', id, reassignTo });
+                void crud({ op: 'delete', id, reassignTo: target });
               }}
               style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' }}
             >
@@ -206,7 +211,8 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
             </button>
           </div>
         </div>
-      ) : null}
+        );
+      })() : null}
     </div>
   );
 }

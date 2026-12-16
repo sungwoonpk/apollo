@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STRINGS } from '@apollo/shared';
 import { canSubmit, clearCodeBox, codeBoxes, EMPTY_FORM, errorMessage, fillCode, forSubmit, validate, type FormValues } from './signInModel';
 
 const filled: FormValues = { email: 'sam@example.com', username: 'sam_1', password: 'A good long password!', name: 'Sam', code: '123456', confirm: 'A good long password!' };
@@ -27,6 +28,8 @@ describe('L1.4 sign-in form validation', () => {
       expect(validate({ ...filled, username }, 'signUp').username, username).toBeTruthy();
     }
     expect(validate({ ...filled, username: ' Sam_1 ' }, 'signUp').username).toBeUndefined();
+    // A name kept for Apollo reads as already in use.
+    expect(validate({ ...filled, username: 'Admin' }, 'signUp').username).toBe(STRINGS.settings.account.errUsernameTaken);
     // Signing in does not ask for one: the login box takes it.
     expect(validate({ ...filled, username: '' }, 'signIn')).toEqual({});
   });

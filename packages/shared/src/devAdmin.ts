@@ -9,7 +9,8 @@ export const DEV_ADMIN = {
   login: 'admin',
   /** The account that actually signs in; it is made the first time. */
   email: 'admin@apollo.dev',
-  username: 'admin',
+  // Not `admin` itself: that name is kept for Apollo and nobody can sign up with it.
+  username: 'apollo_dev',
   password: 'Admin-dev-login-2026!',
   name: 'Admin',
 } as const;

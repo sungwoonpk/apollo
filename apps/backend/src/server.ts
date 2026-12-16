@@ -12,6 +12,7 @@ import {
   looksLikeEmail,
   normalizeUsername,
   resolveModelChoice,
+  isReservedUsername,
   usernameSchema,
   type Entitlements,
   type LlmProviderId,
@@ -173,7 +174,11 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     })
     .refine((b) => b.login !== undefined || b.email !== undefined);
 
-  /** Failed-attempt counters, keyed by the normalized email or username typed. */
+  /**
+   * Failed-attempt counters, keyed by the normalized email or username typed, and
+   * (once the account is found) by the account itself, so the email and the
+   * username of one account share a single budget and a reset clears all of them.
+   */
   const attempts = new Map<string, { count: number; until: number }>();
   const MAX_ATTEMPTS = 8;
   const LOCKOUT_MS = 15 * 60_000;
@@ -222,7 +227,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     }
     // A taken username is said out loud: the person has to pick another. Checked after the email,
     // so this can never be used to find out which addresses have accounts.
-    if (await deps.store.getUserByUsername(username)) return reply.code(409).send({ error: 'username_taken' });
+    if (isReservedUsername(username) || (await deps.store.getUserByUsername(username))) return reply.code(409).send({ error: 'username_taken' });
     const passwordHash = await hashPassword(parsed.data.password);
     let user: User;
     try {
@@ -255,11 +260,16 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     // account, so the response time does not disclose which case it was.
     const stored = user?.passwordHash ?? (await decoy());
     const ok = await verifyPassword(parsed.data.password, stored);
+    if (user && throttled(`id:${user.id}`)) return reply.code(429).send({ error: 'too_many_attempts' });
     if (!ok || !user || !user.passwordHash) {
       noteFailure(email);
+      if (user) noteFailure(`id:${user.id}`);
       return reply.code(401).send({ error: 'invalid_credentials' });
     }
     attempts.delete(email);
+    attempts.delete(`id:${user.id}`);
+    if (user.username) attempts.delete(normalizeUsername(user.username));
+    if (user.email) attempts.delete(normalizeEmail(user.email));
     return reply.send(await issueSession(user));
   });
 
@@ -348,6 +358,9 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     await deps.store.deletePasswordReset(user.id);
     await deps.store.revokeUserRefresh(user.id); // signed out everywhere, then signed in here
     attempts.delete(email);
+    attempts.delete(`id:${user.id}`);
+    if (user.username) attempts.delete(normalizeUsername(user.username));
+    if (user.email) attempts.delete(normalizeEmail(user.email));
     return reply.send(await issueSession(user));
   });
 

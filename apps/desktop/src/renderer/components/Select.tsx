@@ -200,6 +200,8 @@ export function Select<T extends string | number>({
               aria-label={ariaLabel}
               // The list never takes focus from the button, so typing keeps working.
               onMouseDown={(e) => e.preventDefault()}
+              // React sends events from a portal up to the parts that hold the button; a press here is the list's own.
+              onClick={(e) => e.stopPropagation()}
               style={{ ...MENU, left: box.left, top: box.top, bottom: box.bottom, width: box.width, maxHeight: box.maxHeight }}
             >
               {options.map((o, i) => (

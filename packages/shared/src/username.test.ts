@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidUsername, looksLikeEmail, normalizeUsername, usernameSchema } from './username';
+import { isReservedUsername, isValidUsername, looksLikeEmail, normalizeUsername, usernameSchema } from './username';
 
 describe('username', () => {
   it('takes 3 to 20 letters, numbers and underscores, in any case', () => {
@@ -11,6 +11,12 @@ describe('username', () => {
   it('keeps a name in lower case and trimmed', () => {
     expect(normalizeUsername('  Park_S ')).toBe('park_s');
   });
+  it('keeps the names that read as Apollo or its staff', () => {
+    for (const name of ['admin', 'Admin', ' ROOT ', 'apollo', 'support']) expect(isReservedUsername(name)).toBe(true);
+    expect(isReservedUsername('adminton')).toBe(false);
+    expect(isReservedUsername('apollo_dev')).toBe(false);
+  });
+
   it('tells an email from a username by the @', () => {
     expect(looksLikeEmail('sam@example.com')).toBe(true);
     expect(looksLikeEmail('sam_1')).toBe(false);

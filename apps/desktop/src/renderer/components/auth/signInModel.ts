@@ -1,4 +1,4 @@
-import { isPlausibleEmail, isValidUsername, looksLikeEmail, normalizeUsername, passwordProblem, STRINGS } from '@apollo/shared';
+import { isPlausibleEmail, isReservedUsername, isValidUsername, looksLikeEmail, normalizeUsername, passwordProblem, STRINGS } from '@apollo/shared';
 
 /**
  * L1.4 sign-in form logic, kept pure so it is testable without a DOM (the
@@ -79,6 +79,7 @@ export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const a = STRINGS.settings.account;
   if (mode === 'signUp' && !values.name.trim()) errors.name = a.errNameRequired;
   if (mode === 'signUp' && !isValidUsername(values.username)) errors.username = a.errUsernameInvalid;
+  else if (mode === 'signUp' && isReservedUsername(values.username)) errors.username = a.errUsernameTaken;
   if (mode === 'signIn') {
     // An email or a username: only something with an @ has to look like an email.
     const login = values.email.trim();

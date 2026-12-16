@@ -52,8 +52,9 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   };
   const [picked, setPicked] = useState<Selection | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  // Where a new To Do file is being named: in a folder, or in none (null).
-  const [naming, setNaming] = useState<{ folderId: string | null } | null>(null);
+  // A To Do file just made: its title is ready to type over.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const clearFresh = (): void => setFresh(null);
   const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState<{ undoTokens: string[]; restore: Selection | null; message?: string } | null>(null);
   // Select mode: tick several To Do files, then delete them together.
@@ -110,13 +111,16 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
       // Say so rather than leave the menu looking dead.
       .catch(() => setFailed(true));
   };
-  const createList = (folderId: string | null, name: string): void => {
+  // Made at once, like a note, and named afterwards in its own title; it opens with the title selected.
+  const createList = (folderId: string | null): void => {
     setFailed(false);
-    setNaming(null);
     void window.apollo
-      .call('todos.createList', { folderId, name })
+      .call('todos.createList', { folderId, name: n.untitled })
       .then(({ id }) => {
+        setQuery('');
+        if (folderId) setCollapsed((c) => { const next = new Set(c); next.delete(folderId); return next; });
         setPicked({ kind: 'list', id });
+        setFresh(id);
         reloadAll();
       })
       .catch(() => setFailed(true));
@@ -125,13 +129,13 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'folder', id } });
       reloadAll();
-    });
+    }).catch(() => setFailed(true));
   };
   const deleteList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'list', id }, message: n.todoListDeleted });
       reloadAll();
-    });
+    }).catch(() => setFailed(true));
   };
   const stopSelecting = (): void => {
     setSelecting(false);
@@ -153,6 +157,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
       if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
       stopSelecting();
       reloadAll();
+    }).catch(() => {
+      // Some may have gone before one failed: show what is left.
+      reloadAll();
+      setFailed(true);
     });
   };
 
@@ -171,7 +179,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             />
             <AddMenu
               actions={[
-                { key: 'todo', label: n.todoNewList, icon: 'checklist', onPick: () => { setQuery(''); setNaming({ folderId: null }); } },
+                { key: 'todo', label: n.todoNewList, icon: 'checklist', onPick: () => createList(null) },
                 { key: 'folder', label: n.newFolder, icon: 'folder', onPick: () => undefined },
               ]}
               folder={{ label: n.newFolder, presets: n.todoPresets, existing: tree.map((f) => f.title), addLabel: n.folderAdd, onCreate: createFolder }}
@@ -180,9 +188,9 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
           {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
-          {tree.length === 0 && loose.length === 0 && !naming ? (
+          {tree.length === 0 && loose.length === 0 ? (
             data !== null && looseData !== null ? <EmptyState text={n.todoNoFolders} /> : null
-          ) : visible.length === 0 && visibleLoose.length === 0 && !naming ? (
+          ) : visible.length === 0 && visibleLoose.length === 0 ? (
             <EmptyState text={STRINGS.workspace.omni.empty} />
           ) : (
             <>
@@ -203,17 +211,11 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                     highlight={word}
                     trailing={{
                       label: n.newTodoIn(f.title),
-                      // Pressing it again puts the name box away.
-                      onPress: () => {
-                        if (naming?.folderId === f.id) { setNaming(null); return; }
-                        setCollapsed((c) => { const next = new Set(c); next.delete(f.id); return next; });
-                        setNaming({ folderId: f.id });
-                      },
+                      onPress: () => createList(f.id),
                     }}
                   />
                   {open ? (
                     <div style={{ paddingLeft: 'var(--sp-5)' }}>
-                      {naming?.folderId === f.id ? <NameRow onCreate={(name) => createList(f.id, name)} onCancel={() => setNaming(null)} /> : null}
                       {f.lists.map((l) => {
                         const listRow: NoteListItem = {
                           id: l.id,
@@ -239,7 +241,6 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                 </div>
               );
             })}
-            {naming?.folderId === null ? <NameRow onCreate={(name) => createList(null, name)} onCancel={() => setNaming(null)} /> : null}
             {visibleLoose.map((l) => (
               <NoteRow
                 key={l.id}
@@ -272,7 +273,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
         {selList ? (
-          <ListPane key={selList.id} list={selList} folderTitle={selFolder?.title ?? null} highlight={word} onChanged={reloadAll} />
+          <ListPane key={selList.id} list={selList} folderTitle={selFolder?.title ?? null} highlight={word} onChanged={reloadAll} editTitle={fresh === selList.id} onTitleEditing={clearFresh} />
         ) : selFolder ? (
           <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} />
         ) : (
@@ -293,30 +294,6 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
           onExpire={() => setToast(null)}
         />
       ) : null}
-    </div>
-  );
-}
-
-/** The box a new To Do file is named in, right where it will appear. Enter makes it, Escape or an empty blur puts it away. */
-function NameRow({ onCreate, onCancel }: { onCreate: (name: string) => void; onCancel: () => void }): React.JSX.Element {
-  const n = STRINGS.workspace.notes;
-  const [name, setName] = useState('');
-  return (
-    <div style={{ padding: 'var(--sp-1) var(--sp-2)' }}>
-      <input
-        autoFocus
-        value={name}
-        maxLength={60}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); }
-          if (e.key === 'Escape') onCancel();
-        }}
-        onBlur={() => { if (!name.trim()) onCancel(); }}
-        placeholder={n.todoListName}
-        aria-label={n.todoListName}
-        style={ui.field}
-      />
     </div>
   );
 }
@@ -358,7 +335,7 @@ function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: 
 }
 
 /** One To Do file: its name, a box to add to-dos, a sort choice, and the to-dos. */
-function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; folderTitle: string | null; highlight: string; onChanged: () => void }): React.JSX.Element {
+function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleEditing }: { list: List; folderTitle: string | null; highlight: string; onChanged: () => void; editTitle: boolean; onTitleEditing: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<TodoItem[]>(['note'], () => window.apollo.call('todos.items', { listId: list.id }), [list.id]);
   const items = data ?? [];
@@ -376,6 +353,14 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   const [selecting, setSelecting] = useState(false);
   const [ticked, setTicked] = useState<Set<number>>(() => new Set());
   const titleRef = useRef<HTMLInputElement>(null);
+
+  // A file just made opens with its title selected, so typing names it.
+  useEffect(() => {
+    if (!editTitle) return;
+    titleRef.current?.focus();
+    titleRef.current?.select();
+    onTitleEditing();
+  }, [editTitle, onTitleEditing]);
 
   const both = (): void => {
     reload();
@@ -645,11 +630,31 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
 /** The words of a to-do. Saved on Enter or when the field is left; an empty field goes back to what it was. */
 function TextEdit({ value, label, onSave }: { value: string; label: string; onSave: (text: string) => void }): React.JSX.Element {
   const [draft, setDraft] = useState(value);
+  // What the latest draft and the last saved words are, for the save that happens when the card is put away.
+  const latest = useRef({ draft: value, saved: value, onSave });
+  useEffect(() => {
+    latest.current.draft = draft;
+    latest.current.onSave = onSave;
+  });
   const commit = (): void => {
     const text = draft.trim();
     if (!text) setDraft(value);
-    else if (text !== value) onSave(text);
+    else if (text !== latest.current.saved) {
+      latest.current.saved = text;
+      onSave(text);
+    }
   };
+  // Pressing elsewhere closes the card before the field loses focus, so what was typed is saved on the way out.
+  useEffect(() => {
+    const ref = latest.current;
+    return () => {
+      const text = ref.draft.trim();
+      if (text && text !== ref.saved) {
+        ref.saved = text;
+        ref.onSave(text);
+      }
+    };
+  }, []);
   return (
     <input
       value={draft}
