@@ -13,6 +13,7 @@ import { NoteRow, UndoToast } from './NoteRow';
 import { FolderMark } from './FolderMenu';
 import { AddMenu } from './AddMenu';
 import { TrashPane } from './TrashPane';
+import { Collapse } from '../../components/Collapse';
 import * as ui from '../../ui/controls';
 import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
@@ -224,7 +225,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                       onPress: () => createList(f.id),
                     }}
                   />
-                  {open ? (
+                  <Collapse open={open}>
                     <div style={{ paddingLeft: 'var(--sp-5)' }}>
                       {f.lists.map((l) => {
                         const listRow: NoteListItem = {
@@ -247,7 +248,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                         );
                       })}
                     </div>
-                  ) : null}
+                  </Collapse>
                 </div>
               );
             })}

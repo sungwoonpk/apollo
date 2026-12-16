@@ -271,6 +271,17 @@ summary::before {
   flex-shrink: 0;
 }
 details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+/* What a fold holds slides open and shut with it instead of appearing at once. The clip
+ * margin keeps focus rings at its edges from being cut off. */
+details { interpolate-size: allow-keywords; }
+details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  transition: block-size 200ms var(--ease), opacity 160ms var(--ease), content-visibility 200ms allow-discrete;
+}
+details[open]::details-content { block-size: auto; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   summary::before { transition: none; }
 }
@@ -293,6 +304,16 @@ details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px)
 @media (prefers-reduced-motion: reduce) {
   .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up { animation: none; }
 }
+
+/* Collapse.tsx: content that slides open and shut. Rows animate from 0fr to 1fr, so the
+ * height follows the content without measuring it, and it fades as it goes. */
+.apollo-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 200ms var(--ease), opacity 160ms var(--ease);
+}
+.apollo-collapse[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
 
 /* A place held for data on its way: a soft block that breathes slowly (still under reduced motion). */
 .apollo-skeleton { background: var(--surface-2); animation: apollo-breathe 1.4s ease-in-out infinite; }

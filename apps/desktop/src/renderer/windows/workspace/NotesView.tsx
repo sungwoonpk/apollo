@@ -8,6 +8,7 @@ import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
 import { NoteRow, UndoToast } from './NoteRow';
 import { TrashPane } from './TrashPane';
+import { Collapse } from '../../components/Collapse';
 import { Select } from '../../components/Select';
 import { FolderMark } from './FolderMenu';
 import { AddMenu } from './AddMenu';
@@ -262,11 +263,11 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                           selecting={undefined}
                           trailing={{ label: n.newNoteIn(f.title), onPress: () => { setCollapsed((c) => { const next = new Set(c); next.delete(f.id); return next; }); createNote(f.id); } }}
                         />
-                        {open ? (
+                        <Collapse open={open}>
                           <div style={{ paddingLeft: 'var(--sp-5)' }}>
                             {childrenOf(f.id).map(noteRow)}
                           </div>
-                        ) : null}
+                        </Collapse>
                       </div>
                     );
                   })
