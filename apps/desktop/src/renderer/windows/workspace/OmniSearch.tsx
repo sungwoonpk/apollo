@@ -83,10 +83,12 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
 
   return (
     <div
+      className="apollo-scrim"
       onClick={onClose}
       style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: '14vh', zIndex: 1000 }}
     >
       <div
+        className="apollo-dialog"
         onClick={(e) => e.stopPropagation()}
         style={{ width: 560, maxWidth: '92vw', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}
       >

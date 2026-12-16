@@ -283,11 +283,14 @@ details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px)
 .apollo-scrim { animation: apollo-fade 180ms var(--ease) both; }
 .apollo-dialog { animation: apollo-dialog 200ms var(--ease) both; }
 .apollo-pop { animation: apollo-pop 140ms var(--ease) both; }
+/* A menu that opens above its button rises out of it instead. */
+.apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) both; }
 @keyframes apollo-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes apollo-dialog { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes apollo-pop-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop { animation: none; }
+  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up { animation: none; }
 }
 
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */

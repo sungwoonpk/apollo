@@ -466,7 +466,7 @@ Total user-facing strings: 831 (722 literal, 109 templated)
 | `settings.privacy.backupDone` | "Backed up" |
 | `settings.privacy.backupReason.pre-migrate` | "Before an update" |
 | `settings.privacy.backupReason.auto` | "Weekly" |
-| `settings.privacy.backupReason.manual` | "By you" |
+| `settings.privacy.backupReason.manual` | "Saved" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |

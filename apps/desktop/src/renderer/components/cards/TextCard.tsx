@@ -9,7 +9,7 @@ const DONE = '☑ ';
  * instead of the square text boxes, and the file names as small headings.
  */
 export function TextCard({ body }: { body: string }): React.JSX.Element {
-  const lines = body.split('\n');
+  const lines = body.split('\n').filter((l) => l.trim() !== '');
   const box = (l: string | undefined): boolean => l !== undefined && (l.startsWith(OPEN) || l.startsWith(DONE));
   // A list read back is only boxes, each other line naming the file below it. Anything else
   // (a saved note that happens to hold a box line) stays plain text.

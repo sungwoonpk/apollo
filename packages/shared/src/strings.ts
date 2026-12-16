@@ -547,7 +547,7 @@ export const STRINGS = {
       data: 'Your Data',
       backupNow: 'Back up now',
       backupDone: 'Backed up',
-      backupReason: { 'pre-migrate': 'Before an update', auto: 'Weekly', manual: 'By you' } as Record<string, string>,
+      backupReason: { 'pre-migrate': 'Before an update', auto: 'Weekly', manual: 'Saved' } as Record<string, string>,
       backups: 'Backups',
       restore: 'Restore',
       restoreConfirm: (f: string) => `Restore from ${f}? Apollo will snapshot your current data, then relaunch.`,
