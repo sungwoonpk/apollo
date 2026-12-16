@@ -87,6 +87,7 @@ import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
 import { signInDevAdmin } from './auth/devAdmin';
+import { seedAdminDemo } from './auth/adminDemo';
 import { isLocked } from './auth/lock';
 import { createAccountSync, type AccountSync } from './auth/accountSync';
 import { createDemoAccountFetch } from './auth/demoAccounts';
@@ -1164,6 +1165,17 @@ function boot(): void {
       // An account that has no saved setup yet still has a name: greet by it.
       const accountName = authSession.state().user?.name;
       if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
+      // The admin account starts out full of sample data, like a lived-in demo (only when run from source, only when empty).
+      if (dev && login === DEV_ADMIN.email) {
+        const call = (async (channel: string, req: unknown) => (handlers as unknown as Record<string, (r: unknown) => unknown>)[channel]!(req)) as Parameters<typeof seedAdminDemo>[0];
+        try {
+          if (await seedAdminDemo(call) && !settings.get().profile.homePlace) {
+            settings.patch({ profile: { ...settings.get().profile, homePlace: { label: 'Columbus, Ohio', lat: 39.96, lon: -83, tz: 'America/New_York' } } });
+          }
+        } catch (e) {
+          log(`admin sample data failed: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
       // Waits for the saved setup, so the screen knows whether there is anything left to ask.
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },
