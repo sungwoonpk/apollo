@@ -398,20 +398,40 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     setNewDue(null);
     void window.apollo.call('todos.addItem', { listId: list.id, text: value, ...details }).then(both).catch(both);
   };
-  // A tick shows the moment it is pressed; the saved list takes over when it comes back
-  // (the marks only count against the list they were made on).
-  const [marks, setMarks] = useState<{ on: TodoItem[] | null; checked: Map<string, boolean> }>({ on: null, checked: new Map() });
-  const checkedOf = (i: TodoItem): boolean => (marks.on !== null && marks.on === data ? (marks.checked.get(tickKey(i)) ?? i.checked) : i.checked);
+  // A tick shows the moment it is pressed. Its mark holds while the save is out, and after
+  // that only until the list is read again, so the saved list then takes over (and a change
+  // made elsewhere is never hidden for long). Each mark settles on its own, so ticking
+  // several quickly never shows an earlier one flip back.
+  const [marks, setMarks] = useState<Map<string, { checked: boolean; press: number; until: TodoItem[] | null | 'saving' }>>(() => new Map());
+  const presses = useRef(0);
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  });
+  const checkedOf = (i: TodoItem): boolean => {
+    const m = marks.get(tickKey(i));
+    return m && (m.until === 'saving' || m.until === data) ? m.checked : i.checked;
+  };
   const toggle = (i: TodoItem): void => {
+    const key = tickKey(i);
     const next = !checkedOf(i);
-    setMarks((m) => ({ on: data, checked: new Map(m.on === data ? m.checked : []).set(tickKey(i), next) }));
+    presses.current += 1;
+    const press = presses.current;
+    setMarks((m) => new Map(m).set(key, { checked: next, press, until: 'saving' }));
+    const settle = (ok: boolean): void => {
+      setMarks((m) => {
+        const cur = m.get(key);
+        if (!cur || cur.press !== press) return m; // pressed again meanwhile: the later press owns it
+        const out = new Map(m);
+        if (ok) out.set(key, { checked: next, press, until: dataRef.current });
+        else out.delete(key); // refused: show what is saved
+        return out;
+      });
+      both();
+    };
     void window.apollo
       .call('todos.setItem', { listId: list.id, index: i.index, checked: next })
-      .then(both)
-      .catch(() => {
-        setMarks({ on: null, checked: new Map() }); // refused: show what is saved
-        both();
-      });
+      .then(() => settle(true), () => settle(false));
   };
   const remove = (i: TodoItem): void => {
     setOpen(null);
