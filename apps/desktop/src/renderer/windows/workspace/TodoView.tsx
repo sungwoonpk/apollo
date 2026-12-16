@@ -3,6 +3,7 @@ import { STRINGS, type InvokeRes, type NoteListItem, type TodoPriority } from '@
 import { useDataSync, useSettings } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
+import { RoundCheck } from '../../components/RoundCheck';
 import { Highlight } from '../../components/Highlight';
 import { InfoTip } from '../../components/InfoTip';
 import { DateButton } from '../../components/WhenPicker';
@@ -44,7 +45,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [toast, setToast] = useState<{ undoToken: string; restore: Selection | null } | null>(null);
+  const [toast, setToast] = useState<{ undoTokens: string[]; restore: Selection | null; message?: string } | null>(null);
+  // Select mode: tick several To Do files, then delete them together.
+  const [selecting, setSelecting] = useState(false);
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
 
   // Search: folders whose name has the words, and files whose name or to-dos have them.
   const [query, setQuery] = useState('');
@@ -109,13 +113,35 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   };
   const deleteFolder = (id: string): void => {
     void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
-      setToast({ undoToken, restore: { kind: 'folder', id } });
+      setToast({ undoTokens: [undoToken], restore: { kind: 'folder', id } });
       reload();
     });
   };
   const deleteList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
-      setToast({ undoToken, restore: { kind: 'list', id } });
+      setToast({ undoTokens: [undoToken], restore: { kind: 'list', id }, message: n.todoListDeleted });
+      reload();
+    });
+  };
+  const stopSelecting = (): void => {
+    setSelecting(false);
+    setTicked(new Set());
+  };
+  const tick = (id: string): void =>
+    setTicked((t) => {
+      const next = new Set(t);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  // Every ticked file goes to the Trash at once; one Undo brings them all back.
+  const deleteTicked = (): void => {
+    const ids = [...ticked];
+    if (ids.length === 0) return;
+    void Promise.all(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((done) => {
+      setToast({ restore: null, undoTokens: done.map((d) => d.undoToken), message: n.todoListsDeleted(ids.length) });
+      if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
+      stopSelecting();
       reload();
     });
   };
@@ -178,9 +204,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                           <NoteRow
                             key={l.id}
                             note={listRow}
-                            active={sel?.kind === 'list' && sel.id === l.id}
-                            onClick={() => setPicked({ kind: 'list', id: l.id })}
+                            active={!selecting && sel?.kind === 'list' && sel.id === l.id}
+                            onClick={() => (selecting ? tick(l.id) : setPicked({ kind: 'list', id: l.id }))}
                             onDelete={() => deleteList(l.id)}
+                            selecting={selecting ? { checked: ticked.has(l.id) } : undefined}
                             highlight={word}
                           />
                         );
@@ -193,6 +220,20 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             })
           )}
         </div>
+        {selecting ? (
+          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <span aria-live="polite" style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', paddingLeft: 'var(--sp-2)' }}>{n.selectedCount(ticked.size)}</span>
+            <button type="button" onClick={deleteTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
+              <Icon name="trash" size={14} />
+              {n.delete}
+            </button>
+            <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
+          </div>
+        ) : tree.some((f) => f.lists.length > 0) ? (
+          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button>
+          </div>
+        ) : null}
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
@@ -207,9 +248,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
 
       {toast ? (
         <UndoToast
+          message={toast.message}
           onUndo={() => {
-            void window.apollo.call('undo.apply', { undoToken: toast.undoToken }).then(() => {
-              setPicked(toast.restore);
+            void Promise.all(toast.undoTokens.map((undoToken) => window.apollo.call('undo.apply', { undoToken }))).then(() => {
+              if (toast.restore) setPicked(toast.restore);
               setToast(null);
               reload();
             });
@@ -308,6 +350,10 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   const sundayFirst = settings?.profile.weekStart === 'sunday';
   const [sort, setSort] = useState<TodoSort>(savedSort);
   const [open, setOpen] = useState<number | null>(null);
+  const [toast, setToast] = useState<{ undoToken: string; message: string } | null>(null);
+  // Select mode: tick several to-dos, then delete them together.
+  const [selecting, setSelecting] = useState(false);
+  const [ticked, setTicked] = useState<Set<number>>(() => new Set());
   const titleRef = useRef<HTMLInputElement>(null);
 
   const both = (): void => {
@@ -333,7 +379,33 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   };
   const remove = (i: TodoItem): void => {
     setOpen(null);
-    void window.apollo.call('todos.removeItem', { listId: list.id, index: i.index }).then(both).catch(both);
+    void window.apollo
+      .call('todos.removeItem', { listId: list.id, index: i.index })
+      .then(({ undoToken }) => setToast({ undoToken, message: n.todoRemovedOne }))
+      .then(both)
+      .catch(both);
+  };
+  const stopSelecting = (): void => {
+    setSelecting(false);
+    setTicked(new Set());
+  };
+  const tick = (index: number): void =>
+    setTicked((t) => {
+      const next = new Set(t);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  const removeTicked = (): void => {
+    const indices = [...ticked];
+    if (indices.length === 0) return;
+    setOpen(null);
+    void window.apollo
+      .call('todos.removeItems', { listId: list.id, indices })
+      .then(({ undoToken }) => setToast({ undoToken, message: indices.length === 1 ? n.todoRemovedOne : n.todoRemovedMany(indices.length) }))
+      .then(stopSelecting)
+      .then(both)
+      .catch(both);
   };
   const pickSort = (next: TodoSort): void => {
     setSort(next);
@@ -361,9 +433,20 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
           style={titleInput}
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
-          <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-            {n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+          <span aria-live="polite" style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
+            {selecting ? n.selectedCount(ticked.size) : n.todoProgress(items.filter((i) => i.checked).length, items.length)}
           </span>
+          {selecting ? (
+            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+              <button type="button" onClick={removeTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
+                <Icon name="trash" size={14} />
+                {n.delete}
+              </button>
+              <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
+            </span>
+          ) : (
+          <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          {items.length > 0 ? <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button> : null}
           <select
             className="apollo-select"
             value={sort}
@@ -376,6 +459,8 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
               <option key={s} value={s}>{sortLabel[s]}</option>
             ))}
           </select>
+          </span>
+          )}
         </div>
 
         {/* One card for adding: the words first, then the priority and due date, then Add. */}
@@ -408,12 +493,25 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
             open={open === i.index}
             onToggle={() => toggle(i)}
             onRemove={() => remove(i)}
+            selecting={selecting ? { checked: ticked.has(i.index), onTick: () => tick(i.index) } : undefined}
             onOpen={() => setOpen((o) => (o === i.index ? null : i.index))}
             onClose={() => setOpen(null)}
             onUpdate={(patch) => window.apollo.call('todos.updateItem', { listId: list.id, index: i.index, ...patch }).then(() => { both(); return true; }).catch(() => false)}
           />
         ))}
       </div>
+      {toast ? (
+        <UndoToast
+          message={toast.message}
+          onUndo={() => {
+            void window.apollo.call('undo.apply', { undoToken: toast.undoToken }).then(() => {
+              setToast(null);
+              both();
+            });
+          }}
+          onExpire={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -429,8 +527,11 @@ function TodoRow({
   onOpen,
   onClose,
   onUpdate,
+  selecting,
 }: {
   item: TodoItem;
+  /** In select mode the round check ticks the row for deleting, and the row's own buttons go away. */
+  selecting?: { checked: boolean; onTick: () => void };
   highlight: string;
   open: boolean;
   onToggle: () => void;
@@ -445,12 +546,7 @@ function TodoRow({
   return (
     <div style={{ position: 'relative', borderBottom: '1px solid var(--border)' }}>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', cursor: 'pointer' }}>
-        <input
-          type="checkbox"
-          checked={item.checked}
-          onChange={onToggle}
-          style={{ marginTop: 3, accentColor: 'var(--accent)', width: 16, height: 16, flexShrink: 0 }}
-        />
+        <RoundCheck checked={selecting ? selecting.checked : item.checked} onChange={selecting ? selecting.onTick : onToggle} ariaLabel={item.text} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {/* A done to-do stays where it is, with a line through it. */}
           <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
@@ -463,6 +559,7 @@ function TodoRow({
             </span>
           ) : null}
         </span>
+        {selecting ? null : (<>
         <button
           type="button"
           aria-label={n.todoDetails}
@@ -476,8 +573,9 @@ function TodoRow({
         <button type="button" aria-label={n.todoRemove} title={n.todoRemove} onClick={(e) => { e.preventDefault(); onRemove(); }} style={rowIcon}>
           <Icon name="close" size={13} />
         </button>
+        </>)}
       </label>
-      {open ? <DetailsCard item={item} onUpdate={onUpdate} onClose={onClose} /> : null}
+      {open && !selecting ? <DetailsCard item={item} onUpdate={onUpdate} onClose={onClose} /> : null}
     </div>
   );
 }
@@ -513,26 +611,19 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
       <div style={detailsLabel}>{n.todoPriority}</div>
       <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
-      <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
-        <div style={{ flex: 1 }}>
-          <div style={detailsLabel}>{n.todoStart}</div>
-          <DateButton compact value={item.start} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} maxDate={item.due ?? undefined} onChange={(start) => change({ start })} />
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={detailsLabel}>{n.todoDue}</div>
-          <DateButton compact align="end" value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
-        </div>
+      <div style={{ marginTop: 'var(--sp-3)' }}>
+        <div style={detailsLabel}>{n.todoDue}</div>
+        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
-      {item.start || item.due ? (
-        <button type="button" onClick={() => change({ start: null, due: null })} style={{ ...ui.linkBtn, marginTop: 'var(--sp-2)' }}>
-          {n.todoClearDates}
-        </button>
-      ) : null}
     </div>
   );
 }
 
+const footBtn: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 var(--sp-3)', borderRadius: 999, borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
+  background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
+};
 const addBtn: React.CSSProperties = { ...ui.paneNewBtn, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
 const titleInput: React.CSSProperties = {
   width: '100%', border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)',
@@ -547,7 +638,7 @@ const rowIcon: React.CSSProperties = {
   cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
 };
 const detailsCard: React.CSSProperties = {
-  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 340,
+  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 260,
   padding: 'var(--sp-3)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
 };
 const detailsLabel: React.CSSProperties = { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' };

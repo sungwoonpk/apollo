@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 806 (705 literal, 101 templated)
+Total user-facing strings: 812 (707 literal, 105 templated)
 
 | key | copy |
 |-----|------|
@@ -744,14 +744,16 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `workspace.notes.todoAdd` | "Add a to-do" |
 | `workspace.notes.todoEmpty` | "Nothing here yet." |
 | `workspace.notes.todoRemove` | "Remove" |
+| `workspace.notes.todoRemovedOne` | "To-do deleted." |
+| `workspace.notes.todoRemovedMany` | _(template, 1 arg)_ |
+| `workspace.notes.todoListDeleted` | "To Do deleted." |
+| `workspace.notes.todoListsDeleted` | _(template, 1 arg)_ |
 | `workspace.notes.todoDetails` | "Priority and dates" |
 | `workspace.notes.todoPriority` | "Priority" |
 | `workspace.notes.todoPriorityOf` | _(template, 1 arg)_ |
 | `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least. Press the number again to clear it." |
 | `workspace.notes.todoClearDate` | "Clear date" |
-| `workspace.notes.todoStart` | "Starts" |
 | `workspace.notes.todoDue` | "Due" |
-| `workspace.notes.todoClearDates` | "Clear dates" |
 | `workspace.notes.todoNoDate` | "Not set" |
 | `workspace.notes.todoDueOn` | _(template, 1 arg)_ |
 | `workspace.notes.todoStartsOn` | _(template, 1 arg)_ |
@@ -767,7 +769,11 @@ Total user-facing strings: 806 (705 literal, 101 templated)
 | `workspace.notes.newFolder` | "New Folder" |
 | `workspace.notes.folderName` | "Folder name" |
 | `workspace.notes.folders` | "Folders" |
-| `workspace.notes.noFolder` | "No folder" |
+| `workspace.notes.noFolder` | "Main" |
+| `workspace.notes.select` | "Select" |
+| `workspace.notes.selectDone` | "Done" |
+| `workspace.notes.selectedCount` | _(template, 1 arg)_ |
+| `workspace.notes.deletedMany` | _(template, 1 arg)_ |
 | `workspace.notes.moveToFolder` | "Folder" |
 | `workspace.notes.folderNoteCount` | _(template, 1 arg)_ |
 | `workspace.notes.folderEmpty` | "No notes in this folder yet." |

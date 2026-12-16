@@ -3,7 +3,7 @@ import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, 
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
 import { findNotes } from '../../notes/find';
-import { addItem, createFolder, createList, listItems, removeItem, renameFolder, renameList, setItemChecked, todoTree, updateItem } from '../../notes/todos';
+import { addItem, createFolder, createList, listItems, removeItems, renameFolder, renameList, setItemChecked, todoTree, updateItem } from '../../notes/todos';
 import { createFolder as createNotesFolder, deleteFolder, moveNote, notesFolders, renameNote } from '../../notes/folders';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
@@ -51,6 +51,10 @@ registerInverse('workspace.folder.delete', (r, d) => {
   for (const id of (d['ids'] as string[]) ?? []) r.notes.restore(id);
   return 'restored the folder';
 });
+registerInverse('workspace.todo.remove', (r, d) => {
+  r.notes.saveDoc(String(d['id']), d['doc'] as NoteDoc);
+  return 'restored the to-dos';
+});
 registerInverse('workspace.note.delete', (r, d) => {
   r.notes.restore(String(d['id']));
   return 'restored the note';
@@ -60,6 +64,12 @@ type PatchReq = InvokeReq<'events.update'>['patch'];
 
 export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
   const { repos } = deps;
+
+  function removeTodos(listId: string, indices: number[]): { undoToken: string } {
+    const doc = removeItems(repos.notes, listId, indices);
+    if (!doc) throw new Error('to-do not found');
+    return { undoToken: repos.undo.push({ turnId: UI_CONV, convId: UI_CONV, tool: 'workspace.todo.remove', data: { id: listId, doc } }) };
+  }
 
   function rejectReadOnly(...calendarIds: Array<string | undefined>): void {
     if (calendarIds.some((id) => id !== undefined && deps.isReadOnlyCalendar?.(id))) {
@@ -286,10 +296,9 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { ok: true as const };
     },
 
-    'todos.removeItem': (req: InvokeReq<'todos.removeItem'>): InvokeRes<'todos.removeItem'> => {
-      if (!removeItem(repos.notes, req.listId, req.index)) throw new Error('to-do not found');
-      return { ok: true as const };
-    },
+    'todos.removeItem': (req: InvokeReq<'todos.removeItem'>): InvokeRes<'todos.removeItem'> => removeTodos(req.listId, [req.index]),
+
+    'todos.removeItems': (req: InvokeReq<'todos.removeItems'>): InvokeRes<'todos.removeItems'> => removeTodos(req.listId, req.indices),
 
     'folders.delete': (req: InvokeReq<'folders.delete'>): InvokeRes<'folders.delete'> => {
       const ids = deleteFolder(repos, req.id);

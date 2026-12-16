@@ -25,17 +25,17 @@ export function RoundCheck({ checked, onChange, ariaLabel }: { checked: boolean;
         border: checked ? '1.5px solid var(--accent)' : '1.5px solid var(--text-3)',
         background: checked ? 'var(--accent)' : 'transparent',
         color: '#fff',
+        transition: 'background 140ms ease, border-color 140ms ease',
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {checked ? (
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M2.5 6.4 5 8.8l4.6-5.2" />
-        </svg>
-      ) : null}
+      {/* The check is always there and draws itself in when checked. */}
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 6.4 5 8.8l4.6-5.2" style={{ strokeDasharray: 12, strokeDashoffset: checked ? 0 : 12, transition: 'stroke-dashoffset 180ms ease' }} />
+      </svg>
     </button>
   );
 }

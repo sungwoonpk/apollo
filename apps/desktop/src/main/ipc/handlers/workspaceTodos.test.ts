@@ -38,8 +38,29 @@ describe('To Do page through the workspace handlers', () => {
     expect(h['todos.tree']()[0]!.lists.map((l) => l.id)).toEqual([listId]);
   });
 
+  it('removes to-dos one or several at a time, and Undo brings them back where they were', () => {
+    const h = handlers();
+    const { id: folderId } = h['todos.createFolder']({ name: 'Home' });
+    const { id: listId } = h['todos.createList']({ folderId, name: 'Chores' });
+    for (const text of ['a', 'b', 'c', 'd']) h['todos.addItem']({ listId, text });
+    const texts = (): string[] => h['todos.items']({ listId }).map((i) => i.text);
+
+    const one = h['todos.removeItem']({ listId, index: 1 });
+    expect(texts()).toEqual(['a', 'c', 'd']);
+    h['undo.apply']({ undoToken: one.undoToken });
+    expect(texts()).toEqual(['a', 'b', 'c', 'd']);
+
+    const many = h['todos.removeItems']({ listId, indices: [0, 2, 2] });
+    expect(texts()).toEqual(['b', 'd']);
+    h['undo.apply']({ undoToken: many.undoToken });
+    expect(texts()).toEqual(['a', 'b', 'c', 'd']);
+
+    expect(() => h['todos.removeItems']({ listId, indices: [9] })).toThrow();
+    expect(texts()).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   it('every To Do and folder channel is a real, validated channel', () => {
-    for (const ch of ['todos.tree', 'todos.items', 'todos.createFolder', 'todos.renameFolder', 'todos.createList', 'todos.renameList', 'todos.addItem', 'todos.setItem', 'todos.updateItem', 'todos.removeItem', 'folders.delete', 'noteFolders.list', 'noteFolders.create', 'noteFolders.rename', 'notes.move']) {
+    for (const ch of ['todos.tree', 'todos.items', 'todos.createFolder', 'todos.renameFolder', 'todos.createList', 'todos.renameList', 'todos.addItem', 'todos.setItem', 'todos.updateItem', 'todos.removeItem', 'todos.removeItems', 'folders.delete', 'noteFolders.list', 'noteFolders.create', 'noteFolders.rename', 'notes.move']) {
       expect(Object.keys(invokeChannels)).toContain(ch);
     }
   });

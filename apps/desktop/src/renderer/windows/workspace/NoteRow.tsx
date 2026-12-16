@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fmtRelative, STRINGS, type NoteListItem } from '@apollo/shared';
 import { Icon } from '../../components/Icon';
 import { plainSnippet } from '../../lib/snippet';
 import { Highlight } from '../../components/Highlight';
 
 /** The toast with Undo that follows a delete. */
-export function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }): React.JSX.Element {
+export function UndoToast({ onUndo, onExpire, message }: { onUndo: () => void; onExpire: () => void; message?: string }): React.JSX.Element {
   useEffect(() => {
     const t = setTimeout(onExpire, 5000);
     return () => clearTimeout(t);
   }, [onExpire]);
   return (
     <div style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
-      <span style={{ fontSize: 'var(--fs-body)' }}>{STRINGS.workspace.notes.deletedToast}</span>
+      <span style={{ fontSize: 'var(--fs-body)' }}>{message ?? STRINGS.workspace.notes.deletedToast}</span>
       <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent-inverse)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
         {STRINGS.workspace.notes.undo}
       </button>
@@ -21,16 +22,39 @@ export function UndoToast({ onUndo, onExpire }: { onUndo: () => void; onExpire: 
 }
 
 const SWIPE_REVEAL = 64;
+/** Moving a hair is a click; past this it is a gesture. */
+const START = 6;
+
+/** What a note being dragged to a folder reports to the list: where it is hovering, and where it was let go. */
+export interface RowDrag {
+  onStart: () => void;
+  /** The folder id under the pointer, '' for the main list, null for nothing. */
+  onHover: (target: string | null) => void;
+  onDrop: (target: string | null) => void;
+}
+
+/** The folder id of the drop area under a point: '' is the main list, null is none. */
+function dropTargetAt(x: number, y: number): string | null {
+  const holder = document.elementFromPoint(x, y)?.closest('[data-drop-folder]');
+  return holder ? (holder.getAttribute('data-drop-folder') ?? '') : null;
+}
 
 /**
- * A note in the list. Swipe it left (drag, or two fingers on a trackpad) and a
- * trash button appears under it; pressing that moves the note to the Trash.
+ * A row in the list. Press and drag it:
+ * - left: a trash button appears under it; pressing that moves the note to the Trash.
+ * - right (when the row can be pinned): a pin button appears; pressing that pins or unpins it.
+ * - up or down (when the row can be moved): it follows the pointer and goes into the folder it is let go over.
+ * Nothing happens unless the button is held down, so a pointer or a trackpad swipe passing over rows
+ * cannot trigger anything by accident.
  */
 export function NoteRow({
   note,
   active,
   onClick,
   onDelete,
+  onPin,
+  drag: dragTo,
+  selecting,
   highlight = '',
   leading,
 }: {
@@ -38,19 +62,29 @@ export function NoteRow({
   active: boolean;
   onClick: () => void;
   onDelete: () => void;
+  /** Pin or unpin this row; without it the row cannot be swiped right. */
+  onPin?: () => void;
+  /** Lets the row be dragged into a folder. */
+  drag?: RowDrag;
+  /** In select mode: the row shows a check box and a press toggles it, no swiping or dragging. */
+  selecting?: { checked: boolean };
   highlight?: string;
   /** Shown before the title, such as a folder's arrow and icon. */
   leading?: React.ReactNode;
 }): React.JSX.Element {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [carry, setCarry] = useState<{ x: number; y: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; from: number; mode: 'none' | 'swipe' | 'move' } | null>(null);
   const swallowClick = useRef(false);
-  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const open = offset <= -SWIPE_REVEAL / 2;
+  const canPin = onPin !== undefined && !selecting;
+  const canSwipe = !selecting;
+  const deleteOpen = offset <= -SWIPE_REVEAL / 2;
+  const pinOpen = offset >= SWIPE_REVEAL / 2;
 
-  const settle = (value: number): void => setOffset(value < -SWIPE_REVEAL / 2 ? -SWIPE_REVEAL : 0);
+  const settle = (value: number): void => setOffset(value < -SWIPE_REVEAL / 2 ? -SWIPE_REVEAL : canPin && value > SWIPE_REVEAL / 2 ? SWIPE_REVEAL : 0);
+  const clamp = (v: number): number => Math.max(-SWIPE_REVEAL, Math.min(canPin ? SWIPE_REVEAL : 0, v));
 
   // Anything pressed outside this row closes it again.
   useEffect(() => {
@@ -62,77 +96,141 @@ export function NoteRow({
     return () => document.removeEventListener('pointerdown', away, true);
   }, [offset]);
 
-  const clamp = (v: number): number => Math.max(-SWIPE_REVEAL, Math.min(0, v));
+  // Escape lets go of a row being carried, without moving it.
+  useEffect(() => {
+    if (!carry) return;
+    const key = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return;
+      drag.current = null;
+      setCarry(null);
+      dragTo?.onDrop(null);
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [carry, dragTo]);
+
+  const autoScroll = (y: number): void => {
+    const box = document.querySelector('[data-note-scroll]');
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    if (y < r.top + 36) box.scrollTop -= 12;
+    else if (y > r.bottom - 36) box.scrollTop += 12;
+  };
 
   return (
-    <div ref={rootRef} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-ctl)', marginBottom: 2 }}>
-      <button
-        type="button"
-        tabIndex={open ? 0 : -1}
-        aria-hidden={!open}
-        aria-label={STRINGS.workspace.notes.delete}
-        title={STRINGS.workspace.notes.delete}
-        onClick={onDelete}
-        style={{
-          position: 'absolute', top: 0, right: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
-          // Not there at all until the row is pulled aside, so a see-through row cannot show it.
-          visibility: offset === 0 ? 'hidden' : 'visible',
-          background: 'var(--danger-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}
-      >
-        <Icon name="trash" size={18} />
-      </button>
+    <div ref={rootRef} style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-ctl)', marginBottom: 2, opacity: carry ? 0.45 : 1 }}>
+      {canPin ? (
+        <button
+          type="button"
+          tabIndex={pinOpen ? 0 : -1}
+          aria-hidden={!pinOpen}
+          aria-label={note.pinned ? STRINGS.workspace.notes.unpin : STRINGS.workspace.notes.pin}
+          title={note.pinned ? STRINGS.workspace.notes.unpin : STRINGS.workspace.notes.pin}
+          onClick={() => { setOffset(0); onPin?.(); }}
+          style={{
+            position: 'absolute', top: 0, left: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
+            visibility: offset > 0 ? 'visible' : 'hidden',
+            background: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Icon name="pin" size={18} />
+        </button>
+      ) : null}
+      {canSwipe ? (
+        <button
+          type="button"
+          tabIndex={deleteOpen ? 0 : -1}
+          aria-hidden={!deleteOpen}
+          aria-label={STRINGS.workspace.notes.delete}
+          title={STRINGS.workspace.notes.delete}
+          onClick={onDelete}
+          style={{
+            position: 'absolute', top: 0, right: 0, bottom: 0, width: SWIPE_REVEAL, border: 'none', cursor: 'pointer',
+            // Not there at all until the row is pulled aside, so a see-through row cannot show it.
+            visibility: offset < 0 ? 'visible' : 'hidden',
+            background: 'var(--danger-fill)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Icon name="trash" size={18} />
+        </button>
+      ) : null}
       <button
         onClick={() => {
           if (swallowClick.current) { swallowClick.current = false; return; }
           if (offset !== 0) { setOffset(0); return; }
           onClick();
         }}
-        onKeyDown={(e) => { if (e.key === 'Delete') { e.preventDefault(); onDelete(); } }}
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, from: offset, moved: false }; }}
+        onKeyDown={(e) => { if (e.key === 'Delete' && canSwipe) { e.preventDefault(); onDelete(); } }}
+        onPointerDown={(e) => {
+          if (selecting || e.button !== 0) return;
+          drag.current = { x: e.clientX, y: e.clientY, from: offset, mode: 'none' };
+        }}
         onPointerMove={(e) => {
           const d = drag.current;
           if (!d) return;
           const dx = e.clientX - d.x;
-          if (!d.moved) {
-            if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
-            d.moved = true;
-            setDragging(true);
+          const dy = e.clientY - d.y;
+          if (d.mode === 'none') {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < START) return;
+            // Sideways is a swipe; up or down is a carry, when the row can be carried.
+            if (Math.abs(dx) >= Math.abs(dy)) d.mode = 'swipe';
+            else if (dragTo && offset === 0) d.mode = 'move';
+            else return;
             e.currentTarget.setPointerCapture(e.pointerId);
+            if (d.mode === 'swipe') setDragging(true);
+            else dragTo?.onStart();
           }
-          setOffset(clamp(d.from + dx));
+          if (d.mode === 'swipe') {
+            setOffset(clamp(d.from + dx));
+          } else {
+            setCarry({ x: e.clientX, y: e.clientY });
+            dragTo?.onHover(dropTargetAt(e.clientX, e.clientY));
+            autoScroll(e.clientY);
+          }
         }}
         onPointerUp={(e) => {
           const d = drag.current;
           drag.current = null;
-          if (!d?.moved) return;
+          if (!d || d.mode === 'none') return;
           swallowClick.current = true;
-          setDragging(false);
-          settle(clamp(d.from + (e.clientX - d.x)));
-        }}
-        onPointerCancel={() => { drag.current = null; setDragging(false); settle(offset); }}
-        onWheel={(e) => {
-          // Two fingers sideways on a trackpad.
-          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-          setDragging(true);
-          setOffset((o) => clamp(o - e.deltaX));
-          if (wheelTimer.current) clearTimeout(wheelTimer.current);
-          wheelTimer.current = setTimeout(() => {
+          if (d.mode === 'swipe') {
             setDragging(false);
-            setOffset((o) => (o < -SWIPE_REVEAL / 2 ? -SWIPE_REVEAL : 0));
-          }, 140);
+            settle(clamp(d.from + (e.clientX - d.x)));
+          } else {
+            setCarry(null);
+            dragTo?.onDrop(dropTargetAt(e.clientX, e.clientY));
+          }
+        }}
+        onPointerCancel={() => {
+          const d = drag.current;
+          drag.current = null;
+          setDragging(false);
+          if (d?.mode === 'move') { setCarry(null); dragTo?.onDrop(null); }
+          else settle(offset);
         }}
         style={{
           display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)',
-          borderRadius: 'var(--radius-ctl)', border: 'none', cursor: 'pointer', touchAction: 'pan-y',
+          borderRadius: 'var(--radius-ctl)', border: 'none', cursor: carry ? 'grabbing' : 'pointer', touchAction: 'pan-y',
           // Opaque either way: the highlight color is see-through, so it sits on the page color.
           background: active ? 'linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg)' : 'var(--bg)',
           transform: `translateX(${offset}px)`, transition: dragging ? 'none' : 'transform 160ms ease',
-          position: 'relative',
+          position: 'relative', userSelect: 'none',
         }}
       >
         {/* A folder's mark sits in its own column, so the count lines up under the name, not under the mark. */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-1)' }}>
+          {selecting ? (
+            <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', height: '1lh', fontSize: 'var(--fs-body)', marginRight: 'var(--sp-1)' }}>
+              <span
+                style={{
+                  width: 16, height: 16, boxSizing: 'border-box', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: selecting.checked ? 'none' : '1.5px solid var(--text-3)', background: selecting.checked ? 'var(--accent)' : 'transparent', color: '#fff',
+                }}
+              >
+                {selecting.checked ? <Icon name="check" size={11} /> : null}
+              </span>
+            </span>
+          ) : null}
           {leading ? <span style={{ display: 'flex', alignItems: 'center', height: '1lh', fontSize: 'var(--fs-body)' }}>{leading}</span> : null}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
@@ -153,6 +251,22 @@ export function NoteRow({
           </div>
         </div>
       </button>
+      {/* The row being carried, following the pointer. In the page, not in the row, which is clipped. */}
+      {carry
+        ? createPortal(
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'fixed', left: carry.x + 12, top: carry.y + 8, zIndex: 300, pointerEvents: 'none', maxWidth: 220,
+                padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', border: '1px solid var(--accent)',
+                boxShadow: 'var(--shadow-card)', fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              }}
+            >
+              {note.title || STRINGS.workspace.notes.untitled}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

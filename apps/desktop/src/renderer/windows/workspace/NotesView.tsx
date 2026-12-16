@@ -67,7 +67,13 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const [toast, setToast] = useState<{ restore: Sel; undoToken: string } | null>(null);
+  const [toast, setToast] = useState<{ restore: Sel; undoTokens: string[]; message?: string } | null>(null);
+  // Select mode: tick several notes, then delete them together.
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  // A note being carried to a folder: which folder it is over ('' is the main list).
+  const [carrying, setCarrying] = useState(false);
+  const [over, setOver] = useState<string | null>(null);
 
   const all = notes ?? [];
   const searching = Boolean(debouncedQuery);
@@ -94,16 +100,56 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   // Deleting from the list works like deleting in the editor: to the Trash, with Undo.
   const deleteFromList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
-      setToast({ restore: { kind: 'note', id }, undoToken });
+      setToast({ restore: { kind: 'note', id }, undoTokens: [undoToken] });
       if (selectedId === id) setSelectedId(null);
       reload();
     });
   };
 
+  const stopSelecting = (): void => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+
+  const togglePicked = (id: string): void =>
+    setPicked((p) => {
+      const next = new Set(p);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  // Every ticked note goes to the Trash at once; one Undo brings them all back.
+  const deletePicked = (): void => {
+    const ids = [...picked];
+    if (ids.length === 0) return;
+    void Promise.all(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((done) => {
+      const [firstId] = ids;
+      setToast({ restore: ids.length === 1 && firstId ? { kind: 'note', id: firstId } : null, undoTokens: done.map((d) => d.undoToken), message: ids.length === 1 ? undefined : n.deletedMany(ids.length) });
+      if (selectedId && picked.has(selectedId)) setSelectedId(null);
+      stopSelecting();
+      reload();
+    });
+  };
+
+  const togglePin = (note: NoteListItem): void => {
+    void window.apollo.call('notes.pin', { id: note.id, pinned: !note.pinned }).then(reload);
+  };
+
+  // A note let go over a folder moves into it; over the Main strip it leaves its folder.
+  const dropNote = (note: NoteListItem, target: string | null): void => {
+    setCarrying(false);
+    setOver(null);
+    if (target === null) return;
+    const to = target === '' ? null : target;
+    if ((inFolder(note) ?? null) === to) return;
+    void window.apollo.call('notes.move', { id: note.id, folderId: to }).then(reload);
+  };
+
   // A folder goes to the Trash with every note in it; Undo brings them all back.
   const deleteFolder = (id: string): void => {
     void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
-      setToast({ restore: { kind: 'folder', id }, undoToken });
+      setToast({ restore: { kind: 'folder', id }, undoTokens: [undoToken] });
       if ((sel?.kind === 'folder' && sel.id === id) || (selNote && inFolder(selNote) === id)) setSel(null);
       reload();
     });
@@ -138,8 +184,23 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   if (showTrash) return <TrashPane onClose={() => { setShowTrash(false); reload(); }} />;
 
   const noteRow = (note: NoteListItem): React.JSX.Element => (
-    <NoteRow key={note.id} note={note} active={note.id === selectedId} onClick={() => setSelectedId(note.id)} onDelete={() => deleteFromList(note.id)} highlight={debouncedQuery} />
+    <NoteRow
+      key={note.id}
+      note={note}
+      active={!selecting && note.id === selectedId}
+      onClick={() => (selecting ? togglePicked(note.id) : setSelectedId(note.id))}
+      onDelete={() => deleteFromList(note.id)}
+      onPin={() => togglePin(note)}
+      drag={
+        searching || selecting
+          ? undefined
+          : { onStart: () => setCarrying(true), onHover: setOver, onDrop: (target) => dropNote(note, target) }
+      }
+      selecting={selecting ? { checked: picked.has(note.id) } : undefined}
+      highlight={debouncedQuery}
+    />
   );
+  const dropRing: React.CSSProperties = { borderRadius: 'var(--radius-ctl)', outline: '2px solid var(--accent)', outlineOffset: -2, background: 'var(--accent-soft)' };
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
@@ -168,7 +229,10 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
           </div>
           {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
         </div>
-        <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
+        <div data-note-scroll style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
+          {carrying && !searching ? (
+            <div data-drop-folder="" style={{ ...mainStrip, ...(over === '' ? dropRing : null) }}>{n.noFolder}</div>
+          ) : null}
           {all.length === 0 && (searching || folders.length === 0) ? (
             notes !== null ? <EmptyState text={searching ? STRINGS.workspace.omni.empty : n.empty} /> : null
           ) : (
@@ -184,7 +248,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                     const open = !collapsed.has(f.id);
                     const row: NoteListItem = { id: f.id, title: f.title, snippet: n.folderNoteCount(f.count), pinned: false, updatedAt: 0 };
                     return (
-                      <div key={f.id}>
+                      <div key={f.id} data-drop-folder={f.id} style={over === f.id ? dropRing : undefined}>
                         <NoteRow
                           note={row}
                           active={sel?.kind === 'folder' && sel.id === f.id}
@@ -194,6 +258,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                             toggle(f.id);
                           }}
                           onDelete={() => deleteFolder(f.id)}
+                          selecting={undefined}
                         />
                         {open ? (
                           <div style={{ paddingLeft: 'var(--sp-5)' }}>
@@ -212,12 +277,24 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             </>
           )}
         </div>
-        <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)' }}>
-          <button onClick={() => setShowTrash(true)} style={trashBtn}>
-            <Icon name="trash" size={15} />
-            {n.trash}
-          </button>
-        </div>
+        {selecting ? (
+          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <span aria-live="polite" style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', paddingLeft: 'var(--sp-2)' }}>{n.selectedCount(picked.size)}</span>
+            <button type="button" onClick={deletePicked} disabled={picked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: picked.size === 0 ? 0.5 : 1, cursor: picked.size === 0 ? 'default' : 'pointer' }}>
+              <Icon name="trash" size={14} />
+              {n.delete}
+            </button>
+            <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
+          </div>
+        ) : (
+          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+            <button onClick={() => setShowTrash(true)} style={{ ...trashBtn, flex: 1 }}>
+              <Icon name="trash" size={15} />
+              {n.trash}
+            </button>
+            <button type="button" onClick={() => setSelecting(true)} disabled={all.length === 0} style={footBtn}>{n.select}</button>
+          </div>
+        )}
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
@@ -229,7 +306,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             folderId={selNote ? inFolder(selNote) : null}
             onChanged={reload}
             onDeleted={(undoToken) => {
-              setToast({ restore: { kind: 'note', id: selectedId }, undoToken });
+              setToast({ restore: { kind: 'note', id: selectedId }, undoTokens: [undoToken] });
               setSelectedId(null);
               reload();
             }}
@@ -243,9 +320,10 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
 
       {toast ? (
         <UndoToast
+          message={toast.message}
           onUndo={() => {
-            void window.apollo.call('undo.apply', { undoToken: toast.undoToken }).then(() => {
-              setSel(toast.restore);
+            void Promise.all(toast.undoTokens.map((undoToken) => window.apollo.call('undo.apply', { undoToken }))).then(() => {
+              if (toast.restore) setSel(toast.restore);
               setToast(null);
               reload();
             });
@@ -571,6 +649,14 @@ const trashBtn: React.CSSProperties = {
 };
 const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);
 const folderSelect: React.CSSProperties = { ...ui.small(ui.field), width: 'auto', maxWidth: 180, backgroundColor: 'var(--surface)', paddingRight: 28 };
+const mainStrip: React.CSSProperties = {
+  padding: 'var(--sp-2) var(--sp-3)', marginBottom: 'var(--sp-1)', fontSize: 'var(--fs-caption)', fontWeight: 600, color: 'var(--text-2)',
+  borderWidth: 1, borderStyle: 'dashed', borderColor: 'var(--border)', borderRadius: 'var(--radius-ctl)', textAlign: 'center',
+};
+const footBtn: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 6, padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
+  background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 'var(--fs-body)', cursor: 'pointer',
+};
 const addBtn: React.CSSProperties = { ...ui.paneNewBtn, flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
 const newInFolderBtn: React.CSSProperties = {
   ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)',
