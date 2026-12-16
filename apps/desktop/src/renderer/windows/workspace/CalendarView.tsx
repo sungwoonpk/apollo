@@ -84,7 +84,8 @@ export function CalendarView({ settings, initialDateIso, openDay = false }: { se
         </div>
       </header>
 
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      {/* Month, Week and List fade into each other; paging within one stays instant. */}
+      <div key={sub} className="apollo-view" style={{ flex: 1, overflow: 'auto' }}>
         {sub === 'month' ? (
           <MonthView anchor={anchor} weekStart={weekStart} localTz={localTz} initialDayIso={openDay ? initialDateIso : undefined} onNavigateWeek={(iso) => { setAnchor(DateTime.fromISO(iso)); setSub('week'); }} />
         ) : sub === 'week' ? (

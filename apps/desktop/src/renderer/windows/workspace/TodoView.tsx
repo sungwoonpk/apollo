@@ -325,7 +325,7 @@ function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: 
     if (next !== folder.title) void window.apollo.call('todos.renameFolder', { id: folder.id, name: next }).then(onChanged).catch(() => setTitle(folder.title));
   };
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div className="apollo-view" style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
         <input
           ref={titleRef}
@@ -454,7 +454,7 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
   const sortLabel: Record<TodoSort, string> = { oldest: n.todoSortOldest, newest: n.todoSortNewest, priority: n.todoSortPriority, due: n.todoSortDue };
 
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div className="apollo-view" style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
         {folderTitle ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 2 }}>
