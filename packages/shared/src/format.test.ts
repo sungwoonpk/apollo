@@ -66,6 +66,8 @@ describe('format.ts golden matrix', () => {
     expect(fmtRelative(T + 45 * 60 * 1000, now, enUS12)).toBe('in 45 min');
     expect(fmtRelative(T - 3 * 86_400_000, now, enUS12)).toBe('3 days ago');
     expect(fmtRelative(T, now, enUS12)).toBe('now');
+    expect(fmtRelative(T - 21_000, now, enUS12)).toBe('now');
+    expect(fmtRelative(T + 59_000, now, enUS12)).toBe('now');
   });
 
   it('fmtNumber groups per locale', () => {

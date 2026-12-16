@@ -140,10 +140,11 @@ export function fmtRelative(ms: number, nowMs: number = Date.now(), ctx?: Ctx): 
     ['day', 86_400_000],
     ['hour', 3_600_000],
     ['minute', 60_000],
-    ['second', 1000],
   ];
+  // Seconds read as noise ("21 sec. ago"); anything inside a minute is just "now".
+  if (abs < 60_000) return norm(rtf.format(0, 'second'));
   for (const [unit, span] of units) {
-    if (abs >= span || unit === 'second') {
+    if (abs >= span) {
       return norm(rtf.format(Math.round(diff / span), unit)).replace(/\.$/, '');
     }
   }
