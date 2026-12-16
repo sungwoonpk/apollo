@@ -178,7 +178,7 @@ Total user-facing strings: 812 (707 literal, 105 templated)
 | `settings.text.font` | "Font" |
 | `settings.text.size` | "Text size" |
 | `settings.text.fonts.default` | "Default" |
-| `settings.text.fonts.rounded` | "Rounded" |
+| `settings.text.fonts.humanist` | "Humanist" |
 | `settings.text.fonts.serif` | "Serif" |
 | `settings.text.fonts.mono` | "Mono" |
 | `settings.text.sizes.small` | "Small" |
@@ -639,7 +639,7 @@ Total user-facing strings: 812 (707 literal, 105 templated)
 | `workspace.today.setLocation` | "Set your location" |
 | `workspace.today.emptyNews` | "No headlines right now." |
 | `workspace.today.newEvent` | "New event" |
-| `workspace.today.edit` | "Edit Home" |
+| `workspace.today.edit` | "Edit" |
 | `workspace.today.editTitle` | "Home Widgets" |
 | `workspace.today.editDone` | "Done" |
 | `workspace.today.dragToMove` | "Drag to move" |
@@ -651,7 +651,7 @@ Total user-facing strings: 812 (707 literal, 105 templated)
 | `workspace.today.widgets.notes` | "Pinned Notes" |
 | `workspace.today.emptyTodo` | "Nothing due or urgent." |
 | `workspace.today.emptyNotes` | "Pin a note to keep it here." |
-| `workspace.today.nothingShown` | "Home is empty. Press Edit Home to pick what to show." |
+| `workspace.today.nothingShown` | "Home is empty. Press Edit to pick what to show." |
 | `workspace.calendar.month` | "Month" |
 | `workspace.calendar.week` | "Week" |
 | `workspace.calendar.agenda` | "Agenda" |

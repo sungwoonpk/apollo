@@ -256,7 +256,7 @@ export const STRINGS = {
     text: {
       font: 'Font',
       size: 'Text size',
-      fonts: { default: 'Default', rounded: 'Rounded', serif: 'Serif', mono: 'Mono' },
+      fonts: { default: 'Default', humanist: 'Humanist', serif: 'Serif', mono: 'Mono' },
       sizes: { small: 'Small', default: 'Default', large: 'Large', larger: 'Larger' },
     },
     customShortcut: 'Custom…',
@@ -767,7 +767,7 @@ export const STRINGS = {
       setLocation: 'Set your location',
       emptyNews: 'No headlines right now.',
       newEvent: 'New event',
-      edit: 'Edit Home',
+      edit: 'Edit',
       editTitle: 'Home Widgets',
       editDone: 'Done',
       dragToMove: 'Drag to move',
@@ -775,7 +775,7 @@ export const STRINGS = {
       widgets: { schedule: "Today's Schedule", todo: 'To Do', weather: 'Weather', news: "Today's News", notes: 'Pinned Notes' },
       emptyTodo: 'Nothing due or urgent.',
       emptyNotes: 'Pin a note to keep it here.',
-      nothingShown: 'Home is empty. Press Edit Home to pick what to show.',
+      nothingShown: 'Home is empty. Press Edit to pick what to show.',
     },
     calendar: {
       month: 'Month',

@@ -72,7 +72,7 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   when adding it or later, and a file sorts by oldest, newest, priority or due
   date. All of it is notes under the hood, so voice ("Add milk to my list", which
   goes to Inbox / To-dos), Chat and search see it too.
-- **Text**: Settings > General picks the font (Default, Rounded, Serif, Mono;
+- **Text**: Settings > General picks the font (Default, Humanist, Serif, Mono;
   all already on the computer) and the text size, for every window.
 
 Because voice tools, the Chat tab, and the Workspace views all mutate the same repos,

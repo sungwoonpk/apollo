@@ -2,7 +2,8 @@ import type { Settings, TextFont, TextSize } from '@apollo/shared';
 
 /** Font stacks for each choice. Default leaves tokens.css as it is. */
 export const FONT_STACKS: Record<Exclude<TextFont, 'default'>, string> = {
-  rounded: "ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', system-ui, sans-serif",
+  // Warm, open letters: Avenir Next on a Mac, Trebuchet MS on Windows.
+  humanist: "'Avenir Next', Avenir, 'Trebuchet MS', 'Gill Sans', sans-serif",
   serif: "ui-serif, 'New York', Georgia, 'Times New Roman', serif",
   mono: "ui-monospace, 'SF Mono', Menlo, 'Cascadia Mono', Consolas, monospace",
 };
