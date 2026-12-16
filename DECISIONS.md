@@ -707,3 +707,7 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 - A To Do file with the `todo-list` tag and no `in:` tag is a loose file, so no data migration was needed and older folders keep working.
 - Username lookup for sign-in is case-insensitive and failed logins return the same 401 for unknown and wrong; sign-up reports a taken username only after the email check, so emails cannot be enumerated.
 - The admin sample data is seeded only on the dev admin's sign-in and only when notes, To Do folders and loose files are all empty.
+
+- Names that read as Apollo or its staff (`admin`, `administrator`, `root`, `apollo`, `support`, `help`, `staff`, `system`, `official`, `moderator`, `security`, `null`, `undefined`) cannot be a username, and are reported as "already in use" like a taken one, so the form needs no new message. The dev admin account's stored username is `apollo_dev`; what is typed to sign in is still `admin` / `admin`.
+- Failed sign-ins count against the typed email or username and also against the account, so the two ways in share one budget of 8 and a password reset clears both. An account being locked is visible to someone who types its other name; that was judged fine because they have to know the name already.
+- The removed Rounded font is not migrated to Humanist: it drew the same letters as Default, so falling back to Default changes nothing the person could see.
