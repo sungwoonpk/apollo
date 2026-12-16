@@ -47,7 +47,9 @@ export function TodayView({
   const dayEnd = now.endOf('day').toMillis();
 
   const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
-  const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  // Waiting for weather and news, as opposed to having failed to get them.
+  const todayLoading = today === null && !todayFailed;
 
   const saveLayout = (next: HomeWidgetSlot[]): void => {
     setPicked((p) => ({ slots: next, pending: (p?.pending ?? 0) + 1 }));
@@ -79,9 +81,9 @@ export function TodayView({
       case 'todo':
         return <TodoWidget key={id} onOpen={onOpenTodo} />;
       case 'weather':
-        return <WeatherStrip key={id} loading={today === null} weather={today?.weather ?? null} onRefresh={reloadToday} />;
+        return <WeatherStrip key={id} loading={todayLoading} failed={today === null && todayFailed} weather={today?.weather ?? null} onRefresh={reloadToday} />;
       case 'news':
-        return <NewsSection key={id} loading={today === null} items={today?.news ?? []} onRefresh={reloadToday} />;
+        return <NewsSection key={id} loading={todayLoading} failed={today === null && todayFailed} items={today?.news ?? []} onRefresh={reloadToday} />;
       case 'notes':
         return <NotesWidget key={id} onOpen={onOpenNote} />;
     }
@@ -225,7 +227,10 @@ function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JS
   );
 }
 
-function WeatherStrip({ weather, loading, onRefresh }: { weather: Today['weather']; loading: boolean; onRefresh: () => void }): React.JSX.Element {
+function WeatherStrip({ weather, loading, failed, onRefresh }: { weather: Today['weather']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  if (failed) {
+    return <Section title={STRINGS.workspace.today.widgets.weather} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
+  }
   // While the forecast is on its way, a quiet placeholder of the same size holds its place,
   // instead of "Set your location" flashing and the page below jumping when it lands.
   if (loading) {
@@ -273,7 +278,10 @@ function WeatherStrip({ weather, loading, onRefresh }: { weather: Today['weather
   );
 }
 
-function NewsSection({ items, loading, onRefresh }: { items: Today['news']; loading: boolean; onRefresh: () => void }): React.JSX.Element {
+function NewsSection({ items, loading, failed, onRefresh }: { items: Today['news']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  if (failed) {
+    return <Section title={STRINGS.workspace.today.widgets.news} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
+  }
   if (loading) {
     return (
       <Section title={STRINGS.workspace.today.widgets.news} empty={null}>

@@ -221,7 +221,7 @@ interface ActionRow { id: string; ts: number; tool: string; summary: string; out
 function ActionLogSection(): React.JSX.Element {
   const [rows, setRows] = useState<ActionRow[] | null>(null);
   useEffect(() => {
-    void window.apollo.call('actionLog.list', {}).then(setRows);
+    void window.apollo.call('actionLog.list', {}).then(setRows, () => setRows([]));
   }, []);
   const color: Record<string, string> = { executed: 'var(--success)', denied: 'var(--danger)', canceled: 'var(--text-3)', expired: 'var(--text-3)', undone: 'var(--accent)' };
   return (

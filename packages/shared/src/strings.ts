@@ -778,6 +778,7 @@ export const STRINGS = {
       emptyWeather: 'Add your location to see the weather.',
       setLocation: 'Set your location',
       emptyNews: 'No headlines right now.',
+      loadFailed: "Couldn't load this. Press Refresh to try again.",
       newEvent: 'New event',
       edit: 'Edit',
       editTitle: 'Home Widgets',

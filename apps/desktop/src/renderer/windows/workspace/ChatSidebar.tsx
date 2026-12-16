@@ -35,7 +35,8 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   const menuRef = useRef<HTMLDivElement>(null);
 
   const reload = (): void => {
-    void window.apollo.call('conversations.list', { limit: 100 }).then(setConversations);
+    // A failed read shows what it has (or the empty list), never a list that waits forever.
+    void window.apollo.call('conversations.list', { limit: 100 }).then(setConversations, () => setConversations((c) => c ?? []));
   };
 
   useEffect(() => {

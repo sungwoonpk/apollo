@@ -14,7 +14,7 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
   const rangeStart = start.toMillis();
   const rangeEnd = start.plus({ days: AGENDA_DAYS }).toMillis();
 
-  const { data: occ, reload } = useDataSync<OccurrenceDTO[]>(['event'], () =>
+  const { data: occ, reload, failed } = useDataSync<OccurrenceDTO[]>(['event'], () =>
     window.apollo.call('events.list', { startMs: rangeStart, endMs: rangeEnd }),
     [rangeStart, rangeEnd],
   );
@@ -56,7 +56,7 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5)' }}>
-      {occ === null ? null : groups.length === 0 ? (
+      {occ === null && !failed ? null : groups.length === 0 ? (
         <EmptyState text={STRINGS.workspace.today.emptyEvents} />
       ) : (
         groups.map(([dateIso, events]) => (

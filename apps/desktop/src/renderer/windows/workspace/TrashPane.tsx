@@ -14,7 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Deleted notes (or, with `todo`, deleted To Do files and folders): restore one, or remove it (or all of them) for good. */
 export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const { data: trashed, reload } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', { todo }));
+  const { data: trashed, reload, failed } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', { todo }));
   // Removing for good asks first, in a window of its own, so one slip cannot lose a note.
   const [asking, setAsking] = useState<{ kind: 'one'; id: string } | { kind: 'all' } | null>(null);
   const items = trashed ?? [];
@@ -44,7 +44,7 @@ export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => voi
           ) : null}
           <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
         </div>
-        {trashed === null ? null : items.length === 0 ? (
+        {trashed === null && !failed ? null : items.length === 0 ? (
           <EmptyState text={n.trashEmpty} />
         ) : (
           items.map((note) => {

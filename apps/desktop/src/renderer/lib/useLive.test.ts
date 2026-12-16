@@ -22,6 +22,7 @@ describe('foldReads', () => {
     const reads = foldReads(m.read, (d) => got.push(d));
     reads.run();
     for (let i = 0; i < 200; i++) reads.run(); // a burst of change events
+    await settle();
     expect(m.started()).toBe(1);
     m.pending[0]!.resolve(1);
     await settle();
@@ -37,13 +38,36 @@ describe('foldReads', () => {
     const got: number[] = [];
     const reads = foldReads(m.read, (d) => got.push(d));
     reads.run();
+    await settle();
     m.pending[0]!.reject(new Error('offline'));
     await settle();
     expect(got).toEqual([]);
     reads.run();
+    await settle();
     m.pending[1]!.resolve(7);
     await settle();
     expect(got).toEqual([7]);
+  });
+
+  it('a loader that throws before returning a promise still lets the next ask read', async () => {
+    let calls = 0;
+    const errors: unknown[] = [];
+    const got: number[] = [];
+    const reads = foldReads(
+      () => {
+        calls += 1;
+        if (calls === 1) throw new Error('bad range');
+        return Promise.resolve(5);
+      },
+      (d) => got.push(d),
+      (e) => errors.push(e),
+    );
+    reads.run();
+    await settle();
+    expect(errors).toHaveLength(1);
+    reads.run();
+    await settle();
+    expect(got).toEqual([5]);
   });
 
   it('applies nothing and starts nothing once stopped', async () => {
@@ -52,6 +76,7 @@ describe('foldReads', () => {
     const reads = foldReads(m.read, (d) => got.push(d));
     reads.run();
     reads.run();
+    await settle();
     reads.stop();
     m.pending[0]!.resolve(1);
     await settle();

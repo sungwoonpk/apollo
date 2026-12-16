@@ -47,9 +47,13 @@ export function useSettings(): Settings | null {
  * One read at a time: asks that arrive while a read is out (a calendar refresh can
  * announce hundreds of changes at once) fold into a single read after it, instead of
  * one read each. That also keeps an older answer from landing after a newer one.
- * A failed read keeps what is shown; the next ask reads again.
+ * A failed read keeps what is shown and is reported to `failed`; the next ask reads again.
  */
-export function foldReads<T>(read: () => Promise<T>, apply: (data: T) => void): { run: () => void; stop: () => void } {
+export function foldReads<T>(
+  read: () => Promise<T>,
+  apply: (data: T) => void,
+  failed: (e: unknown) => void = () => undefined,
+): { run: () => void; stop: () => void } {
   let alive = true;
   let reading = false;
   let again = false;
@@ -60,12 +64,17 @@ export function foldReads<T>(read: () => Promise<T>, apply: (data: T) => void): 
       return;
     }
     reading = true;
-    void read()
+    // Through a promise, so a loader that throws before it returns one still counts as a failed read.
+    void Promise.resolve()
+      .then(read)
       .then(
         (d) => {
           if (alive) apply(d);
         },
-        () => undefined,
+        (e: unknown) => {
+          console.warn('a live view could not read its data', e);
+          if (alive) failed(e);
+        },
       )
       .finally(() => {
         reading = false;
@@ -89,8 +98,10 @@ export function useDataSync<T>(
   entities: ReadonlyArray<DataChanged['entity']>,
   load: () => Promise<T>,
   deps: ReadonlyArray<string | number | boolean | null | undefined> = [],
-): { data: T | null; reload: () => void } {
+): { data: T | null; reload: () => void; failed: boolean } {
   const [data, setData] = useState<T | null>(null);
+  // The last read failed, so a view with nothing yet can say so instead of waiting forever.
+  const [failed, setFailed] = useState(false);
   const key = entities.join(',');
   const depsKey = deps.map(String).join('|');
   const loadRef = useRef(load);
@@ -102,7 +113,14 @@ export function useDataSync<T>(
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    const reads = foldReads(() => loadRef.current(), setData);
+    const reads = foldReads(
+      () => loadRef.current(),
+      (d) => {
+        setData(() => d);
+        setFailed(false);
+      },
+      () => setFailed(true),
+    );
     const run = reads.run;
     run();
     const wanted = new Set(entities);
@@ -119,7 +137,7 @@ export function useDataSync<T>(
   // Stable identity so callers can safely list `reload` in effect deps without
   // creating a render loop (setTick from useState is itself stable).
   const reload = useCallback(() => setTick((t) => t + 1), []);
-  return { data, reload };
+  return { data, reload, failed };
 }
 
 /** Subscribes to main → workspace navigation (deep links, app.open tool). */

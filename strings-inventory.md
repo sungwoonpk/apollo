@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 831 (722 literal, 109 templated)
+Total user-facing strings: 832 (723 literal, 109 templated)
 
 | key | copy |
 |-----|------|
@@ -655,6 +655,7 @@ Total user-facing strings: 831 (722 literal, 109 templated)
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |
 | `workspace.today.setLocation` | "Set your location" |
 | `workspace.today.emptyNews` | "No headlines right now." |
+| `workspace.today.loadFailed` | "Couldn't load this. Press Refresh to try again." |
 | `workspace.today.newEvent` | "New event" |
 | `workspace.today.edit` | "Edit" |
 | `workspace.today.editTitle` | "Home Widgets" |
