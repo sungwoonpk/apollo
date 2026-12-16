@@ -67,7 +67,8 @@ export const invokeChannels = {
   'onboarding.finish': { req: z.object({ seedWelcomeNote: z.boolean().optional() }), res: ackSchema },
   'permissions.request': {
     req: z.object({ kind: z.enum(['mic', 'accessibility']) }),
-    res: z.object({ granted: z.boolean() }),
+    // null: asked, but no answer yet (macOS says nothing when the Accessibility prompt is dismissed).
+    res: z.object({ granted: z.boolean().nullable() }),
   },
   'privacy.get': {
     req: z.object({}),
