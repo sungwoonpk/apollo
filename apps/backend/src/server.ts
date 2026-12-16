@@ -325,7 +325,10 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
 
     // The guess is counted first, in one step, so parallel guesses cannot slip past the limit. A right code
     // gives its guess back, so it can be checked twice (once to move on, once to set the password).
-    if ((await deps.store.notePasswordResetAttempt(user.id)) > RESET_MAX_GUESSES) {
+    // A count of 0 means the code is already gone (wiped by a guess that went over), so the copy read above is stale.
+    const guesses = await deps.store.notePasswordResetAttempt(user.id);
+    if (guesses === 0) return null;
+    if (guesses > RESET_MAX_GUESSES) {
       await deps.store.deletePasswordReset(user.id);
       return null;
     }

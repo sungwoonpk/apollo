@@ -722,6 +722,16 @@ describe('forgotten password', () => {
     expect((await reset(app, code)).statusCode).toBe(200);
   });
 
+  it('guesses sent all at once cannot get past the limit, even after the code is wiped', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const code = sent[0]!.code;
+    const wrong = code === '000000' ? '000001' : '000000';
+    const answers = await Promise.all([...Array.from({ length: 8 }, () => verify(app, wrong)), verify(app, code)]);
+    expect(answers.at(-1)!.json()).toEqual({ error: 'invalid_code' });
+    expect((await reset(app, code)).statusCode).toBe(400);
+  });
+
   it('a reset clears a lockout set by failed sign-ins with the username', async () => {
     const app = await withAccount();
     const byName = (password: string) => app.inject({ method: 'POST', url: '/auth/login', payload: { login: CREDS.username, password } });
