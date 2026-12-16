@@ -558,7 +558,8 @@ export const STRINGS = {
       importDone: (n: number) => `Imported ${n} items.`,
       actionLog: 'Action Log',
       actionLogEmpty: 'Nothing yet.',
-      actionOutcome: { executed: 'Done', denied: 'Declined', canceled: 'Canceled', expired: 'Expired', undone: 'Undone' } as Record<string, string>,
+      // 'denied' covers a declined, replaced or failed action alike, so it reads as not done.
+      actionOutcome: { executed: 'Done', denied: 'Not done', canceled: 'Canceled', expired: 'Expired', undone: 'Undone' } as Record<string, string>,
     },
     diagnostics: { perf: 'Latency (ms)', adapters: 'Adapters', logs: 'Recent log', copy: 'Copy diagnostics', resources: 'Resources (RSS)' },
   },

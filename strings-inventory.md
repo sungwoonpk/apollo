@@ -478,7 +478,7 @@ Total user-facing strings: 831 (722 literal, 109 templated)
 | `settings.privacy.actionLog` | "Action Log" |
 | `settings.privacy.actionLogEmpty` | "Nothing yet." |
 | `settings.privacy.actionOutcome.executed` | "Done" |
-| `settings.privacy.actionOutcome.denied` | "Declined" |
+| `settings.privacy.actionOutcome.denied` | "Not done" |
 | `settings.privacy.actionOutcome.canceled` | "Canceled" |
 | `settings.privacy.actionOutcome.expired` | "Expired" |
 | `settings.privacy.actionOutcome.undone` | "Undone" |
