@@ -55,6 +55,7 @@ export function NoteRow({
   onPin,
   drag: dragTo,
   selecting,
+  trailing,
   highlight = '',
   leading,
 }: {
@@ -69,6 +70,8 @@ export function NoteRow({
   /** In select mode: the row shows a check box and a press toggles it, no swiping or dragging. */
   selecting?: { checked: boolean };
   highlight?: string;
+  /** A round "+" at the end of the row, such as adding to a folder. It sits out of the way while the row is swiped. */
+  trailing?: { label: string; onPress: () => void };
   /** Shown before the title, such as a folder's arrow and icon. */
   leading?: React.ReactNode;
 }): React.JSX.Element {
@@ -209,7 +212,7 @@ export function NoteRow({
           else settle(offset);
         }}
         style={{
-          display: 'block', width: '100%', textAlign: 'left', padding: 'var(--sp-2) var(--sp-3)',
+          display: 'block', width: '100%', textAlign: 'left', padding: trailing ? 'var(--sp-2) 40px var(--sp-2) var(--sp-3)' : 'var(--sp-2) var(--sp-3)',
           borderRadius: 'var(--radius-ctl)', border: 'none', cursor: carry ? 'grabbing' : 'pointer', touchAction: 'pan-y',
           // Opaque either way: the highlight color is see-through, so it sits on the page color.
           background: active ? 'linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg)' : 'var(--bg)',
@@ -251,6 +254,22 @@ export function NoteRow({
           </div>
         </div>
       </button>
+      {trailing && !selecting ? (
+        <button
+          type="button"
+          aria-label={trailing.label}
+          title={trailing.label}
+          tabIndex={offset === 0 ? 0 : -1}
+          onClick={(e) => { e.stopPropagation(); trailing.onPress(); }}
+          style={{
+            position: 'absolute', top: '50%', right: 8, transform: 'translateY(-50%)', zIndex: 2, width: 24, height: 24, padding: 0,
+            borderRadius: '50%', border: 'none', background: 'var(--surface-2)', color: 'var(--text-2)', cursor: 'pointer',
+            display: offset === 0 ? 'flex' : 'none', alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <Icon name="plus" size={13} />
+        </button>
+      ) : null}
       {/* The row being carried, following the pointer. In the page, not in the row, which is clipped. */}
       {carry
         ? createPortal(

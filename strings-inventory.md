@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 818 (713 literal, 105 templated)
+Total user-facing strings: 816 (709 literal, 107 templated)
 
 | key | copy |
 |-----|------|
@@ -725,23 +725,21 @@ Total user-facing strings: 818 (713 literal, 105 templated)
 | `workspace.notes.blockMenuEmpty` | "No matching block" |
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
+| `workspace.notes.add` | "Add" |
 | `workspace.notes.newNote` | "New Note" |
-| `workspace.notes.shortNote` | "Note" |
-| `workspace.notes.shortFolder` | "Folder" |
-| `workspace.notes.shortTodo` | "To Do" |
-| `workspace.notes.todoPresets[0]` | "Work" |
-| `workspace.notes.todoPresets[1]` | "School" |
-| `workspace.notes.todoPresets[2]` | "Personal" |
-| `workspace.notes.todoPresets[3]` | "Shopping" |
-| `workspace.notes.todoPresets[4]` | "Home" |
+| `workspace.notes.newNoteIn` | _(template, 1 arg)_ |
+| `workspace.notes.newTodoIn` | _(template, 1 arg)_ |
+| `workspace.notes.folderSuggestions` | "Suggestions" |
+| `workspace.notes.todoPresets[0]` | "Personal" |
+| `workspace.notes.todoPresets[1]` | "Work" |
+| `workspace.notes.todoPresets[2]` | "Shopping" |
+| `workspace.notes.todoPresets[3]` | "Home" |
+| `workspace.notes.todoPresets[4]` | "School" |
 | `workspace.notes.todoPresets[5]` | "Health" |
-| `workspace.notes.todoPresets[6]` | "Travel" |
-| `workspace.notes.todoPresets[7]` | "Finance" |
-| `workspace.notes.todoCustomName` | "Custom" |
+| `workspace.notes.todoPresets[6]` | "Finance" |
+| `workspace.notes.todoPresets[7]` | "Travel" |
 | `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
-| `workspace.notes.todoAddFolder` | "Add Folder" |
-| `workspace.notes.todoNoFolders` | "No folders yet." |
-| `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
+| `workspace.notes.todoNoFolders` | "No To Dos yet." |
 | `workspace.notes.todoFolderName` | "Folder name" |
 | `workspace.notes.todoListName` | "List name" |
 | `workspace.notes.todoNewList` | "New To Do" |

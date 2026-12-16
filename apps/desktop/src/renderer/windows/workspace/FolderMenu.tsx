@@ -1,86 +1,62 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import * as ui from '../../ui/controls';
 import { Icon } from '../../components/Icon';
 
 /**
- * What an Add Folder button opens: common names to pick (when there are any)
- * and a box to type one's own. Used by To Do and by Notes.
+ * The panel for making a folder: a box for its name, and (when there are any)
+ * common names to pick in one press, most used first. Used by To Do and by Notes.
  */
-export function FolderMenu({
+export function FolderPanel({
   presets = [],
   existing,
   addLabel,
   onCreate,
-  onClose,
 }: {
   presets?: readonly string[];
   existing: string[];
   addLabel: string;
   onCreate: (name: string) => void;
-  onClose: () => void;
 }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const taken = new Set(existing.map((e) => e.trim().toLowerCase()));
   const open = presets.filter((p) => !taken.has(p.toLowerCase()));
-  const [custom, setCustom] = useState(open.length === 0);
   const [name, setName] = useState('');
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  // Pressing anywhere else, or Escape, puts it away.
-  useEffect(() => {
-    const away = (e: MouseEvent): void => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) onClose();
-    };
-    const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('mousedown', away);
-    window.addEventListener('keydown', key);
-    return () => {
-      window.removeEventListener('mousedown', away);
-      window.removeEventListener('keydown', key);
-    };
-  }, [onClose]);
-
+  const ready = name.trim().length > 0;
   return (
-    <div ref={rootRef} role="menu" style={menuCard}>
-      {!custom ? (
+    <div style={{ padding: 'var(--sp-2)' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
+        <input
+          autoFocus
+          value={name}
+          maxLength={60}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && ready) { e.preventDefault(); onCreate(name.trim()); } }}
+          placeholder={n.folderName}
+          aria-label={n.folderName}
+          style={{ ...ui.field, flex: 1, minWidth: 0 }}
+        />
+        <button type="button" disabled={!ready} onClick={() => onCreate(name.trim())} style={{ ...ui.small(ui.primaryBtn), flexShrink: 0, opacity: ready ? 1 : 0.5, cursor: ready ? 'pointer' : 'default' }}>
+          {addLabel}
+        </button>
+      </div>
+      {open.length > 0 ? (
         <>
-          {open.map((p) => (
-            <button key={p} type="button" role="menuitem" onClick={() => onCreate(p)} style={menuItem}>{p}</button>
-          ))}
-          <button type="button" role="menuitem" onClick={() => setCustom(true)} style={{ ...menuItem, color: 'var(--accent-text)', fontWeight: 500 }}>{n.todoCustomName}</button>
+          <div style={{ margin: 'var(--sp-3) var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{n.folderSuggestions}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sp-2)' }}>
+            {open.map((p) => (
+              <button key={p} type="button" onClick={() => onCreate(p)} style={chip}>{p}</button>
+            ))}
+          </div>
         </>
-      ) : (
-        <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-1)' }}>
-          <input
-            autoFocus
-            value={name}
-            maxLength={60}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); } }}
-            placeholder={n.folderName}
-            aria-label={n.folderName}
-            style={{ ...ui.field, flex: 1, minWidth: 0 }}
-          />
-          <button type="button" disabled={!name.trim()} onClick={() => onCreate(name.trim())} style={{ ...ui.small(ui.primaryBtn), flexShrink: 0, opacity: name.trim() ? 1 : 0.5, cursor: name.trim() ? 'pointer' : 'default' }}>
-            {addLabel}
-          </button>
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
-const menuCard: React.CSSProperties = {
-  position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 30, maxHeight: 320, overflowY: 'auto',
-  padding: 'var(--sp-1)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
-  display: 'flex', flexDirection: 'column',
-};
-const menuItem: React.CSSProperties = {
-  textAlign: 'left', border: 'none', background: 'transparent', color: 'var(--text-1)', cursor: 'pointer',
-  padding: 'var(--sp-2) var(--sp-3)', borderRadius: 'var(--radius-ctl)', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
+const chip: React.CSSProperties = {
+  border: 'none', borderRadius: 999, background: 'var(--surface-2)', color: 'var(--text-1)', cursor: 'pointer',
+  padding: '5px 12px', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 
 /** A folder's arrow and icon, for the start of a folder row. */

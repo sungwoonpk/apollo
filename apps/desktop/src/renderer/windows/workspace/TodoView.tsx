@@ -10,7 +10,8 @@ import { Select } from '../../components/Select';
 import { DateButton } from '../../components/WhenPicker';
 import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
-import { FolderMark, FolderMenu } from './FolderMenu';
+import { FolderMark } from './FolderMenu';
+import { AddMenu } from './AddMenu';
 import * as ui from '../../ui/controls';
 import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
@@ -26,9 +27,9 @@ function savedSort(): TodoSort {
 }
 
 /** Where an id from search or a link points: a To Do file, or a folder. */
-function locate(tree: Folder[], id: string | undefined): Selection | null {
+function locate(tree: Folder[], loose: List[], id: string | undefined): Selection | null {
   if (!id) return null;
-  if (tree.some((f) => f.lists.some((l) => l.id === id))) return { kind: 'list', id };
+  if (tree.some((f) => f.lists.some((l) => l.id === id)) || loose.some((l) => l.id === id)) return { kind: 'list', id };
   if (tree.some((f) => f.id === id)) return { kind: 'folder', id };
   return null;
 }
@@ -42,9 +43,17 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.tree', {}));
   const tree = data ?? [];
+  // To Do files that are in no folder.
+  const { data: looseData, reload: reloadLoose } = useDataSync<List[]>(['note'], () => window.apollo.call('todos.loose', {}));
+  const loose = looseData ?? [];
+  const reloadAll = (): void => {
+    reload();
+    reloadLoose();
+  };
   const [picked, setPicked] = useState<Selection | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [creating, setCreating] = useState(false);
+  // Where a new To Do file is being named: in a folder, or in none (null).
+  const [naming, setNaming] = useState<{ folderId: string | null } | null>(null);
   const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState<{ undoTokens: string[]; restore: Selection | null; message?: string } | null>(null);
   // Select mode: tick several To Do files, then delete them together.
@@ -71,12 +80,15 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     : tree
         .map((f) => (f.title.toLowerCase().includes(lc) ? f : { ...f, lists: f.lists.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc)) }))
         .filter((f) => f.title.toLowerCase().includes(lc) || f.lists.length > 0);
+  const visibleLoose = !word ? loose : loose.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc));
 
   // Something is always open when there is something to open.
-  const fallback: Selection | null = tree[0] ? (tree[0].lists[0] ? { kind: 'list', id: tree[0].lists[0].id } : { kind: 'folder', id: tree[0].id }) : null;
-  const sel = locate(tree, picked?.id) ?? locate(tree, initialId) ?? fallback;
+  const fallback: Selection | null = tree[0]
+    ? tree[0].lists[0] ? { kind: 'list', id: tree[0].lists[0].id } : { kind: 'folder', id: tree[0].id }
+    : loose[0] ? { kind: 'list', id: loose[0].id } : null;
+  const sel = locate(tree, loose, picked?.id) ?? locate(tree, loose, initialId) ?? fallback;
   const selFolder = sel ? tree.find((f) => (sel.kind === 'folder' ? f.id === sel.id : f.lists.some((l) => l.id === sel.id))) ?? null : null;
-  const selList = sel?.kind === 'list' ? selFolder?.lists.find((l) => l.id === sel.id) ?? null : null;
+  const selList = sel?.kind === 'list' ? selFolder?.lists.find((l) => l.id === sel.id) ?? loose.find((l) => l.id === sel.id) ?? null : null;
 
   const isOpen = (id: string): boolean => Boolean(word) || !collapsed.has(id);
   const toggle = (id: string): void =>
@@ -92,36 +104,33 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     void window.apollo
       .call('todos.createFolder', { name })
       .then(({ id }) => {
-        setCreating(false);
         setPicked({ kind: 'folder', id });
-        reload();
+        reloadAll();
       })
       // Say so rather than leave the menu looking dead.
-      .catch(() => {
-        setCreating(false);
-        setFailed(true);
-      });
+      .catch(() => setFailed(true));
   };
-  const createList = (folderId: string, name: string): void => {
+  const createList = (folderId: string | null, name: string): void => {
     setFailed(false);
+    setNaming(null);
     void window.apollo
       .call('todos.createList', { folderId, name })
       .then(({ id }) => {
         setPicked({ kind: 'list', id });
-        reload();
+        reloadAll();
       })
       .catch(() => setFailed(true));
   };
   const deleteFolder = (id: string): void => {
     void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'folder', id } });
-      reload();
+      reloadAll();
     });
   };
   const deleteList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'list', id }, message: n.todoListDeleted });
-      reload();
+      reloadAll();
     });
   };
   const stopSelecting = (): void => {
@@ -143,7 +152,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
       setToast({ restore: null, undoTokens: done.map((d) => d.undoToken), message: n.todoListsDeleted(ids.length) });
       if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
       stopSelecting();
-      reload();
+      reloadAll();
     });
   };
 
@@ -151,31 +160,33 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={n.todoSearchPlaceholder}
-            aria-label={n.todoSearchPlaceholder}
-            style={{ ...ui.paneSearchInput, marginBottom: 'var(--sp-2)' }}
-          />
-          <div style={{ position: 'relative' }}>
-            <button onClick={() => setCreating((c) => !c)} aria-label={n.todoAddFolder} title={n.todoAddFolder} aria-expanded={creating} aria-haspopup="menu" style={addBtn}>
-              <Icon name="plus" size={14} />
-              {n.shortFolder}
-            </button>
-            {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
-            {creating ? (
-              <FolderMenu presets={n.todoPresets} existing={tree.map((f) => f.title)} addLabel={n.todoAddFolder} onCreate={createFolder} onClose={() => setCreating(false)} />
-            ) : null}
+          {/* The search box, and one "+" that offers a To Do or a folder. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={n.todoSearchPlaceholder}
+              aria-label={n.todoSearchPlaceholder}
+              style={{ ...ui.paneSearchInput, flex: 1, minWidth: 0 }}
+            />
+            <AddMenu
+              actions={[
+                { key: 'todo', label: n.todoNewList, icon: 'checklist', onPick: () => { setQuery(''); setNaming({ folderId: null }); } },
+                { key: 'folder', label: n.newFolder, icon: 'folder', onPick: () => undefined },
+              ]}
+              folder={{ label: n.newFolder, presets: n.todoPresets, existing: tree.map((f) => f.title), addLabel: n.folderAdd, onCreate: createFolder }}
+            />
           </div>
+          {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 'var(--sp-2)' }}>
-          {tree.length === 0 ? (
-            data !== null ? <EmptyState text={n.todoNoFolders} /> : null
-          ) : visible.length === 0 ? (
+          {tree.length === 0 && loose.length === 0 && !naming ? (
+            data !== null && looseData !== null ? <EmptyState text={n.todoNoFolders} /> : null
+          ) : visible.length === 0 && visibleLoose.length === 0 && !naming ? (
             <EmptyState text={STRINGS.workspace.omni.empty} />
           ) : (
-            visible.map((f) => {
+            <>
+            {visible.map((f) => {
               const open = isOpen(f.id);
               const row: NoteListItem = { id: f.id, title: f.title, snippet: n.todoListCount(f.lists.length), pinned: false, updatedAt: 0 };
               return (
@@ -190,9 +201,17 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                     }}
                     onDelete={() => deleteFolder(f.id)}
                     highlight={word}
+                    trailing={{
+                      label: n.newTodoIn(f.title),
+                      onPress: () => {
+                        setCollapsed((c) => { const next = new Set(c); next.delete(f.id); return next; });
+                        setNaming({ folderId: f.id });
+                      },
+                    }}
                   />
                   {open ? (
                     <div style={{ paddingLeft: 'var(--sp-5)' }}>
+                      {naming?.folderId === f.id ? <NameRow onCreate={(name) => createList(f.id, name)} onCancel={() => setNaming(null)} /> : null}
                       {f.lists.map((l) => {
                         const listRow: NoteListItem = {
                           id: l.id,
@@ -213,12 +232,24 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                           />
                         );
                       })}
-                      {!word ? <NewListRow onCreate={(name) => createList(f.id, name)} /> : null}
                     </div>
                   ) : null}
                 </div>
               );
-            })
+            })}
+            {naming?.folderId === null ? <NameRow onCreate={(name) => createList(null, name)} onCancel={() => setNaming(null)} /> : null}
+            {visibleLoose.map((l) => (
+              <NoteRow
+                key={l.id}
+                note={{ id: l.id, title: l.title, snippet: word && found.has(l.id) ? (found.get(l.id) ?? '') : n.todoProgress(l.done, l.open + l.done), pinned: false, updatedAt: 0 }}
+                active={!selecting && sel?.kind === 'list' && sel.id === l.id}
+                onClick={() => (selecting ? tick(l.id) : setPicked({ kind: 'list', id: l.id }))}
+                onDelete={() => deleteList(l.id)}
+                selecting={selecting ? { checked: ticked.has(l.id) } : undefined}
+                highlight={word}
+              />
+            ))}
+            </>
           )}
         </div>
         {selecting ? (
@@ -230,7 +261,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             </button>
             <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
           </div>
-        ) : tree.some((f) => f.lists.length > 0) ? (
+        ) : tree.some((f) => f.lists.length > 0) || loose.length > 0 ? (
           <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
             <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button>
           </div>
@@ -238,8 +269,8 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
-        {selList && selFolder ? (
-          <ListPane key={selList.id} list={selList} folderTitle={selFolder.title} highlight={word} onChanged={reload} />
+        {selList ? (
+          <ListPane key={selList.id} list={selList} folderTitle={selFolder?.title ?? null} highlight={word} onChanged={reloadAll} />
         ) : selFolder ? (
           <FolderPane key={selFolder.id} folder={selFolder} onChanged={reload} onOpen={(id) => setPicked({ kind: 'list', id })} />
         ) : (
@@ -264,23 +295,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   );
 }
 
-/** "+ New To Do" under a folder's files: turns into a name box, Enter makes the file. */
-function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.JSX.Element {
+/** The box a new To Do file is named in, right where it will appear. Enter makes it, Escape or an empty blur puts it away. */
+function NameRow({ onCreate, onCancel }: { onCreate: (name: string) => void; onCancel: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
-  if (!editing) {
-    return (
-      <button type="button" onClick={() => setEditing(true)} aria-label={n.todoNewList} title={n.todoNewList} style={{ ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)' }}>
-        <Icon name="plus" size={13} />
-        {n.shortTodo}
-      </button>
-    );
-  }
-  const done = (): void => {
-    setEditing(false);
-    setName('');
-  };
   return (
     <div style={{ padding: 'var(--sp-1) var(--sp-2)' }}>
       <input
@@ -289,10 +307,10 @@ function NewListRow({ onCreate }: { onCreate: (name: string) => void }): React.J
         maxLength={60}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); done(); }
-          if (e.key === 'Escape') done();
+          if (e.key === 'Enter' && name.trim()) { e.preventDefault(); onCreate(name.trim()); }
+          if (e.key === 'Escape') onCancel();
         }}
-        onBlur={() => { if (!name.trim()) done(); }}
+        onBlur={() => { if (!name.trim()) onCancel(); }}
         placeholder={n.todoListName}
         aria-label={n.todoListName}
         style={ui.field}
@@ -338,7 +356,7 @@ function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: 
 }
 
 /** One To Do file: its name, a box to add to-dos, a sort choice, and the to-dos. */
-function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; folderTitle: string; highlight: string; onChanged: () => void }): React.JSX.Element {
+function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; folderTitle: string | null; highlight: string; onChanged: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
   const { data, reload } = useDataSync<TodoItem[]>(['note'], () => window.apollo.call('todos.items', { listId: list.id }), [list.id]);
   const items = data ?? [];
@@ -419,10 +437,12 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 2 }}>
-          <Icon name="folder" size={12} />
-          {folderTitle}
-        </div>
+        {folderTitle ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 2 }}>
+            <Icon name="folder" size={12} />
+            {folderTitle}
+          </div>
+        ) : null}
         <input
           ref={titleRef}
           value={title}
@@ -622,7 +642,6 @@ const footBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 var(--sp-3)', borderRadius: 999, borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
   background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 'var(--fs-caption)', cursor: 'pointer',
 };
-const addBtn: React.CSSProperties = { ...ui.paneNewBtn, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
 const titleInput: React.CSSProperties = {
   width: '100%', border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)',
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-display)', fontWeight: 700, padding: 0,
