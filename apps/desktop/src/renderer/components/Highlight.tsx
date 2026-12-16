@@ -10,7 +10,7 @@ export function Highlight({ text, query }: { text: string; query: string }): Rea
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <mark key={i} style={{ background: 'var(--accent-soft)', color: 'var(--text-1)', borderRadius: 3, padding: '0 1px', fontWeight: 600 }}>{part}</mark>
+          <mark key={i} style={{ background: 'var(--mark-bg)', color: 'var(--mark-text)', borderRadius: 3, padding: '0 1px', fontWeight: 600 }}>{part}</mark>
         ) : (
           <React.Fragment key={i}>{part}</React.Fragment>
         ),

@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon';
 import { RoundCheck } from '../../components/RoundCheck';
 import { Highlight } from '../../components/Highlight';
 import { InfoTip } from '../../components/InfoTip';
+import { Select } from '../../components/Select';
 import { DateButton } from '../../components/WhenPicker';
 import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
@@ -447,18 +448,15 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
           ) : (
           <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
           {items.length > 0 ? <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button> : null}
-          <select
-            className="apollo-select"
+          <Select
+            variant="pill"
+            align="center"
             value={sort}
-            onChange={(e) => pickSort(e.target.value as TodoSort)}
-            aria-label={n.todoSort}
+            onChange={pickSort}
+            ariaLabel={n.todoSort}
             title={n.todoSort}
-            style={{ ...ui.field, width: 'auto', height: 28, padding: '0 28px', borderRadius: 999, textAlign: 'center', textAlignLast: 'center', fontSize: 'var(--fs-caption)', backgroundColor: 'transparent', cursor: 'pointer' }}
-          >
-            {TODO_SORTS.map((s) => (
-              <option key={s} value={s}>{sortLabel[s]}</option>
-            ))}
-          </select>
+            options={TODO_SORTS.map((s) => ({ value: s, label: sortLabel[s] }))}
+          />
           </span>
           )}
         </div>

@@ -53,7 +53,7 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   the right-click menu offers **Open chat** and **Open Apollo** (Home).
 - **Workspace**: a full window (tray click, orb menu, `app.open`, or a card deep
   link) with five views in rail order. **Home** (Mod+1): a greeting and
-  widgets you pick and order with **Edit Home** (today's schedule, To Do items
+  widgets you pick and order with **Edit** (today's schedule, To Do items
   that are overdue, due within a week or high, weather, headlines, pinned
   notes). **Calendar** (Mod+2): Month / Week / Agenda. In Week, drag to create,
   move (also to another day) or stretch from either edge; the event glides in
@@ -72,7 +72,7 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   when adding it or later, and a file sorts by oldest, newest, priority or due
   date. All of it is notes under the hood, so voice ("Add milk to my list", which
   goes to Inbox / To-dos), Chat and search see it too.
-- **Text**: Settings > General picks the font (Default, Rounded, Serif, Mono;
+- **Text**: Settings > General picks the font (Default, Humanist, Serif, Mono;
   all already on the computer) and the text size, for every window.
 
 Because voice tools, the Chat tab, and the Workspace views all mutate the same repos,

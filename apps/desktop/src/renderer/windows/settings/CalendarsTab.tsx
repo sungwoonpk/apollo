@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { STRINGS, type CalendarCollection } from '@apollo/shared';
+import { CALENDAR_PALETTE, STRINGS, type CalendarCollection } from '@apollo/shared';
 import { useSettings } from '../../lib/useLive';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
 import { InfoTip } from '../../components/InfoTip';
 import { Icon } from '../../components/Icon';
+import { Select } from '../../components/Select';
 import * as ui from '../../ui/controls';
 
 /**
@@ -14,6 +15,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   const c = STRINGS.settings.calendars;
   const settings = useSettings();
   const [newName, setNewName] = useState('');
+  const [newColor, setNewColor] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<{ cal: CalendarCollection; count: number } | null>(null);
   const [reassignTo, setReassignTo] = useState<string>('default');
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +27,9 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
   const calendars = settings.calendars.active;
   const defaultId = settings.calendars.defaultCalendarId;
+  // A new calendar starts on a color no other calendar has, until one is picked.
+  const freeColor = CALENDAR_PALETTE.find((p) => !calendars.some((x) => x.color.toLowerCase() === p.toLowerCase())) ?? CALENDAR_PALETTE[0]!;
+  const chosenColor = newColor ?? freeColor;
 
   const crud = (req: Parameters<typeof window.apollo.call<'calendars.crud'>>[1]): Promise<void> =>
     window.apollo.call('calendars.crud', req).then((r) => {
@@ -41,6 +46,15 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
         }
       }
     });
+
+  const addCalendar = (): void => {
+    const name = newName.trim();
+    if (!name) return;
+    void crud({ op: 'create', name, color: chosenColor }).then(() => {
+      setNewName('');
+      setNewColor(null);
+    });
+  };
 
   const addLink = (): void => {
     if (linkBusy || !linkUrl.trim()) return;
@@ -85,7 +99,15 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
               <button onClick={() => void crud({ op: 'setDefault', id: cal.id })} style={linkBtn}>{c.makeDefault}</button>
             )}
             {cal.id !== 'default' ? (
-              <button onClick={() => void crud({ op: 'delete', id: cal.id })} style={{ ...linkBtn, color: 'var(--danger)' }}>{c.delete}</button>
+              <button
+                className="apollo-x"
+                onClick={() => void crud({ op: 'delete', id: cal.id })}
+                aria-label={`${c.delete} ${cal.name}`}
+                title={c.delete}
+                style={{ border: 'none', background: 'transparent', color: 'var(--text-3)', cursor: 'pointer' }}
+              >
+                <Icon name="trash" size={15} />
+              </button>
             ) : null}
           </div>
           {colorFor === cal.id ? (
@@ -96,23 +118,31 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
         </div>
       ))}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginTop: 'var(--sp-4)' }}>
-        <input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder={c.newNamePlaceholder}
-          style={{ ...input, flex: 1 }}
-        />
-        <button
-          onClick={() => {
-            const name = newName.trim();
-            if (!name) return;
-            void crud({ op: 'create', name }).then(() => setNewName(''));
-          }}
-          style={primary}
-        >
-          {c.addNew}
-        </button>
+      <div style={{ marginTop: 'var(--sp-4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: '50%', flexShrink: 0, background: chosenColor }} />
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') addCalendar(); }}
+            placeholder={c.newNamePlaceholder}
+            aria-label={c.newNamePlaceholder}
+            style={{ ...input, flex: 1 }}
+          />
+          <button
+            type="button"
+            onClick={addCalendar}
+            disabled={!newName.trim()}
+            aria-label={c.addNew}
+            title={c.addNew}
+            style={{ ...ui.primaryBtn, width: 32, height: 32, padding: 0, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: newName.trim() ? 1 : 0.5, cursor: newName.trim() ? 'pointer' : 'default' }}
+          >
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+        <div style={{ margin: 'var(--sp-3) 0 0 28px' }}>
+          <CalendarSwatches value={chosenColor} onPick={setNewColor} label={c.newColor} />
+        </div>
       </div>
 
       {error ? <div style={{ color: 'var(--danger)', fontSize: 'var(--fs-caption)', marginTop: 'var(--sp-2)' }}>{error}</div> : null}
@@ -153,11 +183,15 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
       {deleting ? (
         <div style={{ marginTop: 'var(--sp-4)', padding: 'var(--sp-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', background: 'var(--surface)' }}>
           <div style={{ fontSize: 'var(--fs-body)', marginBottom: 'var(--sp-2)' }}>{c.deleteHasEvents(deleting.count)}</div>
-          <select value={reassignTo} onChange={(e) => setReassignTo(e.target.value)} style={{ ...input, marginBottom: 'var(--sp-2)' }}>
-            {calendars.filter((x) => x.id !== deleting.cal.id && !x.readOnly).map((x) => (
-              <option key={x.id} value={x.id}>{x.name}</option>
-            ))}
-          </select>
+          <div style={{ marginBottom: 'var(--sp-2)' }}>
+            <Select
+              variant="field"
+              value={reassignTo}
+              onChange={setReassignTo}
+              ariaLabel={c.deleteHasEvents(deleting.count)}
+              options={calendars.filter((x) => x.id !== deleting.cal.id && !x.readOnly).map((x) => ({ value: x.id, label: x.name }))}
+            />
+          </div>
           <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
             <button onClick={() => setDeleting(null)} style={ghost}>{c.cancel}</button>
             <button

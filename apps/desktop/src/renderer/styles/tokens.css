@@ -4,11 +4,12 @@
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   /* Colors are checked for contrast (4.5:1 for text) on bg, surface and accent-soft; see DECISIONS.md. */
   --accent: #0066CC; --accent-soft: rgba(0, 102, 204, 0.12); --accent-text: #0060C0;
+  /* A search match: a warm marker color, since a blue wash was hard to see on the blue selection. Dark text on it is above 12:1. */
+  --mark-bg: #FFD84D; --mark-text: #1D1D1F;
   /* Blue text on the dark toast (text-1 background). */
   --accent-inverse: #5AA9FF;
   --bg: #F5F5F7; --surface: #FFFFFF; --surface-2: #EDEDF0; --border: rgba(60, 60, 67, 0.16);
   --text-1: #1D1D1F; --text-2: #545459; --text-3: #66666E;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2366666E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   --danger: #D70015; --danger-fill: #D70015; --success: #1A7A36;
   --radius-ctl: 10px; --radius-card: 20px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
@@ -28,9 +29,9 @@
   color-scheme: dark;
   --bg: #1C1C1E; --surface: #2C2C2E; --surface-2: #3A3A3C; --border: rgba(235, 235, 245, 0.16);
   --text-1: #F5F5F7; --text-2: #B4B4BB; --text-3: #A0A0A8;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A0A0A8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   /* A deeper blue to fill (white text on it stays readable), a lighter one for blue text. */
   --accent: #0A74E0; --accent-soft: rgba(10, 132, 255, 0.2); --accent-text: #5AA9FF; --accent-inverse: #0066CC;
+  --mark-bg: #F2C230; --mark-text: #1D1D1F;
   --danger: #FF6961; --danger-fill: #D93A32; --success: #30D158;
   --shadow-card: 0 0 0 0.5px rgba(255,255,255,0.10), 0 2px 6px rgba(0,0,0,0.30), 0 16px 40px rgba(0,0,0,0.45);
   --material: rgba(44, 44, 46, 0.95);
@@ -55,6 +56,15 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 
+/* A row on Home: a link or button gets a lift on hover, so it reads as something to press. */
+.apollo-row { background: var(--surface); border-color: var(--border); transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
+.apollo-row-link:hover { background: var(--surface-2); border-color: var(--text-3); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+.apollo-row-link:active { background: var(--surface-2); box-shadow: none; }
+
+/* The refresh button turns while it works. */
+.apollo-spin { animation: apollo-spin 700ms cubic-bezier(0.4, 0, 0.2, 1) 1; }
+@keyframes apollo-spin { to { transform: rotate(360deg); } }
+
 /* Accessibility (C18): reduced motion disables animation + scale/height transitions app-wide. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -62,6 +72,8 @@ html, body { margin: 0; padding: 0; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+  /* No turning: the refresh button dims for the same time instead. */
+  .apollo-spin { opacity: 0.4; }
 }
 
 /* Focus rings (C18): 2px accent on keyboard focus. */
@@ -198,18 +210,6 @@ body {
   .apollo-slider:hover::-webkit-slider-thumb { transform: none; }
 }
 
-/* Native select: same surface, border, and radius as our other fields. */
-.apollo-select {
-  -webkit-appearance: none;
-  appearance: none;
-  /* A thin chevron, the same shape as the system one on the other selects. */
-  background-image: var(--select-arrow);
-  background-position: right 10px center;
-  background-size: 14px 14px;
-  background-repeat: no-repeat;
-  padding-right: 26px;
-}
-
 /* Interaction feedback, app-wide. Inline styles cannot express :hover, so
  * every button/summary/menu control gets a uniform overlay here: a currentColor
  * wash that works in BOTH themes and follows each control's own radius.
@@ -258,11 +258,6 @@ button:not(:disabled):active::after, summary:active::after,
   height: 28px;
   padding: 0 !important;
   border-radius: 50% !important;
-}
-/* select is a replaced element and cannot render ::after, so it keeps a plain
- * background transition. */
-select {
-  transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
   button::after, summary::after,

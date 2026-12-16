@@ -250,3 +250,6 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## Forgot password
 - [ ] Plug a real mail service into the backend's `Mailer` interface (`apps/backend/src/lib/mailer.ts`) and pass it to `buildServer`. Until then, a deployment with a database sends no mail, so the "Forgot password?" code never arrives. Without a database the code is printed in the server output (development only).
+
+## Connecting other calendars
+- [ ] Apple, Outlook and other calendars connect through a pasted link today (Settings > Calendars > Connect a Calendar). A one-press "Connect to Outlook" or "Connect to Apple" needs an app registration with each provider (client id, redirect) and real keys, like Google Calendar does; add them the same way Google is wired in Settings > Accounts.

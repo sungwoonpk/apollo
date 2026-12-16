@@ -10,6 +10,7 @@ import { buildRRule, detectPreset, isValidRRule, weekdayOf, weeklyDays, weeklyRu
 import { Choice } from '../../components/Choice';
 import { numberOptions } from '../../lib/choices';
 import * as ui from '../../ui/controls';
+import { Select } from '../../components/Select';
 import { WhenPicker } from '../../components/WhenPicker';
 import { addMinutes, moveStart } from '../../lib/whenPicker';
 
@@ -154,31 +155,28 @@ export function EventEditorModal({
       <CalendarField calendars={calendars} value={calendarId} onChange={setCalendarId} />
 
       <Field label={e.timezone}>
-        <select value={tz} onChange={(ev) => setTz(ev.target.value)} style={input}>
-          {tzOptions.map((z) => (
-            <option key={z} value={z}>{z}</option>
-          ))}
-        </select>
+        <Select variant="field" value={tz} onChange={setTz} ariaLabel={e.timezone} options={tzOptions.map((z) => ({ value: z, label: z }))} />
       </Field>
 
       <Field label={e.recurrence}>
-        <select
+        <Select<RecurrencePreset>
+          variant="field"
           value={preset}
-          onChange={(ev) => {
-            const next = ev.target.value as RecurrencePreset;
+          ariaLabel={e.recurrence}
+          onChange={(next) => {
             // Start with the event's own day picked, so the choice is never empty.
             if (next === 'custom' && !customRrule) setCustomRrule(weeklyRule([weekdayOf(startIso)]));
             setPreset(next);
           }}
-          style={input}
-        >
-          <option value="none">{e.recNone}</option>
-          <option value="daily">{e.recDaily}</option>
-          <option value="weekly">{e.recWeekly(weekdayLabel)}</option>
-          <option value="weekdays">{e.recWeekdays}</option>
-          <option value="monthly">{e.recMonthly(dayOfMonth)}</option>
-          <option value="custom">{e.recCustom}</option>
-        </select>
+          options={[
+            { value: 'none', label: e.recNone },
+            { value: 'daily', label: e.recDaily },
+            { value: 'weekly', label: e.recWeekly(weekdayLabel) },
+            { value: 'weekdays', label: e.recWeekdays },
+            { value: 'monthly', label: e.recMonthly(dayOfMonth) },
+            { value: 'custom', label: e.recCustom },
+          ]}
+        />
       </Field>
       {preset === 'custom' ? (
         // A rule that is not just days (every other week, say) shows no day picked and is kept unless one is.
@@ -197,7 +195,7 @@ export function EventEditorModal({
       </Field>
 
       <Field label={e.reminder}>
-        <Choice value={reminderMin} options={numberOptions(REMINDERS, e.reminderChoice)} currentLabel={e.reminderChoice} onChange={setReminderMin} ariaLabel={e.reminder} fieldStyle={input} />
+        <Choice value={reminderMin} options={numberOptions(REMINDERS, e.reminderChoice)} currentLabel={e.reminderChoice} onChange={setReminderMin} ariaLabel={e.reminder} form />
       </Field>
 
       {saveError ? <ErrorLine text={saveError} /> : null}
@@ -310,11 +308,9 @@ function CalendarField({ calendars, value, onChange }: { calendars: CalendarColl
           onClick={() => { setRecoloring((r) => !r); setAdding(false); }}
           style={{ width: 20, height: 20, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, background: current?.color ?? 'var(--accent)' }}
         />
-        <select value={value} onChange={(ev) => onChange(ev.target.value)} style={input}>
-          {calendars.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}{c.readOnly ? ` (${e.readOnly})` : ''}</option>
-          ))}
-        </select>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Select variant="field" value={value} onChange={onChange} ariaLabel={e.calendar} options={calendars.map((c) => ({ value: c.id, label: `${c.name}${c.readOnly ? ` (${e.readOnly})` : ''}` }))} />
+        </div>
         <button
           type="button"
           onClick={startAdding}

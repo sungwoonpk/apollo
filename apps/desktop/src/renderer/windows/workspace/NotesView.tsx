@@ -9,6 +9,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
 import { NoteRow, UndoToast } from './NoteRow';
 import { Modal } from './Modal';
+import { Select } from '../../components/Select';
 import { FolderMark, FolderMenu } from './FolderMenu';
 import { paneSearchInput } from '../../ui/controls';
 import * as ui from '../../ui/controls';
@@ -550,19 +551,15 @@ function NoteEditorPane({
           {saveState === 'saving' ? n.saving : saveState === 'saved' ? n.saved : ''}
         </span>
         {folders.length > 0 ? (
-          <select
-            className="apollo-select"
+          <Select
+            variant="pill"
             value={folderId ?? ''}
-            onChange={(e) => move(e.target.value)}
-            aria-label={n.moveToFolder}
+            onChange={move}
+            ariaLabel={n.moveToFolder}
             title={n.moveToFolder}
-            style={folderSelect}
-          >
-            <option value="">{n.noFolder}</option>
-            {folders.map((f) => (
-              <option key={f.id} value={f.id}>{f.title}</option>
-            ))}
-          </select>
+            style={{ maxWidth: 180, borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+            options={[{ value: '', label: n.noFolder }, ...folders.map((f) => ({ value: f.id, label: f.title }))]}
+          />
         ) : null}
         <button onClick={togglePin} style={toolBtn}>{pinned ? n.unpin : n.pin}</button>
         <button onClick={del} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.delete}</button>
@@ -648,7 +645,6 @@ const trashBtn: React.CSSProperties = {
   cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);
-const folderSelect: React.CSSProperties = { ...ui.small(ui.field), width: 'auto', maxWidth: 180, backgroundColor: 'var(--surface)', paddingRight: 28 };
 const mainStrip: React.CSSProperties = {
   padding: 'var(--sp-2) var(--sp-3)', marginBottom: 'var(--sp-1)', fontSize: 'var(--fs-caption)', fontWeight: 600, color: 'var(--text-2)',
   borderWidth: 1, borderStyle: 'dashed', borderColor: 'var(--border)', borderRadius: 'var(--radius-ctl)', textAlign: 'center',

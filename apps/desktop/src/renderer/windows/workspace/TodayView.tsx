@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
 import { calendarColor, fmtDate, fmtHour, fmtTime, homeLayout, STRINGS, type HomeWidget, type HomeWidgetSlot, type InvokeRes, type NoteListItem, type OccurrenceDTO, type Settings } from '@apollo/shared';
 import { useDataSync } from '../../lib/useLive';
@@ -291,14 +291,30 @@ function Section({
         <h2 style={{ fontSize: 'var(--fs-caption)', textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--text-3)', margin: 0 }}>
           {title}
         </h2>
-        {action ? (
-          <button onClick={action.onClick} aria-label={action.label} title={action.label} style={iconButton}>
-            <Icon name="retry" size={14} />
-          </button>
-        ) : null}
+        {action ? <RefreshButton label={action.label} onClick={action.onClick} /> : null}
       </div>
       {empty ? <Empty text={empty} /> : children}
     </section>
+  );
+}
+
+/** Turns while it works, and for at least one full turn so a quick refresh is still seen. */
+function RefreshButton({ label, onClick }: { label: string; onClick: () => void }): React.JSX.Element {
+  const [spinning, setSpinning] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const press = (): void => {
+    if (spinning) return;
+    setSpinning(true);
+    onClick();
+    timer.current = setTimeout(() => setSpinning(false), 800);
+  };
+  return (
+    <button onClick={press} aria-label={label} title={label} aria-busy={spinning} style={iconButton}>
+      <span className={spinning ? 'apollo-spin' : undefined} style={{ display: 'flex' }}>
+        <Icon name="retry" size={14} />
+      </span>
+    </button>
   );
 }
 
@@ -308,6 +324,7 @@ function Row({ children, onClick, href }: { children: React.ReactNode; onClick?:
     <Tag
       {...(href ? { href, target: '_blank', rel: 'noreferrer' } : {})}
       onClick={onClick}
+      className={onClick || href ? 'apollo-row apollo-row-link' : 'apollo-row'}
       style={{
         color: 'inherit',
         textDecoration: 'none',
@@ -317,8 +334,8 @@ function Row({ children, onClick, href }: { children: React.ReactNode; onClick?:
         padding: 'var(--sp-2) var(--sp-3)',
         borderRadius: 'var(--radius-ctl)',
         cursor: onClick || href ? 'pointer' : 'default',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
+        borderWidth: 1,
+        borderStyle: 'solid',
         marginBottom: 'var(--sp-1)',
       }}
     >

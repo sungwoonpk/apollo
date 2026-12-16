@@ -23,7 +23,7 @@ export type QuickPrompt = z.infer<typeof quickPromptSchema>;
 export const MAX_QUICK_PROMPTS = 12;
 
 /** Typefaces Apollo offers; each is one the system already has, so nothing is downloaded. */
-export const TEXT_FONTS = ['default', 'rounded', 'serif', 'mono'] as const;
+export const TEXT_FONTS = ['default', 'humanist', 'serif', 'mono'] as const;
 export const TEXT_SIZES = ['small', 'default', 'large', 'larger'] as const;
 export type TextFont = (typeof TEXT_FONTS)[number];
 export type TextSize = (typeof TEXT_SIZES)[number];

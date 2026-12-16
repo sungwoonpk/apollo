@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Toggle } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { Choice } from '../../components/Choice';
+import { Select } from '../../components/Select';
 import { InfoTip } from '../../components/InfoTip';
 import { ShortcutChoice } from '../../components/ShortcutChoice';
 import { PTT_SHORTCUTS, VOICES } from '../../lib/choices';
@@ -74,17 +75,23 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
       </Row>
 
       <Row label={STRINGS.settings.voice.inputDevice}>
-        <select value={settings.voice.inputDeviceId ?? ''} onChange={(e) => patch({ ...settings, voice: { ...settings.voice, inputDeviceId: e.target.value || null } })} style={inputStyle}>
-          <option value="">{STRINGS.settings.voice.systemDefault}</option>
-          {devices.inputs.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
-        </select>
+        <Select
+          value={settings.voice.inputDeviceId ?? ''}
+          onChange={(id) => patch({ ...settings, voice: { ...settings.voice, inputDeviceId: id || null } })}
+          ariaLabel={STRINGS.settings.voice.inputDevice}
+          width={220}
+          options={[{ value: '', label: STRINGS.settings.voice.systemDefault }, ...devices.inputs.map((d) => ({ value: d.deviceId, label: d.label }))]}
+        />
       </Row>
 
       <Row label={STRINGS.settings.voice.outputDevice}>
-        <select value={settings.voice.outputDeviceId ?? ''} onChange={(e) => patch({ ...settings, voice: { ...settings.voice, outputDeviceId: e.target.value || null } })} style={inputStyle}>
-          <option value="">{STRINGS.settings.voice.systemDefault}</option>
-          {devices.outputs.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
-        </select>
+        <Select
+          value={settings.voice.outputDeviceId ?? ''}
+          onChange={(id) => patch({ ...settings, voice: { ...settings.voice, outputDeviceId: id || null } })}
+          ariaLabel={STRINGS.settings.voice.outputDevice}
+          width={220}
+          options={[{ value: '', label: STRINGS.settings.voice.systemDefault }, ...devices.outputs.map((d) => ({ value: d.deviceId, label: d.label }))]}
+        />
       </Row>
 
       <Row label={STRINGS.settings.voice.ttsRate}>
@@ -97,10 +104,6 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', padding: 'var(--sp-1) var(--sp-2)',
-  border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', color: 'var(--text-1)', width: 220,
-};
 
 function Row({ label, info, children }: { label: string; info?: string; children: React.ReactNode }): React.JSX.Element {
   return (

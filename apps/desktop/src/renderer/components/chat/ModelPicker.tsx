@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Select } from '../Select';
 import { resolveModelChoice, STRINGS, type AvailableModels, type LlmProviderId, type Settings } from '@apollo/shared';
 
 /**
@@ -30,35 +31,16 @@ export function ModelPicker({ settings, onPatch }: { settings: Settings; onPatch
     onPatch({ ...settings, chat: { ...settings.chat, provider, model: modelId } });
   };
 
+  const options = avail.providers.flatMap((p) => p.models.map((m) => ({ value: `${p.id}:${m.id}`, label: m.label, group: p.label })));
   return (
-    <select
-      className="apollo-select"
+    <Select
+      variant="pill"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label={STRINGS.workspace.chat.modelPicker}
+      onChange={onChange}
+      ariaLabel={STRINGS.workspace.chat.modelPicker}
       title={STRINGS.workspace.chat.modelPicker}
-      style={{
-        border: 'none',
-        borderRadius: 999,
-        backgroundColor: 'var(--surface-2)',
-        color: 'var(--text-2)',
-        fontSize: 'var(--fs-caption)',
-        fontFamily: 'var(--font-sans)',
-        paddingTop: 4,
-        paddingBottom: 4,
-        paddingLeft: 'var(--sp-3)',
-        maxWidth: 190,
-      }}
-    >
-      {avail.providers.map((p) => (
-        <optgroup key={p.id} label={p.label}>
-          {p.models.map((m) => (
-            <option key={m.id} value={`${p.id}:${m.id}`}>
-              {m.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+      options={options}
+      style={{ borderColor: 'transparent', backgroundColor: 'var(--surface-2)', color: 'var(--text-2)', maxWidth: 190, height: 26 }}
+    />
   );
 }
