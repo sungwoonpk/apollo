@@ -13,3 +13,13 @@ export async function signInDevAdmin(signIn: SignIn, runningFromSource: boolean)
   if (first.ok || first.error !== 'invalidCredentials') return first;
   return signIn(DEV_ADMIN.email, DEV_ADMIN.password, { signUp: true, name: DEV_ADMIN.name, username: DEV_ADMIN.username });
 }
+
+/** True for a server on this computer: the admin shortcut makes an account with a password that is in the source, so it must never reach a shared server. */
+export function isLocalBackend(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^\[|\]$/g, '');
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  } catch {
+    return false;
+  }
+}

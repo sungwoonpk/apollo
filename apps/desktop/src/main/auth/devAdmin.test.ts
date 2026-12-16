@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEV_ADMIN, isDevAdminLogin } from '@apollo/shared';
-import { signInDevAdmin } from './devAdmin';
+import { isLocalBackend, signInDevAdmin } from './devAdmin';
+
+describe('where the admin shortcut may reach', () => {
+  it('only a server on this computer', () => {
+    for (const url of ['http://localhost:8787', 'http://127.0.0.1:8787/', 'http://[::1]:8787']) expect(isLocalBackend(url), url).toBe(true);
+    for (const url of ['https://api.apolloassistant.app', 'https://staging.example.com', 'http://localhost.evil.com', 'not a url']) expect(isLocalBackend(url), url).toBe(false);
+  });
+});
 
 describe('dev admin sign-in', () => {
   it('knows the shortcut', () => {
