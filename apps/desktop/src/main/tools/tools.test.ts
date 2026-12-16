@@ -128,6 +128,9 @@ describe('note.readList reads every To Do', () => {
     expect(all.llmText).toContain('Work / This week:');
     expect(all.llmText).toContain('[open] send report (priority 1, due 2026-12-20)');
     expect(all.llmText).toContain('[done] fix the sink');
+    // The card says it is a read-back, so it is drawn with round checks.
+    expect(all.card).toMatchObject({ kind: 'text', list: true });
+    expect((all.card as { body: string }).body).toContain('\u2611 fix the sink');
 
     const one = await reg.execute('note.readList', { folder: 'home' }, makeCtx());
     expect(one.llmText).toContain('Home / Chores:');

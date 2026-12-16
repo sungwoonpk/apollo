@@ -67,7 +67,8 @@ export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({
 });
 
 export type CardPayload =
-  | { kind: 'text'; body: string }
+  /** `list`: a to-do read-back (box lines under file names), drawn with round checks. */
+  | { kind: 'text'; body: string; list?: boolean }
   | { kind: 'event'; event: EventDTO }
   | { kind: 'eventList'; title: string; events: EventDTO[] }
   | { kind: 'weather'; place: string; now: WeatherNow; days: WeatherDay[] }
@@ -157,7 +158,7 @@ export const suggestionDTOSchema: z.ZodType<SuggestionDTO> = z.lazy(() =>
 
 export const cardPayloadSchema: z.ZodType<CardPayload> = z.lazy(() =>
   z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('text'), body: z.string() }),
+    z.object({ kind: z.literal('text'), body: z.string(), list: z.boolean().optional() }),
     z.object({ kind: z.literal('event'), event: eventDTOSchema }),
     z.object({ kind: z.literal('eventList'), title: z.string(), events: z.array(eventDTOSchema) }),
     z.object({ kind: z.literal('weather'), place: z.string(), now: weatherNowSchema, days: z.array(weatherDaySchema) }),

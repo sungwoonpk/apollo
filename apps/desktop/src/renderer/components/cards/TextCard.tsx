@@ -4,17 +4,15 @@ const OPEN = '☐ ';
 const DONE = '☑ ';
 
 /**
- * Plain text, as said. A list read back ("☐ milk" / "☑ eggs" lines, with a
- * file name line above each group) shows round checks like the To Do page
- * instead of the square text boxes, and the file names as small headings.
+ * Plain text, as said. A to-do read-back (`list`: "☐ milk" / "☑ eggs" lines,
+ * with a file name line above each group) shows round checks like the To Do
+ * page instead of the square text boxes, and the file names as small headings.
+ * The tool says which cards are read-backs, so a note that only looks like one
+ * stays plain text.
  */
-export function TextCard({ body }: { body: string }): React.JSX.Element {
+export function TextCard({ body, list = false }: { body: string; list?: boolean }): React.JSX.Element {
   const lines = body.split('\n').filter((l) => l.trim() !== '');
-  const box = (l: string | undefined): boolean => l !== undefined && (l.startsWith(OPEN) || l.startsWith(DONE));
-  // A list read back is only boxes, each other line naming the file below it. Anything else
-  // (a saved note that happens to hold a box line) stays plain text.
-  const isList = lines.some(box) && lines.every((l, i) => box(l) || box(lines[i + 1]));
-  if (!isList) {
+  if (!list) {
     return <div style={{ whiteSpace: 'pre-wrap', fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{body}</div>;
   }
   return (

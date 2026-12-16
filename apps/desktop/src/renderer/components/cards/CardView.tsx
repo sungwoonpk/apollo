@@ -16,7 +16,7 @@ import { RecallListCard } from './RecallListCard';
 export function CardView({ card, convId = null }: { card: CardPayload; convId?: string | null }): React.JSX.Element {
   switch (card.kind) {
     case 'text':
-      return <TextCard body={card.body} />;
+      return <TextCard body={card.body} list={card.list === true} />;
     case 'timer':
       return <TimerCard id={card.id} label={card.label} endsAt={card.endsAt} />;
     case 'weather':
