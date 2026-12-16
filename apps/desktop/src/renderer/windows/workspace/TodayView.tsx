@@ -46,8 +46,8 @@ export function TodayView({
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
 
-  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
-  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd], 'events.list');
+  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}), [], 'workspace.today');
   // Waiting for weather and news, as opposed to having failed to get them.
   const todayLoading = today === null && !todayFailed;
 
@@ -182,7 +182,7 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
       lists.map((l) => window.apollo.call('todos.items', { listId: l.id }).then((items) => items.map((item) => ({ listId: l.id, listTitle: l.title, item })))),
     );
     return per.flat();
-  });
+  }, [], 'home.todos');
   const today = todayIso();
   const items = homeTodos(data ?? [], today);
   return (
@@ -211,7 +211,7 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
 /** Pinned notes, to open in one press. */
 function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JSX.Element {
   const t = STRINGS.workspace.today;
-  const { data } = useDataSync<NoteListItem[]>(['note'], () => window.apollo.call('notes.list', { limit: 200 }));
+  const { data } = useDataSync<NoteListItem[]>(['note'], () => window.apollo.call('notes.list', { limit: 200 }), [], 'home.notes');
   const pinned = (data ?? []).filter((n) => n.pinned).slice(0, 6);
   return (
     <Section title={t.widgets.notes} empty={data !== null && pinned.length === 0 ? t.emptyNotes : null}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldReads } from './useLive';
+import { foldReads, lastRead, rememberRead } from './useLive';
 
 /** A read the test answers by hand, in any order. */
 function manualReads() {
@@ -82,5 +82,27 @@ describe('foldReads', () => {
     await settle();
     expect(got).toEqual([]);
     expect(m.started()).toBe(1);
+  });
+});
+
+describe('last reads', () => {
+  it('gives back what was kept for a key and nothing for an unknown one', () => {
+    rememberRead('notes|a', [1, 2]);
+    expect(lastRead<number[]>('notes|a')).toEqual([1, 2]);
+    expect(lastRead('notes|b')).toBeNull();
+    expect(lastRead(null)).toBeNull();
+  });
+
+  it('keeps the newest read for a key', () => {
+    rememberRead('todo|', 'old');
+    rememberRead('todo|', 'new');
+    expect(lastRead('todo|')).toBe('new');
+  });
+
+  it('drops the oldest keys once it holds too many', () => {
+    rememberRead('first', 1);
+    for (let i = 0; i < 100; i++) rememberRead(`k${i}`, i);
+    expect(lastRead('first')).toBeNull();
+    expect(lastRead('k99')).toBe(99);
   });
 });
