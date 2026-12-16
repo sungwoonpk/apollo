@@ -158,7 +158,7 @@ function LocationAsk(): React.JSX.Element {
 function Permissions({ askLocation = false }: { askLocation?: boolean } = {}): React.JSX.Element {
   const [mic, setMic] = useState<boolean | null>(null);
   const [ax, setAx] = useState<boolean | null>(null);
-  const request = (kind: 'mic' | 'accessibility', set: (v: boolean) => void): void => {
+  const request = (kind: 'mic' | 'accessibility', set: (v: boolean | null) => void): void => {
     void window.apollo.call('permissions.request', { kind }).then((r) => set(r.granted));
   };
   return (

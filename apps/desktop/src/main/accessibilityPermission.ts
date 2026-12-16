@@ -1,22 +1,27 @@
-/** The Accessibility page of System Settings (Privacy & Security). */
-export const ACCESSIBILITY_SETTINGS_URL = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility';
+/** How long a request waits for the person to turn Apollo on in System Settings. */
+export const ACCESSIBILITY_WAIT_MS = 120_000;
+const POLL_MS = 500;
 
 /**
- * Asks macOS for Accessibility access and returns whether Apollo has it now.
+ * Asks macOS for Accessibility access by showing its own prompt, then waits for the answer.
  *
- * An installed app shows the system prompt. A development run does not: started from a
- * terminal, macOS asks on behalf of that terminal's app (VS Code, say), so the grant would
- * not go to Apollo, and dismissing a prompt tied to the terminal can stop the dev run. It
- * opens the Accessibility page of System Settings instead.
+ * macOS says nothing back when the prompt is dismissed: access only changes when the person
+ * turns Apollo on in System Settings. So this answers true as soon as access is there, and
+ * null (not known) if it is still off when the wait ends, never false, so the button is not
+ * marked as refused before the person has done anything.
  */
-export function requestAccessibility(deps: {
-  packaged: boolean;
+export async function requestAccessibility(deps: {
   /** systemPreferences.isTrustedAccessibilityClient: with true, macOS shows its prompt. */
   isTrusted: (prompt: boolean) => boolean;
-  openSettings: (url: string) => void;
-}): boolean {
-  if (deps.packaged) return deps.isTrusted(true);
-  if (deps.isTrusted(false)) return true;
-  deps.openSettings(ACCESSIBILITY_SETTINGS_URL);
-  return false;
+  sleep?: (ms: number) => Promise<void>;
+  waitMs?: number;
+}): Promise<true | null> {
+  if (deps.isTrusted(true)) return true;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const waitMs = deps.waitMs ?? ACCESSIBILITY_WAIT_MS;
+  for (let waited = 0; waited < waitMs; waited += POLL_MS) {
+    await sleep(POLL_MS);
+    if (deps.isTrusted(false)) return true;
+  }
+  return null;
 }

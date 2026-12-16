@@ -26,7 +26,8 @@ export interface HandlerDeps {
   wipeAllData: () => void;
   pickFolder?: () => Promise<string | null>;
   finishOnboarding?: (opts: { seedWelcomeNote?: boolean }) => void;
-  requestPermission?: (kind: 'mic' | 'accessibility') => Promise<boolean>;
+  /** true allowed, false refused, null not answered yet (Accessibility tells nothing on Deny). */
+  requestPermission?: (kind: 'mic' | 'accessibility') => Promise<boolean | null>;
   oauthConnect?: () => Promise<{ ok: boolean; address?: string }>;
   oauthRevoke?: () => void;
   oauthStatus?: () => InvokeRes<'oauth.google.status'>;
@@ -298,7 +299,7 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
       deps.finishOnboarding?.({ seedWelcomeNote: req.seedWelcomeNote });
       return { ok: true as const };
     },
-    'permissions.request': async (req) => ({ granted: (await deps.requestPermission?.(req.kind)) ?? false }),
+    'permissions.request': async (req) => ({ granted: deps.requestPermission ? await deps.requestPermission(req.kind) : false }),
     'data.mutate': (req) => {
       switch (req.op) {
         case 'snoozeReminder':

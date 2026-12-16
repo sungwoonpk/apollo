@@ -623,3 +623,5 @@ Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screen
 - Feel details (2026-12-16): blur cross-fade for icons that change in place, with send and stop as one button; a check that swells once for a copied reply and for Back up, Export and Import; Cmd+K search opens with a 90 ms fade. Reasons for what was used and left out are in DECISIONS.md.
 
 - Dev run: pressing Deny on the Accessibility prompt no longer stops `pnpm dev`; in development the button opens the Accessibility settings page instead of the prompt (2026-12-16).
+
+- Permissions (2026-12-16): Accessibility shows the macOS prompt in every build again; its button is no longer marked with a cross before anything was answered, and turns green once access is on.

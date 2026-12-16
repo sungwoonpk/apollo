@@ -1076,12 +1076,8 @@ function boot(): void {
         if (status === 'granted') return true;
         return systemPreferences.askForMediaAccess('microphone');
       }
-      // Accessibility: the system prompt in an installed app, the settings page in a dev run.
-      return requestAccessibility({
-        packaged: app.isPackaged,
-        isTrusted: (prompt) => systemPreferences.isTrustedAccessibilityClient(prompt),
-        openSettings: (url) => void shell.openExternal(url),
-      });
+      // Accessibility: the macOS prompt, then a wait for the person to turn Apollo on.
+      return requestAccessibility({ isTrusted: (prompt) => systemPreferences.isTrustedAccessibilityClient(prompt) });
     },
     oauthConnect: () => emailService.connect(),
     oauthRevoke: () => emailService.revoke(),
