@@ -276,10 +276,11 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
           </div>
         ) : (
           <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
-            <button onClick={() => setShowTrash(true)} style={{ ...trashBtn, flex: 1 }}>
+            <button onClick={() => setShowTrash(true)} style={trashBtn}>
               <Icon name="trash" size={15} />
               {n.trash}
             </button>
+            <span style={{ flex: 1 }} />
             <button type="button" onClick={() => setSelecting(true)} disabled={!tree.some((f) => f.lists.length > 0) && loose.length === 0} style={footBtn}>{n.select}</button>
           </div>
         )}
@@ -697,8 +698,8 @@ const textEditInput: React.CSSProperties = {
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', outline: 'none',
 };
 const trashBtn: React.CSSProperties = {
-  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
-  borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',
+  display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
+  borderRadius: 999, border: 'none', background: 'transparent', color: 'var(--text-2)',
   cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const footBtn: React.CSSProperties = {
