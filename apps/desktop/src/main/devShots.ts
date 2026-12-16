@@ -323,6 +323,15 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await save(todo, deps.outDir, `todo-due-${theme}`);
     await todo.webContents.executeJavaScript(pressButton(STRINGS.workspace.notes.todoDue));
     await sleep(300);
+    // Ticking the first to-do: it is struck through in place at once, then sinks below
+    // the open ones. Unticked afterwards, so the list is as it was.
+    await todo.webContents.executeJavaScript(pressLabel('Write the release notes'));
+    await sleep(150);
+    await save(todo, deps.outDir, `todo-ticked-${theme}`);
+    await sleep(1200);
+    await save(todo, deps.outDir, `todo-sunk-${theme}`);
+    await todo.webContents.executeJavaScript(pressLabel('Write the release notes'));
+    await sleep(1200);
 
     // Edit Home.
     const home = deps.openWorkspace('today');
