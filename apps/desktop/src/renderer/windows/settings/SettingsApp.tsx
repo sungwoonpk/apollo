@@ -120,7 +120,8 @@ export function SettingsApp(): React.JSX.Element {
         )}
       </nav>
 
-      <main style={{ flex: 1, padding: 'var(--sp-5)', overflowY: 'auto' }}>
+      {/* A new tab fades in and starts at its top. */}
+      <main key={searching ? 'search' : tab} className="apollo-view" style={{ flex: 1, padding: 'var(--sp-5)', overflowY: 'auto' }}>
         {tab === 'general' ? (
           <GeneralTab />
         ) : tab === 'account' ? (

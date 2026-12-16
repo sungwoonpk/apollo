@@ -212,6 +212,7 @@ export function WorkspaceApp(): React.JSX.Element {
       {undoToast ? (
         <div
           role="status"
+          className="apollo-toast"
           style={{
             position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)',
             background: 'var(--text-1)', color: 'var(--bg)', padding: 'var(--sp-2) var(--sp-4)',

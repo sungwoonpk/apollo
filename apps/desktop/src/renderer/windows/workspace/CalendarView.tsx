@@ -457,7 +457,7 @@ function DayPanel({
 }): React.JSX.Element {
   const c = STRINGS.workspace.calendar;
   return (
-    <aside style={{ width: 300, borderLeft: '1px solid var(--border)', padding: 'var(--sp-4)', overflow: 'auto', flexShrink: 0 }}>
+    <aside className="apollo-view" style={{ width: 300, borderLeft: '1px solid var(--border)', padding: 'var(--sp-4)', overflow: 'auto', flexShrink: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-3)' }}>
         <button onClick={onOpenWeek} style={{ ...linkBtn, fontWeight: 600, fontSize: 'var(--fs-body)' }}>
           {fmtDateIso(dateIso, 'weekday-full')}

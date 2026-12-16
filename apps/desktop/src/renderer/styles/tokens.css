@@ -240,6 +240,7 @@ button::after, summary::after,
 button:not(:disabled):hover::after, summary:hover::after,
 [role='button']:hover::after, [role='option']:hover::after, [role='menuitem']:hover::after {
   opacity: 0.08;
+  transition-duration: 90ms; /* the wash answers the pointer at once and fades out slower */
 }
 button:not(:disabled):active::after, summary:active::after,
 [role='button']:active::after, [role='option']:active::after, [role='menuitem']:active::after {
@@ -297,12 +298,15 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .apollo-pop { animation: apollo-pop 140ms var(--ease) backwards; }
 /* A menu that opens above its button rises out of it instead. */
 .apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) backwards; }
+/* A toast centered with translateX(-50%) rises into place; the keyframes keep that shift. */
+.apollo-toast { animation: apollo-toast 200ms var(--ease) backwards; }
+@keyframes apollo-toast { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes apollo-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes apollo-dialog { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes apollo-pop-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up { animation: none; }
+  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast { animation: none; }
 }
 
 /* Collapse.tsx: content that slides open and shut. Rows animate from 0fr to 1fr, so the

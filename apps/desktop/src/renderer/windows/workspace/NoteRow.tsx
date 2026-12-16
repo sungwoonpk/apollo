@@ -12,7 +12,7 @@ export function UndoToast({ onUndo, onExpire, message }: { onUndo: () => void; o
     return () => clearTimeout(t);
   }, [onExpire]);
   return (
-    <div style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
+    <div className="apollo-toast" style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
       <span style={{ fontSize: 'var(--fs-body)' }}>{message ?? STRINGS.workspace.notes.deletedToast}</span>
       <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent-inverse)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
         {STRINGS.workspace.notes.undo}
