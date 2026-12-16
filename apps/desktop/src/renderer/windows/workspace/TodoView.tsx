@@ -398,8 +398,20 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     setNewDue(null);
     void window.apollo.call('todos.addItem', { listId: list.id, text: value, ...details }).then(both).catch(both);
   };
+  // A tick shows the moment it is pressed; the saved list takes over when it comes back
+  // (the marks only count against the list they were made on).
+  const [marks, setMarks] = useState<{ on: TodoItem[] | null; checked: Map<string, boolean> }>({ on: null, checked: new Map() });
+  const checkedOf = (i: TodoItem): boolean => (marks.on !== null && marks.on === data ? (marks.checked.get(tickKey(i)) ?? i.checked) : i.checked);
   const toggle = (i: TodoItem): void => {
-    void window.apollo.call('todos.setItem', { listId: list.id, index: i.index, checked: !i.checked }).then(both).catch(both);
+    const next = !checkedOf(i);
+    setMarks((m) => ({ on: data, checked: new Map(m.on === data ? m.checked : []).set(tickKey(i), next) }));
+    void window.apollo
+      .call('todos.setItem', { listId: list.id, index: i.index, checked: next })
+      .then(both)
+      .catch(() => {
+        setMarks({ on: null, checked: new Map() }); // refused: show what is saved
+        both();
+      });
   };
   const remove = (i: TodoItem): void => {
     setOpen(null);
@@ -462,7 +474,7 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
           <span aria-live="polite" style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-            {selecting ? n.selectedCount(tickedItems.length) : n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+            {selecting ? n.selectedCount(tickedItems.length) : n.todoProgress(items.filter(checkedOf).length, items.length)}
           </span>
           {selecting ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
@@ -513,7 +525,7 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         {shown.map((i) => (
           <TodoRow
             key={i.index}
-            item={i}
+            item={{ ...i, checked: checkedOf(i) }}
             highlight={highlight}
             open={open === i.index}
             onToggle={() => toggle(i)}
@@ -574,7 +586,7 @@ function TodoRow({
         <RoundCheck checked={selecting ? selecting.checked : item.checked} onChange={selecting ? selecting.onTick : onToggle} ariaLabel={item.text} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {/* A done to-do stays where it is, with a line through it. */}
-          <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere', transition: 'color 160ms ease' }}>
             <Highlight text={item.text} query={highlight} />
           </span>
           {item.priority || dates ? (
