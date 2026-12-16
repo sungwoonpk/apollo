@@ -110,7 +110,7 @@ function StageWeather({ card }: { card: Extract<CardPayload, { kind: 'weather' }
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
-        <WeatherGlyph condition={card.now.condition} size={32} />
+        <WeatherGlyph condition={card.now.condition} night={card.now.night === true} size={32} />
         <span style={{ fontSize: 40, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{temp}°</span>
         <span style={{ color: 'var(--text-2)' }}>{card.now.condition}</span>
       </div>

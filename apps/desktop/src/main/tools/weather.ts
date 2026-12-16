@@ -60,11 +60,11 @@ export function createWeatherTools(deps: WeatherToolDeps): ToolDef[] {
         : 'wind_speed_unit=kmh';
     const data = (await deps.http.getJson(
       `https://api.open-meteo.com/v1/forecast?latitude=${geo.lat}&longitude=${geo.lon}` +
-        `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation_probability` +
+        `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation_probability,is_day` +
         `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max` +
         `&forecast_days=5&timezone=auto&${unitParams}`,
     )) as {
-      current: { temperature_2m: number; apparent_temperature: number; weather_code: number; wind_speed_10m: number; precipitation_probability: number | null };
+      current: { temperature_2m: number; apparent_temperature: number; weather_code: number; wind_speed_10m: number; precipitation_probability: number | null; is_day?: number };
       daily: { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; weather_code: number[]; precipitation_probability_max: Array<number | null> };
     };
 
@@ -76,6 +76,7 @@ export function createWeatherTools(deps: WeatherToolDeps): ToolDef[] {
         condition: condition(data.current.weather_code),
         precipPct: Math.round(data.current.precipitation_probability ?? 0),
         windMph: Math.round(data.current.wind_speed_10m),
+        ...(data.current.is_day === 0 ? { night: true } : {}),
       },
       days: data.daily.time.slice(0, 5).map((dateIso, i) => ({
         dateIso,
