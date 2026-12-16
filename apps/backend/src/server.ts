@@ -318,20 +318,22 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     return reply.send({ ok: true });
   });
 
-  /** Checks an emailed code. A wrong guess counts, and too many wipe the code. Null means it is not good. */
+  /** Checks an emailed code. A wrong guess counts, and too many wipe the code (a right one does not count). Null means it is not good. */
   const checkResetCode = async (email: string, code: string): Promise<User | null> => {
     const user = await deps.store.getUserByEmail(email);
     const rec = user ? await deps.store.getPasswordReset(user.id) : null;
     if (!user || !rec || now() > rec.expiresAt) return null;
 
-    const guesses = await deps.store.notePasswordResetAttempt(user.id);
-    if (guesses > RESET_MAX_GUESSES) {
+    // The guess is counted first, in one step, so parallel guesses cannot slip past the limit. A right code
+    // gives its guess back, so it can be checked twice (once to move on, once to set the password).
+    if ((await deps.store.notePasswordResetAttempt(user.id)) > RESET_MAX_GUESSES) {
       await deps.store.deletePasswordReset(user.id);
       return null;
     }
     const given = Buffer.from(hashCode(code, user.id));
     const wanted = Buffer.from(rec.codeHash);
     if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return null;
+    await deps.store.refundPasswordResetAttempt(user.id);
     return user;
   };
 

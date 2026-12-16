@@ -199,6 +199,9 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
       );
       return rows[0]?.attempts ?? 0;
     },
+    async refundPasswordResetAttempt(userId) {
+      await pool.query('UPDATE password_resets SET attempts = GREATEST(attempts - 1, 0) WHERE user_id=$1', [userId]);
+    },
     async deletePasswordReset(userId) {
       await pool.query('DELETE FROM password_resets WHERE user_id=$1', [userId]);
     },
