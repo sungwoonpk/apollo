@@ -112,6 +112,24 @@ describe('calendars from a link', () => {
     expect(await c.refreshAll()).toEqual({ ok: true, calendars: 1, events: 1 });
   });
 
+  it('a refresh that breaks partway keeps the calendar exactly as it was', async () => {
+    const two = (a: string, b: string): string => `BEGIN:VCALENDAR\r\n${[['a', a], ['b', b]].map(([uid, t]) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${t}\r\nDTSTART:20261215T150000Z\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
+    text = two('Old A', 'Old B');
+    await make().add({ url: 'https://example.com/a.ics' });
+    const id = settings.calendars.active.find((c) => c.kind === 'ics')!.id;
+    text = two('New A', 'New B');
+    let updates = 0;
+    const update = repos.events.update.bind(repos.events);
+    const flaky = { ...repos, events: Object.assign(Object.create(repos.events) as Repos['events'], { update: (...args: Parameters<Repos['events']['update']>) => {
+      updates += 1;
+      if (updates === 2) throw new Error('disk full');
+      return update(...args);
+    } }) };
+    const c = createIcsCalendars({ repos: flaky, settings: { get: () => settings, set: (s) => { settings = s; } }, fetchIcs: async () => ({ ok: true, text }), localZone: 'UTC' });
+    await c.refreshAll();
+    expect(repos.events.listByCalendar(id).map((e) => e.title).sort()).toEqual(['Old A', 'Old B']);
+  });
+
   it('a link that breaks partway through being added leaves none of its events behind', async () => {
     text = `BEGIN:VCALENDAR\r\n${['a', 'b', 'c'].map((uid) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${uid}\r\nDTSTART:20261215T150000Z\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
     let made = 0;

@@ -9,7 +9,7 @@ import { syncIcsCalendar } from './icsSync';
  * one away. They are read-only, so Apollo never writes back to the link.
  */
 export interface IcsCalendarsDeps {
-  repos: Pick<Repos, 'events'>;
+  repos: Pick<Repos, 'events' | 'transact'>;
   settings: { get(): Settings; set(next: Settings): unknown };
   fetchIcs: (url: string) => Promise<IcsFetchResult>;
   localZone: string;
@@ -37,8 +37,12 @@ export function createIcsCalendars(deps: IcsCalendarsDeps) {
       const id = `ics-${newId()}`;
       const r = await sync({ id, url });
       if (!r.ok) {
-        // A read that broke partway may have written some events already; nothing owns them yet.
-        deps.repos.events.deleteByCalendar(id);
+        // The writes are one transaction, so a broken read leaves nothing; this is only a safety net.
+        try {
+          deps.repos.events.deleteByCalendar(id);
+        } catch (e) {
+          deps.log?.(`ics cleanup failed: ${id}: ${e instanceof Error ? e.message : String(e)}`);
+        }
         return { ok: false, error: r.error };
       }
 

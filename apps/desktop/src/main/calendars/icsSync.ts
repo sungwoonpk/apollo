@@ -10,7 +10,7 @@ import { parseIcs, type IcsEvent } from './ics';
  * read-only, so nothing here ever goes back to the link.
  */
 export interface IcsSyncDeps {
-  repos: Pick<Repos, 'events'>;
+  repos: Pick<Repos, 'events' | 'transact'>;
   fetchIcs: (url: string) => Promise<IcsFetchResult>;
   localZone: string;
 }
@@ -46,23 +46,26 @@ export async function syncIcsCalendar(deps: IcsSyncDeps, cal: { id: string; url:
     wanted.set(remoteIdOf(e), merged);
   }
 
-  const existing = new Map<string, EventRow>();
-  for (const row of deps.repos.events.listByCalendar(cal.id)) if (row.remoteId) existing.set(row.remoteId, row);
+  // All of the writes are one transaction: a read that breaks partway leaves the calendar as it was.
+  deps.repos.transact(() => {
+    const existing = new Map<string, EventRow>();
+    for (const row of deps.repos.events.listByCalendar(cal.id)) if (row.remoteId) existing.set(row.remoteId, row);
 
-  for (const [remoteId, e] of wanted) {
-    const row = existing.get(remoteId);
-    const fields = { title: e.title, startTs: e.startTs, endTs: e.endTs, tz: e.tz, allDay: e.allDay, rrule: e.rrule, location: e.location, notes: e.notes };
-    if (!row) {
-      const made = deps.repos.events.create({ ...fields, calendarId: cal.id, remoteId, syncStatus: 'synced' });
-      if (e.exdates.length > 0) deps.repos.events.replaceExdates(made.id, e.exdates);
-    } else {
-      if (sameFields(row, e)) continue;
-      deps.repos.events.update(row.id, fields);
-      deps.repos.events.replaceExdates(row.id, e.exdates);
+    for (const [remoteId, e] of wanted) {
+      const row = existing.get(remoteId);
+      const fields = { title: e.title, startTs: e.startTs, endTs: e.endTs, tz: e.tz, allDay: e.allDay, rrule: e.rrule, location: e.location, notes: e.notes };
+      if (!row) {
+        const made = deps.repos.events.create({ ...fields, calendarId: cal.id, remoteId, syncStatus: 'synced' });
+        if (e.exdates.length > 0) deps.repos.events.replaceExdates(made.id, e.exdates);
+      } else {
+        if (sameFields(row, e)) continue;
+        deps.repos.events.update(row.id, fields);
+        deps.repos.events.replaceExdates(row.id, e.exdates);
+      }
     }
-  }
-  for (const [remoteId, row] of existing) {
-    if (!wanted.has(remoteId)) deps.repos.events.softDelete(row.id);
-  }
+    for (const [remoteId, row] of existing) {
+      if (!wanted.has(remoteId)) deps.repos.events.softDelete(row.id);
+    }
+  });
   return { ok: true, count: wanted.size, name: parsed.name };
 }

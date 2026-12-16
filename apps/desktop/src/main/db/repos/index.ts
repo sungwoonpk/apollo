@@ -21,6 +21,10 @@ import { createUsageLogRepo } from './usageLog';
 export function createRepos(db: Db, bus: DataBus = createDataBus()) {
   return {
     bus,
+    /** Runs `fn` as one database transaction: if it throws, none of its writes stay. */
+    transact<T>(fn: () => T): T {
+      return db.transaction(fn)();
+    },
     events: wrapMutations(
       createEventsRepo(db),
       'event',
