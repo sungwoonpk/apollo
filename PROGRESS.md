@@ -586,3 +586,11 @@ Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screen
 - Deleting a to-do shows the Undo bar, like Notes; Undo puts it back in the same place. New channel `todos.removeItems`; `todos.removeItem` now returns an Undo token too. Undo restores the file as it was before the delete.
 - Select: a button beside the sort menu ticks several to-dos and deletes them together; a button under the To Do list does the same for To Do files. One Undo brings all of them back.
 - The Due chip is centered: the calendar icon's empty left edge no longer counts as padding.
+
+## 2026-12-15 Home polish, our own dropdown, Calendars
+
+- Home: the button reads Edit (not Edit Home); the refresh button turns once when pressed (it dims instead for people who turned animations off); rows that open something lift on hover (soft wash and a firmer border), news headlines included.
+- Search matches are marked with a warm marker color and dark text instead of the blue wash that vanished on a blue selection.
+- Fonts: Rounded is gone (it drew the same letters as Default on most computers) and Humanist is added (Avenir Next on a Mac, Trebuchet MS on Windows). A saved Rounded choice falls back to Default.
+- Dropdowns: every platform select is now `components/Select.tsx`, a rounded list drawn from our tokens, with the chosen item checked, group headings (model picker), arrow-key, Home/End, Enter, Escape and type-a-letter keys, and it opens upward near the bottom of the window. The list lives in the page body so dialogs and scroll boxes cannot cut it off. Switches, round checks, sliders and segmented choices were already ours; the select was the last platform control.
+- Settings > Calendars: a new calendar is added with a color (it starts on one no other calendar has), add and delete are icon buttons (plus, trash), and "Calendar From a Link" is now "Connect a Calendar" with a Connect button and steps behind the "i".

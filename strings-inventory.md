@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 812 (707 literal, 105 templated)
+Total user-facing strings: 813 (708 literal, 105 templated)
 
 | key | copy |
 |-----|------|
@@ -302,6 +302,7 @@ Total user-facing strings: 812 (707 literal, 105 templated)
 | `settings.calendars.title` | "Calendars" |
 | `settings.calendars.subtitle` | "Organize events into color-coded calendars." |
 | `settings.calendars.addNew` | "Add calendar" |
+| `settings.calendars.newColor` | "Color for the new calendar" |
 | `settings.calendars.newNamePlaceholder` | "Calendar name" |
 | `settings.calendars.makeDefault` | "Make default" |
 | `settings.calendars.isDefault` | "Default" |
@@ -310,11 +311,11 @@ Total user-facing strings: 812 (707 literal, 105 templated)
 | `settings.calendars.googleBadge` | "Google" |
 | `settings.calendars.readOnlyBadge` | "read-only" |
 | `settings.calendars.linkBadge` | "Link" |
-| `settings.calendars.linkTitle` | "Calendar From a Link" |
-| `settings.calendars.linkInfo` | "Paste the link a calendar app gives you to share or subscribe to it (it often ends in .ics). Apollo shows those events and checks the link again every few hours. It cannot change them." |
-| `settings.calendars.linkPlaceholder` | "Paste a calendar link" |
-| `settings.calendars.linkAdd` | "Add" |
-| `settings.calendars.linkAdding` | "Adding…" |
+| `settings.calendars.linkTitle` | "Connect a Calendar" |
+| `settings.calendars.linkInfo` | "Connect an Apple, Outlook, or any other calendar. In that calendar app, choose Share or Subscribe and copy the link it shows (it often ends in .ics), then paste it here. Apollo shows those events and checks again every few hours. It cannot change them." |
+| `settings.calendars.linkPlaceholder` | "Calendar link" |
+| `settings.calendars.linkAdd` | "Connect" |
+| `settings.calendars.linkAdding` | "Connecting…" |
 | `settings.calendars.linkRefresh` | "Check Links Again" |
 | `settings.calendars.linkErrors.invalidUrl` | "That does not look like a calendar link." |
 | `settings.calendars.linkErrors.unreachable` | "Apollo could not open that link." |

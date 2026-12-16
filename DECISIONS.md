@@ -695,3 +695,10 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 ## 2026-12-15 Undo for to-dos
 
 - Undo for a removed to-do puts back the whole file as it was before the removal, not just the one item, so the item returns at its old place even after others were removed. The cost: anything else changed in that file during the few seconds the Undo bar is up is rolled back too.
+
+## 2026-12-15 Our own dropdown, search marker, Humanist
+
+- The select is drawn by us instead of using the platform's, because its open menu ignores the theme and cannot be styled. Cost: we own keyboard and screen-reader behavior; it follows the combobox and listbox pattern, and the arrow and type-ahead logic is a pure, tested module (`lib/selectNav.ts`).
+- A search match is a yellow marker with dark text in both themes (`--mark-bg`, `--mark-text`), because an accent-colored wash is the same family as the selected-row color and disappears on it.
+- Humanist uses fonts the computer already has (nothing is downloaded), like the other choices. Windows has no Avenir, so it gets Trebuchet MS there.
+- Connecting a calendar still takes a link: only Google has a real sign-in flow in Apollo (Settings > Accounts); other calendars publish nothing else we can read without an account integration, which needs real keys (HUMAN_TODO).
