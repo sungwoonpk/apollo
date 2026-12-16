@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canSubmit, clearCodeBox, codeBoxes, EMPTY_FORM, errorMessage, fillCode, forSubmit, validate, type FormValues } from './signInModel';
 
-const filled: FormValues = { email: 'sam@example.com', password: 'A good long password!', name: 'Sam', code: '123456', confirm: 'A good long password!' };
+const filled: FormValues = { email: 'sam@example.com', username: 'sam_1', password: 'A good long password!', name: 'Sam', code: '123456', confirm: 'A good long password!' };
 
 describe('L1.4 sign-in form validation', () => {
   it('accepts a well-formed submission in both modes', () => {
@@ -9,10 +9,26 @@ describe('L1.4 sign-in form validation', () => {
     expect(validate(filled, 'signUp')).toEqual({});
   });
 
-  it('rejects malformed emails', () => {
+  it('rejects malformed emails when creating an account or asking for a code', () => {
     for (const email of ['', 'nope', 'a@b', 'a b@example.com', '@example.com', 'a@d.sda']) {
-      expect(validate({ ...filled, email }, 'signIn').email).toBeTruthy();
+      expect(validate({ ...filled, email }, 'signUp').email).toBeTruthy();
+      expect(validate({ ...filled, email }, 'forgot').email).toBeTruthy();
     }
+  });
+
+  it('signs in with an email or a username, and only checks the shape of something with an @', () => {
+    for (const login of ['sam_1', 'Sam', 'sam@example.com', '  sam_1  ']) expect(validate({ ...filled, email: login }, 'signIn')).toEqual({});
+    expect(validate({ ...filled, email: '' }, 'signIn').email).toBeTruthy();
+    for (const login of ['a@b', 'a b@example.com', '@example.com', 'a@d.sda']) expect(validate({ ...filled, email: login }, 'signIn').email).toBeTruthy();
+  });
+
+  it('asks for a username of 3 to 20 letters, numbers or underscores when creating an account', () => {
+    for (const username of ['', 'ab', 'x'.repeat(21), 'has space', 'a@b', 'sam.lee']) {
+      expect(validate({ ...filled, username }, 'signUp').username, username).toBeTruthy();
+    }
+    expect(validate({ ...filled, username: ' Sam_1 ' }, 'signUp').username).toBeUndefined();
+    // Signing in does not ask for one: the login box takes it.
+    expect(validate({ ...filled, username: '' }, 'signIn')).toEqual({});
   });
 
   it('requires a password in both modes', () => {
@@ -77,9 +93,11 @@ describe('L1.4 submit gating', () => {
 
 describe('L1.4 submission shaping', () => {
   it('trims the email and the name but never the password', () => {
-    const out = forSubmit({ email: '  Sam@Example.com ', password: '  pad  ded  ', name: '  Sam  ', code: '', confirm: '' });
+    const out = forSubmit({ email: '  Sam@Example.com ', username: '  Sam_1 ', password: '  pad  ded  ', name: '  Sam  ', code: '', confirm: '' });
     expect(out.email).toBe('Sam@Example.com');
     expect(out.name).toBe('Sam');
+    // A username is kept in lower case, the way the service stores it.
+    expect(out.username).toBe('sam_1');
     // Leading/trailing spaces are legitimate password characters; trimming them
     // would silently change what the user typed and break their login.
     expect(out.password).toBe('  pad  ded  ');
@@ -88,7 +106,7 @@ describe('L1.4 submission shaping', () => {
 
 describe('L1.4 error copy', () => {
   it('maps each known code to specific copy', () => {
-    const codes = ['invalidCredentials', 'emailTaken', 'weakPassword', 'tooManyAttempts', 'network', 'busy'];
+    const codes = ['invalidCredentials', 'emailTaken', 'usernameTaken', 'weakPassword', 'tooManyAttempts', 'network', 'busy'];
     const messages = codes.map(errorMessage);
     expect(new Set(messages).size).toBe(codes.length); // all distinct
     for (const m of messages) expect(m.length).toBeGreaterThan(0);

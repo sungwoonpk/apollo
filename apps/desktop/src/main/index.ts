@@ -1153,12 +1153,12 @@ function boot(): void {
       await accountSync.flush();
       await authSession.signOut();
     },
-    authPasswordSignIn: async (email, password) => {
+    authPasswordSignIn: async (login, password) => {
       // Working on Apollo: the account behind the admin / admin shortcut (never in an installed app).
       const result =
-        email === DEV_ADMIN.email && password === DEV_ADMIN.password
+        login === DEV_ADMIN.email && password === DEV_ADMIN.password
           ? await signInDevAdmin((e, p, o) => authSession.signInWithPassword(e, p, o), dev)
-          : await authSession.signInWithPassword(email, password);
+          : await authSession.signInWithPassword(login, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
       // An account that has no saved setup yet still has a name: greet by it.
@@ -1177,8 +1177,8 @@ function boot(): void {
       if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
       return { ok: true, restored: (await accountSync.signedIn(userId)) === 'restored' };
     },
-    authPasswordSignUp: async (email, password, name) => {
-      const result = await authSession.signInWithPassword(email, password, { signUp: true, ...(name ? { name } : {}) });
+    authPasswordSignUp: async (email, password, username, name) => {
+      const result = await authSession.signInWithPassword(email, password, { signUp: true, username, ...(name ? { name } : {}) });
       // The name just typed is the one to use.
       if (result.ok && name) settings.patch({ profile: { ...settings.get().profile, name: name.slice(0, 60) } });
       return result;

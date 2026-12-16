@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { CodeBoxes } from './CodeBoxes';
-import { DEV_ADMIN, isDevAdminLogin, STRINGS } from '@apollo/shared';
+import { DEV_ADMIN, isDevAdminLogin, STRINGS, USERNAME_MAX } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
@@ -30,8 +30,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
   const a = STRINGS.settings.account;
   const [mode, setMode] = useState<FormMode>(initialMode);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
-  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean; code?: boolean; confirm?: boolean }>({});
+  const [touched, setTouched] = useState<{ name?: boolean; username?: boolean; email?: boolean; password?: boolean; code?: boolean; confirm?: boolean }>({});
   const [failure, setFailure] = useState<string | null>(null);
+  // A username the service said is taken, so the message stays on that box until it is changed.
+  const [takenUsername, setTakenUsername] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
   const [sending, setSending] = useState(false); // a forgot-password request is in flight
   const [notice, setNotice] = useState<string | null>(null);
@@ -55,10 +57,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     const devAdmin = import.meta.env.DEV && mode === 'signIn' && !working && isDevAdminLogin(values.email, values.password);
     // The button stays pressable, so pressing it early says what is missing.
     if (!devAdmin && !canSubmit(values, mode, working)) {
-      setTouched({ name: true, email: true, password: true, code: true, confirm: true });
+      setTouched({ name: true, username: true, email: true, password: true, code: true, confirm: true });
       return;
     }
-    const { email, password, name, code } = devAdmin ? { email: DEV_ADMIN.email, password: DEV_ADMIN.password, name: '', code: '' } : forSubmit(values);
+    const { email, username, password, name, code } = devAdmin ? { email: DEV_ADMIN.email, username: '', password: DEV_ADMIN.password, name: '', code: '' } : forSubmit(values);
     if (mode === 'forgot') {
       setSending(true);
       void window.apollo.call('auth.requestPasswordReset', { email }).then((res) => {
@@ -87,10 +89,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     }
     const call =
       mode === 'signUp'
-        ? window.apollo.call('auth.signUpWithPassword', { email, password, ...(name ? { name } : {}) })
+        ? window.apollo.call('auth.signUpWithPassword', { email, username, password, ...(name ? { name } : {}) })
         : mode === 'reset'
           ? window.apollo.call('auth.resetPassword', { email, code, password })
-          : window.apollo.call('auth.signInWithPassword', { email, password });
+          : window.apollo.call('auth.signInWithPassword', { login: email, password });
     void call.then((res) => {
       if (res.ok) {
         // Drop the credential from memory as soon as it is no longer needed.
@@ -101,6 +103,10 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
       // A code that ran out while the new password was being typed: back to asking for one.
       if (mode === 'reset' && res.error === 'invalidCode') {
         goTo('forgot', { email, notice: a.errCodeWrong });
+        return;
+      }
+      if (mode === 'signUp' && res.error === 'usernameTaken') {
+        setTakenUsername(username);
         return;
       }
       setFailure(errorMessage(res.error));
@@ -132,11 +138,14 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
     setFailure(null);
     setNotice(keep?.notice ?? null);
     setTouched({});
+    setTakenUsername(null);
   };
   const switchMode = (): void => goTo(mode === 'signIn' ? 'signUp' : 'signIn');
 
-  const showError = (field: 'name' | 'email' | 'password' | 'code' | 'confirm'): string | null =>
-    touched[field] && errors[field] ? (errors[field] as string) : null;
+  const showError = (field: 'name' | 'username' | 'email' | 'password' | 'code' | 'confirm'): string | null => {
+    if (field === 'username' && takenUsername !== null && takenUsername === values.username.trim().toLowerCase()) return a.errUsernameTaken;
+    return touched[field] && errors[field] ? (errors[field] as string) : null;
+  };
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate>
@@ -160,10 +169,28 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         </Field>
       ) : null}
 
+      {mode === 'signUp' ? (
+        <Field label={a.usernameLabel} info={a.usernameHint} error={showError('username')}>
+          <input
+            value={values.username}
+            onChange={(e) => set({ username: e.target.value })}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={USERNAME_MAX}
+            aria-invalid={showError('username') ? true : undefined}
+            style={{ ...inputStyle, ...(showError('username') ? errorBorder : {}) }}
+          />
+        </Field>
+      ) : null}
+
       {mode !== 'code' && mode !== 'reset' ? (
-      <Field label={a.emailLabel} error={showError('email')}>
+      <Field label={mode === 'signIn' ? a.loginLabel : a.emailLabel} error={showError('email')}>
         <input
-          type="email"
+          // An email or a username when signing in, so not the email-only box.
+          type={mode === 'signIn' ? 'text' : 'email'}
+          autoCapitalize="none"
+          spellCheck={false}
           value={values.email}
           onChange={(e) => set({ email: e.target.value })}
           autoComplete="username"
