@@ -713,3 +713,5 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 - The removed Rounded font is not migrated to Humanist: it drew the same letters as Default, so falling back to Default changes nothing the person could see.
 
 - A new To Do file is made right away with the name "Untitled" instead of asking for a name first, and opens with its title selected. Unlike a note, a file keeps a name (the list and Home show it), so it is not left blank. Folders still ask for a name, as in Notes.
+
+- Left alone on purpose after review: first-run sign-in has no "skip" (the app is shut until someone signs in, by design); an Undo of a to-do removal restores the whole file as it was (known, see the earlier note); the To Do tree still migrates older list notes when it is read; linked-calendar hosts stay on the egress allowlist; Outlook-style Windows time zone names in a linked calendar are not mapped; the year picker stays 1950 to 2100.
