@@ -226,7 +226,7 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
       {selectionToolbar ? <SelectionToolbar editor={editor} /> : null}
       <EditorContent editor={editor} className="apollo-prose" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }} />
       {slashOpen ? (
-        <div role="listbox" aria-label={STRINGS.workspace.notes.blockMenu} style={slashMenuStyle}>
+        <div role="listbox" aria-label={STRINGS.workspace.notes.blockMenu} className="apollo-pop" style={slashMenuStyle}>
           <div style={{ padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
             {slashQuery ? `/${slashQuery}` : STRINGS.workspace.notes.blockMenu}
           </div>

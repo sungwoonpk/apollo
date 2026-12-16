@@ -636,7 +636,7 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const sundayFirst = settings?.profile.weekStart === 'sunday';
 
   return (
-    <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
+    <div ref={rootRef} role="dialog" aria-label={n.todoDetails} className="apollo-pop" style={detailsCard}>
       <div style={detailsLabel}>{n.todoText}</div>
       <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} isCancelled={() => cancelled.current} />
       <div style={{ ...detailsLabel, marginTop: 'var(--sp-3)' }}>{n.todoPriority}</div>

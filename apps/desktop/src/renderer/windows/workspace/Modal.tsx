@@ -15,6 +15,7 @@ export function Modal({ children, onClose, width = 460 }: { children: React.Reac
 
   return (
     <div
+      className="apollo-scrim"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       style={{
         position: 'fixed',
@@ -27,6 +28,7 @@ export function Modal({ children, onClose, width = 460 }: { children: React.Reac
       }}
     >
       <div
+        className="apollo-dialog"
         role="dialog"
         aria-modal="true"
         style={{

@@ -168,7 +168,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       </button>
                     )}
                     {menuFor === c.id ? (
-                      <div ref={menuRef} style={menuStyle}>
+                      <div ref={menuRef} className="apollo-pop" style={menuStyle}>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setRenaming({ id: c.id, title: c.title }); }}>{s.rename}</button>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setPinned(c.id, !c.pinned); }}>{c.pinned ? s.unpin : s.pin}</button>
                         <button style={{ ...menuItem, color: 'var(--danger)' }} onClick={() => { setMenuFor(null); setConfirmDelete(c.id); }}>{STRINGS.workspace.chats.delete}</button>

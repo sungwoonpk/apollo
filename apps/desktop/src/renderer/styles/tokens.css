@@ -275,6 +275,21 @@ details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px)
   summary::before { transition: none; }
 }
 
+/* Things that appear ease in instead of popping: a screen fades in, a dialog
+ * and its dimmed backdrop rise softly, a menu or popover drops a few pixels.
+ * Each ends at transform:none, so nothing is left holding a containing block
+ * for fixed-position menus inside it. */
+.apollo-view { animation: apollo-fade 160ms var(--ease) both; }
+.apollo-scrim { animation: apollo-fade 180ms var(--ease) both; }
+.apollo-dialog { animation: apollo-dialog 200ms var(--ease) both; }
+.apollo-pop { animation: apollo-pop 140ms var(--ease) both; }
+@keyframes apollo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes apollo-dialog { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop { animation: none; }
+}
+
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
 .apollo-nowash::after { display: none; }
 /* A lone X is a circle, so its hover wash is round as well. */

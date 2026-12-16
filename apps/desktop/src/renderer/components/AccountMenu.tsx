@@ -69,7 +69,7 @@ export function AccountMenu({ mode, accounts, onHelp, onSignIn, compact = false 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       {open ? (
-        <div role="menu" style={panel}>
+        <div role="menu" className="apollo-pop" style={panel}>
           {signedIn ? <div style={emailHeader}>{user.email}</div> : null}
           <MenuItem icon="settings" label={a.settings} shortcut={a.settingsShortcut} onClick={openSettings} />
           <MenuItem

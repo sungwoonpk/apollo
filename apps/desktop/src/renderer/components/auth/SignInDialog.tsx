@@ -33,10 +33,12 @@ export function SignInDialog({ onClose }: { onClose: () => void }): React.JSX.El
 
   return (
     <div
+      className="apollo-scrim"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       style={{ position: 'fixed', inset: 0, background: 'var(--scrim)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300 }}
     >
       <div
+        className="apollo-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={a.title}

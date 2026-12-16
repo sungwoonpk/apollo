@@ -196,6 +196,7 @@ export function Select<T extends string | number>({
             <div
               ref={menuRef}
               id={`${id}-list`}
+              className="apollo-pop"
               role="listbox"
               aria-label={ariaLabel}
               // The list never takes focus from the button, so typing keeps working.
