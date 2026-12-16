@@ -35,9 +35,13 @@ export function TodayView({
   const partOfDay = now.hour < 12 ? 'morning' : now.hour < 18 ? 'afternoon' : 'evening';
   const name = settings?.profile.name ?? '';
   const [editing, setEditing] = useState(false);
-  // What was just picked shows at once; the saved settings catch up a moment later.
-  const [picked, setPicked] = useState<HomeWidgetSlot[] | null>(null);
-  const layout = picked ?? homeLayout(settings?.home.widgets);
+  // What was just picked shows at once; the saved settings catch up a moment later. It is only
+  // used while the saved layout is still the one it was picked from, so a change made
+  // elsewhere (Settings, another window) is never hidden by an old pick.
+  const savedLayout = homeLayout(settings?.home.widgets);
+  const savedKey = JSON.stringify(savedLayout);
+  const [picked, setPicked] = useState<{ slots: HomeWidgetSlot[]; base: string } | null>(null);
+  const layout = picked && picked.base === savedKey ? picked.slots : savedLayout;
 
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
@@ -46,7 +50,7 @@ export function TodayView({
   const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
 
   const saveLayout = (next: HomeWidgetSlot[]): void => {
-    setPicked(next);
+    setPicked({ slots: next, base: savedKey });
     void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }));
   };
 
