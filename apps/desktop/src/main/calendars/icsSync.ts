@@ -40,6 +40,8 @@ export async function syncIcsCalendar(deps: IcsSyncDeps, cal: { id: string; url:
   }
   const wanted = new Map<string, IcsEvent>();
   for (const e of parsed.events) {
+    // A cancelled occurrence only skips its day; it is not an event of its own.
+    if (e.cancelled) continue;
     const merged = e.recurrenceDay ? e : { ...e, exdates: [...new Set([...e.exdates, ...(exdatesByUid.get(e.uid) ?? [])])] };
     wanted.set(remoteIdOf(e), merged);
   }
