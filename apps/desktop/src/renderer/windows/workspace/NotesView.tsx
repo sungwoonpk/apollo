@@ -12,7 +12,7 @@ import { Collapse } from '../../components/Collapse';
 import { Select } from '../../components/Select';
 import { FolderMark } from './FolderMenu';
 import { AddMenu } from './AddMenu';
-import { paneSearchInput } from '../../ui/controls';
+import { paneSearchInput, paneHeadHeight, paneFootHeight } from '../../ui/controls';
 import * as ui from '../../ui/controls';
 
 type SaveState = 'idle' | 'saving' | 'saved';
@@ -210,7 +210,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ padding: 'var(--sp-3)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
           {/* The search box, and one "+" that offers a note or a folder. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <input
@@ -277,7 +277,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
           )}
         </div>
         {selecting ? (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <div style={{ padding: 'var(--sp-2)', minHeight: paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <span aria-live="polite" style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', paddingLeft: 'var(--sp-2)' }}>{n.selectedCount(picked.size)}</span>
             <button type="button" onClick={deletePicked} disabled={picked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: picked.size === 0 ? 0.5 : 1, cursor: picked.size === 0 ? 'default' : 'pointer' }}>
               <Icon name="trash" size={14} />
@@ -286,7 +286,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
             <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
           </div>
         ) : (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+          <div style={{ padding: 'var(--sp-2)', minHeight: paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
             <button onClick={() => setShowTrash(true)} style={trashBtn}>
               <Icon name="trash" size={15} />
               {n.trash}
@@ -470,7 +470,7 @@ function NoteEditorPane({
 
   return (
     <div className="apollo-view" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-4)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-4)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginRight: 'auto' }}>
           {saveState === 'saving' ? n.saving : saveState === 'saved' ? n.saved : ''}
         </span>
@@ -492,7 +492,7 @@ function NoteEditorPane({
         <NoteEditor autoFocus doc={doc} onChange={onEdit} onBlur={() => save.flush()} />
       </div>
       <LinkPreviews content={content} />
-      <div style={{ padding: 'var(--sp-2) var(--sp-4)', borderTop: '1px solid var(--border)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', minHeight: paneFootHeight, padding: 'var(--sp-2) var(--sp-4)', borderTop: '1px solid var(--border)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
         {n.words(wordCount(content))}
       </div>
     </div>

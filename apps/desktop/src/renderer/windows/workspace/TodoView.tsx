@@ -178,7 +178,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ padding: 'var(--sp-3)', minHeight: ui.paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
           {/* The search box, and one "+" that offers a To Do or a folder. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <input
@@ -267,7 +267,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
           )}
         </div>
         {selecting ? (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <div style={{ padding: 'var(--sp-2)', minHeight: ui.paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <span aria-live="polite" style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', paddingLeft: 'var(--sp-2)' }}>{n.selectedCount(ticked.size)}</span>
             <button type="button" onClick={deleteTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
               <Icon name="trash" size={14} />
@@ -276,7 +276,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
           </div>
         ) : (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+          <div style={{ padding: 'var(--sp-2)', minHeight: ui.paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
             <button onClick={() => setShowTrash(true)} style={trashBtn}>
               <Icon name="trash" size={15} />
               {n.trash}

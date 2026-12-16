@@ -63,3 +63,11 @@ export const field: React.CSSProperties = {
 
 /** The top of a list sidebar (Chat, Notes, To Do): a search box and a full-width New / Add button. */
 export const paneSearchInput: React.CSSProperties = field;
+
+/**
+ * Bar heights shared by a list sidebar and the pane beside it, so their divider lines meet
+ * in one straight line: the head is 12 + a 34 px control + 12 + the 1 px border, the foot
+ * is 8 + a 32 px button + 8 + the border.
+ */
+export const paneHeadHeight = 59;
+export const paneFootHeight = 49;

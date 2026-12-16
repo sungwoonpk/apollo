@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
-import { paneSearchInput } from '../../ui/controls';
+import { paneSearchInput, paneHeadHeight } from '../../ui/controls';
 import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
@@ -90,7 +90,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   return (
     <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {/* The same top as Notes and To Do: the search box, then one round "+". */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-3)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
         <button onClick={toggleCollapsed} title={s.collapseSidebar} aria-label={s.collapseSidebar} style={iconBtn}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevrons" size={14} /></span></button>
         {historyEnabled ? (
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={STRINGS.workspace.chats.filter} aria-label={STRINGS.workspace.chats.filter} style={{ ...filterStyle, flex: 1, minWidth: 0 }} />
