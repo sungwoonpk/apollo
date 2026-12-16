@@ -294,6 +294,9 @@ details[open]::details-content { block-size: auto; opacity: 1; }
  * menus inside it, nor as a stacking context that would trap a modal's z-index. */
 .apollo-view { animation: apollo-fade 160ms var(--ease) backwards; }
 .apollo-scrim { animation: apollo-fade 180ms var(--ease) backwards; }
+/* Something opened many times a day (Cmd+K search) only fades in, quickly: the more often it is
+ * seen, the less it should move. */
+.apollo-quick { animation: apollo-fade 90ms var(--ease) backwards; }
 .apollo-dialog { animation: apollo-dialog 200ms var(--ease) backwards; }
 /* Menus grow out of the button that opened them: each sets transform-origin to that corner. */
 .apollo-pop { animation: apollo-pop 160ms var(--ease) backwards; transform-origin: top center; }
@@ -310,7 +313,7 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 @keyframes apollo-pop-up { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 @keyframes apollo-msg { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast, .apollo-msg { animation: none; }
+  .apollo-view, .apollo-scrim, .apollo-quick, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast, .apollo-msg { animation: none; }
 }
 
 /* Collapse.tsx: content that slides open and shut. Rows animate from 0fr to 1fr, so the
