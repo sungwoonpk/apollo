@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 813 (708 literal, 105 templated)
+Total user-facing strings: 815 (710 literal, 105 templated)
 
 | key | copy |
 |-----|------|
@@ -242,11 +242,12 @@ Total user-facing strings: 813 (708 literal, 105 templated)
 | `settings.customize.feedsBody` | "The feeds behind your daily brief and news card." |
 | `settings.account.title` | "Your Apollo Account" |
 | `settings.account.signedInAs` | _(template, 1 arg)_ |
-| `settings.account.plan` | _(template, 1 arg)_ |
 | `settings.account.signIn` | "Sign in" |
 | `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
 | `settings.account.emailLabel` | "Email *" |
+| `settings.account.loginLabel` | "Email or username *" |
+| `settings.account.usernameLabel` | "Username *" |
 | `settings.account.passwordLabel` | "Password *" |
 | `settings.account.nameLabel` | "Name *" |
 | `settings.account.createAccount` | "Create account" |
@@ -281,13 +282,16 @@ Total user-facing strings: 813 (708 literal, 105 templated)
 | `settings.account.passwordHint` | "At least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errNameRequired` | "Enter your name." |
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
+| `settings.account.errLoginRequired` | "Enter your email or username." |
+| `settings.account.errUsernameInvalid` | "Use 3 to 20 letters, numbers or underscores." |
+| `settings.account.errUsernameTaken` | "That username is already in use." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
 | `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
 | `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |
 | `settings.account.errPasswordWeak` | "Use at least 10 characters, with an uppercase letter and a special character." |
 | `settings.account.errPasswordCommon` | "That password is too common." |
 | `settings.account.errPasswordMismatch` | "The two passwords do not match." |
-| `settings.account.errInvalidCredentials` | "That email and password do not match." |
+| `settings.account.errInvalidCredentials` | "That email or username and password do not match." |
 | `settings.account.errEmailTaken` | "That email cannot be used. Try signing in instead." |
 | `settings.account.errTooManyAttempts` | "Too many attempts. Try again in 15 minutes." |
 | `settings.account.errNetwork` | "Could not reach Apollo. Check your connection and try again." |
@@ -576,7 +580,6 @@ Total user-facing strings: 813 (708 literal, 105 templated)
 | `workspace.accountMenu.syncPrompt` | "Sign in to sync" |
 | `workspace.accountMenu.localProfile` | "This device" |
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
-| `workspace.accountMenu.plan` | _(template, 1 arg)_ |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
 | `workspace.chats.filter` | "Filter…" |
@@ -720,23 +723,21 @@ Total user-facing strings: 813 (708 literal, 105 templated)
 | `workspace.notes.blockMenuEmpty` | "No matching block" |
 | `workspace.notes.searchPlaceholder` | "Search notes…" |
 | `workspace.notes.todoSearchPlaceholder` | "Search to-dos…" |
+| `workspace.notes.add` | "Add" |
 | `workspace.notes.newNote` | "New Note" |
-| `workspace.notes.shortNote` | "Note" |
-| `workspace.notes.shortFolder` | "Folder" |
-| `workspace.notes.shortTodo` | "To Do" |
-| `workspace.notes.todoPresets[0]` | "Work" |
-| `workspace.notes.todoPresets[1]` | "School" |
-| `workspace.notes.todoPresets[2]` | "Personal" |
-| `workspace.notes.todoPresets[3]` | "Shopping" |
-| `workspace.notes.todoPresets[4]` | "Home" |
+| `workspace.notes.newNoteIn` | _(template, 1 arg)_ |
+| `workspace.notes.newTodoIn` | _(template, 1 arg)_ |
+| `workspace.notes.folderSuggestions` | "Suggestions" |
+| `workspace.notes.todoPresets[0]` | "Personal" |
+| `workspace.notes.todoPresets[1]` | "Work" |
+| `workspace.notes.todoPresets[2]` | "Shopping" |
+| `workspace.notes.todoPresets[3]` | "Home" |
+| `workspace.notes.todoPresets[4]` | "School" |
 | `workspace.notes.todoPresets[5]` | "Health" |
-| `workspace.notes.todoPresets[6]` | "Travel" |
-| `workspace.notes.todoPresets[7]` | "Finance" |
-| `workspace.notes.todoCustomName` | "Custom" |
+| `workspace.notes.todoPresets[6]` | "Finance" |
+| `workspace.notes.todoPresets[7]` | "Travel" |
 | `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
-| `workspace.notes.todoAddFolder` | "Add Folder" |
-| `workspace.notes.todoNoFolders` | "No folders yet." |
-| `workspace.notes.todoPickFolder` | "Pick a To Do, or make a new one." |
+| `workspace.notes.todoNoFolders` | "No To Dos yet." |
 | `workspace.notes.todoFolderName` | "Folder name" |
 | `workspace.notes.todoListName` | "List name" |
 | `workspace.notes.todoNewList` | "New To Do" |
@@ -749,10 +750,11 @@ Total user-facing strings: 813 (708 literal, 105 templated)
 | `workspace.notes.todoRemovedMany` | _(template, 1 arg)_ |
 | `workspace.notes.todoListDeleted` | "To Do deleted." |
 | `workspace.notes.todoListsDeleted` | _(template, 1 arg)_ |
-| `workspace.notes.todoDetails` | "Priority and dates" |
+| `workspace.notes.todoDetails` | "Edit" |
+| `workspace.notes.todoText` | "Text" |
 | `workspace.notes.todoPriority` | "Priority" |
 | `workspace.notes.todoPriorityOf` | _(template, 1 arg)_ |
-| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least. Press the number again to clear it." |
+| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least." |
 | `workspace.notes.todoClearDate` | "Clear date" |
 | `workspace.notes.todoDue` | "Due" |
 | `workspace.notes.todoNoDate` | "Not set" |

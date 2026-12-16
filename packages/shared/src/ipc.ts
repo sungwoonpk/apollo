@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './email';
+import { usernameSchema } from './username';
 import { availableModelsSchema } from './providerCatalog';
 import { agentEventSchema, messageSourceSchema } from './agent';
 import { voiceStateSchema } from './voice';
@@ -145,7 +146,8 @@ export const invokeChannels = {
    * response carries only status + profile, never a token).
    */
   'auth.signInWithPassword': {
-    req: z.object({ email: emailSchema, password: z.string().min(1).max(200) }),
+    // The email or the username the account was made with.
+    req: z.object({ login: z.string().trim().min(1).max(254), password: z.string().min(1).max(200) }),
     // restored: the account's saved setup is now applied here, so first-run setup is over.
     res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
@@ -168,6 +170,7 @@ export const invokeChannels = {
   'auth.signUpWithPassword': {
     req: z.object({
       email: emailSchema,
+      username: usernameSchema,
       password: z.string().min(1).max(200),
       name: z.string().max(80).optional(),
     }),
@@ -310,6 +313,11 @@ export const invokeChannels = {
       }),
     ),
   },
+  // To Do files that are in no folder.
+  'todos.loose': {
+    req: z.object({}),
+    res: z.array(z.object({ id: z.string(), title: z.string(), open: z.number().int(), done: z.number().int() })),
+  },
   'todos.items': {
     req: z.object({ listId: z.string() }),
     res: z.array(
@@ -325,7 +333,8 @@ export const invokeChannels = {
   },
   'todos.createFolder': { req: z.object({ name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameFolder': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
-  'todos.createList': { req: z.object({ folderId: z.string(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
+  // A file with no folder: leave folderId out.
+  'todos.createList': { req: z.object({ folderId: z.string().nullish(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameList': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
   // A new to-do can come with its priority (1 most urgent to 5) and due date.
   'todos.addItem': {
@@ -338,11 +347,12 @@ export const invokeChannels = {
     res: ackSchema,
   },
   'todos.setItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
-  // How important an item is and when it is due. A field sent as null is cleared, one left out is kept.
+  // An item's wording, how important it is and when it is due. A field sent as null is cleared, one left out is kept.
   'todos.updateItem': {
     req: z.object({
       listId: z.string(),
       index: z.number().int().min(0),
+      text: z.string().trim().min(1).max(500).optional(),
       priority: todoPrioritySchema.nullable().optional(),
       start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
       due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),

@@ -50,15 +50,29 @@ export function renameNote(notes: NotesRepo, id: string, name: string): boolean 
   return notes.saveDoc(id, joinTitle(title, splitTitle(doc).body)) !== null;
 }
 
-/** Makes a To Do file inside a folder. A name already used in that folder gives back that file. */
-export function createTodoList(notes: NotesRepo, folderId: string, name: string): { id: string } {
+/** To Do files that sit in no folder, in the order they were made. */
+export function looseTodoLists(notes: NotesRepo): NoteRow[] {
+  return notes
+    .allFull()
+    .filter((r) => r.tags.includes(TODO_LIST_TAG) && folderOf(r.tags) === null)
+    .sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/**
+ * Makes a To Do file inside a folder, or in no folder when `folderId` is null.
+ * A name already used in that place gives back that file.
+ */
+export function createTodoList(notes: NotesRepo, folderId: string | null, name: string): { id: string } {
   const title = name.trim().slice(0, MAX_NAME);
   if (!title) throw new Error('empty name');
-  const folder = notes.get(folderId);
-  if (!folder || folder.deletedAt || !folder.tags.includes(TODO_FOLDER_TAG)) throw new Error('folder not found');
-  const same = childRows(notes, folderId).find((r) => r.tags.includes(TODO_LIST_TAG) && titleOf(r).trim().toLowerCase() === title.toLowerCase());
+  if (folderId !== null) {
+    const folder = notes.get(folderId);
+    if (!folder || folder.deletedAt || !folder.tags.includes(TODO_FOLDER_TAG)) throw new Error('folder not found');
+  }
+  const here = folderId === null ? looseTodoLists(notes) : childRows(notes, folderId).filter((r) => r.tags.includes(TODO_LIST_TAG));
+  const same = here.find((r) => titleOf(r).trim().toLowerCase() === title.toLowerCase());
   if (same) return { id: same.id };
-  return { id: notes.save({ content: title, tags: [TODO_LIST_TAG, inFolderTag(folderId)] }).id };
+  return { id: notes.save({ content: title, tags: folderId === null ? [TODO_LIST_TAG] : [TODO_LIST_TAG, inFolderTag(folderId)] }).id };
 }
 
 /** Puts a note into a Notes folder, or out of any (null). False when the note or the folder is gone. */

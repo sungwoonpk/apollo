@@ -47,7 +47,7 @@ function computer(server: typeof fetch, opts: { offline?: () => boolean } = {}) 
     settings: () => settings,
     unsent: () => unsent,
     async signUp(email: string, name: string) {
-      await session.signInWithPassword(email, 'a long enough password', { signUp: true, name });
+      await session.signInWithPassword(email, 'a long enough password', { signUp: true, name, username: email.split('@')[0]!.replace(/[^a-z0-9_]/gi, '_') });
       return sync.signedIn(session.state().user!.id);
     },
     async signIn(email: string, password = 'a long enough password') {
@@ -132,6 +132,16 @@ describe('setup follows the account', () => {
     expect(await shared.signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)).toBe('restored');
     expect(shared.settings().profile.name).toBe('Alex');
     expect(shared.unsent()).toBeNull();
+  });
+
+  it('demo sign-in works with the username, and a taken username is refused at sign-up', async () => {
+    const server = createDemoAccountFetch();
+    const c = computer(server);
+    expect(await c.signIn(DEMO_ACCOUNT.username.toUpperCase(), DEMO_ACCOUNT.password)).toBe('restored');
+    const post = (body: object): Promise<Response> => server('https://demo.invalid/auth/signup', { method: 'POST', body: JSON.stringify(body) });
+    const taken = await post({ email: 'new@example.com', username: DEMO_ACCOUNT.username, password: 'a long enough password' });
+    expect(taken.status).toBe(409);
+    expect(await taken.json()).toEqual({ error: 'username_taken' });
   });
 
   it('answers repeat calls for one account with one result', async () => {

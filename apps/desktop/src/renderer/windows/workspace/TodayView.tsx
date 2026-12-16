@@ -165,8 +165,8 @@ function EditHome({ layout, onChange, onClose }: { layout: HomeWidgetSlot[]; onC
 function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX.Element {
   const t = STRINGS.workspace.today;
   const { data } = useDataSync<HomeTodo[]>(['note'], async () => {
-    const tree = await window.apollo.call('todos.tree', {});
-    const lists = tree.flatMap((f) => f.lists.filter((l) => l.open > 0));
+    const [tree, loose] = await Promise.all([window.apollo.call('todos.tree', {}), window.apollo.call('todos.loose', {})]);
+    const lists = [...tree.flatMap((f) => f.lists), ...loose].filter((l) => l.open > 0);
     const per = await Promise.all(
       lists.map((l) => window.apollo.call('todos.items', { listId: l.id }).then((items) => items.map((item) => ({ listId: l.id, listTitle: l.title, item })))),
     );

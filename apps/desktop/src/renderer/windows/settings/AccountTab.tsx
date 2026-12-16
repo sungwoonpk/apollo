@@ -74,7 +74,6 @@ export function AccountTab({ accounts }: { accounts: boolean }): React.JSX.Eleme
       <div style={{ marginBottom: 'var(--sp-4)' }}>
         <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{user?.name}</div>
         <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>{a.signedInAs(user?.email ?? '')}</div>
-        <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{a.plan(user?.plan ?? '')}</div>
       </div>
 
       {usage && usage.limit > 0 ? (

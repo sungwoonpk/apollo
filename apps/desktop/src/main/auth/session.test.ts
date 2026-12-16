@@ -297,10 +297,17 @@ describe('L1.4 password sign-in', () => {
     expect(fetchFn.mock.calls[0]![0]).toBe(`${BASE}/auth/login`);
 
     await s.signOut();
-    await s.signInWithPassword('sam@example.com', 'a good long password', { signUp: true, name: 'Sam' });
+    await s.signInWithPassword('sam@example.com', 'a good long password', { signUp: true, name: 'Sam', username: 'sam_1' });
     const signupCall = fetchFn.mock.calls.find((c) => String(c[0]).endsWith('/auth/signup'));
     expect(signupCall).toBeTruthy();
-    expect(JSON.parse(String(signupCall![1].body))).toMatchObject({ name: 'Sam' });
+    expect(JSON.parse(String(signupCall![1].body))).toMatchObject({ email: 'sam@example.com', name: 'Sam', username: 'sam_1' });
+  });
+
+  it('sends what was typed to sign in as `login`, an email or a username alike', async () => {
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => okBody });
+    const s = createSession(passwordDeps({ fetchFn: fetchFn as unknown as typeof fetch }));
+    await s.signInWithPassword('sam_1', 'a good long password');
+    expect(JSON.parse(String(fetchFn.mock.calls[0]![1].body))).toEqual({ login: 'sam_1', password: 'a good long password' });
   });
 
   it('maps backend rejections to codes the UI can render', async () => {
@@ -308,6 +315,7 @@ describe('L1.4 password sign-in', () => {
       [401, { error: 'invalid_credentials' }, 'invalidCredentials'],
       [429, { error: 'too_many_attempts' }, 'tooManyAttempts'],
       [409, { error: 'signup_failed' }, 'emailTaken'],
+      [409, { error: 'username_taken' }, 'usernameTaken'],
       [400, { error: 'weak_password' }, 'weakPassword'],
     ];
     for (const [status, body, expected] of cases) {

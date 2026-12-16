@@ -6,7 +6,7 @@ import { accountSetupSchema, defaultSettings, pickAccountSetup, type AccountSetu
  * server and no network. One account already exists with a finished setup, to
  * show what signing in on a second computer looks like.
  */
-export const DEMO_ACCOUNT = { email: 'demo@apollo.app', password: 'Apollo demo!' };
+export const DEMO_ACCOUNT = { email: 'demo@apollo.app', username: 'alex', password: 'Apollo demo!' };
 /** In demo mode no mail is sent; every reset uses this fixed code. */
 export const DEMO_RESET_CODE = '123456';
 
@@ -14,6 +14,7 @@ interface Account {
   id: string;
   name: string;
   email: string;
+  username: string;
   password: string;
   setup: AccountSetup | null;
 }
@@ -36,7 +37,7 @@ export function createDemoAccountFetch(): typeof fetch {
   function session(a: Account): Response {
     const token = `demo-token-${sessions.size + 1}`;
     sessions.set(token, a);
-    return json({ accessToken: token, refreshToken: token, expiresIn: 3600, user: { id: a.id, name: a.name, email: a.email, plan: 'free' } });
+    return json({ accessToken: token, refreshToken: token, expiresIn: 3600, user: { id: a.id, name: a.name, email: a.email, username: a.username, plan: 'free' } });
   }
 
   return async (input, init) => {
@@ -44,15 +45,20 @@ export function createDemoAccountFetch(): typeof fetch {
     const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, string>) : {};
     const bearer = new Headers(init?.headers).get('authorization')?.replace('Bearer ', '') ?? '';
     const email = (body['email'] ?? '').trim().toLowerCase();
+    const byUsername = (name: string): Account | undefined => [...accounts.values()].find((x) => x.username === name.trim().toLowerCase());
 
     if (path === '/auth/signup') {
+      const username = (body['username'] ?? '').trim().toLowerCase();
       if (accounts.has(email)) return json({ error: 'signup_failed' }, 409);
-      const a: Account = { id: `demo_${accounts.size + 1}`, name: body['name'] || email.split('@')[0] || 'there', email, password: body['password'] ?? '', setup: null };
+      if (byUsername(username)) return json({ error: 'username_taken' }, 409);
+      const a: Account = { id: `demo_${accounts.size + 1}`, name: body['name'] || username, email, username, password: body['password'] ?? '', setup: null };
       accounts.set(email, a);
       return session(a);
     }
     if (path === '/auth/login') {
-      const a = accounts.get(email);
+      // The email or the username, like the real service.
+      const typed = (body['login'] ?? body['email'] ?? '').trim().toLowerCase();
+      const a = typed.includes('@') ? accounts.get(typed) : byUsername(typed);
       return a && a.password === body['password'] ? session(a) : json({ error: 'invalid_credentials' }, 401);
     }
     if (path === '/auth/password/forgot') return json({ ok: true });

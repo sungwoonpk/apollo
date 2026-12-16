@@ -10,7 +10,8 @@ import { InfoTip } from '../../components/InfoTip';
 import { NoteRow, UndoToast } from './NoteRow';
 import { Modal } from './Modal';
 import { Select } from '../../components/Select';
-import { FolderMark, FolderMenu } from './FolderMenu';
+import { FolderMark } from './FolderMenu';
+import { AddMenu } from './AddMenu';
 import { paneSearchInput } from '../../ui/controls';
 import * as ui from '../../ui/controls';
 
@@ -28,7 +29,6 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const setSelectedId = (id: string | null): void => setSel(id ? { kind: 'note', id } : null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [showTrash, setShowTrash] = useState(false);
-  const [creatingFolder, setCreatingFolder] = useState(false);
   const [failed, setFailed] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
 
@@ -172,12 +172,10 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     void window.apollo
       .call('noteFolders.create', { name })
       .then(({ id }) => {
-        setCreatingFolder(false);
         setSel({ kind: 'folder', id });
         reload();
       })
       .catch(() => {
-        setCreatingFolder(false);
         setFailed(true);
       });
   };
@@ -207,26 +205,23 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
-          <input
-            ref={searchRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={n.searchPlaceholder}
-            aria-label={n.searchPlaceholder}
-            style={paneSearchInput}
-          />
-          <div style={{ position: 'relative', display: 'flex', gap: 'var(--sp-2)', marginTop: 'var(--sp-2)' }}>
-            <button onClick={() => createNote()} aria-label={n.newNote} title={n.newNote} style={addBtn}>
-              <Icon name="plus" size={14} />
-              {n.shortNote}
-            </button>
-            <button onClick={() => setCreatingFolder((c) => !c)} aria-label={n.newFolder} title={n.newFolder} aria-expanded={creatingFolder} aria-haspopup="menu" style={addBtn}>
-              <Icon name="plus" size={14} />
-              {n.shortFolder}
-            </button>
-            {creatingFolder ? (
-              <FolderMenu existing={folders.map((f) => f.title)} addLabel={n.folderAdd} onCreate={createFolder} onClose={() => setCreatingFolder(false)} />
-            ) : null}
+          {/* The search box, and one "+" that offers a note or a folder. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={n.searchPlaceholder}
+              aria-label={n.searchPlaceholder}
+              style={{ ...paneSearchInput, flex: 1, minWidth: 0 }}
+            />
+            <AddMenu
+              actions={[
+                { key: 'note', label: n.newNote, icon: 'note', onPick: () => createNote() },
+                { key: 'folder', label: n.newFolder, icon: 'folder', onPick: () => undefined },
+              ]}
+              folder={{ label: n.newFolder, existing: folders.map((f) => f.title), addLabel: n.folderAdd, onCreate: createFolder }}
+            />
           </div>
           {failed ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoCreateFailed}</div> : null}
         </div>
@@ -260,14 +255,11 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
                           }}
                           onDelete={() => deleteFolder(f.id)}
                           selecting={undefined}
+                          trailing={{ label: n.newNoteIn(f.title), onPress: () => { setCollapsed((c) => { const next = new Set(c); next.delete(f.id); return next; }); createNote(f.id); } }}
                         />
                         {open ? (
                           <div style={{ paddingLeft: 'var(--sp-5)' }}>
                             {childrenOf(f.id).map(noteRow)}
-                            <button type="button" onClick={() => createNote(f.id)} aria-label={n.newNote} title={n.newNote} style={newInFolderBtn}>
-                              <Icon name="plus" size={13} />
-                              {n.shortNote}
-                            </button>
                           </div>
                         ) : null}
                       </div>
@@ -652,10 +644,6 @@ const mainStrip: React.CSSProperties = {
 const footBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
   background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 'var(--fs-body)', cursor: 'pointer',
-};
-const addBtn: React.CSSProperties = { ...ui.paneNewBtn, flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
-const newInFolderBtn: React.CSSProperties = {
-  ...ui.linkBtn, display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-body)', padding: 'var(--sp-2) var(--sp-3)',
 };
 const folderTitleInput: React.CSSProperties = {
   width: '100%', border: 'none', outline: 'none', background: 'transparent', color: 'var(--text-1)',

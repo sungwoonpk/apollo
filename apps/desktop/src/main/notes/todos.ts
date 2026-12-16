@@ -1,7 +1,7 @@
 import { readChecklistFromDoc, removeChecklistItemAt, setChecklistItemChecked, setChecklistItemDetails, splitTitle, joinTitle, EMPTY_DOC, type NoteDoc, type TodoPriority } from '@apollo/shared';
 import { TODO_LIST_TAG, type NotesRepo } from '../db/repos/notes';
 import { appendChecklistItem, findListNote } from './listNote';
-import { childRows, createFolder as createFolderOf, createTodoList, folderRows, renameNote, titleOf } from './folders';
+import { childRows, createFolder as createFolderOf, createTodoList, folderRows, looseTodoLists, renameNote, titleOf } from './folders';
 
 /**
  * The To Do page: folders, and inside each folder To Do "files" (lists) that
@@ -83,6 +83,13 @@ export function todoTree(notes: NotesRepo): TodoFolder[] {
   });
 }
 
+/** To Do files that are in no folder, in the order they were made. */
+export function todoLoose(notes: NotesRepo): TodoList[] {
+  return looseTodoLists(notes)
+    .filter((r) => !r.deletedAt)
+    .map((r) => ({ id: r.id, title: titleOf(r), ...count(itemsOf(notes, r.id)) }));
+}
+
 /** The to-dos in one file, empty ones left out. Null when the file is gone. */
 export function listItems(notes: NotesRepo, listId: string): TodoEntry[] | null {
   const items = itemsOf(notes, listId);
@@ -118,7 +125,7 @@ export function setItemChecked(notes: NotesRepo, listId: string, index: number, 
 }
 
 /**
- * Sets how important an item is and when it is meant to be done. A field given as
+ * Sets an item's wording, how important it is and when it is meant to be done. A field given as
  * null is cleared; one left out is kept. A start after the due date is refused.
  * False when the file or the item is gone, or the dates do not fit.
  */
@@ -126,7 +133,7 @@ export function updateItem(
   notes: NotesRepo,
   listId: string,
   index: number,
-  patch: { priority?: TodoPriority | null; start?: string | null; due?: string | null },
+  patch: { text?: string; priority?: TodoPriority | null; start?: string | null; due?: string | null },
 ): boolean {
   const doc = itemsOf(notes, listId) ? notes.getDoc(listId) : null;
   if (!doc) return false;

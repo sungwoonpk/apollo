@@ -1,4 +1,4 @@
-import { isPlausibleEmail, passwordProblem, STRINGS } from '@apollo/shared';
+import { isPlausibleEmail, isValidUsername, looksLikeEmail, normalizeUsername, passwordProblem, STRINGS } from '@apollo/shared';
 
 /**
  * L1.4 sign-in form logic, kept pure so it is testable without a DOM (the
@@ -16,7 +16,9 @@ import { isPlausibleEmail, passwordProblem, STRINGS } from '@apollo/shared';
 export type FormMode = 'signIn' | 'signUp' | 'forgot' | 'code' | 'reset';
 
 export interface FormValues {
+  /** The email. When signing in it is the box for an email or a username. */
   email: string;
+  username: string;
   password: string;
   name: string;
   code: string;
@@ -26,13 +28,14 @@ export interface FormValues {
 
 export interface FieldErrors {
   name?: string;
+  username?: string;
   code?: string;
   email?: string;
   password?: string;
   confirm?: string;
 }
 
-export const EMPTY_FORM: FormValues = { email: '', password: '', name: '', code: '', confirm: '' };
+export const EMPTY_FORM: FormValues = { email: '', username: '', password: '', name: '', code: '', confirm: '' };
 
 /** The emailed code is six digits. */
 export const CODE_LENGTH = 6;
@@ -75,7 +78,13 @@ export function validate(values: FormValues, mode: FormMode): FieldErrors {
   const errors: FieldErrors = {};
   const a = STRINGS.settings.account;
   if (mode === 'signUp' && !values.name.trim()) errors.name = a.errNameRequired;
-  if (!isPlausibleEmail(values.email)) errors.email = a.errEmailInvalid;
+  if (mode === 'signUp' && !isValidUsername(values.username)) errors.username = a.errUsernameInvalid;
+  if (mode === 'signIn') {
+    // An email or a username: only something with an @ has to look like an email.
+    const login = values.email.trim();
+    if (!login) errors.email = a.errLoginRequired;
+    else if (looksLikeEmail(login) && !isPlausibleEmail(login)) errors.email = a.errEmailInvalid;
+  } else if (!isPlausibleEmail(values.email)) errors.email = a.errEmailInvalid;
   if (mode === 'forgot') return errors;
   if (mode === 'code') {
     if (!CODE_RE.test(values.code.trim())) errors.code = a.errCodeInvalid;
@@ -107,6 +116,8 @@ export function errorMessage(code: string | undefined): string {
       return a.errInvalidCredentials;
     case 'emailTaken':
       return a.errEmailTaken;
+    case 'usernameTaken':
+      return a.errUsernameTaken;
     case 'weakPassword':
       return a.errPasswordWeak;
     case 'invalidCode':
@@ -123,6 +134,6 @@ export function errorMessage(code: string | undefined): string {
 }
 
 /** Trimmed values for submission; the password is never trimmed. */
-export function forSubmit(values: FormValues): { email: string; password: string; name: string; code: string } {
-  return { email: values.email.trim(), password: values.password, name: values.name.trim(), code: values.code.trim() };
+export function forSubmit(values: FormValues): { email: string; username: string; password: string; name: string; code: string } {
+  return { email: values.email.trim(), username: normalizeUsername(values.username), password: values.password, name: values.name.trim(), code: values.code.trim() };
 }

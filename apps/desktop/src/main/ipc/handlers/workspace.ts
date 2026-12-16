@@ -3,7 +3,7 @@ import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, 
 import { type Repos, type EventRow } from '../../db/repos/index';
 import { isValidRrule } from '../../db/repos/events';
 import { findNotes } from '../../notes/find';
-import { addItem, createFolder, createList, listItems, removeItems, renameFolder, renameList, setItemChecked, todoTree, updateItem } from '../../notes/todos';
+import { addItem, createFolder, createList, listItems, removeItems, renameFolder, renameList, setItemChecked, todoLoose, todoTree, updateItem } from '../../notes/todos';
 import { createFolder as createNotesFolder, deleteFolder, moveNote, notesFolders, renameNote } from '../../notes/folders';
 import { applyUndoEntry, registerInverse, undoLabel } from '../../tools/undo';
 
@@ -264,6 +264,8 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
 
     'todos.tree': (): InvokeRes<'todos.tree'> => todoTree(repos.notes),
 
+    'todos.loose': (): InvokeRes<'todos.loose'> => todoLoose(repos.notes),
+
     'todos.items': (req: InvokeReq<'todos.items'>): InvokeRes<'todos.items'> => listItems(repos.notes, req.listId) ?? [],
 
     'todos.createFolder': (req: InvokeReq<'todos.createFolder'>): InvokeRes<'todos.createFolder'> => createFolder(repos.notes, req.name),
@@ -273,7 +275,7 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { ok: true as const };
     },
 
-    'todos.createList': (req: InvokeReq<'todos.createList'>): InvokeRes<'todos.createList'> => createList(repos.notes, req.folderId, req.name),
+    'todos.createList': (req: InvokeReq<'todos.createList'>): InvokeRes<'todos.createList'> => createList(repos.notes, req.folderId ?? null, req.name),
 
     'todos.renameList': (req: InvokeReq<'todos.renameList'>): InvokeRes<'todos.renameList'> => {
       if (!renameList(repos.notes, req.id, req.name)) throw new Error('to-do file not found');

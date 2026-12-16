@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../server';
 import { createPostgresStore } from './postgres';
-import { type Store } from './store';
+import { UsernameTakenError, type Store } from './store';
 
 /**
  * Concurrency tests against a real PostgreSQL. The memory store runs on one
@@ -18,7 +18,8 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
   let app: ReturnType<typeof buildServer>;
 
   const address = () => `user-${randomUUID()}@example.com`;
-  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'Correct horse battery staple!' } });
+  const username = () => `u${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const signup = (email: string) => app.inject({ method: 'POST', url: '/auth/signup', payload: { email, username: username(), password: 'Correct horse battery staple!' } });
   const refresh = (refreshToken: string) => app.inject({ method: 'POST', url: '/auth/refresh', payload: { refreshToken } });
 
   beforeAll(async () => {
@@ -53,7 +54,7 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
 
   it('creates password users side by side', async () => {
     for (let round = 0; round < 5; round++) {
-      const users = await Promise.all(Array.from({ length: 10 }, () => store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' })));
+      const users = await Promise.all(Array.from({ length: 10 }, () => store.createPasswordUser({ name: 'n', email: address(), username: username(), passwordHash: 'h' })));
       for (const u of users) expect(u.subject).toBe(`local:${u.id}`);
     }
   });
@@ -73,8 +74,15 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
     expect((await signup(address())).statusCode).toBe(200);
   });
 
+  it('refuses a second account with the same username, whatever its case, and finds the account by it', async () => {
+    const name = username();
+    const user = await store.createPasswordUser({ name: 'n', email: address(), username: name, passwordHash: 'h' });
+    await expect(store.createPasswordUser({ name: 'n', email: address(), username: name.toUpperCase(), passwordHash: 'h' })).rejects.toBeInstanceOf(UsernameTakenError);
+    expect((await store.getUserByUsername(name))?.id).toBe(user.id);
+  });
+
   it('keeps one setup per account, replacing it on the next save', async () => {
-    const user = await store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' });
+    const user = await store.createPasswordUser({ name: 'n', email: address(), username: username(), passwordHash: 'h' });
     expect(await store.getSetup(user.id)).toBeNull();
     await store.putSetup(user.id, { skills: [] }, 1);
     await store.putSetup(user.id, { skills: [{ id: 's1', name: 'Short', prompt: 'Be brief.', enabled: true }] }, 2);
@@ -82,7 +90,7 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
   });
 
   it('keeps one forgotten-password code per account and counts wrong guesses', async () => {
-    const user = await store.createPasswordUser({ name: 'n', email: address(), passwordHash: 'h' });
+    const user = await store.createPasswordUser({ name: 'n', email: address(), username: username(), passwordHash: 'h' });
     expect(await store.getPasswordReset(user.id)).toBeNull();
     await store.putPasswordReset(user.id, { codeHash: 'a', expiresAt: 100 });
     expect(await store.notePasswordResetAttempt(user.id)).toBe(1);

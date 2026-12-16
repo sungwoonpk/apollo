@@ -41,7 +41,7 @@ export interface SessionDeps {
  */
 function errorCodeFor(status: number, body: { error?: string }): string {
   if (status === 429) return 'tooManyAttempts';
-  if (status === 409) return 'emailTaken';
+  if (status === 409) return body.error === 'username_taken' ? 'usernameTaken' : 'emailTaken';
   if (body.error === 'weak_password') return 'weakPassword';
   if (body.error === 'invalid_code') return 'invalidCode';
   if (status === 400) return 'invalidRequest';
@@ -173,9 +173,9 @@ export function createSession(deps: SessionDeps) {
      * the catch below deliberately logs only the failure kind.
      */
     async signInWithPassword(
-      email: string,
+      login: string,
       password: string,
-      opts: { signUp?: boolean; name?: string; resetCode?: string } = {},
+      opts: { signUp?: boolean; name?: string; username?: string; resetCode?: string } = {},
     ): Promise<{ ok: boolean; error?: string }> {
       if (status === 'signingIn') return { ok: false, error: 'busy' };
       status = 'signingIn';
@@ -187,7 +187,14 @@ export function createSession(deps: SessionDeps) {
         const res = await deps.fetchFn(`${deps.baseUrl}${path}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email, password, ...(opts.name ? { name: opts.name } : {}), ...(opts.resetCode ? { code: opts.resetCode } : {}) }),
+          // Signing in takes an email or a username; making an account or resetting takes the email.
+          body: JSON.stringify({
+            ...(path === '/auth/login' ? { login } : { email: login }),
+            password,
+            ...(opts.name ? { name: opts.name } : {}),
+            ...(opts.username ? { username: opts.username } : {}),
+            ...(opts.resetCode ? { code: opts.resetCode } : {}),
+          }),
         });
         if (!res.ok) {
           setSignedOut();

@@ -1,6 +1,6 @@
 import { DEV_ADMIN } from '@apollo/shared';
 
-type SignIn = (email: string, password: string, opts?: { signUp?: boolean; name?: string }) => Promise<{ ok: boolean; error?: string }>;
+type SignIn = (email: string, password: string, opts?: { signUp?: boolean; name?: string; username?: string }) => Promise<{ ok: boolean; error?: string }>;
 
 /**
  * Signs in to the account made for working on Apollo, making it the first time.
@@ -11,5 +11,5 @@ export async function signInDevAdmin(signIn: SignIn, runningFromSource: boolean)
   if (!runningFromSource) return { ok: false, error: 'invalidCredentials' };
   const first = await signIn(DEV_ADMIN.email, DEV_ADMIN.password);
   if (first.ok || first.error !== 'invalidCredentials') return first;
-  return signIn(DEV_ADMIN.email, DEV_ADMIN.password, { signUp: true, name: DEV_ADMIN.name });
+  return signIn(DEV_ADMIN.email, DEV_ADMIN.password, { signUp: true, name: DEV_ADMIN.name, username: DEV_ADMIN.username });
 }

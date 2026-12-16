@@ -61,6 +61,26 @@ const typeIntoName = (value: string): string => `(() => {
   return true;
 })()`;
 
+/** Types into the sign-in box ("email or username" is a plain text field) or the sign-up username box. */
+const typeIntoLogin = (value: string): string => `(() => {
+  const input = Array.from(document.querySelectorAll('input[autocomplete="username"]')).pop();
+  if (!input) return false;
+  input.focus();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`;
+
+/** Types into the sign-up username box, the first username field (the email box comes after it). */
+const typeIntoUsername = (value: string): string => `(() => {
+  const input = document.querySelector('input[autocomplete="username"]');
+  if (!input) return false;
+  input.focus();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+})()`;
+
 /** Every first-run page: signing in, then signing up. */
 async function onboardingShots(outDir: string, theme: string, setOnboarded: (on: boolean) => Promise<unknown>): Promise<void> {
   const a = STRINGS.settings.account;
@@ -102,6 +122,7 @@ async function onboardingShots(outDir: string, theme: string, setOnboarded: (on:
   await member.webContents.executeJavaScript(pressButton(a.signUpLink));
   await sleep(300);
   await member.webContents.executeJavaScript(typeIntoName('Park'));
+  await member.webContents.executeJavaScript(typeIntoUsername(`park_${theme}`));
   await member.webContents.executeJavaScript(typeIntoType('email', `park-${theme}@example.com`));
   await member.webContents.executeJavaScript(typeIntoType('password', 'A long demo password!'));
   await sleep(300);
@@ -327,7 +348,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await save(fresh, deps.outDir, `sign-in-dialog-${theme}`);
     // A real click on "Sign up" while the email field holds text: it
     // must switch at once, with no error flashing first.
-    await fresh.webContents.executeJavaScript(typeIntoType('email', 'not an email'));
+    await fresh.webContents.executeJavaScript(typeIntoLogin('not an email'));
     const at = (await fresh.webContents.executeJavaScript(`(() => {
       const b = Array.from(document.querySelectorAll('button')).find((x) => x.textContent === ${JSON.stringify(STRINGS.settings.account.signUpLink)});
       const r = b.getBoundingClientRect();

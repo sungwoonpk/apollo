@@ -9,6 +9,7 @@ export const DEV_ADMIN = {
   login: 'admin',
   /** The account that actually signs in; it is made the first time. */
   email: 'admin@apollo.dev',
+  username: 'admin',
   password: 'Admin-dev-login-2026!',
   name: 'Admin',
 } as const;

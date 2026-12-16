@@ -18,7 +18,7 @@ describe('dev admin sign-in', () => {
   it('makes the account the first time', async () => {
     const signIn = vi.fn().mockResolvedValueOnce({ ok: false, error: 'invalidCredentials' }).mockResolvedValueOnce({ ok: true });
     expect(await signInDevAdmin(signIn, true)).toEqual({ ok: true });
-    expect(signIn).toHaveBeenLastCalledWith(DEV_ADMIN.email, DEV_ADMIN.password, { signUp: true, name: DEV_ADMIN.name });
+    expect(signIn).toHaveBeenLastCalledWith(DEV_ADMIN.email, DEV_ADMIN.password, { signUp: true, name: DEV_ADMIN.name, username: DEV_ADMIN.username });
   });
   it('does not make an account when the failure is something else', async () => {
     const signIn = vi.fn().mockResolvedValue({ ok: false, error: 'network' });

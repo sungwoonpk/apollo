@@ -385,13 +385,13 @@ export function setChecklistItemChecked(doc: NoteDoc, index: number, checked: bo
 }
 
 /**
- * Changes the details of one item (by its place in readChecklistFromDoc). A field
- * set to null is cleared, a field left out stays as it was. Null when there is no such item.
+ * Changes one item (by its place in readChecklistFromDoc): its wording and its details. A field
+ * set to null is cleared, a field left out stays as it was. A blank text is ignored. Null when there is no such item.
  */
 export function setChecklistItemDetails(
   doc: NoteDoc,
   index: number,
-  patch: { priority?: TodoPriority | null; start?: string | null; due?: string | null },
+  patch: { text?: string; priority?: TodoPriority | null; start?: string | null; due?: string | null },
 ): NoteDoc | null {
   let found = false;
   const next = mapChecklist(doc, (item, i) => {
@@ -402,6 +402,12 @@ export function setChecklistItemDetails(
       if (patch[key] === undefined) continue;
       if (patch[key] === null) delete attrs[key];
       else attrs[key] = patch[key];
+    }
+    // New wording replaces the item's paragraphs with one; anything nested under it stays.
+    const text = patch.text?.trim();
+    if (text) {
+      const rest = (item.content ?? []).filter((c) => c.type !== 'paragraph');
+      return { ...item, attrs, content: [{ type: 'paragraph', content: textNode(text) }, ...rest] };
     }
     return { ...item, attrs };
   });

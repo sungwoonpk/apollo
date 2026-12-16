@@ -9,7 +9,10 @@ import {
   emailSchema,
   entitlementsSchema,
   llmRequestSchema,
+  looksLikeEmail,
+  normalizeUsername,
   resolveModelChoice,
+  usernameSchema,
   type Entitlements,
   type LlmProviderId,
   type LlmSseEvent,
@@ -17,7 +20,7 @@ import {
 import { createAuth, ACCESS_TTL_SEC, type Auth } from './lib/auth';
 import { type LlmProvider, type SearchProvider, type SttProvider } from './lib/providers';
 import { type Mailer } from './lib/mailer';
-import { EmailTakenError, periodResetIso, type Store, type User } from './store/store';
+import { EmailTakenError, UsernameTakenError, periodResetIso, type Store, type User } from './store/store';
 
 /**
  * L0.1 Apollo backend: auth, inference proxying, metering, and what has to be
@@ -155,13 +158,22 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
   // is registered, and repeated failures for one email are throttled so a
   // stolen password list cannot be replayed at speed.
 
-  const credsBody = z.object({
+  const signupBody = z.object({
     email: emailSchema,
+    username: usernameSchema,
     password: z.string().min(1).max(200),
     name: z.string().min(1).max(80).optional(),
   });
+  // Signing in takes the email or the username in `login`. `email` is the older name for the same box.
+  const loginBody = z
+    .object({
+      login: z.string().trim().min(1).max(254).optional(),
+      email: z.string().trim().min(1).max(254).optional(),
+      password: z.string().min(1).max(200),
+    })
+    .refine((b) => b.login !== undefined || b.email !== undefined);
 
-  /** Failed-attempt counters, keyed by normalized email. */
+  /** Failed-attempt counters, keyed by the normalized email or username typed. */
   const attempts = new Map<string, { count: number; until: number }>();
   const MAX_ATTEMPTS = 8;
   const LOCKOUT_MS = 15 * 60_000;
@@ -183,21 +195,22 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     else attempts.set(email, { count: rec.count + 1, until: rec.until });
   }
 
-  async function issueSession(user: { id: string; name: string; email: string; plan: string; subject: string }) {
+  async function issueSession(user: { id: string; name: string; email: string; plan: string; subject: string; username?: string | null }) {
     const accessToken = await auth.signAccessToken(user);
     const refreshToken = await auth.issueRefreshToken(deps.store, user.id);
     return {
       accessToken,
       refreshToken,
       expiresIn: ACCESS_TTL_SEC,
-      user: { id: user.id, name: user.name, email: user.email, plan: user.plan },
+      user: { id: user.id, name: user.name, email: user.email, plan: user.plan, username: user.username ?? null },
     };
   }
 
   app.post('/auth/signup', async (req, reply) => {
-    const parsed = credsBody.safeParse(req.body);
+    const parsed = signupBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
     const email = normalizeEmail(parsed.data.email);
+    const username = normalizeUsername(parsed.data.username);
     const policy = validatePassword(parsed.data.password);
     if (!policy.ok) return reply.code(400).send({ error: 'weak_password', message: policy.reason });
 
@@ -207,29 +220,37 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       // must not confirm which addresses already have accounts.
       return reply.code(409).send({ error: 'signup_failed' });
     }
+    // A taken username is said out loud: the person has to pick another. Checked after the email,
+    // so this can never be used to find out which addresses have accounts.
+    if (await deps.store.getUserByUsername(username)) return reply.code(409).send({ error: 'username_taken' });
     const passwordHash = await hashPassword(parsed.data.password);
     let user: User;
     try {
       user = await deps.store.createPasswordUser({
-        name: parsed.data.name?.trim() || email.split('@')[0] || 'there',
+        name: parsed.data.name?.trim() || username,
         email,
+        username,
         passwordHash,
       });
     } catch (e) {
       // Another signup for the same address finished while this one was hashing.
       if (e instanceof EmailTakenError) return reply.code(409).send({ error: 'signup_failed' });
+      if (e instanceof UsernameTakenError) return reply.code(409).send({ error: 'username_taken' });
       throw e;
     }
     return reply.send(await issueSession(user));
   });
 
   app.post('/auth/login', async (req, reply) => {
-    const parsed = credsBody.safeParse(req.body);
+    const parsed = loginBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'invalid_request' });
-    const email = normalizeEmail(parsed.data.email);
+    const typed = (parsed.data.login ?? parsed.data.email ?? '').trim();
+    // An @ means an email; a username can never have one.
+    const byEmail = looksLikeEmail(typed);
+    const email = byEmail ? normalizeEmail(typed) : normalizeUsername(typed);
     if (throttled(email)) return reply.code(429).send({ error: 'too_many_attempts' });
 
-    const user = await deps.store.getUserByEmail(email);
+    const user = byEmail ? await deps.store.getUserByEmail(email) : await deps.store.getUserByUsername(email);
     // Verify against a decoy hash when the account is missing or is an IdP
     // account, so the response time does not disclose which case it was.
     const stored = user?.passwordHash ?? (await decoy());
