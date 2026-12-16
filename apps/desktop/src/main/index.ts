@@ -77,6 +77,7 @@ import { createDailyBrief } from './scheduler/dailyBrief';
 import { createOrchestrator, type Orchestrator } from './agent/orchestrator';
 import { createConversationManager } from './agent/conversationManager';
 import { applySkills, buildSystemPrompt } from './agent/systemPrompt';
+import { requestAccessibility } from './accessibilityPermission';
 import { createAnthropicLlm } from './agent/llmAnthropic';
 import { resolveModelChoice, availableModels, availableModelsSchema } from '@apollo/shared';
 import { createBackendLlm } from './agent/llmBackend';
@@ -1075,8 +1076,12 @@ function boot(): void {
         if (status === 'granted') return true;
         return systemPreferences.askForMediaAccess('microphone');
       }
-      // Accessibility: prompts once; returns current trust state.
-      return systemPreferences.isTrustedAccessibilityClient(true);
+      // Accessibility: the system prompt in an installed app, the settings page in a dev run.
+      return requestAccessibility({
+        packaged: app.isPackaged,
+        isTrusted: (prompt) => systemPreferences.isTrustedAccessibilityClient(prompt),
+        openSettings: (url) => void shell.openExternal(url),
+      });
     },
     oauthConnect: () => emailService.connect(),
     oauthRevoke: () => emailService.revoke(),
