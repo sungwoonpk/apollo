@@ -5,11 +5,13 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 829 (720 literal, 109 templated)
+Total user-facing strings: 831 (722 literal, 109 templated)
 
 | key | copy |
 |-----|------|
 | `app.name` | "Apollo" |
+| `app.close` | "Close" |
+| `app.moreInfo` | "More information" |
 | `app.tray.open` | "Open Apollo" |
 | `app.tray.chat` | "Open chat" |
 | `app.tray.quickCapture` | "Quick capture" |

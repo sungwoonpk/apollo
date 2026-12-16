@@ -5,6 +5,8 @@
 export const STRINGS = {
   app: {
     name: 'Apollo',
+    close: 'Close',
+    moreInfo: 'More information',
     tray: { open: 'Open Apollo', chat: 'Open chat', quickCapture: 'Quick capture', settings: 'Settings…', mute: 'Mute microphone', unmute: 'Unmute microphone', quit: 'Quit Apollo' },
   },
 

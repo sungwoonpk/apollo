@@ -45,7 +45,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }): React.JSX.El
         style={{ width: 380, maxWidth: 'calc(100vw - 32px)', maxHeight: '90vh', overflowY: 'auto', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)', padding: 'var(--sp-5)' }}
       >
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--sp-1)' }}>
-          <button className="apollo-x" onClick={onClose} aria-label="Close" style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)' }}>
+          <button className="apollo-x" onClick={onClose} aria-label={STRINGS.app.close} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-3)' }}>
             <Icon name="close" size={14} />
           </button>
         </div>

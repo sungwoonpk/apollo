@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { STRINGS } from '@apollo/shared';
 import { Icon } from './Icon';
 
 /**
@@ -27,7 +28,7 @@ export function InfoTip({
     >
       <button
         type="button"
-        aria-label="More information"
+        aria-label={STRINGS.app.moreInfo}
         aria-describedby={open ? id : undefined}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
