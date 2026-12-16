@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 819 (714 literal, 105 templated)
+Total user-facing strings: 818 (713 literal, 105 templated)
 
 | key | copy |
 |-----|------|
@@ -249,7 +249,6 @@ Total user-facing strings: 819 (714 literal, 105 templated)
 | `settings.account.emailLabel` | "Email *" |
 | `settings.account.loginLabel` | "Email or username *" |
 | `settings.account.usernameLabel` | "Username *" |
-| `settings.account.usernameHint` | "Letters, numbers and underscores, 3 to 20 characters. You can sign in with it instead of your email." |
 | `settings.account.passwordLabel` | "Password *" |
 | `settings.account.nameLabel` | "Name *" |
 | `settings.account.createAccount` | "Create account" |
@@ -286,7 +285,7 @@ Total user-facing strings: 819 (714 literal, 105 templated)
 | `settings.account.errEmailInvalid` | "Enter a valid email address." |
 | `settings.account.errLoginRequired` | "Enter your email or username." |
 | `settings.account.errUsernameInvalid` | "Use 3 to 20 letters, numbers or underscores." |
-| `settings.account.errUsernameTaken` | "That username is taken. Try another." |
+| `settings.account.errUsernameTaken` | "That username is already in use." |
 | `settings.account.errPasswordRequired` | "Enter your password." |
 | `settings.account.errCodeInvalid` | "Enter the 6-digit code." |
 | `settings.account.errCodeWrong` | "That code is wrong or has expired. Send a new one." |

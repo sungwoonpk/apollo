@@ -170,7 +170,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
       ) : null}
 
       {mode === 'signUp' ? (
-        <Field label={a.usernameLabel} info={a.usernameHint} error={showError('username')}>
+        <Field label={a.usernameLabel} error={showError('username')}>
           <input
             value={values.username}
             onChange={(e) => set({ username: e.target.value })}
