@@ -303,7 +303,8 @@ function boot(): void {
   // The smoke gate drives a real turn end to end and must stay account-free and
   // offline (A2/C17): it verifies the app's own wiring, not the backend's. Left
   // in managed mode it would fail on AUTH_REQUIRED at the first turn.
-  const smoke = process.env['APOLLO_SMOKE'] === '1';
+  // Only from source: an installed app ignores the smoke flag everywhere.
+  const smoke = dev && process.env['APOLLO_SMOKE'] === '1';
   // Demo pointed at a backend (APOLLO_BACKEND_URL) uses its accounts; otherwise demo brings its own.
   const demoAccounts = demo && !config.env['APOLLO_BACKEND_URL'];
   const appMode = smoke || demoAccounts
@@ -408,7 +409,7 @@ function boot(): void {
   // audio worker exists; before then there is nothing to switch off.
   let restoreDone = false;
   // Only from source: an installed app ignores the smoke flag, so it can never be opened without signing in.
-  const lockExempt = shotsProfile !== undefined || (dev && process.env['APOLLO_SMOKE'] === '1');
+  const lockExempt = shotsProfile !== undefined || smoke;
   const locked = (): boolean => isLocked({ accounts, restoreDone, exempt: lockExempt, status: authSession.state().status });
   let applyLock: () => void = () => undefined;
 
@@ -1300,7 +1301,7 @@ function boot(): void {
   }
 
   // First run (C18): show the 4-step onboarding until completed.
-  if (!settings.get().onboarded && process.env['APOLLO_SMOKE'] !== '1') {
+  if (!settings.get().onboarded && !smoke) {
     createOnboardingWindow();
   }
 
@@ -1451,7 +1452,7 @@ function boot(): void {
   };
   reRegisterHotkeys();
 
-  if (process.env['APOLLO_SMOKE'] === '1') {
+  if (smoke) {
     orbWindow.webContents.once('did-finish-load', () => {
       // Drives a real turn over the bridge: IPC → router → orchestrator →
       // fast path → timer tool → agent.events back to the renderer. PART K:
