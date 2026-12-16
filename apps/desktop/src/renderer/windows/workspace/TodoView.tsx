@@ -12,6 +12,7 @@ import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
 import { FolderMark } from './FolderMenu';
 import { AddMenu } from './AddMenu';
+import { TrashPane } from './TrashPane';
 import * as ui from '../../ui/controls';
 import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
@@ -52,6 +53,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   };
   const [picked, setPicked] = useState<Selection | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [showTrash, setShowTrash] = useState(false);
   // A To Do file just made: its title is ready to type over.
   const [fresh, setFresh] = useState<string | null>(null);
   const clearFresh = (): void => setFresh(null);
@@ -170,6 +172,8 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     });
   };
 
+  if (showTrash) return <TrashPane todo onClose={() => { setShowTrash(false); reloadAll(); }} />;
+
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
@@ -270,11 +274,15 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             </button>
             <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
           </div>
-        ) : tree.some((f) => f.lists.length > 0) || loose.length > 0 ? (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button>
+        ) : (
+          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+            <button onClick={() => setShowTrash(true)} style={{ ...trashBtn, flex: 1 }}>
+              <Icon name="trash" size={15} />
+              {n.trash}
+            </button>
+            <button type="button" onClick={() => setSelecting(true)} disabled={!tree.some((f) => f.lists.length > 0) && loose.length === 0} style={footBtn}>{n.select}</button>
           </div>
-        ) : null}
+        )}
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
@@ -687,6 +695,11 @@ const textEditInput: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', height: 32, padding: '0 var(--sp-3)', borderRadius: 'var(--radius-ctl)',
   borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)', background: 'var(--surface-2)', color: 'var(--text-1)',
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', outline: 'none',
+};
+const trashBtn: React.CSSProperties = {
+  width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
+  borderRadius: 'var(--radius-ctl)', border: 'none', background: 'transparent', color: 'var(--text-2)',
+  cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const footBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 var(--sp-3)', borderRadius: 999, borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',

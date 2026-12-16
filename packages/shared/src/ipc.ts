@@ -295,10 +295,11 @@ export const invokeChannels = {
   'notes.delete': { req: z.object({ id: z.string() }), res: z.object({ undoToken: z.string() }) },
   // Trash: a deleted note can be restored until it is removed for good, by hand
   // or after TRASH_RETENTION_DAYS.
-  'notes.trash': { req: z.object({}), res: z.array(trashedNoteSchema) },
+  // The Notes trash and the To Do trash are two views of the same deleted rows: `todo` picks which one.
+  'notes.trash': { req: z.object({ todo: z.boolean().optional() }), res: z.array(trashedNoteSchema) },
   'notes.restore': { req: z.object({ id: z.string() }), res: ackSchema },
   'notes.purge': { req: z.object({ id: z.string() }), res: ackSchema },
-  'notes.emptyTrash': { req: z.object({}), res: z.object({ removed: z.number() }) },
+  'notes.emptyTrash': { req: z.object({ todo: z.boolean().optional() }), res: z.object({ removed: z.number() }) },
   'notes.pin': { req: z.object({ id: z.string(), pinned: z.boolean() }), res: ackSchema },
   // To Do page: folders, each holding To Do files (lists) of to-dos. All of it is notes under
   // the hood, see main/notes/todos.ts. Notes folders live beside it, see main/notes/folders.ts.

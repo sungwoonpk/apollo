@@ -50,13 +50,15 @@ export interface NoteListItem {
 /** A deleted note waiting in the trash. */
 export interface TrashedNote {
   id: string; title: string; snippet: string; deletedAt: number;
+  /** A To Do file or folder: it is kept in the To Do trash, not the Notes one. */
+  todo: boolean;
 }
 
 /** Days a deleted note stays in the trash before it is removed for good. */
 export const TRASH_RETENTION_DAYS = 30;
 
 export const trashedNoteSchema: z.ZodType<TrashedNote> = z.object({
-  id: z.string(), title: z.string(), snippet: z.string(), deletedAt: z.number(),
+  id: z.string(), title: z.string(), snippet: z.string(), deletedAt: z.number(), todo: z.boolean(),
 });
 
 export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({

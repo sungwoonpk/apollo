@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 815 (710 literal, 105 templated)
+Total user-facing strings: 818 (711 literal, 107 templated)
 
 | key | copy |
 |-----|------|
@@ -795,14 +795,17 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.todoTrashInfo` | _(template, 1 arg)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
 | `workspace.notes.trashBack` | "Back" |
 | `workspace.notes.restore` | "Restore" |
 | `workspace.notes.deleteForever` | "Delete Forever" |
 | `workspace.notes.deleteForeverTitle` | "Delete This Note Forever?" |
+| `workspace.notes.todoDeleteForeverTitle` | "Delete This To Do Forever?" |
 | `workspace.notes.deleteForeverBody` | "It cannot be restored." |
 | `workspace.notes.emptyTrash` | "Empty Trash" |
 | `workspace.notes.emptyTrashTitle` | "Empty the Trash?" |
+| `workspace.notes.todoEmptyTrashBody` | _(template, 1 arg)_ |
 | `workspace.notes.emptyTrashBody` | _(template, 1 arg)_ |
 | `workspace.notes.cancel` | "Cancel" |
 | `workspace.notes.daysLeft` | _(template, 1 arg)_ |

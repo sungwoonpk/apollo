@@ -81,6 +81,38 @@ describe('To Do page through the workspace handlers', () => {
     expect(texts()).toEqual(['a', 'b', 'c', 'd']);
   });
 
+  it('keeps a Trash for To Do apart from the one for Notes', () => {
+    const h = handlers();
+    const { id: folderId } = h['todos.createFolder']({ name: 'Work' });
+    const { id: inFolder } = h['todos.createList']({ folderId, name: 'Launch' });
+    const { id: loose } = h['todos.createList']({ name: 'Errands' });
+    const note = h['notes.save']({ content: 'Plain note' });
+
+    h['notes.delete']({ id: loose });
+    h['notes.delete']({ id: note.id });
+    const todoIds = h['notes.trash']({ todo: true }).map((t) => t.id);
+    const noteIds = h['notes.trash']({}).map((t) => t.id);
+    expect(todoIds).toEqual([loose]);
+    expect(noteIds).toEqual([note.id]);
+
+    // Emptying one Trash leaves the other alone.
+    h['notes.emptyTrash']({ todo: true });
+    expect(h['notes.trash']({ todo: true })).toEqual([]);
+    expect(h['notes.trash']({}).map((t) => t.id)).toEqual([note.id]);
+    expect(inFolder).toBeTruthy();
+  });
+
+  it('restoring a To Do file whose folder is in the Trash brings it back loose', () => {
+    const h = handlers();
+    const { id: folderId } = h['todos.createFolder']({ name: 'Work' });
+    const { id: listId } = h['todos.createList']({ folderId, name: 'Launch' });
+    h['notes.delete']({ id: listId });
+    h['folders.delete']({ id: folderId });
+    h['notes.restore']({ id: listId });
+    expect(h['todos.loose']().map((l) => l.id)).toEqual([listId]);
+    expect(h['todos.tree']()).toEqual([]);
+  });
+
   it('every To Do and folder channel is a real, validated channel', () => {
     for (const ch of ['todos.tree', 'todos.loose', 'todos.items', 'todos.createFolder', 'todos.renameFolder', 'todos.createList', 'todos.renameList', 'todos.addItem', 'todos.setItem', 'todos.updateItem', 'todos.removeItem', 'todos.removeItems', 'folders.delete', 'noteFolders.list', 'noteFolders.create', 'noteFolders.rename', 'notes.move']) {
       expect(Object.keys(invokeChannels)).toContain(ch);
