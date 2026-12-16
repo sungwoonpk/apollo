@@ -10,7 +10,11 @@ const DONE = '☑ ';
  */
 export function TextCard({ body }: { body: string }): React.JSX.Element {
   const lines = body.split('\n');
-  if (!lines.some((l) => l.startsWith(OPEN) || l.startsWith(DONE))) {
+  const box = (l: string | undefined): boolean => l !== undefined && (l.startsWith(OPEN) || l.startsWith(DONE));
+  // A list read back is only boxes, each other line naming the file below it. Anything else
+  // (a saved note that happens to hold a box line) stays plain text.
+  const isList = lines.some(box) && lines.every((l, i) => box(l) || box(lines[i + 1]));
+  if (!isList) {
     return <div style={{ whiteSpace: 'pre-wrap', fontSize: 'var(--fs-body)', color: 'var(--text-1)' }}>{body}</div>;
   }
   return (
