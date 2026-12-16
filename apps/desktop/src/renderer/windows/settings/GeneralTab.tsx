@@ -7,6 +7,7 @@ import { ProfileTab } from './ProfileTab';
 import { AppearanceSwitch } from '../../components/AppearanceSwitch';
 import { STRINGS, TEXT_FONTS, TEXT_SIZES, type Settings } from '@apollo/shared';
 import { Segmented } from '../../components/Segmented';
+import { Select } from '../../components/Select';
 
 export function GeneralTab(): React.JSX.Element {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -49,17 +50,18 @@ export function GeneralTab(): React.JSX.Element {
         <Toggle checked={settings.launchAtLogin} onChange={(v: boolean) => patch({ ...settings, launchAtLogin: v })} />
       </Row>
       <Row label={STRINGS.settings.general.defaultView}>
-        <select
-          className="apollo-select"
+        <Select<Settings['workspace']['defaultView']>
           value={settings.workspace.defaultView}
-          onChange={(e) => patch({ ...settings, workspace: { ...settings.workspace, defaultView: e.target.value as Settings['workspace']['defaultView'] } })}
-          style={{ ...inputStyle, width: 160 }}
-        >
-          <option value="today">{STRINGS.workspace.nav.today}</option>
-          <option value="chat">{STRINGS.workspace.nav.chat}</option>
-          <option value="calendar">{STRINGS.workspace.nav.calendar}</option>
-          <option value="notes">{STRINGS.workspace.nav.notes}</option>
-        </select>
+          onChange={(defaultView) => patch({ ...settings, workspace: { ...settings.workspace, defaultView } })}
+          ariaLabel={STRINGS.settings.general.defaultView}
+          width={160}
+          options={[
+            { value: 'today', label: STRINGS.workspace.nav.today },
+            { value: 'chat', label: STRINGS.workspace.nav.chat },
+            { value: 'calendar', label: STRINGS.workspace.nav.calendar },
+            { value: 'notes', label: STRINGS.workspace.nav.notes },
+          ]}
+        />
       </Row>
 
       {/* Everything a first-time user does not need sits behind one fold: a
@@ -101,12 +103,3 @@ function Row({ label, info, children }: { label: string; info?: string; children
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  fontFamily: 'var(--font-sans)',
-  fontSize: 'var(--fs-body)',
-  padding: 'var(--sp-1) var(--sp-2)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius-ctl)',
-  backgroundColor: 'var(--surface)',
-  color: 'var(--text-1)',
-};

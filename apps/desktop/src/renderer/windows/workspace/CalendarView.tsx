@@ -12,6 +12,7 @@ import { AgendaView } from './AgendaView';
 import { EmptyState } from '../../components/EmptyState';
 import * as ui from '../../ui/controls';
 import { Segmented } from '../../components/Segmented';
+import { Select } from '../../components/Select';
 
 type SubTab = 'month' | 'week' | 'agenda';
 
@@ -153,23 +154,11 @@ function JumpToPicker({
       <div style={{ display: 'flex', gap: 'var(--sp-2)', marginBottom: 'var(--sp-2)' }}>
         <label style={{ flex: 1 }}>
           <div style={jumpLabel}>{c.month}</div>
-          <select value={month} onChange={(e) => setMonth(Number(e.target.value))} style={jumpField} aria-label={c.month}>
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                {fmtDate(DateTime.fromObject({ year, month: i + 1, day: 1 }).toMillis(), 'month')}
-              </option>
-            ))}
-          </select>
+          <Select variant="field" value={month} onChange={setMonth} ariaLabel={c.month} options={Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: fmtDate(DateTime.fromObject({ year, month: i + 1, day: 1 }).toMillis(), 'month') }))} />
         </label>
         <label style={{ width: 90 }}>
           <div style={jumpLabel}>{c.year}</div>
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} style={jumpField} aria-label={c.year}>
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <Select variant="field" value={year} onChange={setYear} ariaLabel={c.year} options={years.map((y) => ({ value: y, label: String(y) }))} />
         </label>
       </div>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
@@ -512,12 +501,6 @@ const jumpPanel: React.CSSProperties = {
 
 const jumpLabel: React.CSSProperties = {
   fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 2, fontWeight: 400,
-};
-
-const jumpField: React.CSSProperties = {
-  width: '100%', padding: 'var(--sp-1) var(--sp-2)', borderRadius: 'var(--radius-ctl)',
-  border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text-1)',
-  fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 
 // One height for the arrow buttons and Today, so the row lines up.

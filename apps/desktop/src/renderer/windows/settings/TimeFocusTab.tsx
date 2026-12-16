@@ -3,6 +3,7 @@ import { STRINGS, type Settings } from '@apollo/shared';
 import { Toggle, ToggleRow } from '../../components/Toggle';
 import { Slider } from '../../components/Slider';
 import { InfoTip } from '../../components/InfoTip';
+import { Select } from '../../components/Select';
 import { PageTitle } from './PageTitle';
 
 /**
@@ -94,19 +95,13 @@ export function TimeFocusTab(): React.JSX.Element {
       <Section title={t.dailyBrief} info={t.dailyBriefBody}>
         <Row label={t.briefTime}>
           {/* The same kind of list as the quiet hours, in quarter hours, instead of the system time box. */}
-          <select
-            className="apollo-select"
+          <Select
             value={settings.brief.timeHHMM}
-            onChange={(e) => patch({ ...settings, brief: { timeHHMM: e.target.value } })}
-            aria-label={t.briefTime}
-            style={{ ...field, width: 120 }}
-          >
-            {quarterHourChoices(settings.brief.timeHHMM).map((hhmm) => (
-              <option key={hhmm} value={hhmm}>
-                {timeLabel(hhmm)}
-              </option>
-            ))}
-          </select>
+            onChange={(timeHHMM) => patch({ ...settings, brief: { timeHHMM } })}
+            ariaLabel={t.briefTime}
+            width={120}
+            options={quarterHourChoices(settings.brief.timeHHMM).map((hhmm) => ({ value: hhmm, label: timeLabel(hhmm) }))}
+          />
         </Row>
       </Section>
 
@@ -157,19 +152,14 @@ function HourField({
   return (
     <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
       <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-2)' }}>{label}</span>
-      <select
-        className="apollo-select"
+      <Select
         value={value}
         disabled={disabled}
-        onChange={(e) => onChange(Number(e.target.value))}
-        style={{ ...field, width: 110 }}
-      >
-        {Array.from({ length: 24 }, (_, h) => (
-          <option key={h} value={h}>
-            {hourLabel(h)}
-          </option>
-        ))}
-      </select>
+        onChange={onChange}
+        ariaLabel={label}
+        width={110}
+        options={Array.from({ length: 24 }, (_, h) => ({ value: h, label: hourLabel(h) }))}
+      />
     </label>
   );
 }
@@ -217,13 +207,3 @@ function Row({ label, dim = false, children }: { label: string; dim?: boolean; c
   );
 }
 
-const field: React.CSSProperties = {
-  padding: 'var(--sp-1) var(--sp-2)',
-  borderRadius: 'var(--radius-ctl)',
-  border: '1px solid var(--border)',
-  // backgroundColor, not background: the shorthand would wipe the select's arrow.
-  backgroundColor: 'var(--surface)',
-  color: 'var(--text-1)',
-  fontSize: 'var(--fs-body)',
-  fontFamily: 'var(--font-sans)',
-};
