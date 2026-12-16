@@ -421,6 +421,11 @@ export function OrbApp(): React.JSX.Element {
             display: 'flex',
             flexDirection: 'column',
             gap: 'var(--sp-3)',
+            // A long stack fades out at the bottom edge instead of being cut off there. The
+            // fade lies over the bottom padding, so the last card is never under it once
+            // scrolled to.
+            maskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)',
           }}
         >
           {cancelWindow ? (
