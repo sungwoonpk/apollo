@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STRINGS, type InvokeRes, type NoteListItem, type TodoPriority } from '@apollo/shared';
 import { useDataSync, useSettings } from '../../lib/useLive';
 import { EmptyState } from '../../components/EmptyState';
@@ -22,6 +22,9 @@ type List = Folder['lists'][number];
 type Selection = { kind: 'folder'; id: string } | { kind: 'list'; id: string };
 
 const SORT_KEY = 'apollo.todo.sort';
+/** How long a ticked to-do waits in place, so the tick is seen, before it slides to its new spot. */
+const SETTLE_MS = 600;
+const MOVE_MS = 280;
 
 function savedSort(): TodoSort {
   const v = window.localStorage.getItem(SORT_KEY);
@@ -412,12 +415,24 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     const m = marks.get(tickKey(i));
     return m && (m.until === 'saving' || m.until === data) ? m.checked : i.checked;
   };
+  // A ticked to-do keeps its place for a moment (sorted by what it was before the press),
+  // then every waiting one slides at once to where it now belongs: done ones to the bottom.
+  const [held, setHeld] = useState<Map<string, boolean>>(() => new Map());
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (holdTimer.current) clearTimeout(holdTimer.current); }, []);
   const toggle = (i: TodoItem): void => {
     const key = tickKey(i);
     const next = !checkedOf(i);
     presses.current += 1;
     const press = presses.current;
     setMarks((m) => new Map(m).set(key, { checked: next, press, until: 'saving' }));
+    setHeld((h) => (h.has(key) ? h : new Map(h).set(key, !next)));
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => {
+      holdTimer.current = null;
+      measureRows();
+      setHeld(new Map());
+    }, SETTLE_MS);
     const settle = (ok: boolean): void => {
       setMarks((m) => {
         const cur = m.get(key);
@@ -466,11 +481,44 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
       .catch(both);
   };
   const pickSort = (next: TodoSort): void => {
+    measureRows();
     setSort(next);
     window.localStorage.setItem(SORT_KEY, next);
   };
 
-  const shown = sortTodos(items, sort);
+  const byIndex = new Map(items.map((i) => [i.index, i]));
+  const shown = sortTodos(items.map((i) => ({ ...i, checked: held.get(tickKey(i)) ?? checkedOf(i) })), sort).flatMap((s) => byIndex.get(s.index) ?? []);
+
+  // Rows slide to a new order instead of jumping: where each row was is measured just
+  // before the order changes, and after the change each one glides from there.
+  const listRef = useRef<HTMLDivElement>(null);
+  const rowsBefore = useRef<Map<string, number> | null>(null);
+  const measureRows = (): void => {
+    const tops = new Map<string, number>();
+    listRef.current?.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => tops.set(r.dataset['row'] ?? '', r.getBoundingClientRect().top));
+    rowsBefore.current = tops;
+  };
+  const order = shown.map((i) => i.index).join(',');
+  useLayoutEffect(() => {
+    const was = rowsBefore.current;
+    const box = listRef.current;
+    if (!was || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => {
+      const from = was.get(r.dataset['row'] ?? '');
+      if (from === undefined) return;
+      const dy = from - r.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) return;
+      // A row moving past others goes over them, not under.
+      const far = Math.abs(dy) > r.offsetHeight;
+      if (far) r.style.zIndex = '1';
+      const move = r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      if (far) move.onfinish = move.oncancel = () => { r.style.zIndex = ''; };
+    });
+  }, [order]);
+  // A measurement is for the very next order change only; one that changed nothing is dropped.
+  useLayoutEffect(() => {
+    rowsBefore.current = null;
+  });
   const sortLabel: Record<TodoSort, string> = { oldest: n.todoSortOldest, newest: n.todoSortNewest, priority: n.todoSortPriority, due: n.todoSortDue };
 
   return (
@@ -542,9 +590,10 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         </div>
 
         {data !== null && items.length === 0 ? <EmptyState text={n.todoEmpty} /> : null}
+        <div ref={listRef}>
         {shown.map((i) => (
+          <div key={i.index} data-row={i.index} style={{ position: 'relative', background: 'var(--bg)' }}>
           <TodoRow
-            key={i.index}
             item={{ ...i, checked: checkedOf(i) }}
             highlight={highlight}
             open={open === i.index}
@@ -555,7 +604,9 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
             onClose={() => setOpen(null)}
             onUpdate={(patch) => window.apollo.call('todos.updateItem', { listId: list.id, index: i.index, ...patch }).then(() => { both(); return true; }).catch(() => false)}
           />
+          </div>
         ))}
+        </div>
       </div>
       {toast ? (
         <UndoToast
@@ -605,7 +656,7 @@ function TodoRow({
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-3)', cursor: 'pointer' }}>
         <RoundCheck checked={selecting ? selecting.checked : item.checked} onChange={selecting ? selecting.onTick : onToggle} ariaLabel={item.text} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          {/* A done to-do stays where it is, with a line through it. */}
+          {/* A done to-do gets a line through it, and then sinks below the open ones. */}
           <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere', transition: 'color 160ms ease' }}>
             <Highlight text={item.text} query={highlight} />
           </span>
