@@ -17,6 +17,7 @@ import {
   type ThreadState,
 } from '../../components/chat/threadModel';
 import { ChatSidebar } from './ChatSidebar';
+import { lastRead, rememberRead } from '../../lib/useLive';
 import { paneHeadHeight } from '../../ui/controls';
 
 type MsgItem = Extract<ThreadItem, { kind: 'msg' }>;
@@ -33,7 +34,12 @@ export interface ChatViewProps {
  * live turns via agent.events, a voice exchange appears here in real time.
  */
 export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.Element {
-  const [thread, setThread] = useState<ThreadState>(emptyThread());
+  // The conversation shown last time, so coming back to Chat does not flash the empty screen
+  // while it is read again.
+  const [thread, setThread] = useState<ThreadState>(() => {
+    const last = lastRead<ThreadState>('chat.thread');
+    return last && (!initialConvId || initialConvId === last.convId) ? last : emptyThread();
+  });
   const [inputHistory, setInputHistory] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [degraded, setDegraded] = useState<string | null>(null);
@@ -45,6 +51,10 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
   const threadRef = useRef(thread);
   useEffect(() => {
     threadRef.current = thread;
+    // Only a settled thread is kept: one caught mid-answer would come back still streaming.
+    if (thread.convId && !thread.turnId && !thread.streaming && !thread.cancelWindow) {
+      rememberRead('chat.thread', { ...thread, activity: null, usedTools: [] });
+    }
   }, [thread]);
 
   const fetchMessages = useCallback(async (convId: string): Promise<PersistedMessage[]> => {

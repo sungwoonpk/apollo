@@ -5,6 +5,7 @@ import { filterConversations, groupConversations, type ConversationSummary } fro
 import { EmptyState } from '../../components/EmptyState';
 import { paneSearchInput, paneHeadHeight } from '../../ui/controls';
 import { HoldButton } from '../../components/HoldButton';
+import { lastRead, rememberRead } from '../../lib/useLive';
 import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
@@ -27,7 +28,7 @@ const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
  */
 export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect }: ChatSidebarProps): React.JSX.Element {
   // Null until the first list arrives, so "no chats" never flashes before it.
-  const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
+  const [conversations, setConversations] = useState<ConversationSummary[] | null>(() => lastRead<ConversationSummary[]>('conversations.list'));
   const [filter, setFilter] = useState('');
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -37,7 +38,13 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
 
   const reload = (): void => {
     // A failed read shows what it has (or the empty list), never a list that waits forever.
-    void window.apollo.call('conversations.list', { limit: 100 }).then(setConversations, () => setConversations((c) => c ?? []));
+    void window.apollo.call('conversations.list', { limit: 100 }).then(
+      (list) => {
+        rememberRead('conversations.list', list);
+        setConversations(list);
+      },
+      () => setConversations((c) => c ?? []),
+    );
   };
 
   useEffect(() => {

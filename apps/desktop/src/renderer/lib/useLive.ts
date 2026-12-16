@@ -103,6 +103,7 @@ export function foldReads<T>(
 const lastReads = new Map<string, unknown>();
 const LAST_READS_MAX = 80;
 export function rememberRead(key: string, data: unknown): void {
+  forgetOnAccountChange();
   lastReads.delete(key);
   lastReads.set(key, data);
   if (lastReads.size > LAST_READS_MAX) {
@@ -119,7 +120,7 @@ export function lastRead<T>(key: string | null): T | null {
 let watchingAccount = false;
 let lastAccount: string | undefined;
 function forgetOnAccountChange(): void {
-  if (watchingAccount) return;
+  if (watchingAccount || typeof window === 'undefined' || !window.apollo) return;
   watchingAccount = true;
   window.apollo.on('auth.state', (a) => {
     const who = a.status === 'signedIn' ? a.user?.email : undefined;
