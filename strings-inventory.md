@@ -755,7 +755,7 @@ Total user-facing strings: 816 (709 literal, 107 templated)
 | `workspace.notes.todoDetails` | "Priority and dates" |
 | `workspace.notes.todoPriority` | "Priority" |
 | `workspace.notes.todoPriorityOf` | _(template, 1 arg)_ |
-| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least. Press the number again to clear it." |
+| `workspace.notes.todoPriorityInfo` | "1 is the most urgent, 5 the least." |
 | `workspace.notes.todoClearDate` | "Clear date" |
 | `workspace.notes.todoDue` | "Due" |
 | `workspace.notes.todoNoDate` | "Not set" |
