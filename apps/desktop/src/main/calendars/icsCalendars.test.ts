@@ -77,4 +77,38 @@ describe('calendars from a link', () => {
     c.removeEvents(id);
     expect(repos.events.listByCalendar(id)).toHaveLength(0);
   });
+
+  it('drops the events of a calendar that was taken away while it was being read', async () => {
+    const c = createIcsCalendars({
+      repos,
+      settings: { get: () => settings, set: (s) => { settings = s; } },
+      // The calendar is removed from the settings while its link is still being fetched.
+      fetchIcs: async () => {
+        settings = { ...settings, calendars: { ...settings.calendars, active: settings.calendars.active.filter((x) => x.kind !== 'ics') } };
+        return { ok: true, text };
+      },
+      localZone: 'UTC',
+    });
+    settings = { ...settings, calendars: { ...settings.calendars, active: [...settings.calendars.active, { id: 'ics-x', name: 'Team', color: '#007AFF', kind: 'ics', readOnly: true, url: 'https://example.com/team.ics' }] } };
+    await c.refreshAll();
+    expect(repos.events.listByCalendar('ics-x')).toHaveLength(0);
+  });
+
+  it('one link that makes the reader throw does not stop the next one', async () => {
+    const urls = ['https://example.com/bad.ics', 'https://example.com/good.ics'];
+    settings = {
+      ...settings,
+      calendars: { ...settings.calendars, active: [...settings.calendars.active, ...urls.map((url, i) => ({ id: `ics-${i}`, name: `C${i}`, color: '#007AFF', kind: 'ics' as const, readOnly: true, url }))] },
+    };
+    const c = createIcsCalendars({
+      repos,
+      settings: { get: () => settings, set: (s) => { settings = s; } },
+      fetchIcs: async (url) => {
+        if (url.includes('bad')) throw new Error('boom');
+        return { ok: true, text };
+      },
+      localZone: 'UTC',
+    });
+    expect(await c.refreshAll()).toEqual({ ok: true, calendars: 1, events: 1 });
+  });
 });

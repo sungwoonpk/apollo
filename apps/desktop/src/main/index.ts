@@ -352,8 +352,8 @@ function boot(): void {
   });
   const icsCalendars = createIcsCalendars({ repos, settings, fetchIcs: icsFetch, localZone: Intl.DateTimeFormat().resolvedOptions().timeZone, log });
   // Read the links again shortly after start and every six hours; a link that fails keeps what it had.
-  setTimeout(() => void icsCalendars.refreshAll(), 15_000).unref();
-  setInterval(() => void icsCalendars.refreshAll(), 6 * 60 * 60 * 1000).unref();
+  setTimeout(() => icsCalendars.refreshAll().catch(() => undefined), 15_000).unref();
+  setInterval(() => icsCalendars.refreshAll().catch(() => undefined), 6 * 60 * 60 * 1000).unref();
 
   // H6 ringing overlay: push to the orb + OS notification. DND suppresses sound only.
   function ringAlert(kind: 'timer' | 'alarm', id: string, label: string | null, body: string): void {
