@@ -186,13 +186,14 @@ export function createNotesRepo(db: Db) {
       return db.prepare('UPDATE notes SET deleted_at=?, updated_at=? WHERE id=?').run(nowMs(), nowMs(), id).changes > 0;
     },
     restore(id: string): boolean {
-      return db.prepare('UPDATE notes SET deleted_at=NULL, updated_at=? WHERE id=?').run(nowMs(), id).changes > 0;
+      return db.prepare('UPDATE notes SET deleted_at=NULL, updated_at=? WHERE id=? AND deleted_at IS NOT NULL').run(nowMs(), id).changes > 0;
     },
     /** The trash: deleted notes, most recently deleted first. */
     listTrash(): TrashedNote[] {
       return (db.prepare('SELECT * FROM notes WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC').all() as Raw[]).map((r) => {
         const { title, snippet } = deriveTitleSnippet(r.content);
-        return { id: r.id, title, snippet, deletedAt: r.deleted_at as number };
+        const tags = toRow(r).tags;
+        return { id: r.id, title, snippet, deletedAt: r.deleted_at as number, todo: tags.includes(TODO_LIST_TAG) || tags.includes(TODO_FOLDER_TAG) };
       });
     },
     /** Remove a trashed note for good. A note that is not in the trash is left alone. */

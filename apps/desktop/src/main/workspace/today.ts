@@ -34,9 +34,11 @@ interface HourlyData {
   temperature_2m: number[];
   precipitation_probability: number[];
   weather_code: number[];
+  /** 1 while the sun is up at that hour, 0 after dark. */
+  is_day?: number[];
 }
 interface Forecast {
-  current?: { temperature_2m: number; apparent_temperature: number; weather_code: number; precipitation: number; wind_speed_10m: number };
+  current?: { temperature_2m: number; apparent_temperature: number; weather_code: number; precipitation: number; wind_speed_10m: number; is_day?: number };
   hourly?: HourlyData;
 }
 
@@ -51,11 +53,15 @@ export function createTodayProvider(deps: TodayDeps) {
       units === 'imperial'
         ? 'temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch'
         : 'wind_speed_unit=kmh';
+    // The hourly times come back in GMT unless a zone is named, and they are read below as
+    // wall-clock times in the home zone, so ask for exactly that zone.
+    const zone = home.tz === 'local' ? DateTime.local().zoneName : home.tz;
     try {
       const data = (await deps.http.getJson(
         `https://api.open-meteo.com/v1/forecast?latitude=${home.lat}&longitude=${home.lon}` +
-          `&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m` +
-          `&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&${unitParams}`,
+          `&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,is_day` +
+          `&hourly=temperature_2m,precipitation_probability,weather_code,is_day&forecast_days=2` +
+          `&timezone=${encodeURIComponent(zone)}&${unitParams}`,
       )) as Forecast;
       if (!data.current || !data.hourly) return null;
       const now: WeatherNow = {
@@ -64,19 +70,21 @@ export function createTodayProvider(deps: TodayDeps) {
         condition: condition(data.current.weather_code),
         precipPct: 0,
         windMph: Math.round(data.current.wind_speed_10m),
+        ...(data.current.is_day === 0 ? { night: true } : {}),
       };
       // next 6 hours from the current wall-clock hour in the home tz
-      const nowIso = DateTime.fromMillis(nowFn(), { zone: home.tz === 'local' ? undefined : home.tz });
+      const nowIso = DateTime.fromMillis(nowFn(), { zone });
       const startHour = nowIso.startOf('hour');
       const hours: NonNullable<TodayRes['weather']>['hours'] = [];
       for (let i = 0; i < data.hourly.time.length && hours.length < 6; i++) {
-        const t = DateTime.fromISO(data.hourly.time[i] as string, { zone: home.tz === 'local' ? undefined : home.tz });
+        const t = DateTime.fromISO(data.hourly.time[i] as string, { zone });
         if (t < startHour) continue;
         hours.push({
           iso: data.hourly.time[i] as string,
           temp: Math.round(data.hourly.temperature_2m[i] as number),
           precipPct: data.hourly.precipitation_probability[i] ?? 0,
           condition: condition(data.hourly.weather_code[i] as number),
+          ...(data.hourly.is_day?.[i] === 0 ? { night: true } : {}),
         });
       }
       now.precipPct = hours[0]?.precipPct ?? 0;

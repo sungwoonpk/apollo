@@ -77,6 +77,8 @@ export interface Store {
   getPasswordReset(userId: string): Promise<{ codeHash: string; expiresAt: number; attempts: number } | null>;
   /** Counts one wrong guess and returns how many there have been. */
   notePasswordResetAttempt(userId: string): Promise<number>;
+  /** Takes one guess back, for a code that turned out right. */
+  refundPasswordResetAttempt(userId: string): Promise<void>;
   deletePasswordReset(userId: string): Promise<void>;
   setPasswordHash(userId: string, passwordHash: string): Promise<void>;
 
@@ -186,6 +188,10 @@ export function createMemoryStore(): Store {
       if (!r) return 0;
       r.attempts += 1;
       return r.attempts;
+    },
+    async refundPasswordResetAttempt(userId) {
+      const r = resets.get(userId);
+      if (r && r.attempts > 0) r.attempts -= 1;
     },
     async deletePasswordReset(userId) {
       resets.delete(userId);

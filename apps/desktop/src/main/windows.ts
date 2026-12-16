@@ -1,5 +1,6 @@
-import { BrowserWindow, screen, shell } from 'electron';
+import { BrowserWindow, nativeTheme, screen, shell } from 'electron';
 import { join } from 'node:path';
+import { PAGE_BG } from './pageColors';
 
 export function hardenWindow(win: BrowserWindow): void {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
@@ -18,6 +19,32 @@ export function secureWebPreferences(): Electron.WebPreferences {
     webSecurity: true,
     preload: join(__dirname, '../preload/index.js'),
   };
+}
+
+/**
+ * The page color of the current theme. A window opens on this instead of white, so
+ * nothing flashes before the page paints, in dark mode above all.
+ */
+export function windowBackground(dark: boolean = nativeTheme.shouldUseDarkColors): string {
+  return dark ? PAGE_BG.dark : PAGE_BG.light;
+}
+
+/** Windows that have painted their first frame; only those may be shown when asked again. */
+const painted = new WeakSet<BrowserWindow>();
+
+/** Shows a window once its first frame is painted, so it never appears blank. */
+function showWhenPainted(win: BrowserWindow): void {
+  win.once('ready-to-show', () => {
+    painted.add(win);
+    if (!win.isDestroyed()) win.show();
+  });
+}
+
+/** Brings back a window that exists: at once if it has painted, else its first frame shows it. */
+function bringBack(win: BrowserWindow): void {
+  if (!painted.has(win)) return;
+  win.show();
+  win.focus();
 }
 
 // PART K: the palette window is gone. Typing lives in the Workspace Chat tab;
@@ -112,7 +139,7 @@ let onboardingWin: BrowserWindow | null = null;
 
 export function createOnboardingWindow(): BrowserWindow {
   if (onboardingWin && !onboardingWin.isDestroyed()) {
-    onboardingWin.show();
+    bringBack(onboardingWin);
     return onboardingWin;
   }
   onboardingWin = new BrowserWindow({
@@ -120,10 +147,13 @@ export function createOnboardingWindow(): BrowserWindow {
     height: 640,
     resizable: false,
     fullscreenable: false,
+    show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(onboardingWin);
+  showWhenPainted(onboardingWin);
   onboardingWin.on('closed', () => {
     onboardingWin = null;
   });
@@ -155,8 +185,7 @@ export interface WorkspaceWindowDeps {
 export function openWorkspaceWindow(deps: WorkspaceWindowDeps): BrowserWindow {
   if (workspaceWin && !workspaceWin.isDestroyed()) {
     if (workspaceWin.isMinimized()) workspaceWin.restore();
-    workspaceWin.show();
-    workspaceWin.focus();
+    bringBack(workspaceWin);
     return workspaceWin;
   }
   const saved = deps.getBounds();
@@ -167,6 +196,7 @@ export function openWorkspaceWindow(deps: WorkspaceWindowDeps): BrowserWindow {
     minWidth: 860,
     minHeight: 600,
     show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
@@ -180,7 +210,7 @@ export function openWorkspaceWindow(deps: WorkspaceWindowDeps): BrowserWindow {
   workspaceWin.on('closed', () => {
     workspaceWin = null;
   });
-  workspaceWin.once('ready-to-show', () => workspaceWin?.show());
+  showWhenPainted(workspaceWin);
   if (process.env['ELECTRON_RENDERER_URL']) {
     void workspaceWin.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/windows/workspace/index.html`);
   } else {
@@ -243,8 +273,7 @@ let settingsWin: BrowserWindow | null = null;
 
 export function openSettingsWindow(): BrowserWindow {
   if (settingsWin && !settingsWin.isDestroyed()) {
-    settingsWin.show();
-    settingsWin.focus();
+    bringBack(settingsWin);
     return settingsWin;
   }
   settingsWin = new BrowserWindow({
@@ -252,10 +281,13 @@ export function openSettingsWindow(): BrowserWindow {
     height: 520,
     resizable: false,
     fullscreenable: false,
+    show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(settingsWin);
+  showWhenPainted(settingsWin);
   settingsWin.on('closed', () => {
     settingsWin = null;
   });

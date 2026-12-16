@@ -330,7 +330,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     // A new chat, adding a quick question to it, and the account menu.
     const fresh = deps.openWorkspace('chat');
     await sleep(500);
-    await fresh.webContents.executeJavaScript(pressButton(STRINGS.workspace.chat.newChat));
+    await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.chat.newChat));
     await sleep(1200);
     await save(fresh, deps.outDir, `chat-new-${theme}`);
     await fresh.webContents.executeJavaScript(pressLabel(STRINGS.workspace.chat.quick.add));

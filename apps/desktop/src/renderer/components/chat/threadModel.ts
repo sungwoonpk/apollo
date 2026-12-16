@@ -14,7 +14,8 @@ export interface PersistedMessage {
 }
 
 export type ThreadItem =
-  | { kind: 'msg'; id: string; role: 'user' | 'assistant'; content: string; ts: number; streaming: boolean }
+  /** `key`: the id the row was first drawn with, kept when a live reply adopts its saved id, so it is not drawn anew. */
+  | { kind: 'msg'; id: string; role: 'user' | 'assistant'; content: string; ts: number; streaming: boolean; key?: string }
   | { kind: 'card'; id: string; card: CardPayload }
   | { kind: 'error'; id: string; text: string };
 
@@ -129,7 +130,7 @@ export function syncPersisted(s: ThreadState, messages: PersistedMessage[]): Thr
       // Adopt into a finalized local streaming row when present (same turn's reply).
       const localIdx = items.findIndex((it) => it.kind === 'msg' && it.role === 'assistant' && it.id.startsWith('local-') && !it.streaming);
       if (localIdx >= 0) {
-        items = items.map((it, i) => (i === localIdx && it.kind === 'msg' ? { ...it, id: m.id, content: m.content, ts: m.ts } : it));
+        items = items.map((it, i) => (i === localIdx && it.kind === 'msg' ? { ...it, id: m.id, key: it.key ?? it.id, content: m.content, ts: m.ts } : it));
         known.add(m.id);
         continue;
       }

@@ -95,6 +95,14 @@ describe.skipIf(!url)('postgres store under concurrent requests', () => {
     await store.putPasswordReset(user.id, { codeHash: 'a', expiresAt: 100 });
     expect(await store.notePasswordResetAttempt(user.id)).toBe(1);
     expect(await store.notePasswordResetAttempt(user.id)).toBe(2);
+    // A right code gives its guess back, and the count never goes below none.
+    await store.refundPasswordResetAttempt(user.id);
+    expect((await store.getPasswordReset(user.id))?.attempts).toBe(1);
+    await store.refundPasswordResetAttempt(user.id);
+    await store.refundPasswordResetAttempt(user.id);
+    expect((await store.getPasswordReset(user.id))?.attempts).toBe(0);
+    await store.notePasswordResetAttempt(user.id);
+    await store.notePasswordResetAttempt(user.id);
     // A newer code replaces the old one and starts the count again.
     await store.putPasswordReset(user.id, { codeHash: 'b', expiresAt: 200 });
     expect(await store.getPasswordReset(user.id)).toEqual({ codeHash: 'b', expiresAt: 200, attempts: 0 });

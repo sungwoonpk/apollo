@@ -17,6 +17,7 @@ import {
   type ThreadState,
 } from '../../components/chat/threadModel';
 import { ChatSidebar } from './ChatSidebar';
+import { paneHeadHeight } from '../../ui/controls';
 
 type MsgItem = Extract<ThreadItem, { kind: 'msg' }>;
 
@@ -248,7 +249,7 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
         onSelect={(id) => void openConversation(id, true)}
       />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: 'var(--sp-2) var(--sp-3)', minHeight: 44, borderBottom: '1px solid var(--border)' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: 'var(--sp-2) var(--sp-3)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
           {settings ? <ModelPicker settings={settings} onPatch={patch} /> : null}
         </div>
         {isEmpty ? (

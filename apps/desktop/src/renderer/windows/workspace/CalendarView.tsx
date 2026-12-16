@@ -84,7 +84,8 @@ export function CalendarView({ settings, initialDateIso, openDay = false }: { se
         </div>
       </header>
 
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      {/* Month, Week and List fade into each other; paging within one stays instant. */}
+      <div key={sub} className="apollo-view" style={{ flex: 1, overflow: 'auto' }}>
         {sub === 'month' ? (
           <MonthView anchor={anchor} weekStart={weekStart} localTz={localTz} initialDayIso={openDay ? initialDateIso : undefined} onNavigateWeek={(iso) => { setAnchor(DateTime.fromISO(iso)); setSub('week'); }} />
         ) : sub === 'week' ? (
@@ -457,12 +458,12 @@ function DayPanel({
 }): React.JSX.Element {
   const c = STRINGS.workspace.calendar;
   return (
-    <aside style={{ width: 300, borderLeft: '1px solid var(--border)', padding: 'var(--sp-4)', overflow: 'auto', flexShrink: 0 }}>
+    <aside className="apollo-view" style={{ width: 300, borderLeft: '1px solid var(--border)', padding: 'var(--sp-4)', overflow: 'auto', flexShrink: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--sp-3)' }}>
         <button onClick={onOpenWeek} style={{ ...linkBtn, fontWeight: 600, fontSize: 'var(--fs-body)' }}>
           {fmtDateIso(dateIso, 'weekday-full')}
         </button>
-        <button className="apollo-x" onClick={onClose} style={linkBtn} aria-label="Close"><Icon name="close" size={14} /></button>
+        <button className="apollo-x" onClick={onClose} style={linkBtn} aria-label={STRINGS.app.close}><Icon name="close" size={14} /></button>
       </div>
       {events.length === 0 ? (
         <EmptyState text={STRINGS.workspace.today.emptyEvents} />

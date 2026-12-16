@@ -70,7 +70,7 @@ export function ChatThread({ thread, showToolActivity, autoScroll, renderMessage
             </button>
           ) : null}
           {visible.map((item) => (
-            <ThreadRow key={item.id} item={item} convId={thread.convId} renderMessageActions={renderMessageActions} renderMessage={renderMessage} />
+            <ThreadRow key={item.kind === 'msg' ? (item.key ?? item.id) : item.id} item={item} convId={thread.convId} renderMessageActions={renderMessageActions} renderMessage={renderMessage} />
           ))}
           {showToolActivity && thread.activity ? (
             <div role="status" style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', fontStyle: 'italic' }}>{thread.activity}</div>
@@ -109,7 +109,7 @@ function ThreadRow({ item, convId, renderMessageActions, renderMessage }: {
   const [hover, setHover] = useState(false);
   if (item.kind === 'card') {
     return (
-      <div style={{ paddingLeft: MARK_INDENT, marginBottom: 'var(--sp-2)' }}>
+      <div className="apollo-msg" style={{ paddingLeft: MARK_INDENT, marginBottom: 'var(--sp-2)' }}>
         <CardShell>
           <CardView card={item.card} convId={convId} />
         </CardShell>
@@ -123,7 +123,7 @@ function ThreadRow({ item, convId, renderMessageActions, renderMessage }: {
   if (override) return <>{override}</>;
   const isUser = item.role === 'user';
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ display: 'flex', flexDirection: 'column' }}>
+    <div className="apollo-msg" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--sp-2)', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
         {isUser ? null : <span aria-hidden className="apollo-mark" />}
         <div style={isUser ? userBubble : apolloBubble}>

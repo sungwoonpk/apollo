@@ -12,6 +12,8 @@ import { PriorityChip, PriorityPicker } from './PriorityPicker';
 import { NoteRow, UndoToast } from './NoteRow';
 import { FolderMark } from './FolderMenu';
 import { AddMenu } from './AddMenu';
+import { TrashPane } from './TrashPane';
+import { Collapse } from '../../components/Collapse';
 import * as ui from '../../ui/controls';
 import { datesLabel, isOverdue, sortTodos, TODO_SORTS, todayIso, type TodoItem, type TodoSort } from './todoModel';
 
@@ -52,6 +54,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   };
   const [picked, setPicked] = useState<Selection | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [showTrash, setShowTrash] = useState(false);
   // A To Do file just made: its title is ready to type over.
   const [fresh, setFresh] = useState<string | null>(null);
   const clearFresh = (): void => setFresh(null);
@@ -63,25 +66,32 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
 
   // Search: folders whose name has the words, and files whose name or to-dos have them.
   const [query, setQuery] = useState('');
-  const [found, setFound] = useState<Map<string, string>>(new Map());
+  const [searched, setSearched] = useState<{ word: string; hits: Map<string, string> }>({ word: '', hits: new Map() });
   const word = query.trim();
   useEffect(() => {
+    let stale = false;
     const h = setTimeout(() => {
-      if (!word) { setFound(new Map()); return; }
+      if (!word) { setSearched({ word: '', hits: new Map() }); return; }
       void window.apollo
-        .call('notes.find', { query: word, limit: 50 })
-        .then((hits) => setFound(new Map(hits.filter((x) => x.todo).map((x) => [x.id, x.snippet]))))
-        .catch(() => setFound(new Map()));
+        .call('notes.find', { query: word, limit: 50, todoOnly: true })
+        .then((hits) => { if (!stale) setSearched({ word, hits: new Map(hits.map((x) => [x.id, x.snippet])) }); })
+        .catch(() => { if (!stale) setSearched({ word, hits: new Map() }); });
     }, 150);
-    return () => clearTimeout(h);
+    return () => {
+      stale = true; // an answer for older text must not replace a newer one
+      clearTimeout(h);
+    };
   }, [word]);
-  const lc = word.toLowerCase();
-  const visible: Folder[] = !word
+  // The list follows the answer that has arrived, not the text just typed, so it does not flash while waiting.
+  const filterWord = word ? searched.word : '';
+  const found = searched.hits;
+  const lc = filterWord.toLowerCase();
+  const visible: Folder[] = !filterWord
     ? tree
     : tree
         .map((f) => (f.title.toLowerCase().includes(lc) ? f : { ...f, lists: f.lists.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc)) }))
         .filter((f) => f.title.toLowerCase().includes(lc) || f.lists.length > 0);
-  const visibleLoose = !word ? loose : loose.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc));
+  const visibleLoose = !filterWord ? loose : loose.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc));
 
   // Something is always open when there is something to open.
   const fallback: Selection | null = tree[0]
@@ -152,22 +162,23 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   const deleteTicked = (): void => {
     const ids = [...ticked];
     if (ids.length === 0) return;
-    void Promise.all(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((done) => {
-      setToast({ restore: null, undoTokens: done.map((d) => d.undoToken), message: n.todoListsDeleted(ids.length) });
+    void Promise.allSettled(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((results) => {
+      // Whatever did go to the Trash can still be undone, even when one failed.
+      const tokens = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.undoToken] : []));
+      if (tokens.length > 0) setToast({ restore: null, undoTokens: tokens, message: n.todoListsDeleted(tokens.length) });
+      if (tokens.length < ids.length) setFailed(true);
       if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
       stopSelecting();
       reloadAll();
-    }).catch(() => {
-      // Some may have gone before one failed: show what is left.
-      reloadAll();
-      setFailed(true);
     });
   };
+
+  if (showTrash) return <TrashPane todo onClose={() => { setShowTrash(false); reloadAll(); }} />;
 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ padding: 'var(--sp-3)', minHeight: ui.paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
           {/* The search box, and one "+" that offers a To Do or a folder. */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <input
@@ -214,7 +225,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                       onPress: () => createList(f.id),
                     }}
                   />
-                  {open ? (
+                  <Collapse open={open}>
                     <div style={{ paddingLeft: 'var(--sp-5)' }}>
                       {f.lists.map((l) => {
                         const listRow: NoteListItem = {
@@ -237,7 +248,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                         );
                       })}
                     </div>
-                  ) : null}
+                  </Collapse>
                 </div>
               );
             })}
@@ -256,7 +267,7 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
           )}
         </div>
         {selecting ? (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
+          <div style={{ padding: 'var(--sp-2)', minHeight: ui.paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
             <span aria-live="polite" style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', paddingLeft: 'var(--sp-2)' }}>{n.selectedCount(ticked.size)}</span>
             <button type="button" onClick={deleteTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
               <Icon name="trash" size={14} />
@@ -264,11 +275,16 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
             </button>
             <button type="button" onClick={stopSelecting} style={footBtn}>{n.selectDone}</button>
           </div>
-        ) : tree.some((f) => f.lists.length > 0) || loose.length > 0 ? (
-          <div style={{ padding: 'var(--sp-2)', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={() => setSelecting(true)} style={footBtn}>{n.select}</button>
+        ) : (
+          <div style={{ padding: 'var(--sp-2)', minHeight: ui.paneFootHeight, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
+            <button onClick={() => setShowTrash(true)} style={trashBtn}>
+              <Icon name="trash" size={15} />
+              {n.trash}
+            </button>
+            <span style={{ flex: 1 }} />
+            <button type="button" onClick={() => setSelecting(true)} disabled={!tree.some((f) => f.lists.length > 0) && loose.length === 0} style={footBtn}>{n.select}</button>
           </div>
-        ) : null}
+        )}
       </aside>
 
       <main style={{ flex: 1, position: 'relative', minWidth: 0 }}>
@@ -309,7 +325,7 @@ function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: 
     if (next !== folder.title) void window.apollo.call('todos.renameFolder', { id: folder.id, name: next }).then(onChanged).catch(() => setTitle(folder.title));
   };
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div className="apollo-view" style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
         <input
           ref={titleRef}
@@ -351,7 +367,9 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
   const [toast, setToast] = useState<{ undoToken: string; message: string } | null>(null);
   // Select mode: tick several to-dos, then delete them together.
   const [selecting, setSelecting] = useState(false);
-  const [ticked, setTicked] = useState<Set<number>>(() => new Set());
+  // Ticks are kept by place and words, so a to-do that moved or changed under the list (a chat action, say) is not deleted by mistake.
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
+  const tickKey = (i: TodoItem): string => `${i.index}\u0000${i.text}`;
   const titleRef = useRef<HTMLInputElement>(null);
 
   // A file just made opens with its title selected, so typing names it.
@@ -380,8 +398,40 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     setNewDue(null);
     void window.apollo.call('todos.addItem', { listId: list.id, text: value, ...details }).then(both).catch(both);
   };
+  // A tick shows the moment it is pressed. Its mark holds while the save is out, and after
+  // that only until the list is read again, so the saved list then takes over (and a change
+  // made elsewhere is never hidden for long). Each mark settles on its own, so ticking
+  // several quickly never shows an earlier one flip back.
+  const [marks, setMarks] = useState<Map<string, { checked: boolean; press: number; until: TodoItem[] | null | 'saving' }>>(() => new Map());
+  const presses = useRef(0);
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  });
+  const checkedOf = (i: TodoItem): boolean => {
+    const m = marks.get(tickKey(i));
+    return m && (m.until === 'saving' || m.until === data) ? m.checked : i.checked;
+  };
   const toggle = (i: TodoItem): void => {
-    void window.apollo.call('todos.setItem', { listId: list.id, index: i.index, checked: !i.checked }).then(both).catch(both);
+    const key = tickKey(i);
+    const next = !checkedOf(i);
+    presses.current += 1;
+    const press = presses.current;
+    setMarks((m) => new Map(m).set(key, { checked: next, press, until: 'saving' }));
+    const settle = (ok: boolean): void => {
+      setMarks((m) => {
+        const cur = m.get(key);
+        if (!cur || cur.press !== press) return m; // pressed again meanwhile: the later press owns it
+        const out = new Map(m);
+        if (ok) out.set(key, { checked: next, press, until: dataRef.current });
+        else out.delete(key); // refused: show what is saved
+        return out;
+      });
+      both();
+    };
+    void window.apollo
+      .call('todos.setItem', { listId: list.id, index: i.index, checked: next })
+      .then(() => settle(true), () => settle(false));
   };
   const remove = (i: TodoItem): void => {
     setOpen(null);
@@ -395,15 +445,17 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     setSelecting(false);
     setTicked(new Set());
   };
-  const tick = (index: number): void =>
+  const tick = (item: TodoItem): void =>
     setTicked((t) => {
+      const key = tickKey(item);
       const next = new Set(t);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
+  const tickedItems = items.filter((i) => ticked.has(tickKey(i)));
   const removeTicked = (): void => {
-    const indices = [...ticked];
+    const indices = tickedItems.map((i) => i.index);
     if (indices.length === 0) return;
     setOpen(null);
     void window.apollo
@@ -422,7 +474,7 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
   const sortLabel: Record<TodoSort, string> = { oldest: n.todoSortOldest, newest: n.todoSortNewest, priority: n.todoSortPriority, due: n.todoSortDue };
 
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div className="apollo-view" style={{ height: '100%', overflow: 'auto' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5) var(--sp-4)' }}>
         {folderTitle ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginBottom: 2 }}>
@@ -442,11 +494,11 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
           <span aria-live="polite" style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-            {selecting ? n.selectedCount(ticked.size) : n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+            {selecting ? n.selectedCount(tickedItems.length) : n.todoProgress(items.filter(checkedOf).length, items.length)}
           </span>
           {selecting ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-              <button type="button" onClick={removeTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
+              <button type="button" onClick={removeTicked} disabled={tickedItems.length === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: tickedItems.length === 0 ? 0.5 : 1, cursor: tickedItems.length === 0 ? 'default' : 'pointer' }}>
                 <Icon name="trash" size={14} />
                 {n.delete}
               </button>
@@ -493,12 +545,12 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         {shown.map((i) => (
           <TodoRow
             key={i.index}
-            item={i}
+            item={{ ...i, checked: checkedOf(i) }}
             highlight={highlight}
             open={open === i.index}
             onToggle={() => toggle(i)}
             onRemove={() => remove(i)}
-            selecting={selecting ? { checked: ticked.has(i.index), onTick: () => tick(i.index) } : undefined}
+            selecting={selecting ? { checked: ticked.has(tickKey(i)), onTick: () => tick(i) } : undefined}
             onOpen={() => setOpen((o) => (o === i.index ? null : i.index))}
             onClose={() => setOpen(null)}
             onUpdate={(patch) => window.apollo.call('todos.updateItem', { listId: list.id, index: i.index, ...patch }).then(() => { both(); return true; }).catch(() => false)}
@@ -554,7 +606,7 @@ function TodoRow({
         <RoundCheck checked={selecting ? selecting.checked : item.checked} onChange={selecting ? selecting.onTick : onToggle} ariaLabel={item.text} />
         <span style={{ flex: 1, minWidth: 0 }}>
           {/* A done to-do stays where it is, with a line through it. */}
-          <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: item.checked ? 'var(--text-3)' : 'var(--text-1)', textDecoration: item.checked ? 'line-through' : 'none', overflowWrap: 'anywhere', transition: 'color 160ms ease' }}>
             <Highlight text={item.text} query={highlight} />
           </span>
           {item.priority || dates ? (
@@ -590,13 +642,17 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const n = STRINGS.workspace.notes;
   const [bad, setBad] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const cancelled = useRef(false);
 
   useEffect(() => {
     const away = (e: MouseEvent): void => {
       if (rootRef.current && !rootRef.current.parentElement?.contains(e.target as Node)) onClose();
     };
     const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        cancelled.current = true; // Escape drops an unsaved edit; leaving any other way saves it
+        onClose();
+      }
     };
     window.addEventListener('mousedown', away);
     window.addEventListener('keydown', key);
@@ -613,14 +669,14 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const sundayFirst = settings?.profile.weekStart === 'sunday';
 
   return (
-    <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
+    <div ref={rootRef} role="dialog" aria-label={n.todoDetails} className="apollo-pop" style={detailsCard}>
       <div style={detailsLabel}>{n.todoText}</div>
-      <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} />
+      <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} isCancelled={() => cancelled.current} />
       <div style={{ ...detailsLabel, marginTop: 'var(--sp-3)' }}>{n.todoPriority}</div>
       <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
       <div style={{ marginTop: 'var(--sp-3)' }}>
         <div style={detailsLabel}>{n.todoDue}</div>
-        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
+        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} onChange={(due) => change({ due, ...(due && item.start && item.start > due ? { start: null } : {}) })} />
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
     </div>
@@ -628,13 +684,14 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
 }
 
 /** The words of a to-do. Saved on Enter or when the field is left; an empty field goes back to what it was. */
-function TextEdit({ value, label, onSave }: { value: string; label: string; onSave: (text: string) => void }): React.JSX.Element {
+function TextEdit({ value, label, onSave, isCancelled }: { value: string; label: string; onSave: (text: string) => void; isCancelled: () => boolean }): React.JSX.Element {
   const [draft, setDraft] = useState(value);
   // What the latest draft and the last saved words are, for the save that happens when the card is put away.
-  const latest = useRef({ draft: value, saved: value, onSave });
+  const latest = useRef({ draft: value, saved: value, onSave, isCancelled });
   useEffect(() => {
     latest.current.draft = draft;
     latest.current.onSave = onSave;
+    latest.current.isCancelled = isCancelled;
   });
   const commit = (): void => {
     const text = draft.trim();
@@ -649,7 +706,7 @@ function TextEdit({ value, label, onSave }: { value: string; label: string; onSa
     const ref = latest.current;
     return () => {
       const text = ref.draft.trim();
-      if (text && text !== ref.saved) {
+      if (text && text !== ref.saved && !ref.isCancelled()) {
         ref.saved = text;
         ref.onSave(text);
       }
@@ -672,6 +729,11 @@ const textEditInput: React.CSSProperties = {
   width: '100%', boxSizing: 'border-box', height: 32, padding: '0 var(--sp-3)', borderRadius: 'var(--radius-ctl)',
   borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)', background: 'var(--surface-2)', color: 'var(--text-1)',
   fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', outline: 'none',
+};
+const trashBtn: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) var(--sp-3)',
+  borderRadius: 999, border: 'none', background: 'transparent', color: 'var(--text-2)',
+  cursor: 'pointer', fontSize: 'var(--fs-body)', fontFamily: 'var(--font-sans)',
 };
 const footBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 var(--sp-3)', borderRadius: 999, borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',

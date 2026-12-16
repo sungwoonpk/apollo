@@ -337,18 +337,20 @@ export function buildHandlers(deps: HandlerDeps): Handlers {
     },
     'calendars.refreshIcs': async () => (deps.ics ? deps.ics.refreshAll() : { ok: true, calendars: 0, events: 0 }),
     'calendars.crud': (req) => {
-      if (req.op === 'delete') deps.ics?.removeEvents(req.id); // a linked calendar's events go with it
       const cur = deps.settings.get();
+      // A linked calendar's events go with it, so they never need a place to move to. They are only removed once the delete is accepted.
+      const linked = req.op === 'delete' && cur.calendars.active.some((c) => c.id === req.id && c.kind === 'ics');
       const { state, result } = applyCalendarCrud(
         { active: cur.calendars.active, defaultCalendarId: cur.calendars.defaultCalendarId },
         req,
         {
-          eventCount: (id) => deps.repos.events.countByCalendar(id),
+          eventCount: (id) => (linked && req.op === 'delete' && id === req.id ? 0 : deps.repos.events.countByCalendar(id)),
           reassign: (from, to) => deps.repos.events.reassignCalendar(from, to),
           newId: () => `cal-${newId()}`,
         },
       );
       if (result.ok) {
+        if (linked && req.op === 'delete') deps.ics?.removeEvents(req.id);
         deps.settings.set({ ...cur, feeds: [], calendars: state });
       }
       return result;

@@ -190,7 +190,7 @@ export function WorkspaceApp(): React.JSX.Element {
             buried at the bottom of a Settings tab. */}
         <AccountMenu mode={mode} accounts={accounts} onHelp={() => setHelpOpen(true)} onSignIn={() => setSignInOpen(true)} compact={folded} />
       </nav>
-      <main style={{ flex: 1, overflow: view === 'chat' ? 'hidden' : 'auto', display: view === 'chat' ? 'flex' : undefined }}>
+      <main key={view} className="apollo-view" style={{ flex: 1, overflow: view === 'chat' ? 'hidden' : 'auto', display: view === 'chat' ? 'flex' : undefined }}>
         {view === 'chat' ? (
           <ChatView settings={settings} initialConvId={navConvId} />
         ) : view === 'today' ? (
@@ -212,6 +212,7 @@ export function WorkspaceApp(): React.JSX.Element {
       {undoToast ? (
         <div
           role="status"
+          className="apollo-toast"
           style={{
             position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)',
             background: 'var(--text-1)', color: 'var(--bg)', padding: 'var(--sp-2) var(--sp-4)',

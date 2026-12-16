@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
-import { calendarsSnapshot, CALENDAR_PALETTE, fmtDateIso, STRINGS, type CalendarCollection } from '@apollo/shared';
+import { calendarsSnapshot, CALENDAR_PALETTE, fmtDateIso, fmtZone, STRINGS, type CalendarCollection } from '@apollo/shared';
 import { Modal } from './Modal';
 import { Toggle } from '../../components/Toggle';
 import { CalendarSwatches } from '../../components/CalendarSwatches';
@@ -52,6 +52,12 @@ const COMMON_TZS = [
   'America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York',
   'UTC', 'Europe/London', 'Europe/Paris', 'Asia/Tokyo', 'Australia/Sydney',
 ];
+
+/** The zone's name and its offset on the event's own day, so summer events read GMT-4, not GMT-5. */
+function zoneAt(zone: string, startIso: string): string {
+  const at = DateTime.fromISO(startIso, { zone });
+  return fmtZone(zone, at.isValid ? at.toMillis() : Date.now());
+}
 
 export function EventEditorModal({
   initial,
@@ -155,7 +161,7 @@ export function EventEditorModal({
       <CalendarField calendars={calendars} value={calendarId} onChange={setCalendarId} />
 
       <Field label={e.timezone}>
-        <Select variant="field" value={tz} onChange={setTz} ariaLabel={e.timezone} options={tzOptions.map((z) => ({ value: z, label: z }))} />
+        <Select variant="field" value={tz} onChange={setTz} ariaLabel={e.timezone} options={tzOptions.map((z) => ({ value: z, label: zoneAt(z, startIso) }))} />
       </Field>
 
       <Field label={e.recurrence}>

@@ -63,7 +63,7 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
       const items = readChecklist(deps.notes);
       return {
         llmText: STRINGS.spoken.listItemAdded(r.text),
-        card: { kind: 'text', body: items.map((i) => `${i.checked ? '\u2611' : '\u2610'} ${i.text}`).join('\n') },
+        card: { kind: 'text', body: items.map((i) => `${i.checked ? '\u2611' : '\u2610'} ${i.text}`).join('\n'), list: true },
         undoToken,
       };
     },
@@ -106,7 +106,7 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
       if (total === 0) return { llmText: STRINGS.spoken.listEmpty };
       return {
         llmText: `${total} to-do${total === 1 ? '' : 's'}, ${open} still open:\n${lines.join('\n')}`,
-        card: { kind: 'text', body: card.join('\n') },
+        card: { kind: 'text', body: card.join('\n'), list: true },
       };
     },
   };

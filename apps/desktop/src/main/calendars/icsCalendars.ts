@@ -9,7 +9,7 @@ import { syncIcsCalendar } from './icsSync';
  * one away. They are read-only, so Apollo never writes back to the link.
  */
 export interface IcsCalendarsDeps {
-  repos: Pick<Repos, 'events'>;
+  repos: Pick<Repos, 'events' | 'transact'>;
   settings: { get(): Settings; set(next: Settings): unknown };
   fetchIcs: (url: string) => Promise<IcsFetchResult>;
   localZone: string;
@@ -17,8 +17,15 @@ export interface IcsCalendarsDeps {
 }
 
 export function createIcsCalendars(deps: IcsCalendarsDeps) {
-  const sync = (cal: { id: string; url: string }): ReturnType<typeof syncIcsCalendar> =>
-    syncIcsCalendar({ repos: deps.repos, fetchIcs: deps.fetchIcs, localZone: deps.localZone }, cal);
+  // A link that makes the parser or the database throw counts as one that failed, so it never stops the others.
+  const sync = async (cal: { id: string; url: string }): ReturnType<typeof syncIcsCalendar> => {
+    try {
+      return await syncIcsCalendar({ repos: deps.repos, fetchIcs: deps.fetchIcs, localZone: deps.localZone }, cal);
+    } catch (e) {
+      deps.log?.(`ics sync threw: ${cal.id}: ${e instanceof Error ? e.message : String(e)}`);
+      return { ok: false, error: 'unreachable' };
+    }
+  };
 
   return {
     async add(req: InvokeReq<'calendars.addIcs'>): Promise<InvokeRes<'calendars.addIcs'>> {
@@ -29,12 +36,25 @@ export function createIcsCalendars(deps: IcsCalendarsDeps) {
 
       const id = `ics-${newId()}`;
       const r = await sync({ id, url });
-      if (!r.ok) return { ok: false, error: r.error };
+      if (!r.ok) {
+        // The writes are one transaction, so a broken read leaves nothing; this is only a safety net.
+        try {
+          deps.repos.events.deleteByCalendar(id);
+        } catch (e) {
+          deps.log?.(`ics cleanup failed: ${id}: ${e instanceof Error ? e.message : String(e)}`);
+        }
+        return { ok: false, error: r.error };
+      }
 
       const name = req.name?.trim() || r.name || new URL(url).hostname;
       const cal: CalendarCollection = { id, name, color: nextColor(cur.calendars.active), kind: 'ics', readOnly: true, url };
       // Read the settings again: the first read is older than the network wait.
       const now = deps.settings.get();
+      // The same link was added while this one was being read: keep the first, drop this one's events.
+      if (now.calendars.active.some((c) => c.kind === 'ics' && c.url === url)) {
+        deps.repos.events.deleteByCalendar(id);
+        return { ok: false, error: 'already' };
+      }
       deps.settings.set({ ...now, calendars: { ...now.calendars, active: [...now.calendars.active, cal] } });
       deps.log?.(`ics calendar added: ${new URL(url).hostname} (${r.count} events)`);
       return { ok: true, id, count: r.count };
@@ -47,6 +67,11 @@ export function createIcsCalendars(deps: IcsCalendarsDeps) {
       let calendars = 0;
       for (const c of links) {
         const r = await sync({ id: c.id, url: c.url! });
+        // Taken away while it was being read: what was just written belongs to nothing.
+        if (!deps.settings.get().calendars.active.some((x) => x.id === c.id)) {
+          deps.repos.events.deleteByCalendar(c.id);
+          continue;
+        }
         if (r.ok) {
           calendars += 1;
           events += r.count;

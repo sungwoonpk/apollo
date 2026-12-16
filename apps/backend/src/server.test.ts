@@ -431,6 +431,13 @@ describe('L1.4 in-app password sign-in', () => {
     expect((await login(app, { email: 'new_user' })).statusCode).toBe(429);
   });
 
+  it('a login typed like an account id does not lock that account', async () => {
+    const app = server();
+    const { user } = (await signup(app)).json();
+    for (let i = 0; i < 9; i++) await login(app, { email: `id:${user.id}`, password: 'wrong guess xx' });
+    expect((await login(app)).statusCode).toBe(200);
+  });
+
   it('does not let anyone sign up as a name kept for Apollo', async () => {
     const app = server();
     for (const username of ['admin', 'Apollo', 'support']) {
@@ -703,6 +710,51 @@ describe('forgotten password', () => {
     expect(res.json()).toMatchObject({ user: { email: CREDS.email } });
     expect((await login(app, NEW_PASSWORD)).statusCode).toBe(200);
     expect((await login(app, CREDS.password)).statusCode).toBe(401);
+  });
+
+  it('a right code still works after four wrong ones, checked once and then used', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const code = sent[0]!.code;
+    const wrong = code === '000000' ? '000001' : '000000';
+    for (let i = 0; i < 4; i++) expect((await verify(app, wrong)).json()).toEqual({ error: 'invalid_code' });
+    expect((await verify(app, code)).json()).toEqual({ ok: true });
+    expect((await reset(app, code)).statusCode).toBe(200);
+  });
+
+  it('guesses sent all at once cannot get past the limit, even after the code is wiped', async () => {
+    const app = await withAccount();
+    await ask(app);
+    const code = sent[0]!.code;
+    const wrong = code === '000000' ? '000001' : '000000';
+    const answers = await Promise.all([...Array.from({ length: 8 }, () => verify(app, wrong)), verify(app, code)]);
+    expect(answers.at(-1)!.json()).toEqual({ error: 'invalid_code' });
+    expect((await reset(app, code)).statusCode).toBe(400);
+  });
+
+  it('a guess that straddles a new code is given back and never wipes the new code', async () => {
+    const realNote = store.notePasswordResetAttempt.bind(store);
+    let straddle: (() => Promise<void>) | null = null;
+    store.notePasswordResetAttempt = async (id) => {
+      const run = straddle;
+      straddle = null;
+      if (run) await run(); // a new code is asked for, and guessed at, after this guess read the old one
+      return realNote(id);
+    };
+    const app = await withAccount();
+    await ask(app);
+    const first = sent[0]!.code;
+    straddle = async () => {
+      await ask(app);
+      const fresh = sent[1]!.code;
+      const wrong = fresh === '000000' ? '000001' : '000000';
+      for (let i = 0; i < 5; i++) await verify(app, wrong);
+    };
+    expect((await verify(app, first)).json()).toEqual({ error: 'invalid_code' });
+    const user = await store.getUserByEmail(CREDS.email);
+    const rec = await store.getPasswordReset(user!.id);
+    expect(rec).not.toBeNull();
+    expect(rec!.attempts).toBe(5);
   });
 
   it('a reset clears a lockout set by failed sign-ins with the username', async () => {

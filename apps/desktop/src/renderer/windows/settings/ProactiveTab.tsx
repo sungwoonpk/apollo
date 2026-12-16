@@ -39,7 +39,7 @@ export function ProactiveTab({ embedded = false }: { embedded?: boolean } = {}):
     void window.apollo.call('settings.get', {}).then(setSettings);
   }, []);
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
   const pro = settings.proactive;
 
   const patch = (next: Settings): void => {

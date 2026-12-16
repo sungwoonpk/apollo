@@ -28,6 +28,26 @@ describe('DataBus (E2)', () => {
     expect(b).toHaveLength(2);
   });
 
+  it('a transaction announces its changes only once it commits, and a rolled back one not at all', () => {
+    const bus = createDataBus();
+    const repos = createRepos(db, bus);
+    const got: DataChanged[] = [];
+    bus.subscribe((c) => got.push(c));
+    const at = DateTime.fromISO('2026-12-16T09:00').toMillis();
+    const fields = { title: 'Standup', startTs: at, endTs: at + 900_000, tz: 'UTC', allDay: false };
+    expect(() =>
+      repos.transact(() => {
+        repos.events.create(fields);
+        expect(got).toHaveLength(0); // not yet: the write could still be taken back
+        throw new Error('broke partway');
+      }),
+    ).toThrow('broke partway');
+    expect(got).toHaveLength(0);
+    expect(repos.events.allActive()).toHaveLength(0);
+    repos.transact(() => repos.events.create(fields));
+    expect(got.map((c) => `${c.entity}:${c.op}`)).toEqual(['event:create']);
+  });
+
   it('a throwing subscriber never blocks the others', () => {
     const bus = createDataBus();
     const got: string[] = [];

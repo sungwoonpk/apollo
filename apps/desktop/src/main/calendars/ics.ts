@@ -12,6 +12,8 @@ export interface IcsEvent {
   uid: string;
   /** Set on a moved or changed single occurrence of a repeating event: the day it replaces. */
   recurrenceDay: string | null;
+  /** A cancelled single occurrence (only kept so its day can be skipped in the repeating event). */
+  cancelled?: boolean;
   title: string;
   startTs: number;
   endTs: number | null;
@@ -142,7 +144,9 @@ export function parseIcs(text: string, localZone: string): IcsParsed {
 
 function buildEvent(props: Prop[], zone: string): IcsEvent | null {
   const first = (name: string): Prop | undefined => props.find((p) => p.name === name);
-  if (first('STATUS')?.value.trim().toUpperCase() === 'CANCELLED') return null;
+  const cancelled = first('STATUS')?.value.trim().toUpperCase() === 'CANCELLED';
+  // A cancelled event is dropped, except a cancelled occurrence of a repeating one: its day must be skipped.
+  if (cancelled && !first('RECURRENCE-ID')) return null;
   const uid = first('UID')?.value.trim();
   const dtStart = first('DTSTART');
   if (!uid || !dtStart) return null;
@@ -193,6 +197,7 @@ function buildEvent(props: Prop[], zone: string): IcsEvent | null {
   return {
     uid,
     recurrenceDay,
+    ...(cancelled ? { cancelled: true } : {}),
     title: text('SUMMARY') ?? '(no title)',
     startTs: start.ms,
     endTs,

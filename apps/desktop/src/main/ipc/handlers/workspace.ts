@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import { calendarColor, STRINGS, type EventDTO, type InvokeReq, type InvokeRes, type NoteDoc, type TodoPriority } from '@apollo/shared';
 import { type Repos, type EventRow } from '../../db/repos/index';
+import { folderOf, TODO_LIST_TAG } from '../../db/repos/notes';
 import { isValidRrule } from '../../db/repos/events';
 import { findNotes } from '../../notes/find';
 import { addItem, createFolder, createList, listItems, removeItems, renameFolder, renameList, setItemChecked, todoLoose, todoTree, updateItem } from '../../notes/todos';
@@ -210,7 +211,7 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return repos.notes.list({ query: req.query, limit: req.limit }).map((n) => ({ ...n, folderId: n.folderId && live.has(n.folderId) ? n.folderId : null }));
     },
 
-    'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit),
+    'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit, req.todoOnly),
 
     'notes.get': (req: InvokeReq<'notes.get'>): InvokeRes<'notes.get'> => {
       const n = repos.notes.get(req.id);
@@ -244,10 +245,18 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { undoToken };
     },
 
-    'notes.trash': (): InvokeRes<'notes.trash'> => repos.notes.listTrash(),
+    // Notes and To Do share the deleted rows; each page sees only its own.
+    'notes.trash': (req: InvokeReq<'notes.trash'>): InvokeRes<'notes.trash'> => repos.notes.listTrash().filter((t) => t.todo === Boolean(req.todo)),
 
     'notes.restore': (req: InvokeReq<'notes.restore'>): InvokeRes<'notes.restore'> => {
       if (!repos.notes.restore(req.id)) throw new Error('note not found');
+      // A To Do file whose folder is still in the Trash (or gone) comes back outside any folder, so it is not lost from view.
+      const row = repos.notes.get(req.id);
+      const folderId = row ? folderOf(row.tags) : null;
+      if (row && folderId && row.tags.includes(TODO_LIST_TAG)) {
+        const folder = repos.notes.get(folderId);
+        if (!folder || folder.deletedAt) repos.notes.setTags(row.id, row.tags.filter((t) => folderOf([t]) === null));
+      }
       return { ok: true as const };
     },
 
@@ -256,9 +265,9 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return { ok: true as const };
     },
 
-    'notes.emptyTrash': (): InvokeRes<'notes.emptyTrash'> => {
+    'notes.emptyTrash': (req: InvokeReq<'notes.emptyTrash'>): InvokeRes<'notes.emptyTrash'> => {
       let removed = 0;
-      for (const n of repos.notes.listTrash()) if (repos.notes.purge(n.id)) removed += 1;
+      for (const n of repos.notes.listTrash()) if (n.todo === Boolean(req.todo) && repos.notes.purge(n.id)) removed += 1;
       return { removed };
     },
 

@@ -33,7 +33,7 @@ export function TimeFocusTab(): React.JSX.Element {
     void window.apollo.call('settings.set', next);
   };
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
 
   const followUpOn = settings.voice.followupWindowSec > 0;
   const dnd = settings.dnd;
@@ -128,7 +128,7 @@ export function TimeFocusTab(): React.JSX.Element {
                 patch({ ...settings, voice: { ...settings.voice, followupWindowSec: v } });
               }}
               ariaLabel={t.followUpFor}
-              valueLabel={`${settings.voice.followupWindowSec}s`}
+              valueLabel={t.seconds(settings.voice.followupWindowSec)}
             />
           </Row>
         ) : null}

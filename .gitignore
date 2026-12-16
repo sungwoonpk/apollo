@@ -7,3 +7,6 @@ release/
 .DS_Store
 coverage/
 apps/desktop/resources/models/
+
+# Duplicate copies a sync tool or Finder makes ("name 2.ext")
+* 2.*

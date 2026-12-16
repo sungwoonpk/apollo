@@ -12,7 +12,7 @@ export function UndoToast({ onUndo, onExpire, message }: { onUndo: () => void; o
     return () => clearTimeout(t);
   }, [onExpire]);
   return (
-    <div style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
+    <div className="apollo-toast" style={{ position: 'fixed', bottom: 'var(--sp-5)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', padding: 'var(--sp-2) var(--sp-4)', background: 'var(--text-1)', color: 'var(--bg)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)', zIndex: 200 }}>
       <span style={{ fontSize: 'var(--fs-body)' }}>{message ?? STRINGS.workspace.notes.deletedToast}</span>
       <button onClick={onUndo} style={{ background: 'transparent', border: 'none', color: 'var(--accent-inverse)', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-body)' }}>
         {STRINGS.workspace.notes.undo}
@@ -105,12 +105,25 @@ export function NoteRow({
     const key = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape') return;
       drag.current = null;
+      // The press is still held: its release must not count as a click on the row.
+      swallowClick.current = true;
       setCarry(null);
       dragTo?.onDrop(null);
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, [carry, dragTo]);
+
+  // A row carried away by a reload (it was deleted, say) must not leave the drop targets showing.
+  const dropRef = useRef(dragTo);
+  useEffect(() => {
+    dropRef.current = dragTo;
+  });
+  useEffect(() => {
+    return () => {
+      if (drag.current?.mode === 'move') dropRef.current?.onDrop(null);
+    };
+  }, []);
 
   const autoScroll = (y: number): void => {
     const box = document.querySelector('[data-note-scroll]');

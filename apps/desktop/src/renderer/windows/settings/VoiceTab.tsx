@@ -24,7 +24,7 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
     void window.apollo.call('settings.set', next);
   };
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
 
   return (
     <div>
@@ -42,7 +42,7 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
           value={settings.wake.sensitivity}
           onChange={(v) => patch({ ...settings, wake: { ...settings.wake, sensitivity: v } })}
           ariaLabel={STRINGS.settings.voice.sensitivity}
-          valueLabel={settings.wake.sensitivity.toFixed(2)}
+          valueLabel={`${Math.round(settings.wake.sensitivity * 100)}%`}
           width={200}
         />
       </Row>
@@ -70,7 +70,7 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
           options={[{ value: 'right', label: STRINGS.settings.voice.right }, { value: 'left', label: STRINGS.settings.voice.left }]}
           onChange={(edge) => patch({ ...settings, orb: { ...settings.orb, edge } })}
           ariaLabel={STRINGS.settings.voice.screenSide}
-          width={160}
+          width={220}
         />
       </Row>
 
@@ -97,7 +97,7 @@ export function VoiceTab({ embedded = false }: { embedded?: boolean } = {}): Rea
       <Row label={STRINGS.settings.voice.ttsRate}>
         <Slider min={0.8} max={1.5} step={0.05} value={settings.voice.ttsRate}
           onChange={(v) => patch({ ...settings, voice: { ...settings.voice, ttsRate: v } })}
-          ariaLabel={STRINGS.settings.voice.ttsRate} valueLabel={`${settings.voice.ttsRate.toFixed(2)}×`} width={160} />
+          ariaLabel={STRINGS.settings.voice.ttsRate} valueLabel={`${Number(settings.voice.ttsRate.toFixed(2))}×`} width={160} />
       </Row>
 
     </div>

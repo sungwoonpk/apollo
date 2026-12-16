@@ -60,7 +60,7 @@ export function AddMenu({
         <Icon name="plus" size={16} />
       </button>
       {view !== 'closed' ? (
-        <div role="menu" style={card}>
+        <div role="menu" className="apollo-pop" style={card}>
           {view === 'list' ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {actions.map((a) => (

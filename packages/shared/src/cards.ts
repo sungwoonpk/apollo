@@ -11,7 +11,7 @@ export interface EventDTO {
   tz: string; allDay: boolean; rrule: string | null; location: string | null; notes: string | null;
   calendarId: string; color: string; // I1: calendar membership + derived color
 }
-export interface WeatherNow { tempF: number; feelsF: number; condition: string; precipPct: number; windMph: number; }
+export interface WeatherNow { tempF: number; feelsF: number; condition: string; precipPct: number; windMph: number; /** After dark at the place, so a clear sky shows a moon. */ night?: boolean; }
 export interface WeatherDay { dateIso: string; hiF: number; loF: number; condition: string; precipPct: number; }
 export interface EmailSummary { id: string; from: string; subject: string; snippet: string; ts: number; unread: boolean; }
 export interface EmailDetailSanitized {
@@ -50,13 +50,15 @@ export interface NoteListItem {
 /** A deleted note waiting in the trash. */
 export interface TrashedNote {
   id: string; title: string; snippet: string; deletedAt: number;
+  /** A To Do file or folder: it is kept in the To Do trash, not the Notes one. */
+  todo: boolean;
 }
 
 /** Days a deleted note stays in the trash before it is removed for good. */
 export const TRASH_RETENTION_DAYS = 30;
 
 export const trashedNoteSchema: z.ZodType<TrashedNote> = z.object({
-  id: z.string(), title: z.string(), snippet: z.string(), deletedAt: z.number(),
+  id: z.string(), title: z.string(), snippet: z.string(), deletedAt: z.number(), todo: z.boolean(),
 });
 
 export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({
@@ -65,7 +67,8 @@ export const noteListItemSchema: z.ZodType<NoteListItem> = z.object({
 });
 
 export type CardPayload =
-  | { kind: 'text'; body: string }
+  /** `list`: a to-do read-back (box lines under file names), drawn with round checks. */
+  | { kind: 'text'; body: string; list?: boolean }
   | { kind: 'event'; event: EventDTO }
   | { kind: 'eventList'; title: string; events: EventDTO[] }
   | { kind: 'weather'; place: string; now: WeatherNow; days: WeatherDay[] }
@@ -102,7 +105,7 @@ export const eventDTOSchema: z.ZodType<EventDTO> = z.object({
 });
 
 export const weatherNowSchema: z.ZodType<WeatherNow> = z.object({
-  tempF: z.number(), feelsF: z.number(), condition: z.string(), precipPct: z.number(), windMph: z.number(),
+  tempF: z.number(), feelsF: z.number(), condition: z.string(), precipPct: z.number(), windMph: z.number(), night: z.boolean().optional(),
 });
 
 export const weatherDaySchema: z.ZodType<WeatherDay> = z.object({
@@ -155,7 +158,7 @@ export const suggestionDTOSchema: z.ZodType<SuggestionDTO> = z.lazy(() =>
 
 export const cardPayloadSchema: z.ZodType<CardPayload> = z.lazy(() =>
   z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('text'), body: z.string() }),
+    z.object({ kind: z.literal('text'), body: z.string(), list: z.boolean().optional() }),
     z.object({ kind: z.literal('event'), event: eventDTOSchema }),
     z.object({ kind: z.literal('eventList'), title: z.string(), events: z.array(eventDTOSchema) }),
     z.object({ kind: z.literal('weather'), place: z.string(), now: weatherNowSchema, days: z.array(weatherDaySchema) }),

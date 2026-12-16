@@ -140,10 +140,11 @@ export function fmtRelative(ms: number, nowMs: number = Date.now(), ctx?: Ctx): 
     ['day', 86_400_000],
     ['hour', 3_600_000],
     ['minute', 60_000],
-    ['second', 1000],
   ];
+  // Seconds read as noise ("21 sec. ago"); anything inside a minute is just "now".
+  if (abs < 60_000) return norm(rtf.format(0, 'second'));
   for (const [unit, span] of units) {
-    if (abs >= span || unit === 'second') {
+    if (abs >= span) {
       return norm(rtf.format(Math.round(diff / span), unit)).replace(/\.$/, '');
     }
   }
@@ -199,4 +200,22 @@ export function icsDate(ms: number, tz: string): string {
 /** ICS floating date-time "YYYYMMDDTHHMMSS". */
 export function icsDateTime(ms: number, tz: string): string {
   return DateTime.fromMillis(ms, { zone: tz }).toFormat("yyyyLLdd'T'HHmmss");
+}
+
+/**
+ * A time zone as a person reads it: the place without the region prefix or
+ * underscores, and its offset from GMT at `atMs` ("New York (GMT-5)",
+ * "Kolkata (GMT+5:30)"). UTC stays "UTC".
+ */
+export function fmtZone(zone: string, atMs: number = Date.now()): string {
+  if (zone === 'UTC' || zone === 'Etc/UTC') return 'UTC';
+  const dt = DateTime.fromMillis(atMs, { zone });
+  if (!dt.isValid) return zone;
+  const place = (zone.split('/').pop() ?? zone).replace(/_/g, ' ');
+  const off = dt.offset;
+  const sign = off < 0 ? '-' : '+';
+  const h = Math.floor(Math.abs(off) / 60);
+  const m = Math.abs(off) % 60;
+  const gmt = off === 0 ? 'GMT' : `GMT${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+  return `${place} (${gmt})`;
 }

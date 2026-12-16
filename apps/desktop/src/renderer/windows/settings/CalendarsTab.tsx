@@ -24,7 +24,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
   const calendars = settings.calendars.active;
   const defaultId = settings.calendars.defaultCalendarId;
   // A new calendar starts on a color no other calendar has, until one is picked.
@@ -205,7 +205,9 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
                 setDeleting(null);
                 void crud({ op: 'delete', id, reassignTo: target });
               }}
-              style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' }}
+              // With no other calendar to move the events to, there is nothing to confirm.
+              disabled={targets.length === 0}
+              style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)', opacity: targets.length === 0 ? 0.5 : 1 }}
             >
               {c.reassignConfirm}
             </button>

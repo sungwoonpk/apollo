@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type Db } from '../db/connection';
 import { migrate } from '../db/migrate';
 import { createRepos, type Repos } from '../db/repos/index';
+import { createFolder, createList } from './todos';
 import { appendChecklistItem, findListNote, formatTaskLine, parseTaskLine, readChecklist } from './listNote';
 
 /**
@@ -131,5 +132,15 @@ describe('L2 the todo tools are gone from the registry', () => {
   it('no todo.* tool module remains on disk', () => {
     // A static import would fail typecheck, so probe the filesystem instead.
     expect(existsSync(join(__dirname, '../tools/todo.ts'))).toBe(false);
+  });
+});
+
+describe('a To Do folder named like the list file', () => {
+  it('stays a folder: it is not adopted as the list, and its files stay in it', () => {
+    const folder = createFolder(repos.notes, 'To-dos');
+    const file = createList(repos.notes, folder.id, 'Errands');
+    expect(findListNote(repos.notes)).toBeNull();
+    expect(repos.notes.allFull().find((r) => r.id === folder.id)?.tags).toContain('todo-folder');
+    expect(repos.notes.allFull().find((r) => r.id === file.id)?.tags).toContain(`in:${folder.id}`);
   });
 });

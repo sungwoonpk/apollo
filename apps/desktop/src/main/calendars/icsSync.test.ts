@@ -52,6 +52,17 @@ describe('syncIcsCalendar', () => {
     expect(rows.find((e) => !e.rrule)!.title).toBe('Standup (moved)');
   });
 
+  it('skips a cancelled occurrence of a repeating event, without making an event of it', async () => {
+    body = ics(
+      'UID:r\r\nSUMMARY:Standup\r\nDTSTART:20261207T093000Z\r\nRRULE:FREQ=WEEKLY;BYDAY=MO',
+      'UID:r\r\nRECURRENCE-ID:20261214T093000Z\r\nSTATUS:CANCELLED\r\nSUMMARY:Standup\r\nDTSTART:20261214T093000Z',
+    );
+    await syncIcsCalendar(deps(), cal);
+    const rows = repos.events.listByCalendar('ics-1');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.exdates).toEqual(['2026-12-14']);
+  });
+
   it('does not touch other calendars and reports a link that is not a calendar or cannot be read', async () => {
     const mine = repos.events.create({ title: 'Mine', startTs: 1, tz: 'UTC', calendarId: 'default' });
     body = ics('UID:a\r\nSUMMARY:One\r\nDTSTART:20261215T150000Z');

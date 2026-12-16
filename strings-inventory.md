@@ -5,11 +5,13 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 815 (710 literal, 105 templated)
+Total user-facing strings: 832 (723 literal, 109 templated)
 
 | key | copy |
 |-----|------|
 | `app.name` | "Apollo" |
+| `app.close` | "Close" |
+| `app.moreInfo` | "More information" |
 | `app.tray.open` | "Open Apollo" |
 | `app.tray.chat` | "Open chat" |
 | `app.tray.quickCapture` | "Quick capture" |
@@ -95,6 +97,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `orbControls.moveLeft` | "Move to the left" |
 | `orbControls.moveRight` | "Move to the right" |
 | `cards.dismiss` | "Dismiss" |
+| `cards.feelsLike` | _(template, 1 arg)_ |
 | `cards.open` | "Open" |
 | `cards.preview` | "Preview" |
 | `cards.copy` | "Copy" |
@@ -155,7 +158,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `onboarding.test` | "Test" |
 | `onboarding.profileTitle` | "About You" |
 | `onboarding.profileName` | "Name *" |
-| `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHome` | "Location" |
 | `onboarding.profileHomeInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
@@ -210,6 +213,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `settings.timeFocus.breakOnlyActive` | "Only while I am using the computer" |
 | `settings.timeFocus.breakOnlyActiveHint` | "Skips the reminder if you have been away anyway." |
 | `settings.timeFocus.minutes` | _(template, 1 arg)_ |
+| `settings.timeFocus.seconds` | _(template, 1 arg)_ |
 | `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
@@ -364,7 +368,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `settings.profile.title` | "Your Profile" |
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
-| `settings.profile.location` | "Location (optional)" |
+| `settings.profile.location` | "Location" |
 | `settings.profile.locationInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |
@@ -459,6 +463,10 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `settings.privacy.embedderState` | _(template, 1 arg)_ |
 | `settings.privacy.data` | "Your Data" |
 | `settings.privacy.backupNow` | "Back up now" |
+| `settings.privacy.backupDone` | "Backed up" |
+| `settings.privacy.backupReason.pre-migrate` | "Before an update" |
+| `settings.privacy.backupReason.auto` | "Weekly" |
+| `settings.privacy.backupReason.manual` | "Saved" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |
@@ -469,6 +477,11 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
 | `settings.privacy.actionLog` | "Action Log" |
 | `settings.privacy.actionLogEmpty` | "Nothing yet." |
+| `settings.privacy.actionOutcome.executed` | "Done" |
+| `settings.privacy.actionOutcome.denied` | "Not done" |
+| `settings.privacy.actionOutcome.canceled` | "Canceled" |
+| `settings.privacy.actionOutcome.expired` | "Expired" |
+| `settings.privacy.actionOutcome.undone` | "Undone" |
 | `settings.diagnostics.perf` | "Latency (ms)" |
 | `settings.diagnostics.adapters` | "Adapters" |
 | `settings.diagnostics.logs` | "Recent log" |
@@ -582,7 +595,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
-| `workspace.chats.filter` | "Filter…" |
+| `workspace.chats.filter` | "Search chats…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its messages?" |
@@ -642,6 +655,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.today.emptyWeather` | "Add your location to see the weather." |
 | `workspace.today.setLocation` | "Set your location" |
 | `workspace.today.emptyNews` | "No headlines right now." |
+| `workspace.today.loadFailed` | "Couldn't load this. Press Refresh to try again." |
 | `workspace.today.newEvent` | "New event" |
 | `workspace.today.edit` | "Edit" |
 | `workspace.today.editTitle` | "Home Widgets" |
@@ -795,14 +809,17 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.notes.deletedToast` | "Note deleted." |
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
+| `workspace.notes.todoTrashInfo` | _(template, 1 arg)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
-| `workspace.notes.trashBack` | "Back to Notes" |
+| `workspace.notes.trashBack` | "Back" |
 | `workspace.notes.restore` | "Restore" |
 | `workspace.notes.deleteForever` | "Delete Forever" |
 | `workspace.notes.deleteForeverTitle` | "Delete This Note Forever?" |
+| `workspace.notes.todoDeleteForeverTitle` | "Delete This To Do Forever?" |
 | `workspace.notes.deleteForeverBody` | "It cannot be restored." |
 | `workspace.notes.emptyTrash` | "Empty Trash" |
 | `workspace.notes.emptyTrashTitle` | "Empty the Trash?" |
+| `workspace.notes.todoEmptyTrashBody` | _(template, 1 arg)_ |
 | `workspace.notes.emptyTrashBody` | _(template, 1 arg)_ |
 | `workspace.notes.cancel` | "Cancel" |
 | `workspace.notes.daysLeft` | _(template, 1 arg)_ |

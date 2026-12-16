@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   configureFormat,
+  fmtZone,
   fmtDate,
   fmtDateTime,
   fmtDuration,
@@ -65,6 +66,8 @@ describe('format.ts golden matrix', () => {
     expect(fmtRelative(T + 45 * 60 * 1000, now, enUS12)).toBe('in 45 min');
     expect(fmtRelative(T - 3 * 86_400_000, now, enUS12)).toBe('3 days ago');
     expect(fmtRelative(T, now, enUS12)).toBe('now');
+    expect(fmtRelative(T - 21_000, now, enUS12)).toBe('now');
+    expect(fmtRelative(T + 59_000, now, enUS12)).toBe('now');
   });
 
   it('fmtNumber groups per locale', () => {
@@ -96,5 +99,20 @@ describe('configureFormat default context', () => {
     // restore so test order can't leak
     configureFormat(before);
     expect(fmtTime(T, { tz: TZ })).toBe('9:05 AM');
+  });
+});
+
+describe('fmtZone', () => {
+  const winter = Date.UTC(2026, 0, 15, 12);
+  const summer = Date.UTC(2026, 6, 15, 12);
+  it('reads as a place and its offset, following daylight saving', () => {
+    expect(fmtZone('America/New_York', winter)).toBe('New York (GMT-5)');
+    expect(fmtZone('America/New_York', summer)).toBe('New York (GMT-4)');
+    expect(fmtZone('Asia/Kolkata', winter)).toBe('Kolkata (GMT+5:30)');
+    expect(fmtZone('Europe/London', winter)).toBe('London (GMT)');
+    expect(fmtZone('UTC', winter)).toBe('UTC');
+  });
+  it('leaves a zone it cannot read as it is', () => {
+    expect(fmtZone('Not/AZone', winter)).toBe('Not/AZone');
   });
 });

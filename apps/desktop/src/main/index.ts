@@ -86,7 +86,7 @@ import { createDemoLlm } from './agent/llmDemo';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
-import { signInDevAdmin } from './auth/devAdmin';
+import { isLocalBackend, signInDevAdmin } from './auth/devAdmin';
 import { seedAdminDemo } from './auth/adminDemo';
 import { isLocked } from './auth/lock';
 import { createAccountSync, type AccountSync } from './auth/accountSync';
@@ -229,6 +229,8 @@ function boot(): void {
     app.setLoginItemSettings({ openAtLogin: open });
   };
 
+  // Sets how readily the wake word listens: off while locked or paused on battery, else the setting. Defined once the audio worker exists.
+  let applyWake: () => void = () => undefined;
   const settings = createSettingsService(repos.settings, {
     onChange: (next, prev) => {
       applyFormat(next);
@@ -236,7 +238,7 @@ function boot(): void {
       if (next.appearance !== prev.appearance) nativeTheme.themeSource = next.appearance;
       if (next.launchAtLogin !== prev.launchAtLogin) applyLoginItem(next.launchAtLogin);
       if (next.voice.pttHotkey !== prev.voice.pttHotkey || next.quickCapture.hotkey !== prev.quickCapture.hotkey) reRegisterHotkeys?.();
-      if (next.wake.sensitivity !== prev.wake.sensitivity) workerHost.send({ t: 'setSensitivity', v: next.wake.sensitivity });
+      if (next.wake.sensitivity !== prev.wake.sensitivity || next.voice.pauseWakeOnBattery !== prev.voice.pauseWakeOnBattery) applyWake();
       if (next.voice.orbIdleMode !== prev.voice.orbIdleMode) orbControllerRef?.refresh(); // L3.1
       if (next.orb.edge !== prev.orb.edge) dockOrbWindow(next.orb.edge);
       if (JSON.stringify(next.proactive) !== JSON.stringify(prev.proactive)) proactiveRef?.reconfigure();
@@ -301,7 +303,8 @@ function boot(): void {
   // The smoke gate drives a real turn end to end and must stay account-free and
   // offline (A2/C17): it verifies the app's own wiring, not the backend's. Left
   // in managed mode it would fail on AUTH_REQUIRED at the first turn.
-  const smoke = process.env['APOLLO_SMOKE'] === '1';
+  // Only from source: an installed app ignores the smoke flag everywhere.
+  const smoke = dev && process.env['APOLLO_SMOKE'] === '1';
   // Demo pointed at a backend (APOLLO_BACKEND_URL) uses its accounts; otherwise demo brings its own.
   const demoAccounts = demo && !config.env['APOLLO_BACKEND_URL'];
   const appMode = smoke || demoAccounts
@@ -350,8 +353,8 @@ function boot(): void {
   });
   const icsCalendars = createIcsCalendars({ repos, settings, fetchIcs: icsFetch, localZone: Intl.DateTimeFormat().resolvedOptions().timeZone, log });
   // Read the links again shortly after start and every six hours; a link that fails keeps what it had.
-  setTimeout(() => void icsCalendars.refreshAll(), 15_000).unref();
-  setInterval(() => void icsCalendars.refreshAll(), 6 * 60 * 60 * 1000).unref();
+  setTimeout(() => icsCalendars.refreshAll().catch(() => undefined), 15_000).unref();
+  setInterval(() => icsCalendars.refreshAll().catch(() => undefined), 6 * 60 * 60 * 1000).unref();
 
   // H6 ringing overlay: push to the orb + OS notification. DND suppresses sound only.
   function ringAlert(kind: 'timer' | 'alarm', id: string, label: string | null, body: string): void {
@@ -405,7 +408,8 @@ function boot(): void {
   // until someone has signed in. A screenshot or smoke run is exempt. `applyLock` is set once the
   // audio worker exists; before then there is nothing to switch off.
   let restoreDone = false;
-  const lockExempt = shotsProfile !== undefined || process.env['APOLLO_SMOKE'] === '1';
+  // Only from source: an installed app ignores the smoke flag, so it can never be opened without signing in.
+  const lockExempt = shotsProfile !== undefined || smoke;
   const locked = (): boolean => isLocked({ accounts, restoreDone, exempt: lockExempt, status: authSession.state().status });
   let applyLock: () => void = () => undefined;
 
@@ -721,9 +725,13 @@ function boot(): void {
     log,
   });
   // Locking switches the wake word off and closes the app's windows; unlocking brings the wake word back.
+  applyWake = (): void => {
+    const paused = settings.get().voice.pauseWakeOnBattery && powerMonitor.isOnBatteryPower();
+    workerHost.send({ t: 'setSensitivity', v: locked() || paused ? 0 : settings.get().wake.sensitivity });
+  };
   applyLock = (): void => {
     const lock = locked();
-    workerHost.send({ t: 'setSensitivity', v: lock ? 0 : settings.get().wake.sensitivity });
+    applyWake();
     if (lock && authSession.state().status === 'signedOut') {
       closeAppWindows();
       if (settings.get().onboarded) createOnboardingWindow();
@@ -1155,10 +1163,12 @@ function boot(): void {
       await authSession.signOut();
     },
     authPasswordSignIn: async (login, password) => {
-      // Working on Apollo: the account behind the admin / admin shortcut (never in an installed app).
+      // Working on Apollo: the account behind the admin / admin shortcut. Never in an installed app,
+      // and only against the built-in demo accounts or a server on this computer.
+      const adminShortcut = dev && (demoAccounts || isLocalBackend(config.backendBaseUrl));
       const result =
         login === DEV_ADMIN.email && password === DEV_ADMIN.password
-          ? await signInDevAdmin((e, p, o) => authSession.signInWithPassword(e, p, o), dev)
+          ? await signInDevAdmin((e, p, o) => authSession.signInWithPassword(e, p, o), adminShortcut)
           : await authSession.signInWithPassword(login, password);
       const userId = authSession.state().user?.id;
       if (!result.ok || !userId) return result;
@@ -1166,7 +1176,7 @@ function boot(): void {
       const accountName = authSession.state().user?.name;
       if (accountName && !settings.get().profile.name) settings.patch({ profile: { ...settings.get().profile, name: accountName.slice(0, 60) } });
       // The admin account starts out full of sample data, like a lived-in demo (only when run from source, only when empty).
-      if (dev && login === DEV_ADMIN.email) {
+      if (adminShortcut && login === DEV_ADMIN.email) {
         const call = (async (channel: string, req: unknown) => (handlers as unknown as Record<string, (r: unknown) => unknown>)[channel]!(req)) as Parameters<typeof seedAdminDemo>[0];
         try {
           if (await seedAdminDemo(call) && !settings.get().profile.homePlace) {
@@ -1291,7 +1301,7 @@ function boot(): void {
   }
 
   // First run (C18): show the 4-step onboarding until completed.
-  if (!settings.get().onboarded && process.env['APOLLO_SMOKE'] !== '1') {
+  if (!settings.get().onboarded && !smoke) {
     createOnboardingWindow();
   }
 
@@ -1413,8 +1423,7 @@ function boot(): void {
   // H7 battery pause: when on battery and pauseWakeOnBattery, disable wake
   // detection (sensitivity 0); PTT still works. Restore on AC.
   const applyBatteryWakePolicy = (): void => {
-    const paused = settings.get().voice.pauseWakeOnBattery && powerMonitor.isOnBatteryPower();
-    workerHost.send({ t: 'setSensitivity', v: paused ? 0 : settings.get().wake.sensitivity });
+    applyWake();
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.isDestroyed()) pushTo(win.webContents, 'voice.state', { state: voiceController.state() });
     }
@@ -1443,7 +1452,7 @@ function boot(): void {
   };
   reRegisterHotkeys();
 
-  if (process.env['APOLLO_SMOKE'] === '1') {
+  if (smoke) {
     orbWindow.webContents.once('did-finish-load', () => {
       // Drives a real turn over the bridge: IPC → router → orchestrator →
       // fast path → timer tool → agent.events back to the renderer. PART K:

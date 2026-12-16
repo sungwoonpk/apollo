@@ -18,7 +18,10 @@ export function glyphFor(condition: string): Glyph {
   return 'sun';
 }
 
-export function WeatherGlyph({ condition, size = 24 }: { condition: string; size?: number }): React.JSX.Element {
+const MOON = 'M15.5 4.5a7.5 7.5 0 1 0 4 13.4A6.5 6.5 0 0 1 15.5 4.5Z';
+
+/** `night` turns a clear sky into a moon and a partly cloudy one into a moon behind a cloud. */
+export function WeatherGlyph({ condition, size = 24, night = false }: { condition: string; size?: number; night?: boolean }): React.JSX.Element {
   const g = glyphFor(condition);
   const common = {
     width: size,
@@ -32,6 +35,21 @@ export function WeatherGlyph({ condition, size = 24 }: { condition: string; size
     'aria-label': condition,
     role: 'img' as const,
   };
+  if (night && g === 'sun') {
+    return (
+      <svg {...common}>
+        <path d={MOON} />
+      </svg>
+    );
+  }
+  if (night && g === 'partly') {
+    return (
+      <svg {...common}>
+        <path d="M10.5 3.2A4 4 0 1 0 13 9.6 3.4 3.4 0 0 1 10.5 3.2Z" />
+        <path d="M6 18h9a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 6 13a3 3 0 0 0 0 5Z" />
+      </svg>
+    );
+  }
   switch (g) {
     case 'sun':
       return (

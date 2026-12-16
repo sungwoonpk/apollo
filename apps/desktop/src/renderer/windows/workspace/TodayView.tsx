@@ -35,26 +35,36 @@ export function TodayView({
   const partOfDay = now.hour < 12 ? 'morning' : now.hour < 18 ? 'afternoon' : 'evening';
   const name = settings?.profile.name ?? '';
   const [editing, setEditing] = useState(false);
-  // What was just picked shows at once; the saved settings catch up a moment later.
-  const [picked, setPicked] = useState<HomeWidgetSlot[] | null>(null);
-  const layout = picked ?? homeLayout(settings?.home.widgets);
+  // What was just picked shows at once, and only while its save is on the way. Main sends
+  // settings.changed before settings.set answers, so once every save has answered the saved
+  // settings already hold it, and a later change made elsewhere (Settings, another window)
+  // is never hidden by an old pick.
+  const savedLayout = homeLayout(settings?.home.widgets);
+  const [picked, setPicked] = useState<{ slots: HomeWidgetSlot[]; pending: number } | null>(null);
+  const layout = picked ? picked.slots : savedLayout;
 
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
 
   const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
-  const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  // Waiting for weather and news, as opposed to having failed to get them.
+  const todayLoading = today === null && !todayFailed;
 
   const saveLayout = (next: HomeWidgetSlot[]): void => {
-    setPicked(next);
-    void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }));
+    setPicked((p) => ({ slots: next, pending: (p?.pending ?? 0) + 1 }));
+    const settled = (): void => setPicked((p) => (p && p.pending > 1 ? { ...p, pending: p.pending - 1 } : null));
+    void window.apollo
+      .call('settings.get', {})
+      .then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }))
+      .then(settled, settled);
   };
 
   const widget = (id: HomeWidget): React.JSX.Element => {
     switch (id) {
       case 'schedule':
         return (
-          <Section key={id} title={t.widgets.schedule} empty={(occ ?? []).length === 0 ? t.emptyEvents : null}>
+          <Section key={id} title={t.widgets.schedule} empty={occ !== null && occ.length === 0 ? t.emptyEvents : null}>
             {(occ ?? []).map((o) => (
               <Row key={`${o.eventId}-${o.occStartTs}`} onClick={() => onOpenCalendar(o.dateIso)}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
@@ -71,9 +81,9 @@ export function TodayView({
       case 'todo':
         return <TodoWidget key={id} onOpen={onOpenTodo} />;
       case 'weather':
-        return <WeatherStrip key={id} weather={today?.weather ?? null} onRefresh={reloadToday} />;
+        return <WeatherStrip key={id} loading={todayLoading} failed={today === null && todayFailed} weather={today?.weather ?? null} onRefresh={reloadToday} />;
       case 'news':
-        return <NewsSection key={id} items={today?.news ?? []} onRefresh={reloadToday} />;
+        return <NewsSection key={id} loading={todayLoading} failed={today === null && todayFailed} items={today?.news ?? []} onRefresh={reloadToday} />;
       case 'notes':
         return <NotesWidget key={id} onOpen={onOpenNote} />;
     }
@@ -97,7 +107,8 @@ export function TodayView({
         </button>
       </header>
 
-      {shown.length === 0 ? <EmptyState text={t.nothingShown} /> : shown.map((w) => widget(w.id))}
+      {/* The widgets wait for the saved layout, so a custom order never starts as the default and jumps. */}
+      {settings === null ? null : shown.length === 0 ? <EmptyState text={t.nothingShown} /> : shown.map((w) => widget(w.id))}
 
       {editing ? <EditHome layout={layout} onChange={saveLayout} onClose={() => setEditing(false)} /> : null}
     </div>
@@ -216,7 +227,19 @@ function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JS
   );
 }
 
-function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRefresh: () => void }): React.JSX.Element {
+function WeatherStrip({ weather, loading, failed, onRefresh }: { weather: Today['weather']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  if (failed) {
+    return <Section title={STRINGS.workspace.today.widgets.weather} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
+  }
+  // While the forecast is on its way, a quiet placeholder of the same size holds its place,
+  // instead of "Set your location" flashing and the page below jumping when it lands.
+  if (loading) {
+    return (
+      <Section title={STRINGS.workspace.today.widgets.weather} empty={null}>
+        <Skeleton height={96} />
+      </Section>
+    );
+  }
   // L2: an unset home place gets a single "Set your location" action.
   if (weather === null) {
     return (
@@ -236,7 +259,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
     <Section title={STRINGS.workspace.today.widgets.weather} empty={null} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
-          <WeatherGlyph condition={weather.now.condition} size={28} />
+          <WeatherGlyph condition={weather.now.condition} night={weather.now.night === true} size={28} />
           <span style={{ fontSize: 28, fontWeight: 600 }}>{weather.now.tempF}°</span>
           <span style={{ color: 'var(--text-2)' }}>{weather.now.condition}</span>
           <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>{weather.place}</span>
@@ -245,7 +268,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
           {weather.hours.map((hr) => (
             <div key={hr.iso} style={{ textAlign: 'center', minWidth: 44 }}>
               <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{fmtHour(DateTime.fromISO(hr.iso).hour)}</div>
-              <WeatherGlyph condition={hr.condition} size={18} />
+              <WeatherGlyph condition={hr.condition} night={hr.night === true} size={18} />
               <div style={{ fontSize: 'var(--fs-caption)' }}>{hr.temp}°</div>
             </div>
           ))}
@@ -255,7 +278,17 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
   );
 }
 
-function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: () => void }): React.JSX.Element {
+function NewsSection({ items, loading, failed, onRefresh }: { items: Today['news']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  if (failed) {
+    return <Section title={STRINGS.workspace.today.widgets.news} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
+  }
+  if (loading) {
+    return (
+      <Section title={STRINGS.workspace.today.widgets.news} empty={null}>
+        <Skeleton height={120} />
+      </Section>
+    );
+  }
   return (
     <Section
       title={STRINGS.workspace.today.widgets.news}
@@ -272,6 +305,11 @@ function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: ()
       ))}
     </Section>
   );
+}
+
+/** A soft block that holds a section's place while its data is on the way. */
+function Skeleton({ height }: { height: number }): React.JSX.Element {
+  return <div aria-hidden="true" className="apollo-skeleton" style={{ height, borderRadius: 'var(--radius-card)' }} />;
 }
 
 function Section({
