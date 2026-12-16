@@ -124,15 +124,16 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
   const deletePicked = (): void => {
     const ids = [...picked];
     if (ids.length === 0) return;
-    void Promise.all(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((done) => {
+    void Promise.allSettled(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((results) => {
+      // Whatever did go to the Trash can still be undone, even when one failed.
+      const tokens = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.undoToken] : []));
       const [firstId] = ids;
-      setToast({ restore: ids.length === 1 && firstId ? { kind: 'note', id: firstId } : null, undoTokens: done.map((d) => d.undoToken), message: ids.length === 1 ? undefined : n.deletedMany(ids.length) });
+      if (tokens.length > 0) {
+        setToast({ restore: ids.length === 1 && firstId ? { kind: 'note', id: firstId } : null, undoTokens: tokens, message: ids.length === 1 ? undefined : n.deletedMany(tokens.length) });
+      }
+      if (tokens.length < ids.length) setFailed(true);
       if (selectedId && picked.has(selectedId)) setSelectedId(null);
       stopSelecting();
-      reload();
-    }).catch(() => {
-      // Some may have gone before one failed: show what is left.
-      setFailed(true);
       reload();
     });
   };

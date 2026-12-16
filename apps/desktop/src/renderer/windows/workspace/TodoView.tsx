@@ -152,15 +152,14 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
   const deleteTicked = (): void => {
     const ids = [...ticked];
     if (ids.length === 0) return;
-    void Promise.all(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((done) => {
-      setToast({ restore: null, undoTokens: done.map((d) => d.undoToken), message: n.todoListsDeleted(ids.length) });
+    void Promise.allSettled(ids.map((id) => window.apollo.call('notes.delete', { id }))).then((results) => {
+      // Whatever did go to the Trash can still be undone, even when one failed.
+      const tokens = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.undoToken] : []));
+      if (tokens.length > 0) setToast({ restore: null, undoTokens: tokens, message: n.todoListsDeleted(tokens.length) });
+      if (tokens.length < ids.length) setFailed(true);
       if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
       stopSelecting();
       reloadAll();
-    }).catch(() => {
-      // Some may have gone before one failed: show what is left.
-      reloadAll();
-      setFailed(true);
     });
   };
 
@@ -351,7 +350,9 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
   const [toast, setToast] = useState<{ undoToken: string; message: string } | null>(null);
   // Select mode: tick several to-dos, then delete them together.
   const [selecting, setSelecting] = useState(false);
-  const [ticked, setTicked] = useState<Set<number>>(() => new Set());
+  // Ticks are kept by place and words, so a to-do that moved or changed under the list (a chat action, say) is not deleted by mistake.
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
+  const tickKey = (i: TodoItem): string => `${i.index}\u0000${i.text}`;
   const titleRef = useRef<HTMLInputElement>(null);
 
   // A file just made opens with its title selected, so typing names it.
@@ -395,15 +396,17 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
     setSelecting(false);
     setTicked(new Set());
   };
-  const tick = (index: number): void =>
+  const tick = (item: TodoItem): void =>
     setTicked((t) => {
+      const key = tickKey(item);
       const next = new Set(t);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
+  const tickedItems = items.filter((i) => ticked.has(tickKey(i)));
   const removeTicked = (): void => {
-    const indices = [...ticked];
+    const indices = tickedItems.map((i) => i.index);
     if (indices.length === 0) return;
     setOpen(null);
     void window.apollo
@@ -442,11 +445,11 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
         />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--sp-3)', margin: 'var(--sp-1) 0 var(--sp-4)' }}>
           <span aria-live="polite" style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
-            {selecting ? n.selectedCount(ticked.size) : n.todoProgress(items.filter((i) => i.checked).length, items.length)}
+            {selecting ? n.selectedCount(tickedItems.length) : n.todoProgress(items.filter((i) => i.checked).length, items.length)}
           </span>
           {selecting ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-              <button type="button" onClick={removeTicked} disabled={ticked.size === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: ticked.size === 0 ? 0.5 : 1, cursor: ticked.size === 0 ? 'default' : 'pointer' }}>
+              <button type="button" onClick={removeTicked} disabled={tickedItems.length === 0} style={{ ...footBtn, background: 'var(--danger-fill)', color: '#fff', opacity: tickedItems.length === 0 ? 0.5 : 1, cursor: tickedItems.length === 0 ? 'default' : 'pointer' }}>
                 <Icon name="trash" size={14} />
                 {n.delete}
               </button>
@@ -498,7 +501,7 @@ function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleE
             open={open === i.index}
             onToggle={() => toggle(i)}
             onRemove={() => remove(i)}
-            selecting={selecting ? { checked: ticked.has(i.index), onTick: () => tick(i.index) } : undefined}
+            selecting={selecting ? { checked: ticked.has(tickKey(i)), onTick: () => tick(i) } : undefined}
             onOpen={() => setOpen((o) => (o === i.index ? null : i.index))}
             onClose={() => setOpen(null)}
             onUpdate={(patch) => window.apollo.call('todos.updateItem', { listId: list.id, index: i.index, ...patch }).then(() => { both(); return true; }).catch(() => false)}
@@ -590,13 +593,17 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   const n = STRINGS.workspace.notes;
   const [bad, setBad] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const cancelled = useRef(false);
 
   useEffect(() => {
     const away = (e: MouseEvent): void => {
       if (rootRef.current && !rootRef.current.parentElement?.contains(e.target as Node)) onClose();
     };
     const key = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        cancelled.current = true; // Escape drops an unsaved edit; leaving any other way saves it
+        onClose();
+      }
     };
     window.addEventListener('mousedown', away);
     window.addEventListener('keydown', key);
@@ -615,12 +622,12 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   return (
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
       <div style={detailsLabel}>{n.todoText}</div>
-      <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} />
+      <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} isCancelled={() => cancelled.current} />
       <div style={{ ...detailsLabel, marginTop: 'var(--sp-3)' }}>{n.todoPriority}</div>
       <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
       <div style={{ marginTop: 'var(--sp-3)' }}>
         <div style={detailsLabel}>{n.todoDue}</div>
-        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} minDate={item.start ?? undefined} onChange={(due) => change({ due })} />
+        <DateButton compact value={item.due} placeholder={n.todoNoDate} clearLabel={n.todoClearDate} sundayFirst={sundayFirst} onChange={(due) => change({ due, ...(due && item.start && item.start > due ? { start: null } : {}) })} />
       </div>
       {bad ? <div role="alert" style={{ marginTop: 'var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--danger)' }}>{n.todoBadDates}</div> : null}
     </div>
@@ -628,13 +635,14 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
 }
 
 /** The words of a to-do. Saved on Enter or when the field is left; an empty field goes back to what it was. */
-function TextEdit({ value, label, onSave }: { value: string; label: string; onSave: (text: string) => void }): React.JSX.Element {
+function TextEdit({ value, label, onSave, isCancelled }: { value: string; label: string; onSave: (text: string) => void; isCancelled: () => boolean }): React.JSX.Element {
   const [draft, setDraft] = useState(value);
   // What the latest draft and the last saved words are, for the save that happens when the card is put away.
-  const latest = useRef({ draft: value, saved: value, onSave });
+  const latest = useRef({ draft: value, saved: value, onSave, isCancelled });
   useEffect(() => {
     latest.current.draft = draft;
     latest.current.onSave = onSave;
+    latest.current.isCancelled = isCancelled;
   });
   const commit = (): void => {
     const text = draft.trim();
@@ -649,7 +657,7 @@ function TextEdit({ value, label, onSave }: { value: string; label: string; onSa
     const ref = latest.current;
     return () => {
       const text = ref.draft.trim();
-      if (text && text !== ref.saved) {
+      if (text && text !== ref.saved && !ref.isCancelled()) {
         ref.saved = text;
         ref.onSave(text);
       }
