@@ -332,6 +332,10 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       await deps.store.deletePasswordReset(user.id);
       return null;
     }
+    // A new code may have been asked for between the read and the count; then the guess was
+    // counted against the new code, so it must not be checked against the old one.
+    const current = await deps.store.getPasswordReset(user.id);
+    if (!current || current.codeHash !== rec.codeHash) return null;
     const given = Buffer.from(hashCode(code, user.id));
     const wanted = Buffer.from(rec.codeHash);
     if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return null;
