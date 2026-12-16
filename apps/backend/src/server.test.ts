@@ -732,6 +732,31 @@ describe('forgotten password', () => {
     expect((await reset(app, code)).statusCode).toBe(400);
   });
 
+  it('a guess that straddles a new code is given back and never wipes the new code', async () => {
+    const realNote = store.notePasswordResetAttempt.bind(store);
+    let straddle: (() => Promise<void>) | null = null;
+    store.notePasswordResetAttempt = async (id) => {
+      const run = straddle;
+      straddle = null;
+      if (run) await run(); // a new code is asked for, and guessed at, after this guess read the old one
+      return realNote(id);
+    };
+    const app = await withAccount();
+    await ask(app);
+    const first = sent[0]!.code;
+    straddle = async () => {
+      await ask(app);
+      const fresh = sent[1]!.code;
+      const wrong = fresh === '000000' ? '000001' : '000000';
+      for (let i = 0; i < 5; i++) await verify(app, wrong);
+    };
+    expect((await verify(app, first)).json()).toEqual({ error: 'invalid_code' });
+    const user = await store.getUserByEmail(CREDS.email);
+    const rec = await store.getPasswordReset(user!.id);
+    expect(rec).not.toBeNull();
+    expect(rec!.attempts).toBe(5);
+  });
+
   it('a reset clears a lockout set by failed sign-ins with the username', async () => {
     const app = await withAccount();
     const byName = (password: string) => app.inject({ method: 'POST', url: '/auth/login', payload: { login: CREDS.username, password } });

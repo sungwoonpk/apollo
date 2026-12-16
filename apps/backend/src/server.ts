@@ -328,14 +328,19 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     // A count of 0 means the code is already gone (wiped by a guess that went over), so the copy read above is stale.
     const guesses = await deps.store.notePasswordResetAttempt(user.id);
     if (guesses === 0) return null;
+    // A new code may have been asked for between the read and the count; then the guess was
+    // counted against the new code without being checked against it. It fails, its count is
+    // given back, and it never wipes the new code.
+    const current = await deps.store.getPasswordReset(user.id);
+    if (!current) return null;
+    if (current.codeHash !== rec.codeHash) {
+      await deps.store.refundPasswordResetAttempt(user.id);
+      return null;
+    }
     if (guesses > RESET_MAX_GUESSES) {
       await deps.store.deletePasswordReset(user.id);
       return null;
     }
-    // A new code may have been asked for between the read and the count; then the guess was
-    // counted against the new code, so it must not be checked against the old one.
-    const current = await deps.store.getPasswordReset(user.id);
-    if (!current || current.codeHash !== rec.codeHash) return null;
     const given = Buffer.from(hashCode(code, user.id));
     const wanted = Buffer.from(rec.codeHash);
     if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return null;
