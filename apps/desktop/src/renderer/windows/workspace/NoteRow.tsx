@@ -260,6 +260,8 @@ export function NoteRow({
           aria-label={trailing.label}
           title={trailing.label}
           tabIndex={offset === 0 ? 0 : -1}
+          // Keeps focus where it is, so a name box being typed in is not closed by the press before the press can toggle it.
+          onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => { e.stopPropagation(); trailing.onPress(); }}
           style={{
             position: 'absolute', top: '50%', right: 8, transform: 'translateY(-50%)', zIndex: 2, width: 24, height: 24, padding: 0,
