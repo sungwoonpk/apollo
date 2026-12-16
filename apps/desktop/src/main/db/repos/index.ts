@@ -1,4 +1,5 @@
 import { type Db } from '../connection';
+import { type DataChanged } from '@apollo/shared';
 import { createDataBus, wrapMutations, type DataBus } from '../bus';
 import { createEventsRepo } from './events';
 import { createRemindersRepo } from './reminders';
@@ -19,11 +20,28 @@ import { createUsageLogRepo } from './usageLog';
 
 /** All mutating repo methods publish onto the DataBus (E2). */
 export function createRepos(db: Db, bus: DataBus = createDataBus()) {
+  // Inside a transaction the change events wait for the commit, so no window or rule
+  // hears about a row that a rollback then takes away.
+  let held: DataChanged[] | null = null;
+  const repoBus: DataBus = {
+    publish: (change) => (held ? void held.push(change) : bus.publish(change)),
+    subscribe: (fn) => bus.subscribe(fn),
+  };
   return {
     bus,
-    /** Runs `fn` as one database transaction: if it throws, none of its writes stay. */
+    /** Runs `fn` as one database transaction: if it throws, none of its writes stay and no change is announced. */
     transact<T>(fn: () => T): T {
-      return db.transaction(fn)();
+      if (held) return db.transaction(fn)(); // nested: the outer one announces
+      held = [];
+      let done: DataChanged[] = [];
+      try {
+        const result = db.transaction(fn)();
+        done = held;
+        return result;
+      } finally {
+        held = null;
+        for (const change of done) bus.publish(change);
+      }
     },
     events: wrapMutations(
       createEventsRepo(db),
@@ -36,7 +54,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         addExdate: { op: 'update', id: 'arg0' },
         removeExdate: { op: 'update', id: 'arg0' },
       },
-      bus,
+      repoBus,
     ),
     reminders: wrapMutations(
       createRemindersRepo(db),
@@ -51,7 +69,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         softDelete: { op: 'delete', id: 'arg0' },
         restore: { op: 'update', id: 'arg0' },
       },
-      bus,
+      repoBus,
     ),
     timers: wrapMutations(
       createTimersRepo(db),
@@ -62,7 +80,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         uncancel: { op: 'create', id: 'arg0' },
         markFired: { op: 'update', id: 'arg0' },
       },
-      bus,
+      repoBus,
     ),
     alarms: createAlarmsRepo(db),
     notes: wrapMutations(
@@ -78,7 +96,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         restore: { op: 'update', id: 'arg0' },
         purge: { op: 'delete', id: 'arg0' },
       },
-      bus,
+      repoBus,
     ),
     todos: wrapMutations(
       createTodosRepo(db),
@@ -90,7 +108,7 @@ export function createRepos(db: Db, bus: DataBus = createDataBus()) {
         softDelete: { op: 'delete', id: 'arg0' },
         restore: { op: 'update', id: 'arg0' },
       },
-      bus,
+      repoBus,
     ),
     contacts: createContactsRepo(db),
     conversations: createConversationsRepo(db),
