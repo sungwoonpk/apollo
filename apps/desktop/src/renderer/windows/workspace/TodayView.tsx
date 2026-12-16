@@ -35,13 +35,13 @@ export function TodayView({
   const partOfDay = now.hour < 12 ? 'morning' : now.hour < 18 ? 'afternoon' : 'evening';
   const name = settings?.profile.name ?? '';
   const [editing, setEditing] = useState(false);
-  // What was just picked shows at once; the saved settings catch up a moment later. It is only
-  // used while the saved layout is still the one it was picked from, so a change made
-  // elsewhere (Settings, another window) is never hidden by an old pick.
+  // What was just picked shows at once, and only while its save is on the way. Main sends
+  // settings.changed before settings.set answers, so once every save has answered the saved
+  // settings already hold it, and a later change made elsewhere (Settings, another window)
+  // is never hidden by an old pick.
   const savedLayout = homeLayout(settings?.home.widgets);
-  const savedKey = JSON.stringify(savedLayout);
-  const [picked, setPicked] = useState<{ slots: HomeWidgetSlot[]; base: string } | null>(null);
-  const layout = picked && picked.base === savedKey ? picked.slots : savedLayout;
+  const [picked, setPicked] = useState<{ slots: HomeWidgetSlot[]; pending: number } | null>(null);
+  const layout = picked ? picked.slots : savedLayout;
 
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
@@ -50,8 +50,12 @@ export function TodayView({
   const { data: today, reload: reloadToday } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
 
   const saveLayout = (next: HomeWidgetSlot[]): void => {
-    setPicked({ slots: next, base: savedKey });
-    void window.apollo.call('settings.get', {}).then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }));
+    setPicked((p) => ({ slots: next, pending: (p?.pending ?? 0) + 1 }));
+    const settled = (): void => setPicked((p) => (p && p.pending > 1 ? { ...p, pending: p.pending - 1 } : null));
+    void window.apollo
+      .call('settings.get', {})
+      .then((s) => window.apollo.call('settings.set', { ...s, home: { ...s.home, widgets: next } }))
+      .then(settled, settled);
   };
 
   const widget = (id: HomeWidget): React.JSX.Element => {
