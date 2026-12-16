@@ -3,7 +3,7 @@ import { STRINGS, type ToolDef } from '@apollo/shared';
 import { type NotesRepo } from '../db/repos/notes';
 import { type UndoRepo } from '../db/repos/undo';
 import { appendChecklistItem, readChecklist } from '../notes/listNote';
-import { listItems, todoTree } from '../notes/todos';
+import { listItems, todoLoose, todoTree } from '../notes/todos';
 
 export interface NoteToolDeps {
   notes: NotesRepo;
@@ -78,7 +78,11 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
     params: z.object({ folder: z.string().max(60).optional() }),
     async execute(a) {
       const want = a.folder?.trim().toLowerCase();
-      const folders = todoTree(deps.notes).filter((f) => !want || f.title.toLowerCase() === want);
+      // Files in no folder read as a folder of their own, left out when one folder was asked for.
+      const loose = todoLoose(deps.notes);
+      const folders = [...todoTree(deps.notes), ...(loose.length > 0 && !want ? [{ id: '', title: '', lists: loose }] : [])].filter(
+        (f) => !want || f.title.toLowerCase() === want,
+      );
       const lines: string[] = [];
       const card: string[] = [];
       let total = 0;
@@ -87,8 +91,9 @@ export function createNoteTools(deps: NoteToolDeps): ToolDef[] {
         for (const l of f.lists) {
           const items = listItems(deps.notes, l.id) ?? [];
           if (items.length === 0) continue;
-          lines.push(`${f.title} / ${l.title}:`);
-          card.push(`${f.title} / ${l.title}`);
+          const where = f.id ? `${f.title} / ${l.title}` : l.title;
+          lines.push(`${where}:`);
+          card.push(where);
           for (const i of items) {
             total += 1;
             if (!i.checked) open += 1;

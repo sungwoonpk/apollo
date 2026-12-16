@@ -38,6 +38,28 @@ describe('To Do page through the workspace handlers', () => {
     expect(h['todos.tree']()[0]!.lists.map((l) => l.id)).toEqual([listId]);
   });
 
+  it('keeps To Do files that sit in no folder, apart from the folders', () => {
+    const h = handlers();
+    const { id: folderId } = h['todos.createFolder']({ name: 'Work' });
+    const { id: inFolder } = h['todos.createList']({ folderId, name: 'Launch' });
+    const { id: loose } = h['todos.createList']({ name: 'Errands' });
+    // The same name in the same place is the same file; in another place it is a new one.
+    expect(h['todos.createList']({ folderId: null, name: 'errands' })).toEqual({ id: loose });
+    expect(h['todos.createList']({ folderId, name: 'Errands' }).id).not.toBe(loose);
+
+    h['todos.addItem']({ listId: loose, text: 'post office' });
+    expect(h['todos.loose']()).toEqual([{ id: loose, title: 'Errands', open: 1, done: 0 }]);
+    expect(h['todos.tree']().flatMap((f) => f.lists.map((l) => l.id))).not.toContain(loose);
+    expect(h['todos.tree']()[0]!.lists.map((l) => l.id)).toContain(inFolder);
+    expect(h['todos.items']({ listId: loose }).map((i) => i.text)).toEqual(['post office']);
+
+    // Deleting it goes to the Trash with an Undo, like any file.
+    const { undoToken } = h['notes.delete']({ id: loose });
+    expect(h['todos.loose']()).toEqual([]);
+    h['undo.apply']({ undoToken });
+    expect(h['todos.loose']().map((l) => l.id)).toEqual([loose]);
+  });
+
   it('removes to-dos one or several at a time, and Undo brings them back where they were', () => {
     const h = handlers();
     const { id: folderId } = h['todos.createFolder']({ name: 'Home' });
@@ -60,7 +82,7 @@ describe('To Do page through the workspace handlers', () => {
   });
 
   it('every To Do and folder channel is a real, validated channel', () => {
-    for (const ch of ['todos.tree', 'todos.items', 'todos.createFolder', 'todos.renameFolder', 'todos.createList', 'todos.renameList', 'todos.addItem', 'todos.setItem', 'todos.updateItem', 'todos.removeItem', 'todos.removeItems', 'folders.delete', 'noteFolders.list', 'noteFolders.create', 'noteFolders.rename', 'notes.move']) {
+    for (const ch of ['todos.tree', 'todos.loose', 'todos.items', 'todos.createFolder', 'todos.renameFolder', 'todos.createList', 'todos.renameList', 'todos.addItem', 'todos.setItem', 'todos.updateItem', 'todos.removeItem', 'todos.removeItems', 'folders.delete', 'noteFolders.list', 'noteFolders.create', 'noteFolders.rename', 'notes.move']) {
       expect(Object.keys(invokeChannels)).toContain(ch);
     }
   });

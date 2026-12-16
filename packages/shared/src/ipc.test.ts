@@ -108,6 +108,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
   'todos.addItem': { req: { listId: 'n1', text: 'send report' }, res: { ok: true } },
   'todos.setItem': { req: { listId: 'n1', index: 0, checked: true }, res: { ok: true } },
   'todos.updateItem': { req: { listId: 'n1', index: 0, priority: 1, due: '2026-12-20' }, res: { ok: true } },
+  'todos.loose': { req: {}, res: [{ id: 'n1', title: 'Errands', open: 1, done: 0 }] },
   'todos.removeItem': { req: { listId: 'n1', index: 0 }, res: { undoToken: 'u1' } },
   'todos.removeItems': { req: { listId: 'n1', indices: [0, 2] }, res: { undoToken: 'u1' } },
   'folders.delete': { req: { id: 'f1' }, res: { undoToken: 'u1' } },

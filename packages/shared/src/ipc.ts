@@ -313,6 +313,11 @@ export const invokeChannels = {
       }),
     ),
   },
+  // To Do files that are in no folder.
+  'todos.loose': {
+    req: z.object({}),
+    res: z.array(z.object({ id: z.string(), title: z.string(), open: z.number().int(), done: z.number().int() })),
+  },
   'todos.items': {
     req: z.object({ listId: z.string() }),
     res: z.array(
@@ -328,7 +333,8 @@ export const invokeChannels = {
   },
   'todos.createFolder': { req: z.object({ name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameFolder': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
-  'todos.createList': { req: z.object({ folderId: z.string(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
+  // A file with no folder: leave folderId out.
+  'todos.createList': { req: z.object({ folderId: z.string().nullish(), name: z.string().trim().min(1).max(60) }), res: z.object({ id: z.string() }) },
   'todos.renameList': { req: z.object({ id: z.string(), name: z.string().trim().min(1).max(60) }), res: ackSchema },
   // A new to-do can come with its priority (1 most urgent to 5) and due date.
   'todos.addItem': {

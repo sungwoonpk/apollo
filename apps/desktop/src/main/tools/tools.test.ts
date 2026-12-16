@@ -133,4 +133,18 @@ describe('note.readList reads every To Do', () => {
     expect(one.llmText).toContain('Home / Chores:');
     expect(one.llmText).not.toContain('send report');
   });
+
+  it('reads To Do files that are in no folder by their own name, and leaves them out of a one-folder read', async () => {
+    const { createList, addItem } = await import('../notes/todos');
+    const errands = createList(repos.notes, null, 'Errands').id;
+    addItem(repos.notes, errands, 'post office');
+
+    const all = await reg.execute('note.readList', {}, makeCtx());
+    expect(all.llmText).toContain('Errands:');
+    expect(all.llmText).toContain('[open] post office');
+    expect(all.llmText).not.toContain('/ Errands');
+
+    const folderOnly = await reg.execute('note.readList', { folder: 'Work' }, makeCtx());
+    expect(folderOnly.llmText).not.toContain('post office');
+  });
 });

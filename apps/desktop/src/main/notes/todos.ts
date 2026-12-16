@@ -1,7 +1,7 @@
 import { readChecklistFromDoc, removeChecklistItemAt, setChecklistItemChecked, setChecklistItemDetails, splitTitle, joinTitle, EMPTY_DOC, type NoteDoc, type TodoPriority } from '@apollo/shared';
 import { TODO_LIST_TAG, type NotesRepo } from '../db/repos/notes';
 import { appendChecklistItem, findListNote } from './listNote';
-import { childRows, createFolder as createFolderOf, createTodoList, folderRows, renameNote, titleOf } from './folders';
+import { childRows, createFolder as createFolderOf, createTodoList, folderRows, looseTodoLists, renameNote, titleOf } from './folders';
 
 /**
  * The To Do page: folders, and inside each folder To Do "files" (lists) that
@@ -81,6 +81,13 @@ export function todoTree(notes: NotesRepo): TodoFolder[] {
       lists,
     };
   });
+}
+
+/** To Do files that are in no folder, in the order they were made. */
+export function todoLoose(notes: NotesRepo): TodoList[] {
+  return looseTodoLists(notes)
+    .filter((r) => !r.deletedAt)
+    .map((r) => ({ id: r.id, title: titleOf(r), ...count(itemsOf(notes, r.id)) }));
 }
 
 /** The to-dos in one file, empty ones left out. Null when the file is gone. */
