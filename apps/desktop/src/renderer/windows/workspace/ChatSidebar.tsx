@@ -17,6 +17,8 @@ export interface ChatSidebarProps {
   refreshTick: number;
   onNewChat: () => void;
   onSelect: (id: string) => void;
+  /** A conversation was deleted, so the view can leave it if it is the one open. */
+  onDeleted?: (id: string) => void;
 }
 
 const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
@@ -26,7 +28,7 @@ const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
  * Yesterday/Previous 7 days/Older), per-row Rename/Pin/Delete, collapsible
  * (persisted), and the history-disabled notice.
  */
-export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect }: ChatSidebarProps): React.JSX.Element {
+export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect, onDeleted }: ChatSidebarProps): React.JSX.Element {
   // Null until the first list arrives, so "no chats" never flashes before it.
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(() => lastRead<ConversationSummary[]>('conversations.list'));
   const [filter, setFilter] = useState('');
@@ -90,6 +92,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
     void window.apollo.call('conversations.delete', { id }).then(() => {
       setConfirmDelete(null);
       reload();
+      onDeleted?.(id);
     });
   };
 

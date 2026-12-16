@@ -55,6 +55,8 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
     // Only a settled thread is kept: one caught mid-answer would come back still streaming.
     if (thread.convId && !thread.turnId && !thread.streaming && !thread.cancelWindow) {
       rememberRead('chat.thread', { ...thread, activity: null, usedTools: [] });
+    } else if (!thread.convId) {
+      rememberRead('chat.thread', null);
     }
   }, [thread]);
 
@@ -80,6 +82,8 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
       } else {
         const { id } = await window.apollo.call('conversations.active', {});
         if (id) await openConversation(id, false);
+        // None is open: drop a thread kept from last time rather than show it.
+        else setThread((s) => (s.turnId || s.streaming ? s : emptyThread()));
       }
     })();
   }, [initialConvId, openConversation]);
@@ -260,6 +264,10 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
         refreshTick={sidebarTick}
         onNewChat={onNewChat}
         onSelect={(id) => void openConversation(id, true)}
+        // Deleting the conversation that is open starts a new one instead of leaving it on screen.
+        onDeleted={(id) => {
+          if (threadRef.current.convId === id) onNewChat();
+        }}
       />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: 'var(--sp-2) var(--sp-3)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>
