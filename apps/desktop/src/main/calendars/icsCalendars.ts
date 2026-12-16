@@ -36,7 +36,11 @@ export function createIcsCalendars(deps: IcsCalendarsDeps) {
 
       const id = `ics-${newId()}`;
       const r = await sync({ id, url });
-      if (!r.ok) return { ok: false, error: r.error };
+      if (!r.ok) {
+        // A read that broke partway may have written some events already; nothing owns them yet.
+        deps.repos.events.deleteByCalendar(id);
+        return { ok: false, error: r.error };
+      }
 
       const name = req.name?.trim() || r.name || new URL(url).hostname;
       const cal: CalendarCollection = { id, name, color: nextColor(cur.calendars.active), kind: 'ics', readOnly: true, url };

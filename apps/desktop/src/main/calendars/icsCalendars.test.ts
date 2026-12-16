@@ -111,4 +111,19 @@ describe('calendars from a link', () => {
     });
     expect(await c.refreshAll()).toEqual({ ok: true, calendars: 1, events: 1 });
   });
+
+  it('a link that breaks partway through being added leaves none of its events behind', async () => {
+    text = `BEGIN:VCALENDAR\r\n${['a', 'b', 'c'].map((uid) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${uid}\r\nDTSTART:20261215T150000Z\r\nEND:VEVENT\r\n`).join('')}END:VCALENDAR\r\n`;
+    let made = 0;
+    const create = repos.events.create.bind(repos.events);
+    const flaky = { ...repos, events: Object.assign(Object.create(repos.events) as Repos['events'], { create: (...args: Parameters<Repos['events']['create']>) => {
+      made += 1;
+      if (made === 2) throw new Error('disk full');
+      return create(...args);
+    } }) };
+    const c = createIcsCalendars({ repos: flaky, settings: { get: () => settings, set: (s) => { settings = s; } }, fetchIcs: async () => ({ ok: true, text }), localZone: 'UTC' });
+    expect(await c.add({ url: 'https://example.com/a.ics' })).toEqual({ ok: false, error: 'unreachable' });
+    expect(made).toBe(2);
+    expect(repos.events.allActive().filter((e) => e.calendarId.startsWith('ics-'))).toEqual([]);
+  });
 });
