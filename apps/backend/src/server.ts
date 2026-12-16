@@ -305,11 +305,10 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
       const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
       await deps.store.putPasswordReset(user.id, { codeHash: hashCode(code, user.id), expiresAt: at + RESET_TTL_MS });
       if (deps.mailer) {
-        try {
-          await deps.mailer.sendPasswordResetCode(user.email, code);
-        } catch (e) {
+        // Not waited for: a mail round trip would make an address with an account answer slower than one without.
+        deps.mailer.sendPasswordResetCode(user.email, code).catch((e: unknown) => {
           req.log.error({ err: e instanceof Error ? e.message : String(e) }, 'password reset mail failed');
-        }
+        });
       } else {
         req.log.warn('password reset asked for, but no mailer is set up');
       }
