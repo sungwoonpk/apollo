@@ -25,7 +25,8 @@ const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
  * (persisted), and the history-disabled notice.
  */
 export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect }: ChatSidebarProps): React.JSX.Element {
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  // Null until the first list arrives, so "no chats" never flashes before it.
+  const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
   const [filter, setFilter] = useState('');
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -83,7 +84,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
     });
   };
 
-  const groups = groupConversations(filterConversations(conversations, filter));
+  const groups = groupConversations(filterConversations(conversations ?? [], filter));
 
   return (
     <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
@@ -107,7 +108,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
       ) : (
         <>
           <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--sp-2) var(--sp-2) var(--sp-3)' }}>
-            {groups.length === 0 ? (
+            {conversations !== null && groups.length === 0 ? (
               <EmptyState text={STRINGS.workspace.chats.empty} />
             ) : null}
             {groups.map((g) => (

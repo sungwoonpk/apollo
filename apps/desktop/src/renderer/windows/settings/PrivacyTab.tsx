@@ -219,7 +219,7 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
 interface ActionRow { id: string; ts: number; tool: string; summary: string; outcome: string }
 
 function ActionLogSection(): React.JSX.Element {
-  const [rows, setRows] = useState<ActionRow[]>([]);
+  const [rows, setRows] = useState<ActionRow[] | null>(null);
   useEffect(() => {
     void window.apollo.call('actionLog.list', {}).then(setRows);
   }, []);
@@ -227,7 +227,7 @@ function ActionLogSection(): React.JSX.Element {
   return (
     <section style={{ margin: 'var(--sp-4) 0' }}>
       <h4 style={subTitle}>{STRINGS.settings.privacy.actionLog}</h4>
-      {rows.length === 0 ? (
+      {rows === null ? null : rows.length === 0 ? (
         <EmptyState small text={STRINGS.settings.privacy.actionLogEmpty} />
       ) : (
         rows.map((r) => (

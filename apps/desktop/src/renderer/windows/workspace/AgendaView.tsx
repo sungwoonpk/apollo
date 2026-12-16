@@ -56,7 +56,7 @@ export function AgendaView({ anchor, localTz: _localTz }: { anchor: DateTime; lo
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: 'var(--sp-5)' }}>
-      {groups.length === 0 ? (
+      {occ === null ? null : groups.length === 0 ? (
         <EmptyState text={STRINGS.workspace.today.emptyEvents} />
       ) : (
         groups.map(([dateIso, events]) => (

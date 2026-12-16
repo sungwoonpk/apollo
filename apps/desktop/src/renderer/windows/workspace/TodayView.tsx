@@ -62,7 +62,7 @@ export function TodayView({
     switch (id) {
       case 'schedule':
         return (
-          <Section key={id} title={t.widgets.schedule} empty={(occ ?? []).length === 0 ? t.emptyEvents : null}>
+          <Section key={id} title={t.widgets.schedule} empty={occ !== null && occ.length === 0 ? t.emptyEvents : null}>
             {(occ ?? []).map((o) => (
               <Row key={`${o.eventId}-${o.occStartTs}`} onClick={() => onOpenCalendar(o.dateIso)}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
@@ -79,9 +79,9 @@ export function TodayView({
       case 'todo':
         return <TodoWidget key={id} onOpen={onOpenTodo} />;
       case 'weather':
-        return <WeatherStrip key={id} weather={today?.weather ?? null} onRefresh={reloadToday} />;
+        return <WeatherStrip key={id} loading={today === null} weather={today?.weather ?? null} onRefresh={reloadToday} />;
       case 'news':
-        return <NewsSection key={id} items={today?.news ?? []} onRefresh={reloadToday} />;
+        return <NewsSection key={id} loading={today === null} items={today?.news ?? []} onRefresh={reloadToday} />;
       case 'notes':
         return <NotesWidget key={id} onOpen={onOpenNote} />;
     }
@@ -105,7 +105,8 @@ export function TodayView({
         </button>
       </header>
 
-      {shown.length === 0 ? <EmptyState text={t.nothingShown} /> : shown.map((w) => widget(w.id))}
+      {/* The widgets wait for the saved layout, so a custom order never starts as the default and jumps. */}
+      {settings === null ? null : shown.length === 0 ? <EmptyState text={t.nothingShown} /> : shown.map((w) => widget(w.id))}
 
       {editing ? <EditHome layout={layout} onChange={saveLayout} onClose={() => setEditing(false)} /> : null}
     </div>
@@ -224,7 +225,16 @@ function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JS
   );
 }
 
-function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRefresh: () => void }): React.JSX.Element {
+function WeatherStrip({ weather, loading, onRefresh }: { weather: Today['weather']; loading: boolean; onRefresh: () => void }): React.JSX.Element {
+  // While the forecast is on its way, a quiet placeholder of the same size holds its place,
+  // instead of "Set your location" flashing and the page below jumping when it lands.
+  if (loading) {
+    return (
+      <Section title={STRINGS.workspace.today.widgets.weather} empty={null}>
+        <Skeleton height={96} />
+      </Section>
+    );
+  }
   // L2: an unset home place gets a single "Set your location" action.
   if (weather === null) {
     return (
@@ -263,7 +273,14 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
   );
 }
 
-function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: () => void }): React.JSX.Element {
+function NewsSection({ items, loading, onRefresh }: { items: Today['news']; loading: boolean; onRefresh: () => void }): React.JSX.Element {
+  if (loading) {
+    return (
+      <Section title={STRINGS.workspace.today.widgets.news} empty={null}>
+        <Skeleton height={120} />
+      </Section>
+    );
+  }
   return (
     <Section
       title={STRINGS.workspace.today.widgets.news}
@@ -280,6 +297,11 @@ function NewsSection({ items, onRefresh }: { items: Today['news']; onRefresh: ()
       ))}
     </Section>
   );
+}
+
+/** A soft block that holds a section's place while its data is on the way. */
+function Skeleton({ height }: { height: number }): React.JSX.Element {
+  return <div aria-hidden="true" className="apollo-skeleton" style={{ height, borderRadius: 'var(--radius-card)' }} />;
 }
 
 function Section({

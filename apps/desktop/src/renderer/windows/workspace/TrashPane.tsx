@@ -44,7 +44,7 @@ export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => voi
           ) : null}
           <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
         </div>
-        {items.length === 0 ? (
+        {trashed === null ? null : items.length === 0 ? (
           <EmptyState text={n.trashEmpty} />
         ) : (
           items.map((note) => {
