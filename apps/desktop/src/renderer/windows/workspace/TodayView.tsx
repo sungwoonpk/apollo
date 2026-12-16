@@ -46,8 +46,8 @@ export function TodayView({
   const dayStart = now.startOf('day').toMillis();
   const dayEnd = now.endOf('day').toMillis();
 
-  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd]);
-  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}));
+  const { data: occ } = useDataSync<OccurrenceDTO[]>(['event'], () => window.apollo.call('events.list', { startMs: dayStart, endMs: dayEnd }), [dayStart, dayEnd], 'events.list');
+  const { data: today, reload: reloadToday, failed: todayFailed } = useDataSync<Today>(['event'], () => window.apollo.call('workspace.today', {}), [], 'workspace.today');
   // Waiting for weather and news, as opposed to having failed to get them.
   const todayLoading = today === null && !todayFailed;
 
@@ -182,7 +182,7 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
       lists.map((l) => window.apollo.call('todos.items', { listId: l.id }).then((items) => items.map((item) => ({ listId: l.id, listTitle: l.title, item })))),
     );
     return per.flat();
-  });
+  }, [], 'home.todos');
   const today = todayIso();
   const items = homeTodos(data ?? [], today);
   return (
@@ -211,7 +211,7 @@ function TodoWidget({ onOpen }: { onOpen: (listId: string) => void }): React.JSX
 /** Pinned notes, to open in one press. */
 function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JSX.Element {
   const t = STRINGS.workspace.today;
-  const { data } = useDataSync<NoteListItem[]>(['note'], () => window.apollo.call('notes.list', { limit: 200 }));
+  const { data } = useDataSync<NoteListItem[]>(['note'], () => window.apollo.call('notes.list', { limit: 200 }), [], 'home.notes');
   const pinned = (data ?? []).filter((n) => n.pinned).slice(0, 6);
   return (
     <Section title={t.widgets.notes} empty={data !== null && pinned.length === 0 ? t.emptyNotes : null}>
@@ -228,6 +228,7 @@ function NotesWidget({ onOpen }: { onOpen: (noteId: string) => void }): React.JS
 }
 
 function WeatherStrip({ weather, loading, failed, onRefresh }: { weather: Today['weather']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  const [handoff, endHandoff] = useHandoff(loading);
   if (failed) {
     return <Section title={STRINGS.workspace.today.widgets.weather} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
   }
@@ -257,7 +258,7 @@ function WeatherStrip({ weather, loading, failed, onRefresh }: { weather: Today[
   }
   return (
     <Section title={STRINGS.workspace.today.widgets.weather} empty={null} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}>
-      <div>
+      <div className={handoff ? 'apollo-reveal' : undefined} onAnimationEnd={endHandoff}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
           <WeatherGlyph condition={weather.now.condition} night={weather.now.night === true} size={28} />
           <span style={{ fontSize: 28, fontWeight: 600 }}>{weather.now.tempF}°</span>
@@ -279,6 +280,7 @@ function WeatherStrip({ weather, loading, failed, onRefresh }: { weather: Today[
 }
 
 function NewsSection({ items, loading, failed, onRefresh }: { items: Today['news']; loading: boolean; failed: boolean; onRefresh: () => void }): React.JSX.Element {
+  const [handoff, endHandoff] = useHandoff(loading);
   if (failed) {
     return <Section title={STRINGS.workspace.today.widgets.news} empty={STRINGS.workspace.today.loadFailed} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }} />;
   }
@@ -295,6 +297,7 @@ function NewsSection({ items, loading, failed, onRefresh }: { items: Today['news
       empty={items.length === 0 ? STRINGS.workspace.today.emptyNews : null}
       action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}
     >
+      <div className={handoff ? 'apollo-reveal' : undefined} onAnimationEnd={endHandoff}>
       {items.map((n) => (
         // A headline opens its story in the browser (windows.ts sends https links to the system browser).
         <Row key={n.url} href={n.url}>
@@ -303,13 +306,27 @@ function NewsSection({ items, loading, failed, onRefresh }: { items: Today['news
           <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)', flexShrink: 0, marginLeft: 'var(--sp-2)' }}>{n.source}</span>
         </Row>
       ))}
+      </div>
     </Section>
   );
 }
 
-/** A soft block that holds a section's place while its data is on the way. */
+/** A soft block that holds a section's place while its data is on the way, with a light sweeping over it. */
 function Skeleton({ height }: { height: number }): React.JSX.Element {
-  return <div aria-hidden="true" className="apollo-skeleton" style={{ height, borderRadius: 'var(--radius-card)' }} />;
+  return <div aria-hidden="true" className="apollo-shimmer" style={{ height, borderRadius: 'var(--radius-card)' }} />;
+}
+
+/**
+ * Whether a section's content should be revealed by the same sweep that ran over its
+ * placeholder: only when the placeholder was on screen first, so content that was already
+ * there (Home opened again) just shows. The second value ends it once the sweep is over.
+ */
+function useHandoff(loading: boolean): [boolean, (e: React.AnimationEvent) => void] {
+  const [handoff, setHandoff] = useState(loading);
+  const end = (e: React.AnimationEvent): void => {
+    if (e.target === e.currentTarget) setHandoff(false);
+  };
+  return [handoff, end];
 }
 
 function Section({

@@ -3,6 +3,7 @@ import { newId, STRINGS, type AgentEvent, type CardPayload, type SuggestionDTO, 
 import { OrbSphere } from '../../components/OrbSphere';
 import { CardShell, CardView } from '../../components/cards/CardView';
 import { Icon } from '../../components/Icon';
+import { SwapIcon } from '../../components/SwapIcon';
 import { StageCard } from '../../components/StageCard';
 import { NudgeCard, NudgeGroupCard } from '../../components/NudgeCard';
 import { RingingCard, type RingingAlert } from '../../components/RingingCard';
@@ -446,7 +447,7 @@ export function OrbApp(): React.JSX.Element {
                   onClick={() => void window.apollo.call('settings.get', {}).then((cur) => window.apollo.call('settings.set', { ...cur, orb: { ...cur.orb, edge: left ? 'right' : 'left' } }))}
                   style={toolBtn(false)}
                 >
-                  <Icon name={left ? 'moveRight' : 'moveLeft'} size={14} />
+                  <SwapIcon names={['moveLeft', 'moveRight']} show={left ? 'moveRight' : 'moveLeft'} size={14} />
                 </button>
                 <button
                   aria-label={STRINGS.cards.dismiss}

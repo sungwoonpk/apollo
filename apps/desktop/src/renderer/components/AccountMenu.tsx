@@ -192,6 +192,7 @@ const panel: React.CSSProperties = {
   position: 'absolute',
   bottom: '100%',
   left: 0,
+  transformOrigin: 'bottom left',
   minWidth: 220,
   marginBottom: 'var(--sp-1)',
   background: 'var(--surface)',

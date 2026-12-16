@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { approach, orbTargets, type OrbMotionState } from '../lib/orbMotion';
+import { approach, CALM_FRAME_MS, orbAtRest, orbTargets, type OrbMotionState } from '../lib/orbMotion';
 
 /**
  * The Apollo orb: a smooth glass sphere with a slow, soft color flow. One fragment
@@ -171,6 +171,8 @@ export function OrbSphere(p: OrbSphereProps): React.JSX.Element {
     const sm = { swirl: 0.35, energy: 0.15, error: 0, hover: 0, level: 0, px: 0, py: 0 };
     let time = Math.random() * 100;
     let last = performance.now();
+    // When the last drawing was made, so a resting orb can skip screen refreshes.
+    let drawnAt = 0;
     let raf = 0;
     let stopped = false;
 
@@ -197,6 +199,9 @@ export function OrbSphere(p: OrbSphereProps): React.JSX.Element {
           click = -1;
         }
       }
+      const rest = orbAtRest(state, sm, tg, pointer.current.over, click >= 0);
+      if (rest && now - drawnAt < CALM_FRAME_MS) return;
+      drawnAt = now;
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(uRes, el.width, el.height);

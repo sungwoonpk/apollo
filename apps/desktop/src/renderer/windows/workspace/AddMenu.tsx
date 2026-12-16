@@ -100,7 +100,7 @@ export function AddMenu({
 }
 
 const card: React.CSSProperties = {
-  position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 30, width: 252, maxHeight: 360, overflowY: 'auto',
+  position: 'absolute', top: 'calc(100% + 6px)', right: 0, transformOrigin: 'top right', zIndex: 30, width: 252, maxHeight: 360, overflowY: 'auto',
   padding: 'var(--sp-1)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
 };
 const item: React.CSSProperties = {

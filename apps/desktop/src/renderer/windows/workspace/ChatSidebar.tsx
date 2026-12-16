@@ -4,6 +4,8 @@ import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
 import { paneSearchInput, paneHeadHeight } from '../../ui/controls';
+import { HoldButton } from '../../components/HoldButton';
+import { lastRead, rememberRead } from '../../lib/useLive';
 import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
@@ -15,6 +17,8 @@ export interface ChatSidebarProps {
   refreshTick: number;
   onNewChat: () => void;
   onSelect: (id: string) => void;
+  /** A conversation was deleted, so the view can leave it if it is the one open. */
+  onDeleted?: (id: string) => void;
 }
 
 const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
@@ -24,9 +28,9 @@ const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
  * Yesterday/Previous 7 days/Older), per-row Rename/Pin/Delete, collapsible
  * (persisted), and the history-disabled notice.
  */
-export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect }: ChatSidebarProps): React.JSX.Element {
+export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewChat, onSelect, onDeleted }: ChatSidebarProps): React.JSX.Element {
   // Null until the first list arrives, so "no chats" never flashes before it.
-  const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
+  const [conversations, setConversations] = useState<ConversationSummary[] | null>(() => lastRead<ConversationSummary[]>('conversations.list'));
   const [filter, setFilter] = useState('');
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -36,7 +40,13 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
 
   const reload = (): void => {
     // A failed read shows what it has (or the empty list), never a list that waits forever.
-    void window.apollo.call('conversations.list', { limit: 100 }).then(setConversations, () => setConversations((c) => c ?? []));
+    void window.apollo.call('conversations.list', { limit: 100 }).then(
+      (list) => {
+        rememberRead('conversations.list', list);
+        setConversations(list);
+      },
+      () => setConversations((c) => c ?? []),
+    );
   };
 
   useEffect(() => {
@@ -82,6 +92,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
     void window.apollo.call('conversations.delete', { id }).then(() => {
       setConfirmDelete(null);
       reload();
+      onDeleted?.(id);
     });
   };
 
@@ -173,7 +184,14 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       <div ref={menuRef} className="apollo-pop" style={menuStyle}>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setRenaming({ id: c.id, title: c.title }); }}>{s.rename}</button>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setPinned(c.id, !c.pinned); }}>{c.pinned ? s.unpin : s.pin}</button>
-                        <button style={{ ...menuItem, color: 'var(--danger)' }} onClick={() => { setMenuFor(null); setConfirmDelete(c.id); }}>{STRINGS.workspace.chats.delete}</button>
+                        {/* A chat deleted is gone for good, so Delete takes a held press. */}
+                        <HoldButton
+                          style={{ ...menuItem, color: 'var(--danger)' }}
+                          onConfirm={() => { setMenuFor(null); del(c.id); }}
+                          onPlainPress={() => { setMenuFor(null); setConfirmDelete(c.id); }}
+                        >
+                          {STRINGS.workspace.chats.delete}
+                        </HoldButton>
                       </div>
                     ) : null}
                     {confirmDelete === c.id ? (
@@ -221,7 +239,7 @@ const rowStyle: React.CSSProperties = {
 };
 
 const menuStyle: React.CSSProperties = {
-  position: 'absolute', right: 4, top: 26, zIndex: 20, background: 'var(--surface)',
+  position: 'absolute', right: 4, top: 26, transformOrigin: 'top right', zIndex: 20, background: 'var(--surface)',
   border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)',
   // As wide as its longest word (plus padding), no wider.
   display: 'flex', flexDirection: 'column', width: 'max-content', padding: 4,

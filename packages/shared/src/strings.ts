@@ -162,6 +162,8 @@ export const STRINGS = {
     copyIcs: 'Copy as ICS',
     copied: 'Copied',
     delete: 'Delete',
+    // A delete that cannot be undone runs only after a press held for a moment; a quick press shows this.
+    holdToDelete: 'Hold to delete',
     edit: 'Edit',
     cancel: 'Cancel',
     send: 'Send',

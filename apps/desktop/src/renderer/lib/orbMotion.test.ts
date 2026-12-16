@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approach, orbTargets } from './orbMotion';
+import { approach, orbAtRest, orbTargets } from './orbMotion';
 
 describe('orbTargets', () => {
   it('flows faster and brighter with a louder voice while listening', () => {
@@ -34,5 +34,22 @@ describe('approach', () => {
     const oneStep = approach(0, 1, 8, 0.1);
     const twoSteps = approach(approach(0, 1, 8, 0.05), 1, 8, 0.05);
     expect(oneStep).toBeCloseTo(twoSteps, 6);
+  });
+});
+
+describe('orbAtRest', () => {
+  const settled = { swirl: 0.35, energy: 0.15, error: 0, hover: 0 };
+  const idle = orbTargets('idle', 0, 0);
+
+  it('rests when idle, settled and left alone', () => {
+    expect(orbAtRest('idle', settled, idle, false, false)).toBe(true);
+  });
+
+  it('does not rest while listening, pointed at, clicked or still settling', () => {
+    expect(orbAtRest('listening', settled, orbTargets('listening', 0, 0), false, false)).toBe(false);
+    expect(orbAtRest('idle', settled, idle, true, false)).toBe(false);
+    expect(orbAtRest('idle', settled, idle, false, true)).toBe(false);
+    expect(orbAtRest('idle', { ...settled, hover: 0.3 }, idle, false, false)).toBe(false);
+    expect(orbAtRest('idle', { ...settled, energy: 0.5 }, idle, false, false)).toBe(false);
   });
 });

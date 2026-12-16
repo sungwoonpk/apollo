@@ -5,6 +5,7 @@ import { plainSnippet } from '../../lib/snippet';
 import { EmptyState } from '../../components/EmptyState';
 import { InfoTip } from '../../components/InfoTip';
 import { Modal } from './Modal';
+import { HoldButton } from '../../components/HoldButton';
 import * as ui from '../../ui/controls';
 
 const toolBtn: React.CSSProperties = ui.small(ui.secondaryBtn);
@@ -14,8 +15,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Deleted notes (or, with `todo`, deleted To Do files and folders): restore one, or remove it (or all of them) for good. */
 export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const { data: trashed, reload, failed } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', { todo }));
-  // Removing for good asks first, in a window of its own, so one slip cannot lose a note.
+  const { data: trashed, reload, failed } = useDataSync<TrashedNote[]>(['note'], () => window.apollo.call('notes.trash', { todo }), [todo], 'notes.trash');
+  // Removing for good takes a held press, so one slip cannot lose a note. A press that cannot
+  // hold (a screen reader's) asks in a window of its own instead.
   const [asking, setAsking] = useState<{ kind: 'one'; id: string } | { kind: 'all' } | null>(null);
   const items = trashed ?? [];
   const [now] = useState(() => Date.now());
@@ -23,11 +25,14 @@ export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => voi
   const restore = (id: string): void => {
     void window.apollo.call('notes.restore', { id }).then(reload);
   };
+  const purge = (a: { kind: 'one'; id: string } | { kind: 'all' }): void => {
+    if (a.kind === 'one') void window.apollo.call('notes.purge', { id: a.id }).then(reload);
+    else void window.apollo.call('notes.emptyTrash', { todo }).then(reload);
+  };
   const confirmed = (): void => {
     const a = asking;
     setAsking(null);
-    if (a?.kind === 'one') void window.apollo.call('notes.purge', { id: a.id }).then(reload);
-    else if (a?.kind === 'all') void window.apollo.call('notes.emptyTrash', { todo }).then(reload);
+    if (a) purge(a);
   };
 
   return (
@@ -40,7 +45,7 @@ export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => voi
           </h2>
           <div style={{ flex: 1 }} />
           {items.length > 0 ? (
-            <button onClick={() => setAsking({ kind: 'all' })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.emptyTrash}</button>
+            <HoldButton onConfirm={() => purge({ kind: 'all' })} onPlainPress={() => setAsking({ kind: 'all' })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.emptyTrash}</HoldButton>
           ) : null}
           <button onClick={onClose} style={toolBtn}>{n.trashBack}</button>
         </div>
@@ -61,7 +66,7 @@ export function TrashPane({ todo, onClose }: { todo: boolean; onClose: () => voi
                   </div>
                 </div>
                 <button onClick={() => restore(note.id)} style={toolBtn}>{n.restore}</button>
-                <button onClick={() => setAsking({ kind: 'one', id: note.id })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.deleteForever}</button>
+                <HoldButton onConfirm={() => purge({ kind: 'one', id: note.id })} onPlainPress={() => setAsking({ kind: 'one', id: note.id })} style={{ ...toolBtn, color: 'var(--danger)' }}>{n.deleteForever}</HoldButton>
               </div>
             );
           })

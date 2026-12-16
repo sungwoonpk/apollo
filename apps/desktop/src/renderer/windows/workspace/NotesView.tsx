@@ -40,8 +40,10 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
 
   const { data: notes, reload: reloadNotes } = useDataSync<NoteListItem[]>(['note'], () =>
     window.apollo.call('notes.list', { query: debouncedQuery || undefined, limit: 200 }),
+    [debouncedQuery],
+    'notes.list',
   );
-  const { data: folderData, reload: reloadFolders } = useDataSync<NoteFolder[]>(['note'], () => window.apollo.call('noteFolders.list', {}));
+  const { data: folderData, reload: reloadFolders } = useDataSync<NoteFolder[]>(['note'], () => window.apollo.call('noteFolders.list', {}), [], 'noteFolders.list');
   const folders = folderData ?? [];
   const reload = useMemo(
     () => (): void => {
@@ -51,10 +53,6 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     [reloadNotes, reloadFolders],
   );
 
-  // Re-run the search loader when the debounced query changes.
-  useEffect(() => {
-    reloadNotes();
-  }, [debouncedQuery, reloadNotes]);
 
   // Cmd/Ctrl+F focuses search
   useEffect(() => {

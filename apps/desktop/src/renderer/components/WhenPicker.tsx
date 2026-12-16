@@ -129,7 +129,7 @@ function MonthCard({ value, minDate, maxDate, sundayFirst, align = 'start', onPi
   const turn = (months: number): void => setPage((p) => p.plus({ months }));
 
   return (
-    <div role="dialog" aria-label={e.pickDate} className="apollo-pop" style={{ ...card, ...(align === 'end' ? { right: 0 } : { left: 0 }), width: 280, padding: 'var(--sp-3)' }}>
+    <div role="dialog" aria-label={e.pickDate} className="apollo-pop" style={{ ...card, ...(align === 'end' ? { right: 0, transformOrigin: 'top right' } : { left: 0, transformOrigin: 'top left' }), width: 280, padding: 'var(--sp-3)' }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 'var(--sp-2)' }}>
         <span style={{ flex: 1, fontWeight: 600, fontSize: 'var(--fs-body)', paddingLeft: 'var(--sp-1)' }}>{fmtDate(page.toMillis(), 'month-year', { tz: 'UTC' })}</span>
         <button type="button" aria-label={e.prevMonth} onClick={() => turn(-1)} style={roundBtn}>
@@ -189,7 +189,7 @@ function TimeList({ value, date, lengthFrom, onPick }: { value: string; date: st
   }, []);
 
   return (
-    <div ref={listRef} role="listbox" aria-label={e.pickTime} className="apollo-pop" style={{ ...card, right: 0, width: lengthFrom ? 210 : 150, maxHeight: 260, overflowY: 'auto', padding: 'var(--sp-1)' }}>
+    <div ref={listRef} role="listbox" aria-label={e.pickTime} className="apollo-pop" style={{ ...card, right: 0, transformOrigin: 'top right', width: lengthFrom ? 210 : 150, maxHeight: 260, overflowY: 'auto', padding: 'var(--sp-1)' }}>
       {shown.map((t) => {
         const picked = t === value;
         return (

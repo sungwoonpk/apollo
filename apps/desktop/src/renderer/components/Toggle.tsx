@@ -21,7 +21,6 @@ export interface ToggleProps {
 
 const W = 34;
 const H = 20;
-const KNOB = 14;
 
 export function Toggle({ checked, onChange, disabled = false, ariaLabel }: ToggleProps): React.JSX.Element {
   return (
@@ -67,20 +66,9 @@ export function Toggle({ checked, onChange, disabled = false, ariaLabel }: Toggl
           display: 'block',
         }}
       />
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: (H - KNOB) / 2,
-          left: checked ? W - KNOB - (H - KNOB) / 2 : (H - KNOB) / 2,
-          width: KNOB,
-          height: KNOB,
-          borderRadius: '50%',
-          background: 'var(--surface)',
-          boxShadow: '0 1px 2px rgba(0,0,0,0.28)',
-          transition: 'left 140ms var(--ease)',
-        }}
-      />
+      {/* The knob is set by its two edges (see .apollo-toggle-knob): the leading edge moves first,
+          so it stretches as it slides and lands round, and a press widens it toward where it will go. */}
+      <span aria-hidden="true" className="apollo-toggle-knob" data-on={checked ? '' : undefined} />
     </span>
   );
 }

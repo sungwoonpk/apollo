@@ -226,7 +226,7 @@ export function NoteEditor({ doc, onChange, onBlur, autoFocus }: NoteEditorProps
       {selectionToolbar ? <SelectionToolbar editor={editor} /> : null}
       <EditorContent editor={editor} className="apollo-prose" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }} />
       {slashOpen ? (
-        <div role="listbox" aria-label={STRINGS.workspace.notes.blockMenu} className="apollo-pop" style={slashMenuStyle}>
+        <div role="listbox" aria-label={STRINGS.workspace.notes.blockMenu} className="apollo-pop-up" style={slashMenuStyle}>
           <div style={{ padding: 'var(--sp-1) var(--sp-2)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>
             {slashQuery ? `/${slashQuery}` : STRINGS.workspace.notes.blockMenu}
           </div>
@@ -297,7 +297,7 @@ const toolbarBarBtn: React.CSSProperties = {
 };
 
 const slashMenuStyle: React.CSSProperties = {
-  position: 'absolute', bottom: 'var(--sp-3)', left: 'var(--sp-3)', zIndex: 30, minWidth: 200,
+  position: 'absolute', bottom: 'var(--sp-3)', left: 'var(--sp-3)', transformOrigin: 'bottom left', zIndex: 30, minWidth: 200,
   background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-card)',
   boxShadow: 'var(--shadow-card)', display: 'flex', flexDirection: 'column', maxHeight: 280, overflowY: 'auto',
 };

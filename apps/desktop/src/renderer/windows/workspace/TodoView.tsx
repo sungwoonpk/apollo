@@ -46,10 +46,10 @@ function locate(tree: Folder[], loose: List[], id: string | undefined): Selectio
  */
 export function TodoView({ initialId }: { initialId?: string }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.tree', {}));
+  const { data, reload } = useDataSync<Folder[]>(['note'], () => window.apollo.call('todos.tree', {}), [], 'todos.tree');
   const tree = data ?? [];
   // To Do files that are in no folder.
-  const { data: looseData, reload: reloadLoose } = useDataSync<List[]>(['note'], () => window.apollo.call('todos.loose', {}));
+  const { data: looseData, reload: reloadLoose } = useDataSync<List[]>(['note'], () => window.apollo.call('todos.loose', {}), [], 'todos.loose');
   const loose = looseData ?? [];
   const reloadAll = (): void => {
     reload();
@@ -356,7 +356,7 @@ function FolderPane({ folder, onChanged, onOpen }: { folder: Folder; onChanged: 
 /** One To Do file: its name, a box to add to-dos, a sort choice, and the to-dos. */
 function ListPane({ list, folderTitle, highlight, onChanged, editTitle, onTitleEditing }: { list: List; folderTitle: string | null; highlight: string; onChanged: () => void; editTitle: boolean; onTitleEditing: () => void }): React.JSX.Element {
   const n = STRINGS.workspace.notes;
-  const { data, reload } = useDataSync<TodoItem[]>(['note'], () => window.apollo.call('todos.items', { listId: list.id }), [list.id]);
+  const { data, reload } = useDataSync<TodoItem[]>(['note'], () => window.apollo.call('todos.items', { listId: list.id }), [list.id], 'todos.items');
   const items = data ?? [];
   const [title, setTitle] = useState(list.title);
   const [text, setText] = useState('');
@@ -803,7 +803,7 @@ const rowIcon: React.CSSProperties = {
   cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
 };
 const detailsCard: React.CSSProperties = {
-  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 260,
+  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', transformOrigin: 'top right', zIndex: 30, width: 260,
   padding: 'var(--sp-3)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
 };
 const detailsLabel: React.CSSProperties = { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' };

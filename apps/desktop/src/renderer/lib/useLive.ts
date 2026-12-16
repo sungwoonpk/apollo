@@ -27,14 +27,22 @@ export function useFormatInit(): void {
  * (re-renders on settings.changed); useDataSync re-runs a loader whenever a
  * matching entity changes anywhere (voice, chat, or another Workspace pane).
  */
+// The last settings this window saw. A view opened again starts from them instead of from
+// nothing, so it draws at once; the read below still brings the newest.
+let lastSettings: Settings | null = null;
+
 export function useSettings(): Settings | null {
-  const [settings, setSettings] = useState<Settings | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(lastSettings);
   useEffect(() => {
     let alive = true;
     void window.apollo.call('settings.get', {}).then((s) => {
+      lastSettings = s;
       if (alive) setSettings(s);
     });
-    const off = window.apollo.on('settings.changed', (s) => setSettings(s));
+    const off = window.apollo.on('settings.changed', (s) => {
+      lastSettings = s;
+      setSettings(s);
+    });
     return () => {
       alive = false;
       off();
@@ -88,22 +96,68 @@ export function foldReads<T>(
 }
 
 /**
+ * What each cached view last read, by its cache key and deps. Shown at once when the view is
+ * opened again (or goes back to a week it showed before) while a fresh read runs, so moving
+ * between pages never starts from an empty page. Bounded: the oldest entries go first.
+ */
+const lastReads = new Map<string, unknown>();
+const LAST_READS_MAX = 80;
+export function rememberRead(key: string, data: unknown): void {
+  forgetOnAccountChange();
+  lastReads.delete(key);
+  lastReads.set(key, data);
+  if (lastReads.size > LAST_READS_MAX) {
+    const oldest = lastReads.keys().next().value;
+    if (oldest !== undefined) lastReads.delete(oldest);
+  }
+}
+/** The last read kept for `key`, or null. */
+export function lastRead<T>(key: string | null): T | null {
+  return key !== null && lastReads.has(key) ? (lastReads.get(key) as T) : null;
+}
+// Another person's data must never stand in, so signing out or into another account
+// forgets every last read (and the last settings).
+let watchingAccount = false;
+// null until the first word from main, so the first sign-in or sign-out always counts as a change.
+let lastAccount: string | undefined | null = null;
+function forgetOnAccountChange(): void {
+  if (watchingAccount || typeof window === 'undefined' || !window.apollo) return;
+  watchingAccount = true;
+  window.apollo.on('auth.state', (a) => {
+    const who = a.status === 'signedIn' ? a.user?.email : undefined;
+    if (a.status === 'signingIn' || who === lastAccount) return;
+    lastAccount = who;
+    lastReads.clear();
+    lastSettings = null;
+  });
+}
+
+/**
  * Runs `load` on mount, whenever a data.changed for one of `entities` arrives,
  * and whenever a value in `deps` changes (the week or month being shown, a
  * search text). `load` is read through the latest render each time, so a change
  * that arrives after the person moved to another week loads that week, not the
  * one that was showing when the hook started.
+ *
+ * With a `cacheKey`, the last read for the same key and deps is shown until the
+ * new read lands (stale while it refreshes).
  */
 export function useDataSync<T>(
   entities: ReadonlyArray<DataChanged['entity']>,
   load: () => Promise<T>,
   deps: ReadonlyArray<string | number | boolean | null | undefined> = [],
+  cacheKey?: string,
 ): { data: T | null; reload: () => void; failed: boolean } {
-  const [data, setData] = useState<T | null>(null);
+  const depsKey0 = deps.map(String).join('|');
+  const slot = cacheKey === undefined ? null : `${cacheKey}|${depsKey0}`;
+  // The data and the slot it was read for; when the deps move on, the new slot's last read
+  // (or else what was showing) stands in until the new read lands.
+  const [held, setHeld] = useState<{ slot: string | null; data: T | null }>(() => ({ slot, data: lastRead<T>(slot) }));
+  const data = held.slot === slot ? held.data : (lastRead<T>(slot) ?? held.data);
   // The last read failed, so a view with nothing yet can say so instead of waiting forever.
   const [failed, setFailed] = useState(false);
   const key = entities.join(',');
-  const depsKey = deps.map(String).join('|');
+  const depsKey = depsKey0;
   const loadRef = useRef(load);
   // Kept current after every render, before the effects below read it.
   useLayoutEffect(() => {
@@ -113,10 +167,12 @@ export function useDataSync<T>(
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
+    forgetOnAccountChange();
     const reads = foldReads(
       () => loadRef.current(),
       (d) => {
-        setData(() => d);
+        if (slot !== null) rememberRead(slot, d);
+        setHeld({ slot, data: d });
         setFailed(false);
       },
       () => setFailed(true),

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { SwapIcon } from '../../components/SwapIcon';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { Composer } from '../../components/chat/Composer';
@@ -17,6 +18,7 @@ import {
   type ThreadState,
 } from '../../components/chat/threadModel';
 import { ChatSidebar } from './ChatSidebar';
+import { lastRead, rememberRead } from '../../lib/useLive';
 import { paneHeadHeight } from '../../ui/controls';
 
 type MsgItem = Extract<ThreadItem, { kind: 'msg' }>;
@@ -33,7 +35,12 @@ export interface ChatViewProps {
  * live turns via agent.events, a voice exchange appears here in real time.
  */
 export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.Element {
-  const [thread, setThread] = useState<ThreadState>(emptyThread());
+  // The conversation shown last time, so coming back to Chat does not flash the empty screen
+  // while it is read again.
+  const [thread, setThread] = useState<ThreadState>(() => {
+    const last = lastRead<ThreadState>('chat.thread');
+    return last && (!initialConvId || initialConvId === last.convId) ? last : emptyThread();
+  });
   const [inputHistory, setInputHistory] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [degraded, setDegraded] = useState<string | null>(null);
@@ -45,6 +52,12 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
   const threadRef = useRef(thread);
   useEffect(() => {
     threadRef.current = thread;
+    // Only a settled thread is kept: one caught mid-answer would come back still streaming.
+    if (thread.convId && !thread.turnId && !thread.streaming && !thread.cancelWindow) {
+      rememberRead('chat.thread', { ...thread, activity: null, usedTools: [] });
+    } else if (!thread.convId) {
+      rememberRead('chat.thread', null);
+    }
   }, [thread]);
 
   const fetchMessages = useCallback(async (convId: string): Promise<PersistedMessage[]> => {
@@ -69,6 +82,8 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
       } else {
         const { id } = await window.apollo.call('conversations.active', {});
         if (id) await openConversation(id, false);
+        // None is open: drop a thread kept from last time rather than show it.
+        else setThread((s) => (s.turnId || s.streaming ? s : emptyThread()));
       }
     })();
   }, [initialConvId, openConversation]);
@@ -192,7 +207,9 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
     <>
       {m.role === 'assistant' ? (
         <button style={actionBtn} onClick={() => copyMessage(m)} title={copiedId === m.id ? c.copied : c.copy} aria-label={c.copy}>
-          <Icon name="copy" size={15} />
+          <span className={copiedId === m.id ? 'apollo-pulse' : undefined} style={{ display: 'flex', color: copiedId === m.id ? 'var(--accent-text)' : undefined }}>
+            <SwapIcon names={['copy', 'check']} show={copiedId === m.id ? 'check' : 'copy'} size={15} />
+          </span>
         </button>
       ) : null}
       <button style={actionBtn} onClick={() => speakThis(m)} title={c.speakThis} aria-label={c.speakThis}>
@@ -247,6 +264,10 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
         refreshTick={sidebarTick}
         onNewChat={onNewChat}
         onSelect={(id) => void openConversation(id, true)}
+        // Deleting the conversation that is open starts a new one instead of leaving it on screen.
+        onDeleted={(id) => {
+          if (threadRef.current.convId === id) onNewChat();
+        }}
       />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: 'var(--sp-2) var(--sp-3)', minHeight: paneHeadHeight, borderBottom: '1px solid var(--border)' }}>

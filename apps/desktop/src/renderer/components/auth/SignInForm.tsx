@@ -3,7 +3,7 @@ import { CodeBoxes } from './CodeBoxes';
 import { DEV_ADMIN, isDevAdminLogin, looksLikeEmail, STRINGS, USERNAME_MAX } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
-import { Icon } from '../Icon';
+import { SwapIcon } from '../SwapIcon';
 import { InfoTip } from '../InfoTip';
 import * as ui from '../../ui/controls';
 
@@ -245,7 +245,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             title={reveal ? a.hidePassword : a.showPassword}
             style={revealStyle}
           >
-            <Icon name={reveal ? 'eyeOff' : 'eye'} size={16} />
+            <SwapIcon names={['eye', 'eyeOff']} show={reveal ? 'eyeOff' : 'eye'} />
           </button>
         </div>
       </Field>
@@ -282,14 +282,18 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         <button
           type="submit"
           disabled={working}
+          aria-busy={working}
+          // While it works, the button itself becomes the progress: a light runs along it
+          // (it stays at full color, since a faded button reads as switched off).
+          className={working ? 'apollo-busy' : undefined}
           style={{
             ...ui.primaryBtn,
-            opacity: working ? 0.6 : 1,
             cursor: working ? 'default' : 'pointer',
             // As wide as Continue with Google below it, in every place the form appears.
             width: '100%',
           }}
         >
+          {working ? <span className="apollo-busy-bar" aria-hidden="true" /> : null}
           {submitLabel(mode, working)}
         </button>
       </div>

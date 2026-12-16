@@ -38,3 +38,24 @@ export function approach(current: number, target: number, ratePerSecond: number,
   const k = 1 - Math.exp(-ratePerSecond * dt);
   return current + (target - current) * k;
 }
+
+/** How long a calm orb waits between drawings: about 24 a second, which its slow drift still reads as smooth. */
+export const CALM_FRAME_MS = 1000 / 24;
+
+/**
+ * Whether the orb is at rest: idle or muted, not pointed at, not answering a click, and
+ * already settled on its targets. A resting orb drifts so slowly that drawing it at every
+ * screen refresh only spends the GPU; anything that moves it draws at full rate again.
+ */
+export function orbAtRest(
+  state: OrbMotionState,
+  now: { swirl: number; energy: number; error: number; hover: number },
+  target: OrbTargets,
+  pointed: boolean,
+  clicking: boolean,
+): boolean {
+  if (state !== 'idle' && state !== 'muted') return false;
+  if (pointed || clicking || now.hover > 0.01) return false;
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
+  return near(now.swirl, target.swirl) && near(now.energy, target.energy) && near(now.error, target.error);
+}
