@@ -74,7 +74,8 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   School, your own) hold named To Do files; each to-do can have a priority
   (1 is the most urgent, shown red, to 5, green), a start and a due date, set
   when adding it or later, and a file sorts by oldest, newest, priority or due
-  date. All of it is notes under the hood, so voice ("Add milk to my list", which
+  date. Done to-dos always sit below the open ones: a tick shows at once, and a
+  moment later the row slides down. All of it is notes under the hood, so voice ("Add milk to my list", which
   goes to Inbox / To-dos), Chat and search see it too. Notes and To Do each
   have their own **Trash**: deleted files and folders wait there to be
   restored or deleted for good.

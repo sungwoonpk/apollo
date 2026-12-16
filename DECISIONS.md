@@ -720,3 +720,5 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 
 - Left alone after the polish-pass review: /auth/password/forgot still does one more database write for an address that has an account, so its timing can tell the two apart; making both paths do equal work needs a dummy write and was not worth it for a mock backend. Commit subjects keep the plain-sentence style of this repo's history rather than conventional-commit prefixes.
 - Weather night icons use the forecast's own is_day value for the place, not the local clock, so a home place in another time zone is right.
+
+- To Do: done to-dos sink below the open ones in every sort (Oldest and Newest kept them in place before). A ticked row stays where it is for 0.6 s so the tick is seen, then slides; rows that jump at once read as the item vanishing under the cursor. The order is computed from the tick shown on screen, not the saved one, so the move does not wait for the save.
