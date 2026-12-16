@@ -927,7 +927,7 @@ export const STRINGS = {
       trash: 'Trash',
       trashInfo: (days: number) => `Deleted notes are permanently deleted automatically after ${days} days.`,
       trashEmpty: 'The trash is empty.',
-      trashBack: 'Back to Notes',
+      trashBack: 'Back',
       restore: 'Restore',
       deleteForever: 'Delete Forever',
       deleteForeverTitle: 'Delete This Note Forever?',

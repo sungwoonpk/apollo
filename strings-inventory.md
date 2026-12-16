@@ -796,7 +796,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.notes.trash` | "Trash" |
 | `workspace.notes.trashInfo` | _(template, 1 arg)_ |
 | `workspace.notes.trashEmpty` | "The trash is empty." |
-| `workspace.notes.trashBack` | "Back to Notes" |
+| `workspace.notes.trashBack` | "Back" |
 | `workspace.notes.restore` | "Restore" |
 | `workspace.notes.deleteForever` | "Delete Forever" |
 | `workspace.notes.deleteForeverTitle` | "Delete This Note Forever?" |
