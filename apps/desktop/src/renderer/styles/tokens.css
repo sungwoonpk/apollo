@@ -277,14 +277,15 @@ details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px)
 
 /* Things that appear ease in instead of popping: a screen fades in, a dialog
  * and its dimmed backdrop rise softly, a menu or popover drops a few pixels.
- * Each ends at transform:none, so nothing is left holding a containing block
- * for fixed-position menus inside it. */
-.apollo-view { animation: apollo-fade 160ms var(--ease) both; }
-.apollo-scrim { animation: apollo-fade 180ms var(--ease) both; }
-.apollo-dialog { animation: apollo-dialog 200ms var(--ease) both; }
-.apollo-pop { animation: apollo-pop 140ms var(--ease) both; }
+ * The fill is backwards only: once an animation ends nothing of it stays
+ * applied, so the element is not left as a containing block for fixed-position
+ * menus inside it, nor as a stacking context that would trap a modal's z-index. */
+.apollo-view { animation: apollo-fade 160ms var(--ease) backwards; }
+.apollo-scrim { animation: apollo-fade 180ms var(--ease) backwards; }
+.apollo-dialog { animation: apollo-dialog 200ms var(--ease) backwards; }
+.apollo-pop { animation: apollo-pop 140ms var(--ease) backwards; }
 /* A menu that opens above its button rises out of it instead. */
-.apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) both; }
+.apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) backwards; }
 @keyframes apollo-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes apollo-dialog { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
