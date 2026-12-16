@@ -421,6 +421,16 @@ describe('L1.4 in-app password sign-in', () => {
     expect((await login(app)).statusCode).toBe(200);
   });
 
+  it('the email and the username of one account share one lockout budget', async () => {
+    const app = server();
+    await signup(app);
+    for (let i = 0; i < 5; i++) await login(app, { password: 'wrong guess xx' });
+    for (let i = 0; i < 3; i++) await login(app, { email: 'new_user', password: 'wrong guess xx' });
+    // Eight misses between the two, so both ways in are now locked.
+    expect((await login(app)).statusCode).toBe(429);
+    expect((await login(app, { email: 'new_user' })).statusCode).toBe(429);
+  });
+
   it('a successful login clears the failure counter', async () => {
     const app = server();
     await signup(app);
@@ -684,6 +694,16 @@ describe('forgotten password', () => {
     expect(res.json()).toMatchObject({ user: { email: CREDS.email } });
     expect((await login(app, NEW_PASSWORD)).statusCode).toBe(200);
     expect((await login(app, CREDS.password)).statusCode).toBe(401);
+  });
+
+  it('a reset clears a lockout set by failed sign-ins with the username', async () => {
+    const app = await withAccount();
+    const byName = (password: string) => app.inject({ method: 'POST', url: '/auth/login', payload: { login: CREDS.username, password } });
+    for (let i = 0; i < 8; i++) await byName('wrong guess xx');
+    expect((await byName(NEW_PASSWORD)).statusCode).toBe(429);
+    await ask(app);
+    expect((await reset(app, sent[0]!.code)).statusCode).toBe(200);
+    expect((await byName(NEW_PASSWORD)).statusCode).toBe(200);
   });
 
   it('checks the code on its own, without using it up, so the new password can be asked for next', async () => {
