@@ -125,13 +125,13 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
     void window.apollo.call('folders.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'folder', id } });
       reloadAll();
-    });
+    }).catch(() => setFailed(true));
   };
   const deleteList = (id: string): void => {
     void window.apollo.call('notes.delete', { id }).then(({ undoToken }) => {
       setToast({ undoTokens: [undoToken], restore: { kind: 'list', id }, message: n.todoListDeleted });
       reloadAll();
-    });
+    }).catch(() => setFailed(true));
   };
   const stopSelecting = (): void => {
     setSelecting(false);
@@ -153,6 +153,10 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
       if (sel?.kind === 'list' && ticked.has(sel.id)) setPicked(null);
       stopSelecting();
       reloadAll();
+    }).catch(() => {
+      // Some may have gone before one failed: show what is left.
+      reloadAll();
+      setFailed(true);
     });
   };
 

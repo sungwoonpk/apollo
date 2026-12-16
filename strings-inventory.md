@@ -736,7 +736,7 @@ Total user-facing strings: 815 (710 literal, 105 templated)
 | `workspace.notes.todoPresets[5]` | "Health" |
 | `workspace.notes.todoPresets[6]` | "Finance" |
 | `workspace.notes.todoPresets[7]` | "Travel" |
-| `workspace.notes.todoCreateFailed` | "Couldn't add that. Restart Apollo and try again." |
+| `workspace.notes.todoCreateFailed` | "Couldn't do that. Restart Apollo and try again." |
 | `workspace.notes.todoNoFolders` | "No To Dos yet." |
 | `workspace.notes.todoFolderName` | "Folder name" |
 | `workspace.notes.todoListName` | "List name" |

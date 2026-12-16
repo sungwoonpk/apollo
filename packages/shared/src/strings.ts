@@ -867,7 +867,7 @@ export const STRINGS = {
       folderSuggestions: 'Suggestions',
       // The folders people reach for most come first.
       todoPresets: ['Personal', 'Work', 'Shopping', 'Home', 'School', 'Health', 'Finance', 'Travel'],
-      todoCreateFailed: "Couldn't add that. Restart Apollo and try again.",
+      todoCreateFailed: "Couldn't do that. Restart Apollo and try again.",
       todoNoFolders: 'No To Dos yet.',
       todoFolderName: 'Folder name',
       todoListName: 'List name',
