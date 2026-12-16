@@ -645,11 +645,31 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
 /** The words of a to-do. Saved on Enter or when the field is left; an empty field goes back to what it was. */
 function TextEdit({ value, label, onSave }: { value: string; label: string; onSave: (text: string) => void }): React.JSX.Element {
   const [draft, setDraft] = useState(value);
+  // What the latest draft and the last saved words are, for the save that happens when the card is put away.
+  const latest = useRef({ draft: value, saved: value, onSave });
+  useEffect(() => {
+    latest.current.draft = draft;
+    latest.current.onSave = onSave;
+  });
   const commit = (): void => {
     const text = draft.trim();
     if (!text) setDraft(value);
-    else if (text !== value) onSave(text);
+    else if (text !== latest.current.saved) {
+      latest.current.saved = text;
+      onSave(text);
+    }
   };
+  // Pressing elsewhere closes the card before the field loses focus, so what was typed is saved on the way out.
+  useEffect(() => {
+    const ref = latest.current;
+    return () => {
+      const text = ref.draft.trim();
+      if (text && text !== ref.saved) {
+        ref.saved = text;
+        ref.onSave(text);
+      }
+    };
+  }, []);
   return (
     <input
       value={draft}

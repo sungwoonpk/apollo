@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { CodeBoxes } from './CodeBoxes';
-import { DEV_ADMIN, isDevAdminLogin, STRINGS, USERNAME_MAX } from '@apollo/shared';
+import { DEV_ADMIN, isDevAdminLogin, looksLikeEmail, STRINGS, USERNAME_MAX } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
 import { Icon } from '../Icon';
@@ -266,7 +266,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
 
       {mode === 'signIn' ? (
         <div style={{ textAlign: 'right', margin: 'calc(-1 * var(--sp-1)) 0 var(--sp-3)', fontSize: 'var(--fs-caption)' }}>
-          <button type="button" onMouseDown={keepFocus} onClick={() => goTo('forgot', { email: values.email.trim() })} style={plainLinkButton}>
+          <button type="button" onMouseDown={keepFocus} onClick={() => goTo('forgot', { email: looksLikeEmail(values.email.trim()) ? values.email.trim() : '' })} style={plainLinkButton}>
             {a.forgotPassword}
           </button>
         </div>
