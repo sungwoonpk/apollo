@@ -34,6 +34,19 @@ describe('Home weather', () => {
     expect(res.weather?.hours.every((h) => h.night === true)).toBe(true);
   });
 
+  it('asks for the hours in the home time zone, since it reads them as that zone\'s wall clock', async () => {
+    const asked: string[] = [];
+    const http = { getJson: async (url: string) => { asked.push(url); return {}; } } as unknown as HttpClient;
+    await createTodayProvider({
+      http,
+      getHome: () => ({ label: 'Columbus, Ohio', lat: 40, lon: -83, tz: 'America/New_York' }),
+      getUnits: () => 'imperial',
+      getLatestBrief: () => null,
+      now: () => at.toMillis(),
+    }).get();
+    expect(asked[0]).toContain('&timezone=America%2FNew_York');
+  });
+
   it('leaves the flag off when the forecast does not say', async () => {
     const res = await provider({
       current: { temperature_2m: 50, apparent_temperature: 48, weather_code: 2, precipitation: 0, wind_speed_10m: 3 },
