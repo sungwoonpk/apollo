@@ -75,7 +75,9 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   (1 is the most urgent, shown red, to 5, green), a start and a due date, set
   when adding it or later, and a file sorts by oldest, newest, priority or due
   date. All of it is notes under the hood, so voice ("Add milk to my list", which
-  goes to Inbox / To-dos), Chat and search see it too.
+  goes to Inbox / To-dos), Chat and search see it too. Notes and To Do each
+  have their own **Trash**: deleted files and folders wait there to be
+  restored or deleted for good.
 - **Text**: Settings > General picks the font (Default, Humanist, Serif, Mono;
   all already on the computer) and the text size, for every window.
 
