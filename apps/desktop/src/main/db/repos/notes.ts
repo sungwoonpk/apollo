@@ -186,7 +186,7 @@ export function createNotesRepo(db: Db) {
       return db.prepare('UPDATE notes SET deleted_at=?, updated_at=? WHERE id=?').run(nowMs(), nowMs(), id).changes > 0;
     },
     restore(id: string): boolean {
-      return db.prepare('UPDATE notes SET deleted_at=NULL, updated_at=? WHERE id=?').run(nowMs(), id).changes > 0;
+      return db.prepare('UPDATE notes SET deleted_at=NULL, updated_at=? WHERE id=? AND deleted_at IS NOT NULL').run(nowMs(), id).changes > 0;
     },
     /** The trash: deleted notes, most recently deleted first. */
     listTrash(): TrashedNote[] {
