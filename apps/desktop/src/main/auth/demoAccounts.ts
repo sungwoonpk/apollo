@@ -1,4 +1,4 @@
-import { accountSetupSchema, defaultSettings, pickAccountSetup, type AccountSetup } from '@apollo/shared';
+import { accountSetupSchema, defaultSettings, isReservedUsername, pickAccountSetup, type AccountSetup } from '@apollo/shared';
 
 /**
  * Demo mode's account service: sign-up, sign-in and saved settings, held in
@@ -50,7 +50,7 @@ export function createDemoAccountFetch(): typeof fetch {
     if (path === '/auth/signup') {
       const username = (body['username'] ?? '').trim().toLowerCase();
       if (accounts.has(email)) return json({ error: 'signup_failed' }, 409);
-      if (byUsername(username)) return json({ error: 'username_taken' }, 409);
+      if (isReservedUsername(username) || byUsername(username)) return json({ error: 'username_taken' }, 409);
       const a: Account = { id: `demo_${accounts.size + 1}`, name: body['name'] || username, email, username, password: body['password'] ?? '', setup: null };
       accounts.set(email, a);
       return session(a);

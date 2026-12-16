@@ -431,6 +431,15 @@ describe('L1.4 in-app password sign-in', () => {
     expect((await login(app, { email: 'new_user' })).statusCode).toBe(429);
   });
 
+  it('does not let anyone sign up as a name kept for Apollo', async () => {
+    const app = server();
+    for (const username of ['admin', 'Apollo', 'support']) {
+      const res = await signup(app, { username });
+      expect(res.statusCode, username).toBe(409);
+      expect(res.json()).toEqual({ error: 'username_taken' });
+    }
+  });
+
   it('a successful login clears the failure counter', async () => {
     const app = server();
     await signup(app);

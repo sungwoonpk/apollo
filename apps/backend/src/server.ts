@@ -12,6 +12,7 @@ import {
   looksLikeEmail,
   normalizeUsername,
   resolveModelChoice,
+  isReservedUsername,
   usernameSchema,
   type Entitlements,
   type LlmProviderId,
@@ -226,7 +227,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     }
     // A taken username is said out loud: the person has to pick another. Checked after the email,
     // so this can never be used to find out which addresses have accounts.
-    if (await deps.store.getUserByUsername(username)) return reply.code(409).send({ error: 'username_taken' });
+    if (isReservedUsername(username) || (await deps.store.getUserByUsername(username))) return reply.code(409).send({ error: 'username_taken' });
     const passwordHash = await hashPassword(parsed.data.password);
     let user: User;
     try {
