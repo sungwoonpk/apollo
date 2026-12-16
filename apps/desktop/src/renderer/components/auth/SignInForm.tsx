@@ -352,7 +352,7 @@ const keepFocus = (e: React.MouseEvent): void => e.preventDefault();
 function Field({ label, info, error, children }: { label: string; info?: string; error?: string | null; children: React.ReactNode }): React.JSX.Element {
   return (
     <label style={{ display: 'block', marginBottom: 'var(--sp-3)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 2, fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-2)' }}>
         {label}
         {info ? <InfoTip text={info} align="start" /> : null}
       </div>
