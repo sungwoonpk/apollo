@@ -323,9 +323,6 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 }
 .apollo-collapse[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
 
-/* A place held for data on its way: a soft block that breathes slowly (a still block under reduced motion). */
-.apollo-skeleton { background: var(--surface-2); animation: apollo-skeleton 1.4s ease-in-out infinite; }
-@keyframes apollo-skeleton { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
 .apollo-nowash::after { display: none; }
