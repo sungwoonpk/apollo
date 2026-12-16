@@ -44,6 +44,41 @@ export function useSettings(): Settings | null {
 }
 
 /**
+ * One read at a time: asks that arrive while a read is out (a calendar refresh can
+ * announce hundreds of changes at once) fold into a single read after it, instead of
+ * one read each. That also keeps an older answer from landing after a newer one.
+ * A failed read keeps what is shown; the next ask reads again.
+ */
+export function foldReads<T>(read: () => Promise<T>, apply: (data: T) => void): { run: () => void; stop: () => void } {
+  let alive = true;
+  let reading = false;
+  let again = false;
+  const run = (): void => {
+    if (!alive) return;
+    if (reading) {
+      again = true;
+      return;
+    }
+    reading = true;
+    void read()
+      .then(
+        (d) => {
+          if (alive) apply(d);
+        },
+        () => undefined,
+      )
+      .finally(() => {
+        reading = false;
+        if (again) {
+          again = false;
+          run();
+        }
+      });
+  };
+  return { run, stop: () => { alive = false; } };
+}
+
+/**
  * Runs `load` on mount, whenever a data.changed for one of `entities` arrives,
  * and whenever a value in `deps` changes (the week or month being shown, a
  * search text). `load` is read through the latest render each time, so a change
@@ -67,19 +102,15 @@ export function useDataSync<T>(
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    let alive = true;
-    const run = (): void => {
-      void loadRef.current().then((d) => {
-        if (alive) setData(d);
-      });
-    };
+    const reads = foldReads(() => loadRef.current(), setData);
+    const run = reads.run;
     run();
     const wanted = new Set(entities);
     const off = window.apollo.on('data.changed', (c) => {
       if (wanted.has(c.entity)) run();
     });
     return () => {
-      alive = false;
+      reads.stop();
       off();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
