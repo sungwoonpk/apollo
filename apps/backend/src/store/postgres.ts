@@ -110,13 +110,13 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
         `INSERT INTO users(id, subject, name, email)
          VALUES ('usr_' || substr(md5(random()::text), 1, 16), $1, $2, $3)
          ON CONFLICT (subject) DO UPDATE SET name = EXCLUDED.name, email = EXCLUDED.email
-         RETURNING id, name, email, plan, subject`,
+         RETURNING id, name, email, username, plan, subject`,
         [subject, name, email],
       );
       return rows[0]!;
     },
     async getUser(id) {
-      const { rows } = await pool.query<User>('SELECT id, name, email, plan, subject FROM users WHERE id=$1', [id]);
+      const { rows } = await pool.query<User>('SELECT id, name, email, username, plan, subject FROM users WHERE id=$1', [id]);
       return rows[0] ?? null;
     },
     async getUserByEmail(email) {
