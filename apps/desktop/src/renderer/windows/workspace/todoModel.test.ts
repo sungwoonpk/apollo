@@ -13,9 +13,15 @@ describe('sortTodos', () => {
   ];
   const order = (sort: Parameters<typeof sortTodos>[1]): number[] => sortTodos(items, sort).map((i) => i.index);
 
-  it('keeps the order they were added in, either way', () => {
-    expect(order('oldest')).toEqual([0, 1, 2, 3, 4]);
-    expect(order('newest')).toEqual([4, 3, 2, 1, 0]);
+  it('keeps the order they were added in, either way, with done ones last', () => {
+    expect(order('oldest')).toEqual([0, 2, 3, 4, 1]);
+    expect(order('newest')).toEqual([4, 3, 2, 0, 1]);
+  });
+
+  it('keeps several done ones in the chosen order among themselves', () => {
+    const done = [item(0, { checked: true }), item(1), item(2, { checked: true })];
+    expect(sortTodos(done, 'oldest').map((i) => i.index)).toEqual([1, 0, 2]);
+    expect(sortTodos(done, 'newest').map((i) => i.index)).toEqual([1, 2, 0]);
   });
 
   it('puts the most important open ones first, ones without a priority after, done ones last', () => {
