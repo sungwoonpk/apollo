@@ -4,6 +4,7 @@ import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
 import { paneSearchInput, paneHeadHeight } from '../../ui/controls';
+import { HoldButton } from '../../components/HoldButton';
 import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
@@ -173,7 +174,14 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
                       <div ref={menuRef} className="apollo-pop" style={menuStyle}>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setRenaming({ id: c.id, title: c.title }); }}>{s.rename}</button>
                         <button style={menuItem} onClick={() => { setMenuFor(null); setPinned(c.id, !c.pinned); }}>{c.pinned ? s.unpin : s.pin}</button>
-                        <button style={{ ...menuItem, color: 'var(--danger)' }} onClick={() => { setMenuFor(null); setConfirmDelete(c.id); }}>{STRINGS.workspace.chats.delete}</button>
+                        {/* A chat deleted is gone for good, so Delete takes a held press. */}
+                        <HoldButton
+                          style={{ ...menuItem, color: 'var(--danger)' }}
+                          onConfirm={() => { setMenuFor(null); del(c.id); }}
+                          onPlainPress={() => { setMenuFor(null); setConfirmDelete(c.id); }}
+                        >
+                          {STRINGS.workspace.chats.delete}
+                        </HoldButton>
                       </div>
                     ) : null}
                     {confirmDelete === c.id ? (
