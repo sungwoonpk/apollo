@@ -445,7 +445,8 @@ function NoteEditorPane({
     };
   }, [save]);
 
-  if (content === null || doc === null) return <div style={{ padding: 'var(--sp-6)', color: 'var(--text-3)' }}>…</div>;
+  // Nothing while the note loads (a moment): a placeholder would only flash between notes.
+  if (content === null || doc === null) return <div />;
 
   const onEdit = (next: NoteDoc): void => {
     setSaveState('saving');
@@ -468,7 +469,7 @@ function NoteEditorPane({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div className="apollo-view" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-4)', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginRight: 'auto' }}>
           {saveState === 'saving' ? n.saving : saveState === 'saved' ? n.saved : ''}

@@ -49,7 +49,7 @@ export function PrivacyTab(): React.JSX.Element {
     void window.apollo.call('privacy.wipe', { confirm: 'ERASE' });
   };
 
-  if (!privacy || !settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!privacy || !settings) return <div />; // nothing while it loads: a placeholder would only flash
   const p = STRINGS.settings.privacy;
   const wipeReady = wipeText === p.wipeConfirmWord;
 

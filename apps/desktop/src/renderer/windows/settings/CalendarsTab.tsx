@@ -24,7 +24,7 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
   const [linkBusy, setLinkBusy] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
   const calendars = settings.calendars.active;
   const defaultId = settings.calendars.defaultCalendarId;
   // A new calendar starts on a color no other calendar has, until one is picked.

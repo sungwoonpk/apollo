@@ -13,7 +13,7 @@ export function ProfileTab({ embedded = false }: { embedded?: boolean } = {}): R
     void window.apollo.call('settings.get', {}).then(setSettings);
   }, []);
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
 
   const patch = (partial: Partial<Settings['profile']>): void => {
     const next = { ...settings, profile: { ...settings.profile, ...partial } };

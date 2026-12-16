@@ -22,7 +22,7 @@ export function SkillsSection(): React.JSX.Element {
     void window.apollo.call('settings.get', {}).then(setSettings);
   }, []);
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
   const skills = settings.skills;
 
   const patch = (next: Settings): void => {

@@ -21,7 +21,7 @@ export function GeneralTab(): React.JSX.Element {
     void window.apollo.call('settings.set', next);
   };
 
-  if (!settings) return <div style={{ color: 'var(--text-3)' }}>…</div>;
+  if (!settings) return <div />; // nothing while it loads: a placeholder would only flash
 
   return (
     <div>
