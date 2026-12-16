@@ -77,7 +77,11 @@ export function NoteRow({
 }): React.JSX.Element {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [carry, setCarry] = useState<{ x: number; y: number } | null>(null);
+  // A carried row hangs from the pointer and swings with how fast it is moved sideways (tilt, in degrees).
+  const [carry, setCarry] = useState<{ x: number; y: number; tilt: number } | null>(null);
+  const lastMove = useRef<{ x: number; t: number } | null>(null);
+  const upright = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (upright.current) clearTimeout(upright.current); }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; from: number; mode: 'none' | 'swipe' | 'move' } | null>(null);
   const swallowClick = useRef(false);
@@ -108,6 +112,7 @@ export function NoteRow({
       // The press is still held: its release must not count as a click on the row.
       swallowClick.current = true;
       setCarry(null);
+      lastMove.current = null;
       dragTo?.onDrop(null);
     };
     window.addEventListener('keydown', key, true);
@@ -199,7 +204,14 @@ export function NoteRow({
           if (d.mode === 'swipe') {
             setOffset(clamp(d.from + dx));
           } else {
-            setCarry({ x: e.clientX, y: e.clientY });
+            const now = performance.now();
+            const last = lastMove.current;
+            const vx = last ? (e.clientX - last.x) / Math.max(8, now - last.t) : 0;
+            lastMove.current = { x: e.clientX, t: now };
+            setCarry({ x: e.clientX, y: e.clientY, tilt: Math.max(-12, Math.min(12, vx * 10)) });
+            // When the pointer rests, the row swings back upright.
+            if (upright.current) clearTimeout(upright.current);
+            upright.current = setTimeout(() => setCarry((c) => (c ? { ...c, tilt: 0 } : c)), 80);
             dragTo?.onHover(dropTargetAt(e.clientX, e.clientY));
             autoScroll(e.clientY);
           }
@@ -214,6 +226,7 @@ export function NoteRow({
             settle(clamp(d.from + (e.clientX - d.x)));
           } else {
             setCarry(null);
+            lastMove.current = null;
             dragTo?.onDrop(dropTargetAt(e.clientX, e.clientY));
           }
         }}
@@ -221,7 +234,7 @@ export function NoteRow({
           const d = drag.current;
           drag.current = null;
           setDragging(false);
-          if (d?.mode === 'move') { setCarry(null); dragTo?.onDrop(null); }
+          if (d?.mode === 'move') { setCarry(null); lastMove.current = null; dragTo?.onDrop(null); }
           else settle(offset);
         }}
         style={{
@@ -290,8 +303,10 @@ export function NoteRow({
         ? createPortal(
             <div
               aria-hidden="true"
+              className="apollo-carry"
               style={{
                 position: 'fixed', left: carry.x + 12, top: carry.y + 8, zIndex: 300, pointerEvents: 'none', maxWidth: 220,
+                transform: `rotate(${carry.tilt}deg)`, transformOrigin: 'top left', transition: 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)',
                 padding: 'var(--sp-1) var(--sp-3)', borderRadius: 'var(--radius-ctl)', background: 'var(--surface)', border: '1px solid var(--accent)',
                 boxShadow: 'var(--shadow-card)', fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
               }}

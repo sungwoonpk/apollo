@@ -405,3 +405,7 @@ input:active:not(:disabled) ~ .apollo-toggle-knob[data-on] { left: 13px; }
   .apollo-shimmer, .apollo-reveal { animation: none; }
   .apollo-busy > .apollo-busy-bar { animation: none; background: currentColor; opacity: 0.08; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .apollo-carry { transform: none !important; }
+}
