@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './email';
+import { usernameSchema } from './username';
 import { availableModelsSchema } from './providerCatalog';
 import { agentEventSchema, messageSourceSchema } from './agent';
 import { voiceStateSchema } from './voice';
@@ -145,7 +146,8 @@ export const invokeChannels = {
    * response carries only status + profile, never a token).
    */
   'auth.signInWithPassword': {
-    req: z.object({ email: emailSchema, password: z.string().min(1).max(200) }),
+    // The email or the username the account was made with.
+    req: z.object({ login: z.string().trim().min(1).max(254), password: z.string().min(1).max(200) }),
     // restored: the account's saved setup is now applied here, so first-run setup is over.
     res: z.object({ ok: z.boolean(), error: z.string().optional(), restored: z.boolean().optional() }),
   },
@@ -168,6 +170,7 @@ export const invokeChannels = {
   'auth.signUpWithPassword': {
     req: z.object({
       email: emailSchema,
+      username: usernameSchema,
       password: z.string().min(1).max(200),
       name: z.string().max(80).optional(),
     }),

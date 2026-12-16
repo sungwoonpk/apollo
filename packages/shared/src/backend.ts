@@ -115,7 +115,7 @@ export const tokenResponseSchema = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
   expiresIn: z.number().int(), // seconds until accessToken expiry
-  user: z.object({ id: z.string(), name: z.string(), email: z.string(), plan: z.string() }),
+  user: z.object({ id: z.string(), name: z.string(), email: z.string(), plan: z.string(), username: z.string().nullish() }),
 });
 export type TokenResponse = z.infer<typeof tokenResponseSchema>;
 

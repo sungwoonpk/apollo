@@ -333,7 +333,7 @@ describe('L7 SSE parser (shared contract, both sides)', () => {
 });
 
 describe('L1.4 in-app password sign-in', () => {
-  const CREDS = { email: 'New.User@Example.com', password: 'Correct horse battery staple!', name: 'Sam' };
+  const CREDS = { email: 'New.User@Example.com', username: 'New_User', password: 'Correct horse battery staple!', name: 'Sam' };
 
   async function signup(app: ReturnType<typeof server>, over: Record<string, unknown> = {}) {
     return app.inject({ method: 'POST', url: '/auth/signup', payload: { ...CREDS, ...over } });
@@ -446,6 +446,56 @@ describe('L1.4 in-app password sign-in', () => {
     expect(refreshed.statusCode).toBe(200);
   });
 
+  it('signs in with the username or the email, in any case', async () => {
+    const app = server();
+    await signup(app);
+    for (const login of ['new_user', 'NEW_USER', ' New_User ', 'new.user@example.com', 'NEW.USER@example.com']) {
+      const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { login, password: CREDS.password } });
+      expect(res.statusCode, login).toBe(200);
+      expect(res.json().user).toMatchObject({ email: 'new.user@example.com', username: 'new_user' });
+    }
+    // The older `email` box still works, with an address or a username in it.
+    expect((await login(app, { email: 'new_user' })).statusCode).toBe(200);
+    expect((await login(app)).statusCode).toBe(200);
+  });
+
+  it('answers a wrong password or an unknown username the same way', async () => {
+    const app = server();
+    await signup(app);
+    const wrong = await app.inject({ method: 'POST', url: '/auth/login', payload: { login: 'new_user', password: 'not the password' } });
+    const unknown = await app.inject({ method: 'POST', url: '/auth/login', payload: { login: 'nobody_here', password: 'not the password' } });
+    expect(wrong.statusCode).toBe(401);
+    expect(unknown.statusCode).toBe(401);
+    expect(unknown.json()).toEqual(wrong.json());
+  });
+
+  it('asks for a different username when it is taken, but never says which emails have accounts', async () => {
+    const app = server();
+    await signup(app);
+    const taken = await signup(app, { email: 'other@example.com', username: 'NEW_USER' });
+    expect(taken.statusCode).toBe(409);
+    expect(taken.json()).toEqual({ error: 'username_taken' });
+    // An address that has an account is the generic failure even when the username is also taken.
+    const both = await signup(app);
+    expect(both.json()).toEqual({ error: 'signup_failed' });
+    // The username is free again under a new name.
+    expect((await signup(app, { email: 'other@example.com', username: 'other_one' })).statusCode).toBe(200);
+  });
+
+  it('needs a valid username to sign up', async () => {
+    const app = server();
+    expect((await signup(app, { username: undefined })).statusCode).toBe(400);
+    for (const username of ['ab', 'x'.repeat(21), 'has space', 'a@b']) expect((await signup(app, { username })).statusCode, username).toBe(400);
+  });
+
+  it('counts failures against the username typed, and locks it after too many', async () => {
+    const app = server();
+    await signup(app);
+    for (let i = 0; i < 8; i++) await app.inject({ method: 'POST', url: '/auth/login', payload: { login: 'new_user', password: 'wrong' } });
+    const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { login: 'new_user', password: CREDS.password } });
+    expect(res.statusCode).toBe(429);
+  });
+
   it('rejects a malformed email or an oversized password', async () => {
     const app = server();
     expect((await signup(app, { email: 'not-an-email' })).statusCode).toBe(400);
@@ -556,8 +606,9 @@ describe('no browser access', () => {
 
 describe('account setup: settings that follow a person between computers', () => {
   const auth = (t: string) => ({ authorization: `Bearer ${t}` });
+  let accountNo = 0;
   const account = async (app: ReturnType<typeof server>, email: string): Promise<string> =>
-    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, password: 'A long enough password!' } })).json().accessToken;
+    (await app.inject({ method: 'POST', url: '/auth/signup', payload: { email, username: `person_${++accountNo}`, password: 'A long enough password!' } })).json().accessToken;
   const get = async (app: ReturnType<typeof server>, token: string) => (await app.inject({ method: 'GET', url: '/v1/setup', headers: auth(token) })).json();
   const put = (app: ReturnType<typeof server>, token: string, payload: object) => app.inject({ method: 'PUT', url: '/v1/setup', headers: auth(token), payload });
 
@@ -597,7 +648,7 @@ describe('account setup: settings that follow a person between computers', () =>
 });
 
 describe('forgotten password', () => {
-  const CREDS = { email: 'sam@example.com', password: 'Correct horse battery staple!', name: 'Sam' };
+  const CREDS = { email: 'sam@example.com', username: 'sam_1', password: 'Correct horse battery staple!', name: 'Sam' };
   const NEW_PASSWORD = 'A brand new password!';
   let sent: Array<{ to: string; code: string }>;
   const mailer = {

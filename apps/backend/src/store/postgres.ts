@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { accountSetupSchema } from '@apollo/shared';
-import { EmailTakenError, periodResetIso, type RefreshRecord, type Store, type User, type UsageWindow } from './store';
+import { EmailTakenError, periodResetIso, UsernameTakenError, type RefreshRecord, type Store, type User, type UsageWindow } from './store';
 
 /**
  * Postgres store (production). Schema is created on boot so a fresh deploy
@@ -27,6 +27,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
 UPDATE users SET subject = 'local:' || id WHERE subject = 'local:pending';
 -- One account per address, case-insensitive, across both sign-in paths.
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users(lower(email));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(lower(username)) WHERE username IS NOT NULL;
 CREATE TABLE IF NOT EXISTS refresh_tokens (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -93,6 +95,15 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
     ]);
   }
 
+  async function passwordUserWhere(where: string, value: string): Promise<User | null> {
+    const { rows } = await pool.query<User & { password_hash: string | null }>(
+      `SELECT id, name, email, username, plan, subject, password_hash FROM users WHERE ${where}`,
+      [value],
+    );
+    const r = rows[0];
+    return r ? { id: r.id, name: r.name, email: r.email, username: r.username ?? null, plan: r.plan, subject: r.subject, passwordHash: r.password_hash } : null;
+  }
+
   return {
     async upsertUserBySubject({ subject, name, email }) {
       const { rows } = await pool.query<User>(
@@ -109,27 +120,26 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
       return rows[0] ?? null;
     },
     async getUserByEmail(email) {
-      const { rows } = await pool.query<User & { password_hash: string | null }>(
-        'SELECT id, name, email, plan, subject, password_hash FROM users WHERE lower(email)=lower($1)',
-        [email],
-      );
-      const r = rows[0];
-      return r ? { id: r.id, name: r.name, email: r.email, plan: r.plan, subject: r.subject, passwordHash: r.password_hash } : null;
+      return passwordUserWhere('lower(email)=lower($1)', email);
     },
-    async createPasswordUser({ name, email, passwordHash }) {
+    async getUserByUsername(username) {
+      return passwordUserWhere('lower(username)=lower($1)', username);
+    },
+    async createPasswordUser({ name, email, username, passwordHash }) {
       // The subject is derived from the id, so the id is made here and the row
       // is written complete in one statement.
       const id = `usr_${randomBytes(8).toString('hex')}`;
       try {
         const { rows } = await pool.query<User>(
-          `INSERT INTO users(id, subject, name, email, password_hash) VALUES ($1,$2,$3,$4,$5)
-           RETURNING id, name, email, plan, subject`,
-          [id, `local:${id}`, name, email, passwordHash],
+          `INSERT INTO users(id, subject, name, email, username, password_hash) VALUES ($1,$2,$3,$4,$5,$6)
+           RETURNING id, name, email, username, plan, subject`,
+          [id, `local:${id}`, name, email, username.toLowerCase(), passwordHash],
         );
         return { ...rows[0]!, passwordHash };
       } catch (e) {
         const { code, constraint } = e as { code?: string; constraint?: string };
         if (code === '23505' && constraint === 'idx_users_email_lower') throw new EmailTakenError();
+        if (code === '23505' && constraint === 'idx_users_username_lower') throw new UsernameTakenError();
         throw e;
       }
     },
