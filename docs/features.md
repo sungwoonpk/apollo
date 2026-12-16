@@ -23,8 +23,8 @@ What Apollo does and how the pieces behave.
 
 ## Accounts
 
-You can create an account in the first-run window or continue as a guest. The
-account stores your setup (name, city, appearance, voice, chat, nudge and Do Not
+You create an account or sign in in the first-run window; the app stays shut
+until someone signs in. The account stores your setup (name, city, appearance, voice, chat, nudge and Do Not
 Disturb preferences, quick questions, skills), so signing in on another computer skips the setup.
 Notes, calendar, conversations and keys never leave the computer. A change made
 while offline is sent the next time you are signed in and online.
@@ -160,7 +160,7 @@ ever**. A background indexer chunks and embeds on the DataBus (debounced, and
 only while no turn is active and voice is idle); `recall.search` does hybrid
 vector + keyword ranking with a recency tilt; results are treated as untrusted
 (notes can hold pasted text). **Cmd/Ctrl+K** in the Workspace opens an
-omnisearch across Notes, Events, and Facts.
+omnisearch across Notes (To Do files included, with a tag), Events, and Facts.
 
 Memory facts dedupe by meaning (a near-duplicate updates in place; a
 contradiction replaces and is undoable). Everything is controllable in

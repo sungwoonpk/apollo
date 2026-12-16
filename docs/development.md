@@ -21,7 +21,7 @@ tests, or most main-process suites fail to load.
 
 ## Screenshots
 
-`APOLLO_DEMO=1 APOLLO_SHOTS=<dir> pnpm --filter @apollo/desktop dev` seeds sample data, captures the orb states, every Workspace view in light and dark (including To Do with a to-do's details and the due date month, Edit Home, and the minimum window size), Settings, onboarding (the first run, signing in again, and the reset code boxes) and Quick Capture through `webContents.capturePage`, then quits. It needs no screen-recording permission and exists only in development builds. Prefix the command with `env -u ELECTRON_RUN_AS_NODE` if your shell sets that variable.
+`APOLLO_DEMO=1 APOLLO_SHOTS=<dir> pnpm --filter @apollo/desktop dev` seeds sample data, captures the orb states, every Workspace view in light and dark (including To Do with a to-do's details and the due date month, Edit Home, and the minimum window size), Settings, the sign-in dialog and the account menu, onboarding (the first run, signing in again, and the reset code boxes) and Quick Capture through `webContents.capturePage`, then quits. It needs no screen-recording permission and exists only in development builds. Prefix the command with `env -u ELECTRON_RUN_AS_NODE` if your shell sets that variable.
 
 ## Signing in while developing
 
