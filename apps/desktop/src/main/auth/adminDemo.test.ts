@@ -35,6 +35,21 @@ describe('the admin account\'s sample data', () => {
     expect(r.of('todos.setItem').length).toBeGreaterThan(0);
   });
 
+  it('colors events by topic: work, health and travel each get their own calendar', async () => {
+    const r = recorder();
+    await seedAdminDemo(r.call, NOW);
+    const cals = r.of('calendars.crud');
+    expect(cals.map((c) => c['name'])).toEqual(['Work', 'Health', 'Travel']);
+    expect(new Set(cals.map((c) => c['color'])).size).toBe(3);
+    const events = r.of('events.create');
+    const calOf = (title: string) => events.find((e) => e['title'] === title)?.['calendarId'];
+    expect(calOf('Team standup')).toBe(calOf('Design review'));
+    expect(calOf('Yoga class')).toBe(calOf('Dentist appointment'));
+    expect(new Set([calOf('Team standup'), calOf('Yoga class'), calOf('Weekend in Chicago')]).size).toBe(3);
+    // Lunch stays on the account's own Personal calendar.
+    expect(calOf('Lunch with Jamie')).toBeUndefined();
+  });
+
   it('dates everything from today, never in the past except one past event', async () => {
     const r = recorder();
     await seedAdminDemo(r.call, NOW);
