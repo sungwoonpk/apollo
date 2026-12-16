@@ -366,13 +366,24 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     // The editor with days picked for a custom repeat, scrolled to that part.
     await ws.webContents.executeJavaScript(pressButton('New event'));
     await sleep(500);
+    // The repeat choice is Apollo's own dropdown: open it, then press its Custom option.
+    const rec = STRINGS.workspace.editor;
+    const recBox = `Array.from(document.querySelectorAll('[role="combobox"]')).find((e) => e.getAttribute('aria-label') === ${JSON.stringify(rec.recurrence)})`;
+    // Open once for a picture of the list, then close it again.
+    await ws.webContents.executeJavaScript(`(() => { const box = ${recBox}; box.scrollIntoView({ block: 'center' }); setTimeout(() => box.click(), 150); })()`);
+    await sleep(700);
+    await save(ws, deps.outDir, `dropdown-open-${theme}`);
+    await ws.webContents.executeJavaScript(`${recBox}.click()`);
+    await sleep(300);
     await ws.webContents.executeJavaScript(`(() => {
-      const select = Array.from(document.querySelectorAll('select')).find((e) => Array.from(e.options).some((o) => o.value === 'custom'));
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'custom');
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      setTimeout(() => select.scrollIntoView({ block: 'center' }), 100);
+      const box = Array.from(document.querySelectorAll('[role="combobox"]')).find((e) => e.getAttribute('aria-label') === ${JSON.stringify(rec.recurrence)});
+      box.click();
+      setTimeout(() => {
+        Array.from(document.querySelectorAll('[role="option"]')).find((o) => o.textContent === ${JSON.stringify(rec.recCustom)}).click();
+        setTimeout(() => box.scrollIntoView({ block: 'center' }), 100);
+      }, 150);
     })()`);
-    await sleep(600);
+    await sleep(900);
     await save(ws, deps.outDir, `editor-repeat-${theme}`);
     await ws.webContents.executeJavaScript(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
 
@@ -403,6 +414,13 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
       if (more) {
         await sleep(300);
         await save(settings, deps.outDir, `${name}-more-${theme}`);
+        // And the very bottom, where the last sections are.
+        await settings.webContents.executeJavaScript(`(() => {
+          const box = Array.from(document.querySelectorAll('*')).find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible');
+          if (box) box.scrollTop = box.scrollHeight;
+        })()`);
+        await sleep(300);
+        await save(settings, deps.outDir, `${name}-end-${theme}`);
       }
     }
     settings.close();
