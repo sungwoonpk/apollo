@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { SwapIcon } from '../../components/SwapIcon';
 import { STRINGS, type Settings } from '@apollo/shared';
 import { ChatThread } from '../../components/chat/ChatThread';
 import { Composer } from '../../components/chat/Composer';
@@ -202,7 +203,9 @@ export function ChatView({ settings, initialConvId }: ChatViewProps): React.JSX.
     <>
       {m.role === 'assistant' ? (
         <button style={actionBtn} onClick={() => copyMessage(m)} title={copiedId === m.id ? c.copied : c.copy} aria-label={c.copy}>
-          <Icon name="copy" size={15} />
+          <span className={copiedId === m.id ? 'apollo-pulse' : undefined} style={{ display: 'flex', color: copiedId === m.id ? 'var(--accent-text)' : undefined }}>
+            <SwapIcon names={['copy', 'check']} show={copiedId === m.id ? 'check' : 'copy'} size={15} />
+          </span>
         </button>
       ) : null}
       <button style={actionBtn} onClick={() => speakThis(m)} title={c.speakThis} aria-label={c.speakThis}>

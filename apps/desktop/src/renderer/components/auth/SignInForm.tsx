@@ -3,7 +3,7 @@ import { CodeBoxes } from './CodeBoxes';
 import { DEV_ADMIN, isDevAdminLogin, looksLikeEmail, STRINGS, USERNAME_MAX } from '@apollo/shared';
 import { buttonStyle } from '../cards/TimerCard';
 import { canSubmit, EMPTY_FORM, errorMessage, forSubmit, validate, type FormMode, type FormValues } from './signInModel';
-import { Icon } from '../Icon';
+import { SwapIcon } from '../SwapIcon';
 import { InfoTip } from '../InfoTip';
 import * as ui from '../../ui/controls';
 
@@ -245,7 +245,7 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
             title={reveal ? a.hidePassword : a.showPassword}
             style={revealStyle}
           >
-            <Icon name={reveal ? 'eyeOff' : 'eye'} size={16} />
+            <SwapIcon names={['eye', 'eyeOff']} show={reveal ? 'eyeOff' : 'eye'} />
           </button>
         </div>
       </Field>

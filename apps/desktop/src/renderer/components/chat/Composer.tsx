@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { composerKeyAction, composerRows, recallStep, type HistoryRecallState } from './composerModel';
 import { Icon } from '../Icon';
+import { SwapIcon } from '../SwapIcon';
 
 export interface ComposerProps {
   streaming: boolean;
@@ -87,15 +88,21 @@ export function Composer(p: ComposerProps): React.JSX.Element {
             placeholder={STRINGS.workspace.chat.composerPlaceholder}
             style={textareaStyle}
           />
-          {p.streaming ? (
-            <button onClick={p.onStop} title={STRINGS.workspace.chat.stop} aria-label={STRINGS.workspace.chat.stop} style={{ ...sendStyle, background: 'var(--danger-fill)' }}>
-              <Icon name="stop" size={14} />
-            </button>
-          ) : (
-            <button onClick={send} disabled={!p.text.trim()} title={`${STRINGS.workspace.chat.send} (${sendHint})`} aria-label={STRINGS.workspace.chat.send} style={{ ...sendStyle, opacity: p.text.trim() ? 1 : 0.45, cursor: p.text.trim() ? 'pointer' : 'default' }}>
-              <Icon name="send" size={16} />
-            </button>
-          )}
+          {/* One button that turns from send into stop and back, so the eye stays on it. */}
+          <button
+            onClick={p.streaming ? p.onStop : send}
+            disabled={!p.streaming && !p.text.trim()}
+            title={p.streaming ? STRINGS.workspace.chat.stop : `${STRINGS.workspace.chat.send} (${sendHint})`}
+            aria-label={p.streaming ? STRINGS.workspace.chat.stop : STRINGS.workspace.chat.send}
+            style={{
+              ...sendStyle,
+              background: p.streaming ? 'var(--danger-fill)' : 'var(--accent)',
+              opacity: p.streaming || p.text.trim() ? 1 : 0.45,
+              cursor: p.streaming || p.text.trim() ? 'pointer' : 'default',
+            }}
+          >
+            <SwapIcon names={['send', 'stop']} show={p.streaming ? 'stop' : 'send'} size={15} />
+          </button>
         </div>
       </div>
     </div>
@@ -120,4 +127,5 @@ const inlineBtn: React.CSSProperties = {
 const sendStyle: React.CSSProperties = {
   width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'var(--accent)', color: '#fff',
   fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
+  transition: 'background-color 180ms var(--ease), opacity 180ms var(--ease)',
 };

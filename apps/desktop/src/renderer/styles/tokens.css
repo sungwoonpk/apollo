@@ -409,3 +409,23 @@ input:active:not(:disabled) ~ .apollo-toggle-knob[data-on] { left: 13px; }
 @media (prefers-reduced-motion: reduce) {
   .apollo-carry { transform: none !important; }
 }
+
+/* SwapIcon.tsx: icons stacked in one spot; the one shown is sharp, the others are blurred,
+   shrunk and clear, so a change morphs through a blur instead of jumping. */
+.apollo-swap { position: relative; display: inline-grid; flex-shrink: 0; }
+.apollo-swap > span {
+  grid-area: 1 / 1; display: flex;
+  opacity: 0; filter: blur(3px); transform: scale(0.6);
+  transition: opacity 180ms var(--ease), filter 180ms var(--ease), transform 220ms var(--ease);
+}
+.apollo-swap > span[data-on] { opacity: 1; filter: none; transform: none; }
+
+/* Success: the thing that just worked swells once and settles, so a copy or a backup is felt,
+   not only read. Replays each time the element is drawn again with a new key. */
+.apollo-pulse { animation: apollo-pulse 360ms cubic-bezier(0.3, 0, 0.2, 1.4) backwards; }
+@keyframes apollo-pulse { 0% { transform: scale(0.85); } 55% { transform: scale(1.12); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .apollo-swap > span { transition: none; filter: none; transform: none; }
+  .apollo-pulse { animation: none; }
+}
