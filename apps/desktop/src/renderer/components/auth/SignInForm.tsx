@@ -282,14 +282,18 @@ export function SignInForm({ busy, initialMode = 'signIn', welcome = false, head
         <button
           type="submit"
           disabled={working}
+          aria-busy={working}
+          // While it works, the button itself becomes the progress: a light runs along it
+          // (it stays at full color, since a faded button reads as switched off).
+          className={working ? 'apollo-busy' : undefined}
           style={{
             ...ui.primaryBtn,
-            opacity: working ? 0.6 : 1,
             cursor: working ? 'default' : 'pointer',
             // As wide as Continue with Google below it, in every place the form appears.
             width: '100%',
           }}
         >
+          {working ? <span className="apollo-busy-bar" aria-hidden="true" /> : null}
           {submitLabel(mode, working)}
         </button>
       </div>

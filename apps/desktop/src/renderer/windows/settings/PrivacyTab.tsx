@@ -170,24 +170,38 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
   const [backups, setBackups] = useState<BackupItem[]>([]);
   const [status, setStatus] = useState('');
   const [inclChats, setInclChats] = useState(false);
+  // One job at a time: the button whose job is running turns into a moving bar until it is done.
+  const [busy, setBusy] = useState<'backup' | 'export' | 'import' | null>(null);
 
   const refreshBackups = (): void => {
     void window.apollo.call('backup.list', {}).then(setBackups);
   };
   useEffect(refreshBackups, []);
 
+  const run = (job: 'backup' | 'export' | 'import', work: () => Promise<void>): void => {
+    if (busy) return;
+    setBusy(job);
+    void work().catch(() => undefined).finally(() => setBusy(null));
+  };
+  const jobButton = (job: 'backup' | 'export' | 'import', label: string, work: () => Promise<void>): React.JSX.Element => (
+    <button
+      style={buttonStyle}
+      className={busy === job ? 'apollo-busy' : undefined}
+      aria-busy={busy === job}
+      disabled={busy !== null && busy !== job}
+      onClick={() => run(job, work)}
+    >
+      {busy === job ? <span className="apollo-busy-bar" aria-hidden="true" /> : null}
+      {label}
+    </button>
+  );
+
   return (
     <Section title={p.data}>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('backup.now', {}).then(() => { refreshBackups(); setStatus(p.backupDone); })}>
-          {p.backupNow}
-        </button>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('export.run', { includeConversations: inclChats }).then((r) => setStatus(r.path ? p.exportDone(r.path) : ''))}>
-          {p.export}
-        </button>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('import.run', {}).then((r) => { if (r.counts) { const n = Object.values(r.counts).reduce((a, b) => a + b, 0); setStatus(p.importDone(n)); } })}>
-          {p.import}
-        </button>
+        {jobButton('backup', p.backupNow, () => window.apollo.call('backup.now', {}).then(() => { refreshBackups(); setStatus(p.backupDone); }))}
+        {jobButton('export', p.export, () => window.apollo.call('export.run', { includeConversations: inclChats }).then((r) => setStatus(r.path ? p.exportDone(r.path) : '')))}
+        {jobButton('import', p.import, () => window.apollo.call('import.run', {}).then((r) => { if (r.counts) { const n = Object.values(r.counts).reduce((a, b) => a + b, 0); setStatus(p.importDone(n)); } }))}
       </div>
       {status ? <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginTop: 'var(--sp-2)' }}>{status}</div> : null}
       <div style={{ marginTop: 'var(--sp-2)' }}>
