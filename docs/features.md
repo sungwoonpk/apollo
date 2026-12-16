@@ -78,7 +78,9 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   moment later the row slides down. All of it is notes under the hood, so voice ("Add milk to my list", which
   goes to Inbox / To-dos), Chat and search see it too. Notes and To Do each
   have their own **Trash**: deleted files and folders wait there to be
-  restored or deleted for good.
+  restored or deleted for good. Deleting for good (and deleting a chat) takes
+  a held press: a fill grows across the button and the delete runs when it is
+  full; letting go early cancels.
 - **Text**: Settings > General picks the font (Default, Humanist, Serif, Mono;
   all already on the computer) and the text size, for every window.
 
