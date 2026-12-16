@@ -205,7 +205,9 @@ export function CalendarsTab({ embedded = false }: { embedded?: boolean } = {}):
                 setDeleting(null);
                 void crud({ op: 'delete', id, reassignTo: target });
               }}
-              style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)' }}
+              // With no other calendar to move the events to, there is nothing to confirm.
+              disabled={targets.length === 0}
+              style={{ ...primary, background: 'var(--danger-fill)', borderColor: 'var(--danger-fill)', opacity: targets.length === 0 ? 0.5 : 1 }}
             >
               {c.reassignConfirm}
             </button>
