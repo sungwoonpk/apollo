@@ -104,7 +104,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
       setToast({ restore: { kind: 'note', id }, undoTokens: [undoToken] });
       if (selectedId === id) setSelectedId(null);
       reload();
-    });
+    }).catch(() => { setFailed(true); reload(); });
   };
 
   const stopSelecting = (): void => {
@@ -130,11 +130,15 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
       if (selectedId && picked.has(selectedId)) setSelectedId(null);
       stopSelecting();
       reload();
+    }).catch(() => {
+      // Some may have gone before one failed: show what is left.
+      setFailed(true);
+      reload();
     });
   };
 
   const togglePin = (note: NoteListItem): void => {
-    void window.apollo.call('notes.pin', { id: note.id, pinned: !note.pinned }).then(reload);
+    void window.apollo.call('notes.pin', { id: note.id, pinned: !note.pinned }).then(reload).catch(() => setFailed(true));
   };
 
   // A note let go over a folder moves into it; over the Main strip it leaves its folder.
@@ -144,7 +148,7 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
     if (target === null) return;
     const to = target === '' ? null : target;
     if ((inFolder(note) ?? null) === to) return;
-    void window.apollo.call('notes.move', { id: note.id, folderId: to }).then(reload);
+    void window.apollo.call('notes.move', { id: note.id, folderId: to }).then(reload).catch(() => setFailed(true));
   };
 
   // A folder goes to the Trash with every note in it; Undo brings them all back.
@@ -153,10 +157,11 @@ export function NotesView({ initialNoteId }: { initialNoteId?: string }): React.
       setToast({ restore: { kind: 'folder', id }, undoTokens: [undoToken] });
       if ((sel?.kind === 'folder' && sel.id === id) || (selNote && inFolder(selNote) === id)) setSel(null);
       reload();
-    });
+    }).catch(() => { setFailed(true); reload(); });
   };
 
   const createNote = (folderId?: string): void => {
+    setFailed(false);
     void window.apollo
       .call('notes.save', { content: '' })
       .then(async (saved) => {
