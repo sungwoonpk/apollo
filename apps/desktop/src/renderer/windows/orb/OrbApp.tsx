@@ -256,7 +256,7 @@ export function OrbApp(): React.JSX.Element {
           ) : null}
         </div>
         {state === 'thinking' && activity && cards.length === 0 ? (
-          <div className="apollo-glass" style={{ position: 'absolute', [side === 'right' ? 'left' : 'right']: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
+          <div className="apollo-glass" style={{ position: 'absolute', [side]: 'calc(100% + 12px)', top: 16, whiteSpace: 'nowrap', fontSize: 'var(--fs-caption)', color: 'var(--text-2)', borderRadius: 999, padding: 'var(--sp-1) var(--sp-3)' }}>
             {activity}
           </div>
         ) : null}
