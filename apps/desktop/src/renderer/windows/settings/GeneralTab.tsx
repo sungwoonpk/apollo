@@ -67,7 +67,7 @@ export function GeneralTab(): React.JSX.Element {
       {/* Everything a first-time user does not need sits behind one fold: a
           settings page with fifteen visible knobs is itself a usability bug. */}
       <details style={{ marginTop: 'var(--sp-4)' }}>
-        <summary style={{ cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' }}>
+        <summary style={{ fontSize: 'var(--fs-body)', color: 'var(--text-2)', paddingBlock: 'var(--sp-2)' }}>
           {STRINGS.settings.general.advanced}
         </summary>
       <Row label={STRINGS.settings.general.openWorkspaceOnLaunch}>

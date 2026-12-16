@@ -246,7 +246,7 @@ function ActionLogSection(): React.JSX.Element {
 }
 
 const subTitle: React.CSSProperties = { fontSize: 'var(--fs-body)', fontWeight: 600, margin: '0 0 var(--sp-2)', color: 'var(--text-1)' };
-const summary: React.CSSProperties = { cursor: 'pointer', fontSize: 'var(--fs-body)', color: 'var(--text-2)', padding: 'var(--sp-2) 0' };
+const summary: React.CSSProperties = { fontSize: 'var(--fs-body)', color: 'var(--text-2)', paddingBlock: 'var(--sp-2)' };
 const list: React.CSSProperties = { display: 'flex', flexDirection: 'column' };
 const listRow: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-2) 0', borderBottom: '1px solid var(--border)' };
 const emptyText: React.CSSProperties = { color: 'var(--text-3)', fontSize: 'var(--fs-body)' };

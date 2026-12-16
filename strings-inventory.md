@@ -155,7 +155,7 @@ Total user-facing strings: 818 (711 literal, 107 templated)
 | `onboarding.test` | "Test" |
 | `onboarding.profileTitle` | "About You" |
 | `onboarding.profileName` | "Name *" |
-| `onboarding.profileHome` | "Location (optional)" |
+| `onboarding.profileHome` | "Location" |
 | `onboarding.profileHomeInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `onboarding.profileNameMissing` | "Please enter your name to continue." |
 | `onboarding.wakeTitle` | "Voice Activation" |
@@ -364,7 +364,7 @@ Total user-facing strings: 818 (711 literal, 107 templated)
 | `settings.profile.title` | "Your Profile" |
 | `settings.profile.name` | "Name" |
 | `settings.profile.nameRequired` | "Name *" |
-| `settings.profile.location` | "Location (optional)" |
+| `settings.profile.location` | "Location" |
 | `settings.profile.locationInfo` | "Used for the weather where you are, your time zone, and news from your country. You can leave it empty." |
 | `settings.profile.useMyLocation` | "Use my location" |
 | `settings.profile.locating` | "Finding your location…" |

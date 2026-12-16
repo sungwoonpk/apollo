@@ -40,7 +40,7 @@ export function AboutTab(): React.JSX.Element {
       </div>
 
       <details>
-      <summary style={{ ...linkBtn, marginBottom: 'var(--sp-2)' }}>{a.licenses}</summary>
+      <summary style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)', color: 'var(--accent-text)', paddingBlock: 2, marginBottom: 'var(--sp-2)' }}>{a.licenses}</summary>
       <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', lineHeight: 1.6 }}>
         Electron, React, zod, better-sqlite3, luxon, rrule, TipTap, @anthropic-ai/sdk, @deepgram/sdk,
         onnxruntime-node, @picovoice/porcupine-node, msedge-tts, rss-parser, googleapis, dompurify, pino,
