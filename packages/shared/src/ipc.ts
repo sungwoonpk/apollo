@@ -347,11 +347,12 @@ export const invokeChannels = {
     res: ackSchema,
   },
   'todos.setItem': { req: z.object({ listId: z.string(), index: z.number().int().min(0), checked: z.boolean() }), res: ackSchema },
-  // How important an item is and when it is due. A field sent as null is cleared, one left out is kept.
+  // An item's wording, how important it is and when it is due. A field sent as null is cleared, one left out is kept.
   'todos.updateItem': {
     req: z.object({
       listId: z.string(),
       index: z.number().int().min(0),
+      text: z.string().trim().min(1).max(500).optional(),
       priority: todoPrioritySchema.nullable().optional(),
       start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
       due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),

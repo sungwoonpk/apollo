@@ -203,7 +203,9 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
                     highlight={word}
                     trailing={{
                       label: n.newTodoIn(f.title),
+                      // Pressing it again puts the name box away.
                       onPress: () => {
+                        if (naming?.folderId === f.id) { setNaming(null); return; }
                         setCollapsed((c) => { const next = new Set(c); next.delete(f.id); return next; });
                         setNaming({ folderId: f.id });
                       },
@@ -534,7 +536,7 @@ function ListPane({ list, folderTitle, highlight, onChanged }: { list: List; fol
   );
 }
 
-type Patch = { priority?: TodoPriority | null; start?: string | null; due?: string | null };
+type Patch = { text?: string; priority?: TodoPriority | null; start?: string | null; due?: string | null };
 
 function TodoRow({
   item,
@@ -627,7 +629,9 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
 
   return (
     <div ref={rootRef} role="dialog" aria-label={n.todoDetails} style={detailsCard}>
-      <div style={detailsLabel}>{n.todoPriority}</div>
+      <div style={detailsLabel}>{n.todoText}</div>
+      <TextEdit key={item.text} value={item.text} label={n.todoText} onSave={(text) => change({ text })} />
+      <div style={{ ...detailsLabel, marginTop: 'var(--sp-3)' }}>{n.todoPriority}</div>
       <PriorityPicker value={item.priority} onChange={(priority) => change({ priority })} />
       <div style={{ marginTop: 'var(--sp-3)' }}>
         <div style={detailsLabel}>{n.todoDue}</div>
@@ -638,6 +642,32 @@ function DetailsCard({ item, onUpdate, onClose }: { item: TodoItem; onUpdate: (p
   );
 }
 
+/** The words of a to-do. Saved on Enter or when the field is left; an empty field goes back to what it was. */
+function TextEdit({ value, label, onSave }: { value: string; label: string; onSave: (text: string) => void }): React.JSX.Element {
+  const [draft, setDraft] = useState(value);
+  const commit = (): void => {
+    const text = draft.trim();
+    if (!text) setDraft(value);
+    else if (text !== value) onSave(text);
+  };
+  return (
+    <input
+      value={draft}
+      aria-label={label}
+      maxLength={500}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+      style={textEditInput}
+    />
+  );
+}
+
+const textEditInput: React.CSSProperties = {
+  width: '100%', boxSizing: 'border-box', height: 32, padding: '0 var(--sp-3)', borderRadius: 'var(--radius-ctl)',
+  borderWidth: 1, borderStyle: 'solid', borderColor: 'var(--border)', background: 'var(--surface-2)', color: 'var(--text-1)',
+  fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', outline: 'none',
+};
 const footBtn: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 var(--sp-3)', borderRadius: 999, borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
   background: 'var(--surface-2)', color: 'var(--text-1)', fontSize: 'var(--fs-caption)', cursor: 'pointer',

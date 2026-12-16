@@ -124,6 +124,20 @@ describe('To Do details', () => {
     expect(listItems(repos.notes, listId)![0]).toMatchObject({ priority: 5, due: null });
   });
 
+  it('rewords an item and keeps its check, priority and date', () => {
+    const { listId } = fileIn('Work', 'This week');
+    addItem(repos.notes, listId, 'send report', { priority: 2, due: '2026-12-20' });
+    addItem(repos.notes, listId, 'call mom');
+    setItemChecked(repos.notes, listId, 0, true);
+    expect(updateItem(repos.notes, listId, 0, { text: '  send the report to Priya  ' })).toBe(true);
+    const items = listItems(repos.notes, listId)!;
+    expect(items[0]).toMatchObject({ text: 'send the report to Priya', checked: true, priority: 2, due: '2026-12-20' });
+    expect(items[1]).toMatchObject({ text: 'call mom' });
+    // Blank wording changes nothing.
+    updateItem(repos.notes, listId, 1, { text: '   ' });
+    expect(listItems(repos.notes, listId)![1]).toMatchObject({ text: 'call mom' });
+  });
+
   it('refuses a start after the due date, and a missing file or item', () => {
     const { listId } = fileIn('Work', 'This week');
     addItem(repos.notes, listId, 'send report');

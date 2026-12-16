@@ -125,7 +125,7 @@ export function setItemChecked(notes: NotesRepo, listId: string, index: number, 
 }
 
 /**
- * Sets how important an item is and when it is meant to be done. A field given as
+ * Sets an item's wording, how important it is and when it is meant to be done. A field given as
  * null is cleared; one left out is kept. A start after the due date is refused.
  * False when the file or the item is gone, or the dates do not fit.
  */
@@ -133,7 +133,7 @@ export function updateItem(
   notes: NotesRepo,
   listId: string,
   index: number,
-  patch: { priority?: TodoPriority | null; start?: string | null; due?: string | null },
+  patch: { text?: string; priority?: TodoPriority | null; start?: string | null; due?: string | null },
 ): boolean {
   const doc = itemsOf(notes, listId) ? notes.getDoc(listId) : null;
   if (!doc) return false;
