@@ -200,3 +200,21 @@ export function icsDate(ms: number, tz: string): string {
 export function icsDateTime(ms: number, tz: string): string {
   return DateTime.fromMillis(ms, { zone: tz }).toFormat("yyyyLLdd'T'HHmmss");
 }
+
+/**
+ * A time zone as a person reads it: the place without the region prefix or
+ * underscores, and its offset from GMT at `atMs` ("New York (GMT-5)",
+ * "Kolkata (GMT+5:30)"). UTC stays "UTC".
+ */
+export function fmtZone(zone: string, atMs: number = Date.now()): string {
+  if (zone === 'UTC' || zone === 'Etc/UTC') return 'UTC';
+  const dt = DateTime.fromMillis(atMs, { zone });
+  if (!dt.isValid) return zone;
+  const place = (zone.split('/').pop() ?? zone).replace(/_/g, ' ');
+  const off = dt.offset;
+  const sign = off < 0 ? '-' : '+';
+  const h = Math.floor(Math.abs(off) / 60);
+  const m = Math.abs(off) % 60;
+  const gmt = off === 0 ? 'GMT' : `GMT${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+  return `${place} (${gmt})`;
+}
