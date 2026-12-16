@@ -118,7 +118,8 @@ export function lastRead<T>(key: string | null): T | null {
 // Another person's data must never stand in, so signing out or into another account
 // forgets every last read (and the last settings).
 let watchingAccount = false;
-let lastAccount: string | undefined;
+// null until the first word from main, so the first sign-in or sign-out always counts as a change.
+let lastAccount: string | undefined | null = null;
 function forgetOnAccountChange(): void {
   if (watchingAccount || typeof window === 'undefined' || !window.apollo) return;
   watchingAccount = true;
