@@ -3,35 +3,33 @@ import { STRINGS, TODO_PRIORITIES, type TodoPriority } from '@apollo/shared';
 import { priorityColors, priorityLabel } from './todoModel';
 
 /**
- * Pick 1 to 5 (1 is the most urgent); a small dot beside the numbers shows that
- * priority's color, red for 1 through green for 5. Press the picked number again to clear it.
+ * Pick 1 to 5 (1 is the most urgent). The picked number fills with that
+ * priority's color, red for 1 through green for 5. Press it again to clear it.
  */
 export function PriorityPicker({ value, onChange }: { value: TodoPriority | null; onChange: (next: TodoPriority | null) => void }): React.JSX.Element {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-      <span role="radiogroup" aria-label={STRINGS.workspace.notes.todoPriority} style={{ display: 'inline-flex', padding: 2, gap: 2, borderRadius: 999, background: 'var(--accent-soft)' }}>
-        {TODO_PRIORITIES.map((p) => {
-          const on = value === p;
-          return (
-            <button
-              key={p}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-label={priorityLabel(p)}
-              title={priorityLabel(p)}
-              onClick={() => onChange(on ? null : p)}
-              style={{
-                width: 24, height: 22, padding: 0, border: 'none', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)',
-                background: on ? 'var(--surface)' : 'transparent', color: on ? 'var(--text-1)' : 'var(--text-2)', fontWeight: on ? 600 : 400,
-              }}
-            >
-              {p}
-            </button>
-          );
-        })}
-      </span>
-      <PriorityDot priority={value} />
+    <span role="radiogroup" aria-label={STRINGS.workspace.notes.todoPriority} style={{ display: 'inline-flex', padding: 2, gap: 2, borderRadius: 999, background: 'var(--accent-soft)' }}>
+      {TODO_PRIORITIES.map((p) => {
+        const on = value === p;
+        return (
+          <button
+            key={p}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={priorityLabel(p)}
+            title={priorityLabel(p)}
+            onClick={() => onChange(on ? null : p)}
+            style={{
+              width: 24, height: 22, padding: 0, border: 'none', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-caption)',
+              background: on ? priorityColors(p).fill : 'transparent', color: on ? priorityColors(p).ink : 'var(--text-2)', fontWeight: on ? 600 : 400,
+              transition: 'background-color 160ms ease, color 160ms ease',
+            }}
+          >
+            {p}
+          </button>
+        );
+      })}
     </span>
   );
 }
