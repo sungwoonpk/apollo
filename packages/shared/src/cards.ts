@@ -11,7 +11,7 @@ export interface EventDTO {
   tz: string; allDay: boolean; rrule: string | null; location: string | null; notes: string | null;
   calendarId: string; color: string; // I1: calendar membership + derived color
 }
-export interface WeatherNow { tempF: number; feelsF: number; condition: string; precipPct: number; windMph: number; }
+export interface WeatherNow { tempF: number; feelsF: number; condition: string; precipPct: number; windMph: number; /** After dark at the place, so a clear sky shows a moon. */ night?: boolean; }
 export interface WeatherDay { dateIso: string; hiF: number; loF: number; condition: string; precipPct: number; }
 export interface EmailSummary { id: string; from: string; subject: string; snippet: string; ts: number; unread: boolean; }
 export interface EmailDetailSanitized {
@@ -104,7 +104,7 @@ export const eventDTOSchema: z.ZodType<EventDTO> = z.object({
 });
 
 export const weatherNowSchema: z.ZodType<WeatherNow> = z.object({
-  tempF: z.number(), feelsF: z.number(), condition: z.string(), precipPct: z.number(), windMph: z.number(),
+  tempF: z.number(), feelsF: z.number(), condition: z.string(), precipPct: z.number(), windMph: z.number(), night: z.boolean().optional(),
 });
 
 export const weatherDaySchema: z.ZodType<WeatherDay> = z.object({

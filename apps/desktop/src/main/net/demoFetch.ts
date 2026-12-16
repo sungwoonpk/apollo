@@ -160,7 +160,7 @@ const json = (body: unknown): Response => new Response(JSON.stringify(body), { s
 function forecast(now: Date): unknown {
   const days = Array.from({ length: 5 }, (_, i) => new Date(now.getTime() + i * 86_400_000).toISOString().slice(0, 10));
   return {
-    current: { temperature_2m: 61, apparent_temperature: 59, weather_code: 2, precipitation: 0, wind_speed_10m: 9, precipitation_probability: 10 },
+    current: { temperature_2m: 61, apparent_temperature: 59, weather_code: 2, precipitation: 0, wind_speed_10m: 9, precipitation_probability: 10, is_day: isDay(DateTime.fromJSDate(now, { zone: 'America/Los_Angeles' }).hour) },
     hourly: hourly(now),
     daily: {
       time: days,
@@ -181,8 +181,12 @@ function hourly(now: Date): unknown {
     temperature_2m: hours.map((h) => Math.round(54 + 9 * Math.sin(((h.hour - 9) / 24) * 2 * Math.PI))),
     precipitation_probability: hours.map((h) => (h.hour >= 16 && h.hour <= 19 ? 20 : 5)),
     weather_code: hours.map((h) => (h.hour >= 7 && h.hour <= 18 ? 2 : 0)),
+    is_day: hours.map((h) => isDay(h.hour)),
   };
 }
+
+/** The demo sun is up from 7 AM to 5 PM. */
+const isDay = (hour: number): number => (hour >= 7 && hour < 17 ? 1 : 0);
 
 interface DemoItem { title: string; snippet: string }
 const FEEDS: Record<string, { title: string; items: DemoItem[] }> = {

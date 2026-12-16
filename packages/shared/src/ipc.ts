@@ -543,7 +543,7 @@ export const invokeChannels = {
         .object({
           place: z.string(),
           now: weatherNowSchema,
-          hours: z.array(z.object({ iso: z.string(), temp: z.number(), precipPct: z.number(), condition: z.string() })),
+          hours: z.array(z.object({ iso: z.string(), temp: z.number(), precipPct: z.number(), condition: z.string(), night: z.boolean().optional() })),
         })
         .nullable(),
       brief: cardPayloadSchema.nullable(),

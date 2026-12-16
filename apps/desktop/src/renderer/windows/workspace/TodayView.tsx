@@ -240,7 +240,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
     <Section title={STRINGS.workspace.today.widgets.weather} empty={null} action={{ label: STRINGS.workspace.today.refresh, onClick: onRefresh }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
-          <WeatherGlyph condition={weather.now.condition} size={28} />
+          <WeatherGlyph condition={weather.now.condition} night={weather.now.night === true} size={28} />
           <span style={{ fontSize: 28, fontWeight: 600 }}>{weather.now.tempF}°</span>
           <span style={{ color: 'var(--text-2)' }}>{weather.now.condition}</span>
           <span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-caption)' }}>{weather.place}</span>
@@ -249,7 +249,7 @@ function WeatherStrip({ weather, onRefresh }: { weather: Today['weather']; onRef
           {weather.hours.map((hr) => (
             <div key={hr.iso} style={{ textAlign: 'center', minWidth: 44 }}>
               <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)' }}>{fmtHour(DateTime.fromISO(hr.iso).hour)}</div>
-              <WeatherGlyph condition={hr.condition} size={18} />
+              <WeatherGlyph condition={hr.condition} night={hr.night === true} size={18} />
               <div style={{ fontSize: 'var(--fs-caption)' }}>{hr.temp}°</div>
             </div>
           ))}
