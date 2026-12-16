@@ -128,7 +128,7 @@ export function TimeFocusTab(): React.JSX.Element {
                 patch({ ...settings, voice: { ...settings.voice, followupWindowSec: v } });
               }}
               ariaLabel={t.followUpFor}
-              valueLabel={`${settings.voice.followupWindowSec}s`}
+              valueLabel={t.seconds(settings.voice.followupWindowSec)}
             />
           </Row>
         ) : null}

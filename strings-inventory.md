@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 819 (711 literal, 108 templated)
+Total user-facing strings: 829 (720 literal, 109 templated)
 
 | key | copy |
 |-----|------|
@@ -211,6 +211,7 @@ Total user-facing strings: 819 (711 literal, 108 templated)
 | `settings.timeFocus.breakOnlyActive` | "Only while I am using the computer" |
 | `settings.timeFocus.breakOnlyActiveHint` | "Skips the reminder if you have been away anyway." |
 | `settings.timeFocus.minutes` | _(template, 1 arg)_ |
+| `settings.timeFocus.seconds` | _(template, 1 arg)_ |
 | `settings.timeFocus.dailyBrief` | "Daily Brief" |
 | `settings.timeFocus.dailyBriefBody` | "The morning summary of your day." |
 | `settings.timeFocus.briefTime` | "Deliver at" |
@@ -460,6 +461,10 @@ Total user-facing strings: 819 (711 literal, 108 templated)
 | `settings.privacy.embedderState` | _(template, 1 arg)_ |
 | `settings.privacy.data` | "Your Data" |
 | `settings.privacy.backupNow` | "Back up now" |
+| `settings.privacy.backupDone` | "Backed up" |
+| `settings.privacy.backupReason.pre-migrate` | "Before an update" |
+| `settings.privacy.backupReason.auto` | "Weekly" |
+| `settings.privacy.backupReason.manual` | "By you" |
 | `settings.privacy.backups` | "Backups" |
 | `settings.privacy.restore` | "Restore" |
 | `settings.privacy.restoreConfirm` | _(template, 1 arg)_ |
@@ -470,6 +475,11 @@ Total user-facing strings: 819 (711 literal, 108 templated)
 | `settings.privacy.importDone` | _(template, 1 arg)_ |
 | `settings.privacy.actionLog` | "Action Log" |
 | `settings.privacy.actionLogEmpty` | "Nothing yet." |
+| `settings.privacy.actionOutcome.executed` | "Done" |
+| `settings.privacy.actionOutcome.denied` | "Declined" |
+| `settings.privacy.actionOutcome.canceled` | "Canceled" |
+| `settings.privacy.actionOutcome.expired` | "Expired" |
+| `settings.privacy.actionOutcome.undone` | "Undone" |
 | `settings.diagnostics.perf` | "Latency (ms)" |
 | `settings.diagnostics.adapters` | "Adapters" |
 | `settings.diagnostics.logs` | "Recent log" |

@@ -3,7 +3,7 @@ import { Toggle, ToggleRow } from '../../components/Toggle';
 import { Icon } from '../../components/Icon';
 import { PageTitle } from './PageTitle';
 import { Section } from './TimeFocusTab';
-import { fmtDateTime, STRINGS, type Settings } from '@apollo/shared';
+import { fmtDateTime, fmtNumber, STRINGS, type Settings } from '@apollo/shared';
 import { buttonStyle } from '../../components/cards/TimerCard';
 import { InfoTip } from '../../components/InfoTip';
 import { EmptyState } from '../../components/EmptyState';
@@ -179,7 +179,7 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
   return (
     <Section title={p.data}>
       <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
-        <button style={buttonStyle} onClick={() => void window.apollo.call('backup.now', {}).then(() => { refreshBackups(); setStatus('✓'); })}>
+        <button style={buttonStyle} onClick={() => void window.apollo.call('backup.now', {}).then(() => { refreshBackups(); setStatus(p.backupDone); })}>
           {p.backupNow}
         </button>
         <button style={buttonStyle} onClick={() => void window.apollo.call('export.run', { includeConversations: inclChats }).then((r) => setStatus(r.path ? p.exportDone(r.path) : ''))}>
@@ -194,16 +194,15 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
         <ToggleRow label={p.exportWithChats} checked={inclChats} onChange={setInclChats} />
         <ToggleRow label={p.weeklyBackup} checked={settings.backup.autoWeekly} onChange={(v) => patch({ ...settings, backup: { autoWeekly: v } })} />
       </div>
-      <details style={{ marginTop: 'var(--sp-2)' }}>
-        <summary style={summary}>{p.backups} ({backups.length})</summary>
-        {backups.length === 0 ? (
-          <div style={emptyText}>-</div>
-        ) : (
+      {/* No fold for an empty list: opening it would only show nothing. */}
+      {backups.length > 0 ? (
+        <details style={{ marginTop: 'var(--sp-2)' }}>
+          <summary style={summary}>{p.backups} ({backups.length})</summary>
           <div style={list}>
             {backups.slice(0, 10).map((b) => (
               <div key={b.filename} style={listRow}>
                 <span style={{ flex: 1, fontSize: 'var(--fs-caption)', color: 'var(--text-2)' }}>
-                  {fmtDateTime(b.createdAt, { dateStyle: 'weekday-date' })} · {b.reason} · {(b.sizeBytes / 1024).toFixed(0)} KB
+                  {fmtDateTime(b.createdAt, { dateStyle: 'weekday-date' })} · {p.backupReason[b.reason] ?? b.reason} · {fmtNumber(Math.max(1, Math.round(b.sizeBytes / 1024)))} KB
                 </span>
                 <button style={buttonStyle} onClick={() => void window.apollo.call('backup.restore', { filename: b.filename })}>
                   {p.restore}
@@ -211,8 +210,8 @@ function DataSection({ settings, patch }: { settings: Settings; patch: (s: Setti
               </div>
             ))}
           </div>
-        )}
-      </details>
+        </details>
+      ) : null}
     </Section>
   );
 }
@@ -237,7 +236,7 @@ function ActionLogSection(): React.JSX.Element {
               <span style={{ color: 'var(--text-3)' }}>{fmtDateTime(r.ts, { dateStyle: 'weekday-date' })} · </span>
               {r.summary}
             </span>
-            <span style={{ color: color[r.outcome] ?? 'var(--text-3)', flexShrink: 0 }}>{r.outcome}</span>
+            <span style={{ color: color[r.outcome] ?? 'var(--text-3)', flexShrink: 0 }}>{STRINGS.settings.privacy.actionOutcome[r.outcome] ?? r.outcome}</span>
           </div>
         ))
       )}
