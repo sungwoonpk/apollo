@@ -180,24 +180,26 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
    * username of one account share a single budget and a reset clears all of them.
    */
   const attempts = new Map<string, { count: number; until: number }>();
+  /** The same counters per account id. Apart from `attempts` so no typed login can ever land on an account's key. */
+  const accountAttempts = new Map<string, { count: number; until: number }>();
   const MAX_ATTEMPTS = 8;
   const LOCKOUT_MS = 15 * 60_000;
 
-  function throttled(email: string): boolean {
-    const rec = attempts.get(email);
+  function throttled(email: string, book = attempts): boolean {
+    const rec = book.get(email);
     if (!rec) return false;
     if (now() > rec.until) {
-      attempts.delete(email);
+      book.delete(email);
       return false;
     }
     return rec.count >= MAX_ATTEMPTS;
   }
 
-  function noteFailure(email: string): void {
-    const rec = attempts.get(email);
+  function noteFailure(email: string, book = attempts): void {
+    const rec = book.get(email);
     const at = now();
-    if (!rec || at > rec.until) attempts.set(email, { count: 1, until: at + LOCKOUT_MS });
-    else attempts.set(email, { count: rec.count + 1, until: rec.until });
+    if (!rec || at > rec.until) book.set(email, { count: 1, until: at + LOCKOUT_MS });
+    else book.set(email, { count: rec.count + 1, until: rec.until });
   }
 
   async function issueSession(user: { id: string; name: string; email: string; plan: string; subject: string; username?: string | null }) {
@@ -260,14 +262,14 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     // account, so the response time does not disclose which case it was.
     const stored = user?.passwordHash ?? (await decoy());
     const ok = await verifyPassword(parsed.data.password, stored);
-    if (user && throttled(`id:${user.id}`)) return reply.code(429).send({ error: 'too_many_attempts' });
+    if (user && throttled(user.id, accountAttempts)) return reply.code(429).send({ error: 'too_many_attempts' });
     if (!ok || !user || !user.passwordHash) {
       noteFailure(email);
-      if (user) noteFailure(`id:${user.id}`);
+      if (user) noteFailure(user.id, accountAttempts);
       return reply.code(401).send({ error: 'invalid_credentials' });
     }
     attempts.delete(email);
-    attempts.delete(`id:${user.id}`);
+    accountAttempts.delete(user.id);
     if (user.username) attempts.delete(normalizeUsername(user.username));
     if (user.email) attempts.delete(normalizeEmail(user.email));
     return reply.send(await issueSession(user));
@@ -358,7 +360,7 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     await deps.store.deletePasswordReset(user.id);
     await deps.store.revokeUserRefresh(user.id); // signed out everywhere, then signed in here
     attempts.delete(email);
-    attempts.delete(`id:${user.id}`);
+    accountAttempts.delete(user.id);
     if (user.username) attempts.delete(normalizeUsername(user.username));
     if (user.email) attempts.delete(normalizeEmail(user.email));
     return reply.send(await issueSession(user));

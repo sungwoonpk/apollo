@@ -431,6 +431,13 @@ describe('L1.4 in-app password sign-in', () => {
     expect((await login(app, { email: 'new_user' })).statusCode).toBe(429);
   });
 
+  it('a login typed like an account id does not lock that account', async () => {
+    const app = server();
+    const { user } = (await signup(app)).json();
+    for (let i = 0; i < 9; i++) await login(app, { email: `id:${user.id}`, password: 'wrong guess xx' });
+    expect((await login(app)).statusCode).toBe(200);
+  });
+
   it('does not let anyone sign up as a name kept for Apollo', async () => {
     const app = server();
     for (const username of ['admin', 'Apollo', 'support']) {
