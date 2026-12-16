@@ -64,6 +64,10 @@ Apollo has exactly two ways in, both reading and writing the **same** local repo
   per-message copy/regenerate/edit/speak, a conversation sidebar with
   rename/pin/delete, dictation into the composer, and **quick questions**: your
   own frequent questions, each saved under a short nickname (up to 12).
+  Chat is a scoped, voice-capable assistant, not a general chatbot: it answers
+  from your calendar, notes, To Do lists, reminders, email (when connected),
+  news, weather and short everyday questions, and steers anything else to the
+  closest thing it can do.
   **Notes** (Mod+4): a block editor (headings, lists, checklists, tables), FTS
   search, autosave, pin, delete-with-undo, and folders (make one, add notes in
   it, move a note with the Folder picker). **To Do** (Mod+5): folders (Work,

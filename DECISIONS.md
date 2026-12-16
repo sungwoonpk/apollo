@@ -702,3 +702,8 @@ The rule is `auth/lock.ts`, the wiring is in `main/index.ts` (`locked`, `applyLo
 - A search match is a yellow marker with dark text in both themes (`--mark-bg`, `--mark-text`), because an accent-colored wash is the same family as the selected-row color and disappears on it.
 - Humanist uses fonts the computer already has (nothing is downloaded), like the other choices. Windows has no Avenir, so it gets Trebuchet MS there.
 - Connecting a calendar still takes a link: only Google has a real sign-in flow in Apollo (Settings > Accounts); other calendars publish nothing else we can read without an account integration, which needs real keys (HUMAN_TODO).
+
+- Chat is scoped to Apollo's own data, news, weather and short questions, by the user's request. It is a new Scope paragraph in the C10 system prompt; the rest of C10 is unchanged. Out-of-scope requests get a one-clause redirect plus the closest useful action, never a bare refusal, so the existing Refusals rule still holds. This is prompt-level only; no tool or gate changed.
+- A To Do file with the `todo-list` tag and no `in:` tag is a loose file, so no data migration was needed and older folders keep working.
+- Username lookup for sign-in is case-insensitive and failed logins return the same 401 for unknown and wrong; sign-up reports a taken username only after the email check, so emails cannot be enumerated.
+- The admin sample data is seeded only on the dev admin's sign-in and only when notes, To Do folders and loose files are all empty.
