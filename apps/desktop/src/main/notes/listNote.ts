@@ -46,7 +46,15 @@ export function findListNote(notes: NotesRepo): { id: string; content: string } 
   const all = notes.allFull();
   const tagged = all.find((r) => r.tags.includes(TODO_LIST_TAG) && isListTitle(r));
   if (tagged) return { id: tagged.id, content: tagged.content };
-  const older = all.find((r) => isListTitle(r) && !r.tags.includes(TODO_LIST_TAG) && !r.tags.includes(NOTES_FOLDER_TAG));
+  // A folder made on the To Do page can be named "To-dos" too; it holds files, not items, so it is left alone.
+  // Only a folder from before folders held files (items written straight into it) is adopted.
+  const holdsItems = (r: NoteRow): boolean => {
+    const doc = notes.getDoc(r.id);
+    return doc !== null && readChecklistFromDoc(doc).length > 0;
+  };
+  const older = all.find(
+    (r) => isListTitle(r) && !r.tags.includes(TODO_LIST_TAG) && !r.tags.includes(NOTES_FOLDER_TAG) && (!r.tags.includes(TODO_FOLDER_TAG) || holdsItems(r)),
+  );
   if (older) {
     adoptAsList(notes, older);
     return { id: older.id, content: older.content };
