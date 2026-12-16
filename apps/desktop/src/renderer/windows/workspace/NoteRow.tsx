@@ -105,12 +105,25 @@ export function NoteRow({
     const key = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape') return;
       drag.current = null;
+      // The press is still held: its release must not count as a click on the row.
+      swallowClick.current = true;
       setCarry(null);
       dragTo?.onDrop(null);
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
   }, [carry, dragTo]);
+
+  // A row carried away by a reload (it was deleted, say) must not leave the drop targets showing.
+  const dropRef = useRef(dragTo);
+  useEffect(() => {
+    dropRef.current = dragTo;
+  });
+  useEffect(() => {
+    return () => {
+      if (drag.current?.mode === 'move') dropRef.current?.onDrop(null);
+    };
+  }, []);
 
   const autoScroll = (y: number): void => {
     const box = document.querySelector('[data-note-scroll]');
