@@ -63,4 +63,3 @@ export const field: React.CSSProperties = {
 
 /** The top of a list sidebar (Chat, Notes, To Do): a search box and a full-width New / Add button. */
 export const paneSearchInput: React.CSSProperties = field;
-export const paneNewBtn: React.CSSProperties = { ...secondaryBtn, width: '100%', padding: 'var(--sp-2)' };

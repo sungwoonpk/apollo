@@ -582,7 +582,7 @@ Total user-facing strings: 818 (711 literal, 107 templated)
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
-| `workspace.chats.filter` | "Filter…" |
+| `workspace.chats.filter` | "Search chats…" |
 | `workspace.chats.empty` | "No conversations yet." |
 | `workspace.chats.delete` | "Delete" |
 | `workspace.chats.deleteConfirm` | "Delete this conversation and its messages?" |

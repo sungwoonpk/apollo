@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '@apollo/shared';
 import { filterConversations, groupConversations, type ConversationSummary } from '../../components/chat/sidebarModel';
 import { EmptyState } from '../../components/EmptyState';
-import { paneNewBtn, paneSearchInput } from '../../ui/controls';
+import { paneSearchInput } from '../../ui/controls';
 import * as ui from '../../ui/controls';
 
 export type { ConversationSummary };
@@ -20,7 +20,7 @@ export interface ChatSidebarProps {
 const COLLAPSE_KEY = 'apollo.chat.sidebarCollapsed';
 
 /**
- * K2 conversation sidebar: New chat, filter, grouped list (Pinned/Today/
+ * K2 conversation sidebar: search, a round "+" for a new chat, grouped list (Pinned/Today/
  * Yesterday/Previous 7 days/Older), per-row Rename/Pin/Delete, collapsible
  * (persisted), and the history-disabled notice.
  */
@@ -86,13 +86,18 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   const groups = groupConversations(filterConversations(conversations, filter));
 
   return (
-    <aside style={{ width: 260, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div style={{ display: 'flex', gap: 'var(--sp-2)', padding: 'var(--sp-3) var(--sp-3) var(--sp-2)' }}>
-        <button onClick={onNewChat} style={newChatStyle}>
-          <Icon name="plus" size={14} />
-          {s.newChat}
-        </button>
+    <aside style={{ width: 280, flexShrink: 0, borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      {/* The same top as Notes and To Do: the search box, then one round "+". */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', padding: 'var(--sp-3)', borderBottom: '1px solid var(--border)' }}>
         <button onClick={toggleCollapsed} title={s.collapseSidebar} aria-label={s.collapseSidebar} style={iconBtn}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="chevrons" size={14} /></span></button>
+        {historyEnabled ? (
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={STRINGS.workspace.chats.filter} aria-label={STRINGS.workspace.chats.filter} style={{ ...filterStyle, flex: 1, minWidth: 0 }} />
+        ) : (
+          <span style={{ flex: 1 }} />
+        )}
+        <button onClick={onNewChat} title={s.newChat} aria-label={s.newChat} style={newChatStyle}>
+          <Icon name="plus" size={16} />
+        </button>
       </div>
       {!historyEnabled ? (
         <div style={{ padding: 'var(--sp-3)', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', lineHeight: 1.5 }}>
@@ -101,10 +106,7 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
         </div>
       ) : (
         <>
-          <div style={{ padding: '0 var(--sp-3) var(--sp-2)' }}>
-            <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={STRINGS.workspace.chats.filter} aria-label={STRINGS.workspace.chats.filter} style={filterStyle} />
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto', padding: '0 var(--sp-2) var(--sp-3)' }}>
+          <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--sp-2) var(--sp-2) var(--sp-3)' }}>
             {groups.length === 0 ? (
               <EmptyState text={STRINGS.workspace.chats.empty} />
             ) : null}
@@ -192,7 +194,10 @@ export function ChatSidebar({ activeConvId, historyEnabled, refreshTick, onNewCh
   );
 }
 
-const newChatStyle: React.CSSProperties = { ...paneNewBtn, flex: 1, width: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 };
+const newChatStyle: React.CSSProperties = {
+  width: 34, height: 34, padding: 0, borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent)', color: '#fff',
+};
 
 const iconBtn: React.CSSProperties = {
   width: 32, height: 32, border: 'none', background: 'transparent', color: 'var(--text-2)',
