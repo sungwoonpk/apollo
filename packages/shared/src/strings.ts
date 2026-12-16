@@ -153,6 +153,7 @@ export const STRINGS = {
 
   cards: {
     dismiss: 'Dismiss',
+    feelsLike: (deg: number) => `Feels like ${deg}°`,
     open: 'Open',
     preview: 'Preview',
     copy: 'Copy',

@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 818 (711 literal, 107 templated)
+Total user-facing strings: 819 (711 literal, 108 templated)
 
 | key | copy |
 |-----|------|
@@ -95,6 +95,7 @@ Total user-facing strings: 818 (711 literal, 107 templated)
 | `orbControls.moveLeft` | "Move to the left" |
 | `orbControls.moveRight` | "Move to the right" |
 | `cards.dismiss` | "Dismiss" |
+| `cards.feelsLike` | _(template, 1 arg)_ |
 | `cards.open` | "Open" |
 | `cards.preview` | "Preview" |
 | `cards.copy` | "Copy" |
