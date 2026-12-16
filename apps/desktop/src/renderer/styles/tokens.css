@@ -298,6 +298,8 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .apollo-pop { animation: apollo-pop 140ms var(--ease) backwards; }
 /* A menu that opens above its button rises out of it instead. */
 .apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) backwards; }
+/* A chat message or card rises into the thread. */
+.apollo-msg { animation: apollo-pop-up 180ms var(--ease) backwards; }
 /* A toast centered with translateX(-50%) rises into place; the keyframes keep that shift. */
 .apollo-toast { animation: apollo-toast 200ms var(--ease) backwards; }
 @keyframes apollo-toast { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -306,7 +308,7 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 @keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes apollo-pop-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast { animation: none; }
+  .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast, .apollo-msg { animation: none; }
 }
 
 /* Collapse.tsx: content that slides open and shut. Rows animate from 0fr to 1fr, so the
@@ -320,8 +322,8 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .apollo-collapse[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
 
 /* A place held for data on its way: a soft block that breathes slowly (still under reduced motion). */
-.apollo-skeleton { background: var(--surface-2); animation: apollo-breathe 1.4s ease-in-out infinite; }
-@keyframes apollo-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.apollo-skeleton { background: var(--surface-2); animation: apollo-skeleton 1.4s ease-in-out infinite; }
+@keyframes apollo-skeleton { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* Controls that are not a rectangle (the orb sphere) draw no hover wash at all. */
 .apollo-nowash::after { display: none; }

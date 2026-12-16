@@ -114,6 +114,8 @@ describe('K2 thread reducer, persisted sync (shared thread)', () => {
     ]);
     const asst = s.items.find((i) => i.kind === 'msg' && i.role === 'assistant');
     expect(asst && 'id' in asst ? asst.id : '').toBe('m2'); // adopted, not local-t1
+    // It keeps the key it was first drawn with, so the reply is not drawn (and animated) anew.
+    expect(asst && asst.kind === 'msg' ? asst.key : '').toMatch(/^local-/);
   });
 
   it('is idempotent: syncing the same messages twice adds nothing', () => {
