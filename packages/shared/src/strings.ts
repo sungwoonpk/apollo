@@ -330,7 +330,6 @@ export const STRINGS = {
     account: {
       title: 'Your Apollo Account',
       signedInAs: (email: string) => `Signed in as ${email}`,
-      plan: (plan: string) => `${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`,
       signIn: 'Sign in',
       signInBody: 'Your settings come with you. Notes and calendar stay on this device.',
       signingIn: 'Signing in…',
@@ -699,7 +698,6 @@ export const STRINGS = {
       syncPrompt: 'Sign in to sync',
       localProfile: 'This device',
       byokSubtitle: 'On this device',
-      plan: (plan: string) => `${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`,
     },
     undo: { undid: (label: string) => `Undid: ${label}`, nothing: 'Nothing to undo' },
     // K2: the Chat sidebar (the H5.5 read-only Chats view is superseded by PART K)

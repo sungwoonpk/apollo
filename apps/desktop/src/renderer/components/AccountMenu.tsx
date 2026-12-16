@@ -57,7 +57,8 @@ export function AccountMenu({ mode, accounts, onHelp, onSignIn, compact = false 
   // Without an account service the row identifies the machine's own profile
   // instead of pretending there is one to sign out of.
   const primary = signedIn ? user.name || user.email : accounts ? a.signedOut : a.localProfile;
-  const secondary = signedIn ? a.plan(user.plan) : !accounts ? a.byokSubtitle : mode === 'managed' ? a.signInPrompt : a.syncPrompt;
+  // Signed in, the second line is the email (the first already is it when there is no name).
+  const secondary = signedIn ? (user.name ? user.email : '') : !accounts ? a.byokSubtitle : mode === 'managed' ? a.signInPrompt : a.syncPrompt;
   const initial = (signedIn ? user.name || user.email : 'A').trim().charAt(0).toUpperCase();
 
   const openSettings = (): void => {
@@ -134,9 +135,11 @@ export function AccountMenu({ mode, accounts, onHelp, onSignIn, compact = false 
           <span style={{ display: 'block', fontSize: 'var(--fs-body)', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {primary}
           </span>
-          <span style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {secondary}
-          </span>
+          {secondary ? (
+            <span style={{ display: 'block', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {secondary}
+            </span>
+          ) : null}
         </span>}
       </button>
     </div>

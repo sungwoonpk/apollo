@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 816 (709 literal, 107 templated)
+Total user-facing strings: 814 (709 literal, 105 templated)
 
 | key | copy |
 |-----|------|
@@ -242,7 +242,6 @@ Total user-facing strings: 816 (709 literal, 107 templated)
 | `settings.customize.feedsBody` | "The feeds behind your daily brief and news card." |
 | `settings.account.title` | "Your Apollo Account" |
 | `settings.account.signedInAs` | _(template, 1 arg)_ |
-| `settings.account.plan` | _(template, 1 arg)_ |
 | `settings.account.signIn` | "Sign in" |
 | `settings.account.signInBody` | "Your settings come with you. Notes and calendar stay on this device." |
 | `settings.account.signingIn` | "Signing in…" |
@@ -581,7 +580,6 @@ Total user-facing strings: 816 (709 literal, 107 templated)
 | `workspace.accountMenu.syncPrompt` | "Sign in to sync" |
 | `workspace.accountMenu.localProfile` | "This device" |
 | `workspace.accountMenu.byokSubtitle` | "On this device" |
-| `workspace.accountMenu.plan` | _(template, 1 arg)_ |
 | `workspace.undo.undid` | _(template, 1 arg)_ |
 | `workspace.undo.nothing` | "Nothing to undo" |
 | `workspace.chats.filter` | "Filter…" |
