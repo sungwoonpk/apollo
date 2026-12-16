@@ -221,7 +221,7 @@ const rowStyle: React.CSSProperties = {
 };
 
 const menuStyle: React.CSSProperties = {
-  position: 'absolute', right: 4, top: 26, zIndex: 20, background: 'var(--surface)',
+  position: 'absolute', right: 4, top: 26, transformOrigin: 'top right', zIndex: 20, background: 'var(--surface)',
   border: '1px solid var(--border)', borderRadius: 'var(--radius-ctl)', boxShadow: 'var(--shadow-card)',
   // As wide as its longest word (plus padding), no wider.
   display: 'flex', flexDirection: 'column', width: 'max-content', padding: 4,

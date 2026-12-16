@@ -803,7 +803,7 @@ const rowIcon: React.CSSProperties = {
   cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
 };
 const detailsCard: React.CSSProperties = {
-  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', zIndex: 30, width: 260,
+  position: 'absolute', right: 'var(--sp-3)', top: 'calc(100% - 4px)', transformOrigin: 'top right', zIndex: 30, width: 260,
   padding: 'var(--sp-3)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)',
 };
 const detailsLabel: React.CSSProperties = { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', marginBottom: 'var(--sp-1)' };

@@ -295,18 +295,20 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 .apollo-view { animation: apollo-fade 160ms var(--ease) backwards; }
 .apollo-scrim { animation: apollo-fade 180ms var(--ease) backwards; }
 .apollo-dialog { animation: apollo-dialog 200ms var(--ease) backwards; }
-.apollo-pop { animation: apollo-pop 140ms var(--ease) backwards; }
+/* Menus grow out of the button that opened them: each sets transform-origin to that corner. */
+.apollo-pop { animation: apollo-pop 160ms var(--ease) backwards; transform-origin: top center; }
 /* A menu that opens above its button rises out of it instead. */
-.apollo-pop-up { animation: apollo-pop-up 140ms var(--ease) backwards; }
+.apollo-pop-up { animation: apollo-pop-up 160ms var(--ease) backwards; transform-origin: bottom center; }
 /* A chat message or card rises into the thread. */
-.apollo-msg { animation: apollo-pop-up 180ms var(--ease) backwards; }
+.apollo-msg { animation: apollo-msg 180ms var(--ease) backwards; }
 /* A toast centered with translateX(-50%) rises into place; the keyframes keep that shift. */
 .apollo-toast { animation: apollo-toast 200ms var(--ease) backwards; }
 @keyframes apollo-toast { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes apollo-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes apollo-dialog { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
-@keyframes apollo-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
-@keyframes apollo-pop-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes apollo-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes apollo-pop-up { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes apollo-msg { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .apollo-view, .apollo-scrim, .apollo-dialog, .apollo-pop, .apollo-pop-up, .apollo-toast, .apollo-msg { animation: none; }
 }
@@ -345,3 +347,64 @@ details[open]::details-content { block-size: auto; opacity: 1; }
   }
 }
 
+
+/* Switch knob: placed by its two edges. The leading edge sets off first and the trailing one
+   follows 50 ms later, so the knob stretches into a pill on the way and lands round. A press
+   widens it 4 px toward where it is about to go. */
+.apollo-toggle-knob {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; right: 17px;
+  border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.28);
+  pointer-events: none;
+  transition: left 180ms var(--ease), right 180ms var(--ease) 50ms;
+}
+.apollo-toggle-knob[data-on] { left: 17px; right: 3px; transition: right 180ms var(--ease), left 180ms var(--ease) 50ms; }
+input:active:not(:disabled) ~ .apollo-toggle-knob:not([data-on]) { right: 13px; }
+input:active:not(:disabled) ~ .apollo-toggle-knob[data-on] { left: 13px; }
+
+/* Loading: a soft light sweeps over the place held for the data; when the data comes, the same
+   sweep carries on over it and leaves it behind, instead of one block swapping for another. */
+.apollo-shimmer {
+  background: linear-gradient(90deg, var(--surface-2) 35%, var(--surface) 50%, var(--surface-2) 65%) 0 0 / 300% 100%;
+  animation: apollo-shimmer 1.3s linear infinite;
+}
+@keyframes apollo-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.apollo-reveal {
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%; mask-size: 250% 100%;
+  animation: apollo-reveal 480ms var(--ease) backwards;
+}
+@keyframes apollo-reveal {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* Hold to confirm: a fill grows across the button while it is held and the action runs when it
+   is full; let go early and it drains back. */
+.apollo-hold { position: relative; overflow: hidden; isolation: isolate; }
+.apollo-hold-fill {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--danger); opacity: 0.18;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.apollo-hold[data-holding] .apollo-hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 900ms) linear; }
+
+/* Working: a button whose job is under way turns into a moving bar of light, then back. The sweep
+   waits 120 ms, so a job that is over at once never flashes it. */
+.apollo-busy { position: relative; overflow: hidden; isolation: isolate; cursor: default; }
+.apollo-busy > .apollo-busy-bar {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, currentColor 50%, transparent 100%) 0 0 / 50% 100% no-repeat;
+  opacity: 0.16;
+  animation: apollo-busy 1.1s cubic-bezier(0.4, 0, 0.6, 1) 120ms infinite backwards;
+}
+@keyframes apollo-busy { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .apollo-toggle-knob, .apollo-toggle-knob[data-on], .apollo-glide { transition: none !important; }
+  input:active:not(:disabled) ~ .apollo-toggle-knob:not([data-on]) { right: 17px; }
+  input:active:not(:disabled) ~ .apollo-toggle-knob[data-on] { left: 17px; }
+  .apollo-shimmer, .apollo-reveal { animation: none; }
+  .apollo-busy > .apollo-busy-bar { animation: none; background: currentColor; opacity: 0.08; }
+}
