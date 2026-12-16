@@ -63,25 +63,32 @@ export function TodoView({ initialId }: { initialId?: string }): React.JSX.Eleme
 
   // Search: folders whose name has the words, and files whose name or to-dos have them.
   const [query, setQuery] = useState('');
-  const [found, setFound] = useState<Map<string, string>>(new Map());
+  const [searched, setSearched] = useState<{ word: string; hits: Map<string, string> }>({ word: '', hits: new Map() });
   const word = query.trim();
   useEffect(() => {
+    let stale = false;
     const h = setTimeout(() => {
-      if (!word) { setFound(new Map()); return; }
+      if (!word) { setSearched({ word: '', hits: new Map() }); return; }
       void window.apollo
-        .call('notes.find', { query: word, limit: 50 })
-        .then((hits) => setFound(new Map(hits.filter((x) => x.todo).map((x) => [x.id, x.snippet]))))
-        .catch(() => setFound(new Map()));
+        .call('notes.find', { query: word, limit: 50, todoOnly: true })
+        .then((hits) => { if (!stale) setSearched({ word, hits: new Map(hits.map((x) => [x.id, x.snippet])) }); })
+        .catch(() => { if (!stale) setSearched({ word, hits: new Map() }); });
     }, 150);
-    return () => clearTimeout(h);
+    return () => {
+      stale = true; // an answer for older text must not replace a newer one
+      clearTimeout(h);
+    };
   }, [word]);
-  const lc = word.toLowerCase();
-  const visible: Folder[] = !word
+  // The list follows the answer that has arrived, not the text just typed, so it does not flash while waiting.
+  const filterWord = word ? searched.word : '';
+  const found = searched.hits;
+  const lc = filterWord.toLowerCase();
+  const visible: Folder[] = !filterWord
     ? tree
     : tree
         .map((f) => (f.title.toLowerCase().includes(lc) ? f : { ...f, lists: f.lists.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc)) }))
         .filter((f) => f.title.toLowerCase().includes(lc) || f.lists.length > 0);
-  const visibleLoose = !word ? loose : loose.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc));
+  const visibleLoose = !filterWord ? loose : loose.filter((l) => found.has(l.id) || l.title.toLowerCase().includes(lc));
 
   // Something is always open when there is something to open.
   const fallback: Selection | null = tree[0]

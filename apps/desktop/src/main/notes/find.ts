@@ -17,11 +17,13 @@ const SNIPPET_LENGTH = 110;
  * Notes and To Do folders are both searched. Unlike memory search there is no
  * guessing at meaning, so everything listed really contains the text.
  */
-export function findNotes(notes: NotesRepo, query: string, limit: number): NoteFind[] {
-  const needle = query.trim().toLowerCase();
+export function findNotes(notes: NotesRepo, query: string, limit: number, todoOnly = false): NoteFind[] {
+  // Runs of spaces and line breaks count as one, as they do in the text being searched.
+  const needle = query.replace(/\s+/g, ' ').trim().toLowerCase();
   if (!needle) return [];
   const hits: { find: NoteFind; inTitle: boolean }[] = [];
   for (const row of notes.allFull()) {
+    if (todoOnly && !row.tags.includes(TODO_FOLDER_TAG) && !row.tags.includes(TODO_LIST_TAG)) continue;
     const flat = row.content.replace(/\s+/g, ' ').trim();
     const at = flat.toLowerCase().indexOf(needle);
     if (at < 0) continue;

@@ -86,7 +86,7 @@ const invokeFixtures: Record<InvokeChannelName, { req: unknown; res: unknown }> 
     req: { query: 'groceries', limit: 50 },
     res: [{ id: 'n1', title: 'Groceries', snippet: 'milk, eggs', updatedAt: 1_800_000_000_000, pinned: false }],
   },
-  'notes.find': { req: { query: 'aim', limit: 10 }, res: [{ id: 'n1', title: 'Goals', snippet: '…Aim for 5 a week', todo: true }] },
+  'notes.find': { req: { query: 'aim', limit: 10, todoOnly: true }, res: [{ id: 'n1', title: 'Goals', snippet: '…Aim for 5 a week', todo: true }] },
   'notes.get': { req: { id: 'n1' }, res: { id: 'n1', content: 'Groceries\nmilk', pinned: false, updatedAt: 1 } },
   'notes.save': { req: { content: 'Groceries\nmilk, eggs' }, res: { id: 'n1', content: 'Groceries\nmilk, eggs', pinned: false, updatedAt: 1 } },
   'notes.getDoc': { req: { id: 'n1' }, res: { doc: { type: 'doc', content: [{ type: 'paragraph' }] } } },

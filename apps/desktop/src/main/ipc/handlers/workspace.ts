@@ -210,7 +210,7 @@ export function buildWorkspaceHandlers(deps: WorkspaceHandlerDeps) {
       return repos.notes.list({ query: req.query, limit: req.limit }).map((n) => ({ ...n, folderId: n.folderId && live.has(n.folderId) ? n.folderId : null }));
     },
 
-    'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit),
+    'notes.find': (req: InvokeReq<'notes.find'>): InvokeRes<'notes.find'> => findNotes(repos.notes, req.query, req.limit, req.todoOnly),
 
     'notes.get': (req: InvokeReq<'notes.get'>): InvokeRes<'notes.get'> => {
       const n = repos.notes.get(req.id);

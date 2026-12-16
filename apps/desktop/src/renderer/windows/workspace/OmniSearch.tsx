@@ -32,6 +32,7 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
 
   useEffect(() => {
     const q = query.trim();
+    let stale = false;
     const h = setTimeout(() => {
       if (q.length < 2) {
         setNotes([]);
@@ -39,14 +40,19 @@ export function OmniSearch({ onClose, onNavigate }: OmniSearchProps): React.JSX.
         setEvents([]);
         return;
       }
-      void window.apollo.call('notes.find', { query: q, limit: 4 }).then(setNotes);
+      // An answer for older text must not replace one for what is typed now, and a failed search leaves its group empty.
+      void window.apollo.call('notes.find', { query: q, limit: 4 }).then((r) => { if (!stale) setNotes(r); }).catch(() => { if (!stale) setNotes([]); });
       // Memory is matched by meaning, so keep only what really has the typed text in it.
       void window.apollo
         .call('recall.query', { query: q, kinds: ['fact'], limit: 8 })
-        .then((f) => setFacts(f.filter((x) => `${x.title} ${x.snippet}`.toLowerCase().includes(q.toLowerCase())).slice(0, 4)));
-      void window.apollo.call('events.search', { query: q }).then((e) => setEvents(e.slice(0, 4)));
+        .then((f) => { if (!stale) setFacts(f.filter((x) => `${x.title} ${x.snippet}`.toLowerCase().includes(q.toLowerCase())).slice(0, 4)); })
+        .catch(() => { if (!stale) setFacts([]); });
+      void window.apollo.call('events.search', { query: q }).then((e) => { if (!stale) setEvents(e.slice(0, 4)); }).catch(() => { if (!stale) setEvents([]); });
     }, DEBOUNCE_MS);
-    return () => clearTimeout(h);
+    return () => {
+      stale = true;
+      clearTimeout(h);
+    };
   }, [query]);
 
   const rows = useMemo<Row[]>(() => {

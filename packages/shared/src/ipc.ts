@@ -273,7 +273,8 @@ export const invokeChannels = {
     res: z.array(noteListItemSchema),
   },
   'notes.find': {
-    req: z.object({ query: z.string().min(1), limit: z.number().int().positive().max(50).default(10) }),
+    // todoOnly: look only through To Do, so notes cannot fill the limit first.
+    req: z.object({ query: z.string().min(1), limit: z.number().int().positive().max(50).default(10), todoOnly: z.boolean().optional() }),
     res: z.array(z.object({ id: z.string(), title: z.string(), snippet: z.string(), todo: z.boolean() })),
   },
   'notes.get': {
