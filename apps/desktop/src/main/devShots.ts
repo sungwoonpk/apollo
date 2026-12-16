@@ -20,7 +20,13 @@ export interface ShotDeps {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-async function save(win: BrowserWindow, outDir: string, name: string): Promise<void> {
+async function save(win: BrowserWindow, outDir: string, name: string, opts: { keepHover?: boolean } = {}): Promise<void> {
+  // The real pointer may rest over the window while the run goes on, and the row under it
+  // would be caught in its hover color. Unless a shot is about a hover, the pointer leaves first.
+  if (!opts.keepHover) {
+    win.webContents.sendInputEvent({ type: 'mouseLeave', x: -1, y: -1 });
+    await new Promise((r) => setTimeout(r, 150));
+  }
   const image = await win.webContents.capturePage();
   writeFileSync(join(outDir, `${name}.png`), image.toPNG());
 }
@@ -249,7 +255,7 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     const cardAt = (await orbCall(`(() => { const r = document.querySelector('.apollo-card')?.getBoundingClientRect(); return r ? { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) } : null; })()`)) as { x: number; y: number } | null;
     if (cardAt) orb.webContents.sendInputEvent({ type: 'mouseMove', ...cardAt });
     await sleep(400);
-    await save(orb, deps.outDir, `orb-left-${theme}`);
+    await save(orb, deps.outDir, `orb-left-${theme}`, { keepHover: true });
     await setEdge('right');
     await sleep(400);
 
@@ -317,6 +323,15 @@ export async function runDevShots(deps: ShotDeps): Promise<void> {
     await save(todo, deps.outDir, `todo-due-${theme}`);
     await todo.webContents.executeJavaScript(pressButton(STRINGS.workspace.notes.todoDue));
     await sleep(300);
+    // Ticking the first to-do: it is struck through in place at once, then sinks below
+    // the open ones. Unticked afterwards, so the list is as it was.
+    await todo.webContents.executeJavaScript(pressLabel('Write the release notes'));
+    await sleep(150);
+    await save(todo, deps.outDir, `todo-ticked-${theme}`);
+    await sleep(1200);
+    await save(todo, deps.outDir, `todo-sunk-${theme}`);
+    await todo.webContents.executeJavaScript(pressLabel('Write the release notes'));
+    await sleep(1200);
 
     // Edit Home.
     const home = deps.openWorkspace('today');

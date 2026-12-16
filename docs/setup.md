@@ -18,8 +18,8 @@ pnpm dev            # launches the tray app (orb + Workspace)
 > If your shell sets `ELECTRON_RUN_AS_NODE` (some CI/agent shells do), unset it for
 > dev: `env -u ELECTRON_RUN_AS_NODE pnpm dev`.
 
-On first run, a short onboarding (account or guest, permissions, voice
-activation, welcome) walks you through the setup. Signing in to an account that is
+On first run, a short onboarding (account, permissions and your city, voice
+activation, a last "all set" page) walks you through the setup. Signing in to an account that is
 already set up skips it. Without any keys, Apollo still runs on
 **Fake adapters**: timers, notes, calendar, reminders, the fast path, and local
 tools all work; features that need the assistant say it isn't set up yet until
@@ -30,8 +30,8 @@ Chat tab to see a live card.
 
 ## Demo mode
 
-`APOLLO_DEMO=1 pnpm dev` runs the whole app on made-up data with no accounts, no
-keys and no network. The database is in memory, the assistant is scripted, and
+`APOLLO_DEMO=1 pnpm dev` runs the whole app on made-up data with no account
+server, no keys and no network. The database is in memory, the assistant is scripted, and
 weather and headlines are built in. Only **Use my location** goes online, and only
 when you press it. It only works in development builds. Try:
 "Schedule design review today at 2pm", "Remind me to call the dentist tomorrow at

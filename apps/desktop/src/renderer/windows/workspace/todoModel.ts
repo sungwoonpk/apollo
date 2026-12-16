@@ -14,22 +14,20 @@ export type TodoSort = 'oldest' | 'newest' | 'priority' | 'due';
 export const TODO_SORTS: TodoSort[] = ['oldest', 'newest', 'priority', 'due'];
 
 /**
- * The order to show to-dos in. Oldest and newest follow when they were added.
- * Priority and due date put open to-dos first, and among them the most
- * important or the soonest due; ones with no priority or no date come after.
+ * The order to show to-dos in. Open to-dos always come first and done ones sink to
+ * the bottom, whatever the sort. Within each part, oldest and newest follow when
+ * they were added; priority and due date put the most important or the soonest due
+ * first, and ones with no priority or no date after them.
  */
 export function sortTodos(items: TodoItem[], sort: TodoSort): TodoItem[] {
-  const list = [...items];
-  if (sort === 'oldest') return list.sort((a, b) => a.index - b.index);
-  if (sort === 'newest') return list.sort((a, b) => b.index - a.index);
   const key = (i: TodoItem): number | string =>
-    sort === 'priority' ? (i.priority ?? 9) : (i.due ?? '9999-99-99');
-  return list.sort((a, b) => {
+    sort === 'priority' ? (i.priority ?? 9) : sort === 'due' ? (i.due ?? '9999-99-99') : 0;
+  return [...items].sort((a, b) => {
     if (a.checked !== b.checked) return a.checked ? 1 : -1;
     const ka = key(a);
     const kb = key(b);
     if (ka !== kb) return ka < kb ? -1 : 1;
-    return a.index - b.index;
+    return sort === 'newest' ? b.index - a.index : a.index - b.index;
   });
 }
 
