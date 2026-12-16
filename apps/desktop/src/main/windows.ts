@@ -1,4 +1,4 @@
-import { BrowserWindow, screen, shell } from 'electron';
+import { BrowserWindow, nativeTheme, screen, shell } from 'electron';
 import { join } from 'node:path';
 
 export function hardenWindow(win: BrowserWindow): void {
@@ -18,6 +18,21 @@ export function secureWebPreferences(): Electron.WebPreferences {
     webSecurity: true,
     preload: join(__dirname, '../preload/index.js'),
   };
+}
+
+/**
+ * The page color (--bg in tokens.css) of the current theme. A window opens on this
+ * instead of white, so nothing flashes before the page paints, in dark mode above all.
+ */
+export function windowBackground(dark: boolean = nativeTheme.shouldUseDarkColors): string {
+  return dark ? '#1C1C1E' : '#F5F5F7';
+}
+
+/** Shows a window once its first frame is painted, so it never appears blank. */
+function showWhenPainted(win: BrowserWindow): void {
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) win.show();
+  });
 }
 
 // PART K: the palette window is gone. Typing lives in the Workspace Chat tab;
@@ -120,10 +135,13 @@ export function createOnboardingWindow(): BrowserWindow {
     height: 640,
     resizable: false,
     fullscreenable: false,
+    show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(onboardingWin);
+  showWhenPainted(onboardingWin);
   onboardingWin.on('closed', () => {
     onboardingWin = null;
   });
@@ -167,6 +185,7 @@ export function openWorkspaceWindow(deps: WorkspaceWindowDeps): BrowserWindow {
     minWidth: 860,
     minHeight: 600,
     show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
@@ -252,10 +271,13 @@ export function openSettingsWindow(): BrowserWindow {
     height: 520,
     resizable: false,
     fullscreenable: false,
+    show: false,
+    backgroundColor: windowBackground(),
     title: 'Apollo',
     webPreferences: secureWebPreferences(),
   });
   hardenWindow(settingsWin);
+  showWhenPainted(settingsWin);
   settingsWin.on('closed', () => {
     settingsWin = null;
   });
