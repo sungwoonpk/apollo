@@ -49,7 +49,7 @@ rotting:
 | Control | id | Dispatch |
 | --- | --- | --- |
 | Cancel | `orb.thinking.cancel` | `agent.cancel` `{ turnId }`; inert with no turn in flight |
-| Stop | `orb.tts.stop` | `tts.drained`, flushing audio is local, but the FSM must be told or voice never leaves `speaking` |
+| Stop | `orb.tts.stop` | `tts.drained`. Flushing audio is local, but the FSM must be told or voice never leaves `speaking` |
 | Skip sentence | `orb.tts.skip` | local: advances the playback queue one sentence; the audio is already synthesized |
 | Replay | `orb.tts.replay` | local: replays retained buffers of the current reply, no LLM turn, no re-synthesis |
 
@@ -161,5 +161,5 @@ Two behaviors are deliberate:
   reminder pending; only "Done" calls `reminders.complete`. Treating a dismissed
   popup as a finished task is how reminders quietly disappear unfinished.
 
-Snooze presets differ by kind for the same reason, 1/5/10 minutes suits a
+Snooze presets differ by kind for the same reason: 1/5/10 minutes suits a
 timer, 10/30/60 suits a reminder.
