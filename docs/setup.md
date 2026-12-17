@@ -56,7 +56,7 @@ In another:
 APOLLO_BACKEND_URL=http://localhost:8787 pnpm dev
 ```
 
-Then create an account under **Settings → Account**. Accounts are forgotten when
+Then create an account on the sign-in screen that opens at launch. Accounts are forgotten when
 the server stops; set `DATABASE_URL` to a PostgreSQL database to keep them.
 Without provider keys, signing in works but the assistant cannot answer.
 
@@ -70,7 +70,7 @@ interface.
 **Managed (the default, and what a real user gets).** You sign in to an Apollo
 account and inference is proxied by the Apollo backend. No provider keys ever
 touch the device, and there is no Keys tab. Sign-in happens in Apollo's own UI
-(**Settings → Account**), a native form, not a browser hand-off and not an
+(the sign-in screen at launch, and **Settings → Account**), a native form, not a browser hand-off and not an
 embedded web view. See DECISIONS.md for why this departs from RFC 8252 and what
 it costs. The backend is not deployed yet, so managed sign-in cannot succeed
 until it is; that is tracked in **HUMAN_TODO.md**.
@@ -113,4 +113,5 @@ See `.env.example`. Full setup steps for each account are in **HUMAN_TODO.md**.
 
 - **Microphone**: to hear you (requested during onboarding).
 - **Accessibility**: for `screen.context` (active window + selected text).
-  Grant in System Settings → Privacy & Security → Accessibility.
+  Requested during onboarding with the macOS prompt; it can also be granted later in
+  System Settings → Privacy & Security → Accessibility.

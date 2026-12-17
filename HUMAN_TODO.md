@@ -13,7 +13,7 @@ running app (`env -u ELECTRON_RUN_AS_NODE pnpm dev`, Workspace opens on Home; op
 - Composer: 1→8 row auto-grow, the Send button's tooltip (Enter vs Cmd/Ctrl+Enter) matches the setting,
   up-arrow recall, Send↔Stop swap while streaming, mic button states (idle /
   listening pulse / disabled tooltip without a Deepgram key).
-- Sidebar: group headers, pinned section, inline rename, delete confirm, collapse.
+- Sidebar: group headers, pinned section, inline rename, held-press delete, collapse.
 - One-brain demo: speak "Hey Apollo, set a timer" with the Chat tab open, the
   exchange should appear live; type "cancel it" to continue the same conversation.
 - Orb: right-click menu (Open chat / Open Apollo), the ✻ Open-in-chat affordance on
@@ -33,7 +33,7 @@ run a few turns):
 - Streaming TTS controls (orb speaking state): **Stop**, **Skip sentence**, **Replay-from-start**
   and the "sentence i of n" progress line for long (>6 sentence) replies are wired (their live
   check is in the orb checklist below).
-- Copy/share: Chat reply copy, Notes "Copy" (text), event card "Copy as ICS", and a **Copy** button
+- Copy/share: Chat reply copy, event card "Copy as ICS", and a **Copy** button
   in the Stage header (weather, headlines, schedule, brief): paste it somewhere and check the text
   reads well (headlines keep their links; events carry day and time). The compact orb cards and
   nudges have a small Copy icon too: check that it sits clear of the pin and the open-in-chat mark.
@@ -77,9 +77,9 @@ Give these a human pass on a running app:
 - Onboarding: run it fresh, "Step i of N" indicator matches the number of steps, Back preserves entered values, finish lands on Home. In a BYOK
   build the dismissible "assistant isn't set up yet" banner appears in the Workspace.
 - First proactive nudge ever: the one-time explainer note appears above it, then never again.
-- Omnisearch: before typing shows recent notes; a no-match query offers "Create a note: …".
-- Empty states were re-copyedited on 2026-11-11 (BACKLOG I6): Chats, Home, news and Notes each
-  say what to do next in one line. Give the wording a read.
+- Omnisearch: results for notes (To Do files tagged), events and facts; a no-match query says so.
+- Empty states were trimmed to a short line with no how-to sentence (Chats, Home, news, Notes,
+  To Do). Give the wording a read.
 
 ## Phase 9 / I7 Google Calendar sync: live account required
 The sync engine, mapping, conflict handling, disconnect, offline queue, and opt-in-inert behavior are
@@ -193,7 +193,7 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## Product decisions needed before these can be built
 - [ ] **Skills v2 (code-executing) / plugins.** Prompt-pack skills shipped in Customize. Anything that executes needs the sandbox/permission/distribution decisions before a screen for it means anything.
-- [ ] **Desktop ↔ account sync.** Web notes/calendar now live on the account (user decision, DECISIONS); desktop data is still device-local, so the two are separate silos until the desktop gains a sync engine against /v1/notes and /v1/events (conflict policy + offline queue needed). This is the single biggest remaining parity gap.
+- [ ] **Desktop ↔ account sync.** The account carries the setup only; notes, calendar and chats stay on each computer. Syncing them would need a sync engine (conflict policy + offline queue), which is not built.
 
 ## Multi-provider live pass (built; needs real keys at deployment)
 - [ ] Set `OPENAI_API_KEY` and/or `GOOGLE_AI_API_KEY` on the backend; confirm `/v1/models` lists them and the picker shows the groups.
@@ -203,15 +203,15 @@ model **once at build time** (it is never downloaded at runtime):
 
 ## Backend deployment (Phase 12 / L1: BLOCKS managed sign-in)
 - [ ] Nothing is deployed at `api.apolloassistant.app` (the placeholder default in config.ts), so managed sign-in cannot succeed on any machine yet. Deploy `apps/backend` (Fastify; needs `SESSION_SECRET` ≥32 bytes, `DATABASE_URL` for Postgres, and `ANTHROPIC_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPGRAM_PROJECT_ID` and `BRAVE_API_KEY`), then set `APOLLO_BACKEND_URL`. Until then, run with `APOLLO_ALLOW_BYOK=true` plus a local `ANTHROPIC_API_KEY` to exercise the app.
-- [ ] Decide the account-recovery story before real users exist. In-app password sign-in means Apollo owns password reset, and there is no reset flow yet, a forgotten password is currently an unrecoverable account. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
+- [ ] Decide the rest of the account-recovery story before real users exist. Password reset by an emailed code is built (see Forgot password below); it needs a real mail service. See the L1.4 entry in DECISIONS.md for the full list of what moving off an IdP costs (2FA, SSO, breach detection all now Apollo's to build).
 
 ## Sign-in live pass (Phase 12 / L1.4: needs a running backend)
-- [ ] Create an account from Settings → Account: the form accepts a password of 10+ characters with an uppercase letter and a special character, rejects a weaker one inline, and lands signed in without any browser window opening.
+- [ ] Create an account on the sign-in screen at launch: the form accepts a password of 10+ characters with an uppercase letter and a special character, rejects a weaker one inline, and lands signed in without any browser window opening.
 - [ ] Sign out, sign back in with the same credentials. Then try a wrong password: the message must not reveal whether the account exists.
 - [ ] Try an email that has no account: identical message and comparable response time to the wrong-password case.
 - [ ] Fail sign-in 8 times for one email: the 9th is refused with "try again in 15 minutes" even if the password is correct.
 - [ ] Sign up with an address that already exists: an opaque failure, never "this account already exists".
-- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, with "Continue as a guest"; notes, calendar, and timers all work signed out.
+- [ ] Onboarding on a fresh profile shows the Sign in step (not Keys) in managed mode, with no guest way in; signed out, the app stays shut and every way in leads to the sign-in screen.
 - [ ] Check `~/Library/Application Support/@apollo/desktop/logs/apollo.log` after all of the above: no password appears anywhere in it.
 
 ## Orb / control live-pass checklist (Phase 12 / L3.2: needs a real desktop)
@@ -252,4 +252,4 @@ model **once at build time** (it is never downloaded at runtime):
 - [ ] Plug a real mail service into the backend's `Mailer` interface (`apps/backend/src/lib/mailer.ts`) and pass it to `buildServer`. Until then, a deployment with a database sends no mail, so the "Forgot password?" code never arrives. Without a database the code is printed in the server output (development only).
 
 ## Connecting other calendars
-- [ ] Apple, Outlook and other calendars connect through a pasted link today (Settings > Calendars > Connect a Calendar). A one-press "Connect to Outlook" or "Connect to Apple" needs an app registration with each provider (client id, redirect) and real keys, like Google Calendar does; add them the same way Google is wired in Settings > Accounts.
+- [ ] Apple, Outlook and other calendars connect through a pasted link today (Settings > Capabilities > Calendars > Connect a Calendar). A one-press "Connect to Outlook" or "Connect to Apple" needs an app registration with each provider (client id, redirect) and real keys, like Google Calendar does; add them the same way Google is wired in Settings > Customize > Connectors.
