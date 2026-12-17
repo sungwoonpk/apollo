@@ -128,7 +128,7 @@ function cannedResult(name: string, args: Record<string, unknown>): ToolResult {
       return { llmText: '<headlines> 1. Markets rally on rate cut hopes (AP). 2. New battery tech doubles range (Verge). </headlines>', untrusted: true };
     case 'search.web':
       return {
-        llmText: `1. Result about "${String(args['query'] ?? '')}", helpful summary (https://example.com/a)\n2. Second result, more detail (https://example.com/b)`,
+        llmText: `1. Result about "${String(args['query'] ?? '')}": helpful summary (https://example.com/a)\n2. Second result: more detail (https://example.com/b)`,
         untrusted: true,
       };
     case 'recall.search': {
