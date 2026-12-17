@@ -120,8 +120,8 @@ jobs:
       - name: egress canary
         run: pnpm --filter @apollo/desktop exec vitest run src/main/net/egressCanary.test.ts src/main/memory/egress.test.ts
       # Security grep gates (C14.4): no child_process.exec anywhere in app sources.
-      # Excludes method calls like re.exec()/db.exec() (regex/sqlite): only bare
-      # exec(/execSync(/child_process imports are dangerous; spawn is allowed.
+      # Method calls like re.exec() or db.exec() (regex, sqlite) are fine. Only bare
+      # exec(, execSync( and child_process imports are flagged; spawn is allowed.
       - name: grep-gate no exec()
         run: |
           ! grep -ranE "child_process|\bexec\(|execSync\(" apps/desktop/src packages/shared/src --include='*.ts' --include='*.tsx' | grep -v spawn | grep -vE "\.exec\("

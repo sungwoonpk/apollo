@@ -625,3 +625,5 @@ Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screen
 - Dev run: pressing Deny on the Accessibility prompt no longer stops `pnpm dev`; in development the button opens the Accessibility settings page instead of the prompt (2026-12-16).
 
 - Permissions (2026-12-16): Accessibility shows the macOS prompt in every build again; its button is no longer marked with a cross before anything was answered, and turns green once access is on.
+
+- Docs check (2026-12-17): setup, features and HUMAN_TODO brought in line with the app. Accounts are made on the sign-in screen (no guest), Accessibility is asked in onboarding, to-dos have only a due date, Notes has no Copy button, chat delete is a held press, password reset exists, and the calendar and connector paths name the current Settings tabs.
