@@ -52,12 +52,20 @@ Your notes, calendar and chats are saved on your own computer. Apollo checks wit
 
 ## Try It
 
-You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys. Chat answers everyday requests on its own, and if [Ollama](https://ollama.com) runs on your computer with `qwen2.5:7b`, it answers the rest too, still for free and without leaving your computer.
+You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys.
 
 ```bash
 pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
+
+Chat answers everyday requests (events, reminders, notes, quick math) on its own. To have it answer anything else, still for free and without anything leaving your computer, install [Ollama](https://ollama.com) and get the model once:
+
+```bash
+ollama pull qwen2.5:7b   # about 4.7 GB
+```
+
+Apollo finds it whenever Ollama is running. The Ollama app starts by itself at login; if you installed it with Homebrew, run `ollama serve` (or `brew services start ollama` to start it at login).
 
 ## For Developers
 
