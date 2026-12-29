@@ -69,6 +69,8 @@ export interface EgressPolicyOpts {
   hosts?: EgressModeHosts;
   /** Development only: a backend on this computer may be reached over plain http. */
   localBackendUrl?: string;
+  /** Servers on this computer the app talks to (the offline assistant's model). Loopback only. */
+  localServiceUrls?: string[];
 }
 
 /** extraHosts: hosts of user-added feeds plus the update feed host. */
@@ -78,7 +80,7 @@ export function createEgressPolicy(extraHosts: () => string[], opts: EgressPolic
       // With no mode wired (tests, tools that predate L6) the original list
       // applies, so existing behavior is never silently narrowed.
       const base = opts.mode && opts.hosts ? hostsForMode(opts.mode(), opts.hosts) : [...BASE_ALLOWED_HOSTS];
-      return [...base, ...extraHosts()];
+      return [...base, ...extraHosts(), ...localServices(opts.localServiceUrls).map((u) => u.host)];
     },
     isAllowedUrl(url: string): boolean {
       let u: URL;
@@ -87,10 +89,26 @@ export function createEgressPolicy(extraHosts: () => string[], opts: EgressPolic
       } catch {
         return false;
       }
+      if (localServices(opts.localServiceUrls).some((l) => l.origin === u.origin)) return true;
       if (u.protocol !== 'https:') return isLocalBackend(u, opts.localBackendUrl);
       return this.allowedHosts().includes(u.hostname);
     },
   };
+}
+
+/** A plain http server on this computer. Nothing sent to it leaves the machine. */
+export function isLoopbackUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** The listed servers that really are on this computer; anything else is dropped. */
+function localServices(urls: string[] | undefined): URL[] {
+  return (urls ?? []).filter(isLoopbackUrl).map((raw) => new URL(raw));
 }
 
 /** The exact origin of the configured backend, and only when that is this computer. */

@@ -13,6 +13,10 @@ const ConfigSchema = z.object({
   backendBaseUrl: z.string().url().default('https://api.apolloassistant.app'),
   oidcAuthorizeUrl: z.string().url().default('https://auth.apolloassistant.app/authorize'),
   oidcClientId: z.string().default('apollo-desktop'),
+  // The offline assistant's model: Ollama on this computer, never a remote server.
+  ollamaUrl: z.string().url().default('http://127.0.0.1:11434'),
+  ollamaModel: z.string().default('qwen2.5:7b'),
+  ollamaEnabled: z.boolean().default(true),
   env: z.record(z.string(), z.string()),
 });
 
@@ -48,6 +52,9 @@ export function loadConfig(opts: { dotEnvPath?: string; processEnv?: NodeJS.Proc
       ...(env['APOLLO_BACKEND_URL'] ? { backendBaseUrl: env['APOLLO_BACKEND_URL'] } : {}),
       ...(env['APOLLO_OIDC_AUTHORIZE_URL'] ? { oidcAuthorizeUrl: env['APOLLO_OIDC_AUTHORIZE_URL'] } : {}),
       ...(env['APOLLO_OIDC_CLIENT_ID'] ? { oidcClientId: env['APOLLO_OIDC_CLIENT_ID'] } : {}),
+      ...(env['APOLLO_OLLAMA_URL'] ? { ollamaUrl: env['APOLLO_OLLAMA_URL'] } : {}),
+      ...(env['APOLLO_OLLAMA_MODEL'] ? { ollamaModel: env['APOLLO_OLLAMA_MODEL'] } : {}),
+      ollamaEnabled: env['APOLLO_OLLAMA'] !== '0',
       env,
     }),
   );
