@@ -22,8 +22,9 @@ On first run, a short onboarding (account, permissions and your city, voice
 activation, a last "all set" page) walks you through the setup. Signing in to an account that is
 already set up skips it. Without any keys, Apollo still runs on
 **Fake adapters**: timers, notes, calendar, reminders, the fast path, and local
-tools all work; features that need the assistant say it isn't set up yet until
-you provide a key (BYOK) or sign in (managed).
+tools all work, and Chat is answered by the offline assistant (see
+[Chat without a key](#chat-without-a-key)) until you provide a key (BYOK) or sign in
+to an account server that has one (managed).
 
 Open the Workspace (tray icon) and type **"set a timer for 5 minutes"** in the
 Chat tab to see a live card.
@@ -31,8 +32,8 @@ Chat tab to see a live card.
 ## Demo mode
 
 `APOLLO_DEMO=1 pnpm dev` runs the whole app on made-up data with no account
-server, no keys and no network. The database is in memory, the assistant is scripted, and
-weather and headlines are built in. Only **Use my location** goes online, and only
+server, no keys and no network. The database is in memory, the assistant is the offline
+one (rules, plus Ollama when it runs on this computer), and weather and headlines are built in. Only **Use my location** goes online, and only
 when you press it. It only works in development builds. Try:
 "Schedule design review today at 2pm", "Remind me to call the dentist tomorrow at
 9am", "Note: plan the launch", "Add oat milk to my shopping list", "What's on my
@@ -58,7 +59,28 @@ APOLLO_BACKEND_URL=http://localhost:8787 pnpm dev
 
 Then create an account on the sign-in screen that opens at launch. Accounts are forgotten when
 the server stops; set `DATABASE_URL` to a PostgreSQL database to keep them.
-Without provider keys, signing in works but the assistant cannot answer.
+Without provider keys, signing in works and Chat is answered by the offline assistant.
+
+## Chat without a key
+
+When the assistant is not set up (no key, signed out, or its server cannot be
+reached), Apollo answers offline. Nothing leaves the computer and nothing costs money.
+
+- **Rules** answer everyday requests at once: events, reminders, notes and to-dos,
+  quick math, unit conversions, world clocks and "what's on my calendar". Timers
+  go through the fast path as always.
+- **A model in [Ollama](https://ollama.com)** answers the rest when Ollama runs on
+  this computer. Install it, run `ollama pull qwen2.5:7b` (about 4.7 GB on disk and
+  5 GB of memory while it answers), and Apollo finds it on its own. Without it,
+  anything the rules do not cover gets a short reply listing what works offline.
+
+| Variable | Default | What it does |
+|----------|---------|--------------|
+| `APOLLO_OLLAMA_MODEL` | `qwen2.5:7b` | the model to use; when it is not installed, any installed one |
+| `APOLLO_OLLAMA_URL` | `http://127.0.0.1:11434` | where Ollama listens; only an address on this computer is used |
+| `APOLLO_OLLAMA` | on | `0` turns the model off, leaving the rules |
+
+Screenshot and smoke runs never use the model, so they answer the same everywhere.
 
 ## Accounts and modes
 
