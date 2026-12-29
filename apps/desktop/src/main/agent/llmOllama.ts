@@ -21,7 +21,10 @@ export interface OllamaLlmDeps {
 /** Ids of tool calls this adapter returns start with this, so a turn's second round finds its way back. */
 export const LOCAL_TOOL_ID_PREFIX = 'local_';
 
-const DEFAULT_CONTEXT_TOKENS = 8192;
+// The prompt and tools take about 5k tokens and a chat sends up to 20 earlier
+// messages. Past the window Ollama drops the oldest tokens, which are the
+// system prompt, so the window is sized for a long chat, not a single question.
+const DEFAULT_CONTEXT_TOKENS = 16_384;
 
 interface OllamaMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';

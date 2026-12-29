@@ -64,7 +64,7 @@ describe('ollama adapter', () => {
       }) as unknown as typeof fetch,
     });
     const r = await llm.stream(req({ onText: (t) => deltas.push(t) }));
-    expect(sent.options?.num_ctx).toBe(8192);
+    expect(sent.options?.num_ctx).toBe(16_384);
     expect(sent.tools?.[0]?.function.name).toBe('calendar_create');
     expect(deltas.join('')).toBe('Hello there.');
     expect(r).toMatchObject({ stopReason: 'end_turn', text: 'Hello there.', usage: { inputTokens: 5000, outputTokens: 3 } });
