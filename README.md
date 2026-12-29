@@ -59,13 +59,7 @@ pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
 
-Chat answers everyday requests (events, reminders, notes, quick math) on its own. To have it answer anything else, still for free and without anything leaving your computer, install [Ollama](https://ollama.com) and get the model once:
-
-```bash
-ollama pull qwen2.5:7b   # about 4.7 GB
-```
-
-Apollo finds it whenever Ollama is running. The Ollama app starts by itself at login; if you installed it with Homebrew, run `ollama serve` (or `brew services start ollama` to start it at login).
+For smarter chat without keys, install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b`.
 
 ## For Developers
 
