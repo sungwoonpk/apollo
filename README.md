@@ -52,7 +52,7 @@ Your notes, calendar and chats are saved on your own computer. Apollo checks wit
 
 ## Try It
 
-You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys.
+You'll need [Node.js](https://nodejs.org) 20 or later and [pnpm](https://pnpm.io) 10 or later. The demo comes with sample data, so you don't need an account or any API keys. Chat answers everyday requests on its own, and if [Ollama](https://ollama.com) runs on your computer with `qwen2.5:7b`, it answers the rest too, still for free and without leaving your computer.
 
 ```bash
 pnpm install
