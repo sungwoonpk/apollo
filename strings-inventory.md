@@ -5,7 +5,7 @@ Use this for the C10/C18 tone review (sentence case, no corporate filler, presen
 
 Regenerate with `pnpm strings:inventory` after changing strings.ts.
 
-Total user-facing strings: 833 (724 literal, 109 templated)
+Total user-facing strings: 834 (725 literal, 109 templated)
 
 | key | copy |
 |-----|------|
@@ -30,6 +30,7 @@ Total user-facing strings: 833 (724 literal, 109 templated)
 | `errors.STT_DOWN` | "My hearing is acting up. You can keep typing to me." |
 | `errors.TTS_DOWN` | "I lost my voice for a moment; I'll answer as text and cards until it's back." |
 | `errors.LLM_DOWN` | "My brain's connection is down. Timers, notes, and your calendar still work locally." |
+| `errors.OFFLINE_ONLY` | "That one needs the full assistant. Offline I can add events and reminders, save notes and to-dos, do quick math, convert units, tell the time in other cities, and show your day." |
 | `errors.TOOL_FAIL` | _(template, 1 arg)_ |
 | `errors.TIMEOUT` | "That was taking too long, so I stopped it." |
 | `errors.CANCELED` | "" |

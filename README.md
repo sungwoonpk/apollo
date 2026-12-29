@@ -59,6 +59,8 @@ pnpm install
 APOLLO_DEMO=1 pnpm dev
 ```
 
+For smarter chat without keys, install [Ollama](https://ollama.com) and run `ollama pull qwen2.5:7b`.
+
 ## For Developers
 
 It's written in TypeScript with Electron and React. Your data lives in a SQLite database on your computer, and there's a small Fastify and PostgreSQL backend for accounts.

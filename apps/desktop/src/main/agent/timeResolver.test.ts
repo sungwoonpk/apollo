@@ -30,6 +30,8 @@ const GOLDEN: Array<[string, string, boolean?, string?]> = [
 
   // fixed phrases
   ['noon', '2026-07-11T12:00'],
+  ['next friday at noon', '2026-07-24T12:00', true],
+  ['tomorrow at noon', '2026-07-12T12:00'],
   ['tonight', '2026-07-11T21:00'],
   ['this evening', '2026-07-11T19:00'],
   ['this afternoon', '2026-07-11T15:00'],

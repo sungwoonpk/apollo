@@ -27,7 +27,7 @@ import { migrate } from './db/migrate';
 import { createRepos } from './db/repos/index';
 import { createSettingsService } from './settingsService';
 import { createSecrets, createKeyTester, safeStorageCodec } from './security/secrets';
-import { createEgressPolicy } from './net/egress';
+import { createEgressPolicy, isLoopbackUrl } from './net/egress';
 import { createIcsFetcher } from './net/icsFetch';
 import { createIcsCalendars } from './calendars/icsCalendars';
 import { createBreaker } from './net/breaker';
@@ -84,6 +84,9 @@ import { createBackendLlm } from './agent/llmBackend';
 import { createDemoFetch } from './net/demoFetch';
 import { IP_LOCATION_URL, parseIpLocation } from './net/ipLocation';
 import { createDemoLlm } from './agent/llmDemo';
+import { createOfflineLlm, withOfflineFallback, type LocalModel } from './agent/llmOffline';
+import { createOllamaLlm } from './agent/llmOllama';
+import { createOllamaProbe } from './agent/ollamaProbe';
 import { runDevShots } from './devShots';
 import { byokAllowedFromEnv, resolveMode } from './auth/mode';
 import { createSession } from './auth/session';
@@ -330,10 +333,14 @@ function boot(): void {
       }
     });
   }
+  // The offline assistant may use a model in Ollama, but only one on this computer. Smoke and
+  // screenshot runs leave it out so they answer the same way on every machine.
+  const ollamaOn = config.ollamaEnabled && isLoopbackUrl(config.ollamaUrl) && !smoke && !process.env['APOLLO_SHOTS'];
   const egress = createEgressPolicy(() => [...repos.feeds.list().map((f) => new URL(f.url).hostname), ...icsHosts()], {
     mode: () => appMode,
     hosts: { backendBaseUrl: config.backendBaseUrl, oidcAuthorizeUrl: config.oidcAuthorizeUrl },
     ...(app.isPackaged ? {} : { localBackendUrl: config.backendBaseUrl }),
+    ...(ollamaOn ? { localServiceUrls: [config.ollamaUrl] } : {}),
   });
   // H4: use Electron's net.fetch transport (system proxy, PAC, OS cert store) while
   // preserving the httpClient interface, breaker, and egress allowlist.
@@ -475,8 +482,18 @@ function boot(): void {
    * L0.2 transport selection. Both branches satisfy the same LlmClient, so the
    * orchestrator, tools, and voice code below are identical in either mode.
    */
-  const llm = demo
-    ? createDemoLlm()
+  // With no key, no account or no connection, the offline assistant answers instead:
+  // rules for everyday requests, and a model in Ollama on this computer for the rest.
+  const ollamaProbe = ollamaOn ? createOllamaProbe({ baseUrl: config.ollamaUrl, preferred: config.ollamaModel, fetchFn: egressCheckedFetch }) : null;
+  const localModel: LocalModel | undefined = ollamaProbe
+    ? {
+        ready: async () => (await ollamaProbe.model()) !== null,
+        llm: createOllamaLlm({ baseUrl: config.ollamaUrl, model: () => ollamaProbe.current() ?? config.ollamaModel, fetchFn: egressCheckedFetch, log }),
+      }
+    : undefined;
+  const offlineLlm = createOfflineLlm({ reply: STRINGS.errors.OFFLINE_ONLY, ...(localModel ? { local: localModel } : {}) });
+  const configuredLlm = demo
+    ? null
     : appMode === 'byok'
       ? createAnthropicLlm({
           apiKey: () => secrets.get('anthropic'),
@@ -494,6 +511,7 @@ function boot(): void {
           fetchFn: egressCheckedFetch,
           log,
         });
+  const llm = configuredLlm ? withOfflineFallback(configuredLlm, offlineLlm, { log }) : createDemoLlm(undefined, localModel);
 
   // G1/G3 semantic memory: on-device embedder + background indexer.
   const { embedder, adapterState: embedderState } = createEmbedder({

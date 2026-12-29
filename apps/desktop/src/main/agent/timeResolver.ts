@@ -64,7 +64,13 @@ function disambiguateBareHour(hour: number, minute: number, day: DateTime, now: 
 export function resolveTime(text: string, opts: ResolveOpts): ResolvedTime | null {
   const tz = opts.tz;
   const now = DateTime.fromJSDate(opts.now, { zone: tz });
-  const t = text.trim().toLowerCase().replace(/\s+/g, ' ');
+  // "noon" on a named day ("next friday at noon", "tomorrow at noon") is 12 PM on that day;
+  // only a bare "noon" means the coming one, handled with the fixed phrases below.
+  const named = /\b(tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}\/\d{1,2}|january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
+  const t0 = text.trim().toLowerCase().replace(/\s+/g, ' ');
+  const t = named.test(t0) ? t0.replace(/\bnoon\b/g, '12pm') : t0;
+  // chrono reads the original wording unless 'noon' was swapped for a clock time.
+  const chronoText = t !== t0 ? t : text;
 
   // --- recurring: "every weekday at 9", "every day at 7", "every monday at 8" ---
   {
@@ -178,7 +184,7 @@ export function resolveTime(text: string, opts: ResolveOpts): ResolvedTime | nul
   }
 
   // --- chrono fallback (explicit dates/times, bare hours) ---
-  const results = chrono.parse(text, { instant: opts.now, timezone: tz }, { forwardDate: true });
+  const results = chrono.parse(chronoText, { instant: opts.now, timezone: tz }, { forwardDate: true });
   const r = results[0];
   if (!r) return null;
 

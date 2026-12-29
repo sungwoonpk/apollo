@@ -8,7 +8,7 @@
 | `pnpm -r typecheck` | TypeScript strict check across packages |
 | `pnpm lint` | ESLint (no `any`, no `console`, hook rules) |
 | `pnpm -r test` | all unit/integration suites (Vitest) |
-| `pnpm eval` | agent eval harness against the real LLM (skips without a key) |
+| `pnpm eval` | agent eval harness against the real LLM (skips without a key); `EVAL_ENGINE=ollama`, `rules` or `offline` scores the free offline assistant instead |
 | `pnpm strings:inventory` | regenerate `strings-inventory.md` after changing `strings.ts` |
 | `pnpm --filter @apollo/desktop fetch-models` | download the on-device embedding model (build time only) |
 | `pnpm --filter @apollo/desktop package` | build installable artifacts into `apps/desktop/release/` |

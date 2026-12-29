@@ -627,3 +627,5 @@ Checks: shared 304 tests, desktop 1259 tests (1 skipped), lint clean; the screen
 - Permissions (2026-12-16): Accessibility shows the macOS prompt in every build again; its button is no longer marked with a cross before anything was answered, and turns green once access is on.
 
 - Docs check (2026-12-17): setup, features and HUMAN_TODO brought in line with the app. Accounts are made on the sign-in screen (no guest), Accessibility is asked in onboarding, to-dos have only a due date, Notes has no Copy button, chat delete is a held press, password reset exists, and the calendar and connector paths name the current Settings tabs.
+
+- Offline assistant (2026-12-28): Chat and voice answer without a key, an account or a connection, for free and on this computer: rules for everyday requests, then a model in Ollama (default qwen2.5:7b) when it runs. Eval on the 144 golden rows: rules 38.9%, qwen2.5 46.5%, both 59.7%. `pnpm eval` takes `EVAL_ENGINE=rules|ollama|offline`. "Next friday at noon" and "tomorrow at noon" now resolve to the right day in Quick Capture too.

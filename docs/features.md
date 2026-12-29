@@ -90,6 +90,18 @@ within one event-loop tick (a `DataBus` broadcasts `data.changed` to every
 window). Settings edits broadcast the same way, no restart to change units,
 time format, week start, or profile.
 
+## Chat without a key (offline assistant)
+
+When the assistant is not set up, cannot be reached, or the account is signed
+out, Chat and voice still answer, on this computer and for free. Rules handle the
+everyday requests at once (events, reminders, notes and to-dos, quick math, unit
+conversions, world clocks, "what's on my calendar") by calling the same tools the
+full assistant uses, so the same cards appear. Anything else goes to a model in
+Ollama when one runs on this computer; without one, Apollo says what works
+offline. A reply that already started is never switched halfway, a wrong key is
+still reported rather than hidden, and an unreachable server is tried again after
+a minute. Setup is in [Setup](setup.md#chat-without-a-key).
+
 ## Proactive nudges (quiet by design)
 
 Apollo also notices things in your **own local data** and offers a small, polite

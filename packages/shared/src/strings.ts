@@ -73,6 +73,10 @@ export const STRINGS = {
     STT_DOWN: 'My hearing is acting up. You can keep typing to me.',
     TTS_DOWN: "I lost my voice for a moment; I'll answer as text and cards until it's back.",
     LLM_DOWN: "My brain's connection is down. Timers, notes, and your calendar still work locally.",
+    /** The offline assistant's answer to a request only the full assistant could handle.
+     *  Worded without "can't": a refusal sets off the dead-end guard's web search (C8.10). */
+    OFFLINE_ONLY:
+      'That one needs the full assistant. Offline I can add events and reminders, save notes and to-dos, do quick math, convert units, tell the time in other cities, and show your day.',
     TOOL_FAIL: (doing: string) => `I hit a snag while ${doing}. Want me to try again?`,
     TIMEOUT: 'That was taking too long, so I stopped it.',
     CANCELED: '',
