@@ -5,8 +5,11 @@ import type { LlmStreamRequest } from './llm';
 
 const NOW = DateTime.fromISO('2026-11-08T15:00:00');
 
+// A chat turn always carries the tool list; a request without one is a background job.
+const TOOLS = [{ name: 'note.save', description: '', input_schema: {} }];
+
 function req(text: string): LlmStreamRequest {
-  return { system: '', tools: [], messages: [{ role: 'user', content: [{ type: 'text', text }] }] } as unknown as LlmStreamRequest;
+  return { system: '', tools: TOOLS, messages: [{ role: 'user', content: [{ type: 'text', text }] }] } as unknown as LlmStreamRequest;
 }
 
 async function run(text: string) {
@@ -55,8 +58,11 @@ describe('demo assistant', () => {
   it('does not read out notes the tool wrote for the model', async () => {
     const r = await createDemoLlm(() => NOW).stream({
       system: '',
-      tools: [],
-      messages: [{ role: 'user', content: [{ type: 'tool_result', tool_use_id: 't', content: 'Created "Standup" Sun 9:00 AM. WARNING start time is in the past.' }] }],
+      tools: TOOLS,
+      messages: [
+        { role: 'assistant', content: [{ type: 'tool_use', id: 'rule_t', name: 'calendar.create', input: {} }] },
+        { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'rule_t', content: 'Created "Standup" Sun 9:00 AM. WARNING start time is in the past.' }] },
+      ],
       onText: () => {},
     } as unknown as LlmStreamRequest);
     expect(r.text).toBe('Done. Created "Standup" Sun 9:00 AM.');
