@@ -17,7 +17,10 @@ const CREATE_VERB = /\b(schedule|book|add|create|set up|put)\b/i;
 const QUESTION = /^\s*(what|what's|whats|show|when|do i|anything|how)\b|\?\s*$/i;
 /** Changing or removing an event needs to find it first; that is the model's job. */
 const CHANGE_VERB = /\b(cancel|delete|remove|move|reschedule|change|push|update|rename)\b/i;
-const CALENDAR_ASK = /\b(calendar|schedule|agenda|plans?|busy|meetings?|events?|do i have)\b/i;
+/** The word as typed in a hurry too: calender, calander, calandar, schedual. */
+const CAL = 'cal[ae]nd[ae]r';
+const CALENDAR_ASK = new RegExp(`\\b(${CAL}|schedu[a-z]*|agenda|plans?|busy|meetings?|events?|do i have)\\b`, 'i');
+const ON_CALENDAR = new RegExp(`\\b(?:on|to|in)\\s+(?:my\\s+)?${CAL}\\b`, 'gi');
 
 /** Time words the resolver understands that chrono does not report as a phrase. */
 const TIME_WORDS =
@@ -72,7 +75,7 @@ function titleFrom(rest: string): string {
   const titled = /\b(?:titled|called|named)\s+(.+)$/i.exec(rest);
   if (titled?.[1]) return capitalize(titled[1].replace(/[.!?]+$/, '').trim());
   const t = rest
-    .replace(/\b(?:on|to|in)\s+(?:my\s+)?calendar\b/gi, ' ')
+    .replace(ON_CALENDAR, ' ')
     .replace(/^\s*(please\s+)?(schedule|book|add|create|set up|put)\b\s*/i, '')
     .replace(/^\s*(a|an|my|the)\s+/i, '')
     .replace(/\s+(?:on|at|for)\s*$/i, '')
@@ -159,7 +162,7 @@ export function ruleStep(req: LlmStreamRequest, now: DateTime): FakeStep | null 
     return { toolUses: [{ name: 'calendar.list', input: { startIso: iso(day.startOf('day')), endIso: iso(day.endOf('day')) } }] };
   }
 
-  const toCalendar = /\b(?:on|to|in)\s+(?:my\s+)?calendar\b/i.test(text);
+  const toCalendar = new RegExp(ON_CALENDAR.source, 'i').test(text);
   if (!QUESTION.test(text) && !CHANGE_VERB.test(text) && !/\bremind/i.test(text) && (EVENT_WORD.test(text) || toCalendar) && (CREATE_VERB.test(text) || toCalendar)) {
     // The length comes out first: chrono would read "a 2 hour meeting" as part of the time.
     const { minutes, rest: withoutLength } = lengthOf(text);

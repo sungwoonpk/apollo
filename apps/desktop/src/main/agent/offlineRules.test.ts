@@ -15,6 +15,7 @@ function step(text: string) {
 describe('offline rules: events', () => {
   it.each([
     ['put dentist on my calendar tomorrow at 3', { title: 'Dentist', startIso: '2026-07-12T15:00:00', endIso: '2026-07-12T16:00:00' }],
+    ['put dentist on my calender tomorrow at 3', { title: 'Dentist', startIso: '2026-07-12T15:00:00' }],
     ['book lunch with sarah next friday at noon', { title: 'Lunch with sarah', startIso: '2026-07-24T12:00:00' }],
     ['add a 2 hour meeting wednesday at 2pm titled roadmap review', { title: 'Roadmap review', startIso: '2026-07-15T14:00:00', endIso: '2026-07-15T16:00:00' }],
     ['schedule standup every weekday at 9:30am', { title: 'Standup', startIso: '2026-07-13T09:30:00', rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' }],
@@ -48,6 +49,9 @@ describe('offline rules: questions', () => {
   it('lists the day asked about', () => {
     expect(step("what's on my calendar tomorrow")).toMatchObject({ name: 'calendar.list', input: { startIso: '2026-07-12T00:00:00' } });
     expect(step('what meetings do I have today?')).toMatchObject({ name: 'calendar.list', input: { startIso: '2026-07-11T00:00:00' } });
+    // Typed in a hurry.
+    expect(step("what's on my calender")).toMatchObject({ name: 'calendar.list', input: { startIso: '2026-07-11T00:00:00' } });
+    expect(step("what's on my calander tomorrow")).toMatchObject({ name: 'calendar.list', input: { startIso: '2026-07-12T00:00:00' } });
   });
 
   it('does not take a weather or list question for the calendar', () => {
