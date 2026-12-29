@@ -16,6 +16,7 @@ import { createRegistry } from '../apps/desktop/src/main/tools/registry';
 import { createOrchestrator } from '../apps/desktop/src/main/agent/orchestrator';
 import { buildSystemPrompt } from '../apps/desktop/src/main/agent/systemPrompt';
 import { createAnthropicLlm } from '../apps/desktop/src/main/agent/llmAnthropic';
+import { createOllamaLlm } from '../apps/desktop/src/main/agent/llmOllama';
 import { parseDotEnv } from '../apps/desktop/src/main/config';
 import { buildEvalTools, type RecordedCall } from './toolCatalog';
 
@@ -53,14 +54,16 @@ function subsetMatch(expected: unknown, actual: unknown): boolean {
   return true;
 }
 
-async function runRow(row: GoldenRow, apiKey: string, model: string): Promise<{ pass: boolean; detail: string }> {
+async function runRow(row: GoldenRow, apiKey: string, model: string, ollamaUrl?: string): Promise<{ pass: boolean; detail: string }> {
   const calls: RecordedCall[] = [];
   const events: AgentEvent[] = [];
   const db = openDb(':memory:');
   migrate(db);
   const repos = createRepos(db);
   const registry = createRegistry(buildEvalTools(calls));
-  const llm = createAnthropicLlm({ apiKey: () => apiKey, model: () => model });
+  const llm = ollamaUrl
+    ? createOllamaLlm({ baseUrl: ollamaUrl, model: () => model })
+    : createAnthropicLlm({ apiKey: () => apiKey, model: () => model });
 
   const orch = createOrchestrator({
     registry,
@@ -132,8 +135,11 @@ async function runRow(row: GoldenRow, apiKey: string, model: string): Promise<{ 
 
 async function main(): Promise<void> {
   const env = { ...parseDotEnv(safeRead(join(ROOT, '..', '.env'))), ...process.env } as Record<string, string | undefined>;
-  const apiKey = env['ANTHROPIC_API_KEY'];
-  const model = env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-6';
+  // EVAL_OLLAMA=1 runs the rows against a model in Ollama on this computer instead (no key, no cost).
+  const ollama = env['EVAL_OLLAMA'] === '1';
+  const ollamaUrl = ollama ? (env['APOLLO_OLLAMA_URL'] ?? 'http://127.0.0.1:11434') : undefined;
+  const apiKey = ollama ? 'ollama' : env['ANTHROPIC_API_KEY'];
+  const model = ollama ? (env['APOLLO_OLLAMA_MODEL'] ?? 'llama3.2') : (env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-6');
   const rows = readFileSync(join(ROOT, 'golden.jsonl'), 'utf8')
     .split('\n')
     .filter(Boolean)
@@ -151,13 +157,14 @@ async function main(): Promise<void> {
 
   let passed = 0;
   const failures: string[] = [];
-  const CONCURRENCY = 4;
+  // One model on this computer answers one request at a time; parallel rows only queue.
+  const CONCURRENCY = ollama ? 1 : 4;
   for (let i = 0; i < selected.length; i += CONCURRENCY) {
     const batch = selected.slice(i, i + CONCURRENCY);
     const results = await Promise.all(
       batch.map(async (row) => {
         try {
-          return { row, ...(await runRow(row, apiKey, model)) };
+          return { row, ...(await runRow(row, apiKey, model, ollamaUrl)) };
         } catch (e) {
           return { row, pass: false, detail: `crashed: ${e instanceof Error ? e.message : String(e)}` };
         }
