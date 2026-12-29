@@ -17,6 +17,10 @@ import { createOrchestrator } from '../apps/desktop/src/main/agent/orchestrator'
 import { buildSystemPrompt } from '../apps/desktop/src/main/agent/systemPrompt';
 import { createAnthropicLlm } from '../apps/desktop/src/main/agent/llmAnthropic';
 import { createOllamaLlm } from '../apps/desktop/src/main/agent/llmOllama';
+import { createOfflineLlm } from '../apps/desktop/src/main/agent/llmOffline';
+import { createOllamaProbe } from '../apps/desktop/src/main/agent/ollamaProbe';
+import type { LlmClient } from '../apps/desktop/src/main/agent/llm';
+import { STRINGS } from '../packages/shared/src/strings';
 import { parseDotEnv } from '../apps/desktop/src/main/config';
 import { buildEvalTools, type RecordedCall } from './toolCatalog';
 
@@ -54,16 +58,13 @@ function subsetMatch(expected: unknown, actual: unknown): boolean {
   return true;
 }
 
-async function runRow(row: GoldenRow, apiKey: string, model: string, ollamaUrl?: string): Promise<{ pass: boolean; detail: string }> {
+async function runRow(row: GoldenRow, llm: LlmClient): Promise<{ pass: boolean; detail: string }> {
   const calls: RecordedCall[] = [];
   const events: AgentEvent[] = [];
   const db = openDb(':memory:');
   migrate(db);
   const repos = createRepos(db);
   const registry = createRegistry(buildEvalTools(calls));
-  const llm = ollamaUrl
-    ? createOllamaLlm({ baseUrl: ollamaUrl, model: () => model })
-    : createAnthropicLlm({ apiKey: () => apiKey, model: () => model });
 
   const orch = createOrchestrator({
     registry,
@@ -135,18 +136,38 @@ async function runRow(row: GoldenRow, apiKey: string, model: string, ollamaUrl?:
 
 async function main(): Promise<void> {
   const env = { ...parseDotEnv(safeRead(join(ROOT, '..', '.env'))), ...process.env } as Record<string, string | undefined>;
-  // EVAL_OLLAMA=1 runs the rows against a model in Ollama on this computer instead (no key, no cost).
-  const ollama = env['EVAL_OLLAMA'] === '1';
-  const ollamaUrl = ollama ? (env['APOLLO_OLLAMA_URL'] ?? 'http://127.0.0.1:11434') : undefined;
-  const apiKey = ollama ? 'ollama' : env['ANTHROPIC_API_KEY'];
-  const model = ollama ? (env['APOLLO_OLLAMA_MODEL'] ?? 'llama3.2') : (env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-6');
+  // EVAL_ENGINE picks what answers, all but the default free and on this computer:
+  //   claude (default) the real assistant, needs ANTHROPIC_API_KEY
+  //   ollama           a model in Ollama alone (APOLLO_OLLAMA_MODEL, default qwen2.5:7b)
+  //   rules            the offline rules alone, no model
+  //   offline          the offline assistant as the app runs it: rules, then Ollama
+  const engine = env['EVAL_ENGINE'] ?? 'claude';
+  const ollamaUrl = env['APOLLO_OLLAMA_URL'] ?? 'http://127.0.0.1:11434';
+  const ollamaModel = env['APOLLO_OLLAMA_MODEL'] ?? 'qwen2.5:7b';
+  const apiKey = env['ANTHROPIC_API_KEY'];
+  const claudeModel = env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-6';
+  const ollamaLlm = createOllamaLlm({ baseUrl: ollamaUrl, model: () => ollamaModel });
+  const probe = createOllamaProbe({ baseUrl: ollamaUrl, preferred: ollamaModel });
+  const evalNow = () => DateTime.fromMillis(NOW, { zone: 'America/Los_Angeles' });
+  const engines: Record<string, { model: string; make: () => LlmClient }> = {
+    claude: { model: claudeModel, make: () => createAnthropicLlm({ apiKey: () => apiKey ?? null, model: () => claudeModel }) },
+    ollama: { model: ollamaModel, make: () => ollamaLlm },
+    rules: { model: 'offline rules', make: () => createOfflineLlm({ reply: STRINGS.errors.OFFLINE_ONLY, now: evalNow, pauseMs: 0 }) },
+    offline: {
+      model: `offline rules + ${ollamaModel}`,
+      make: () => createOfflineLlm({ reply: STRINGS.errors.OFFLINE_ONLY, now: evalNow, pauseMs: 0, local: { ready: async () => (await probe.model()) !== null, llm: ollamaLlm } }),
+    },
+  };
+  const chosen = engines[engine];
+  if (!chosen) throw new Error(`EVAL_ENGINE must be one of ${Object.keys(engines).join(', ')}`);
+  const model = chosen.model;
   const rows = readFileSync(join(ROOT, 'golden.jsonl'), 'utf8')
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l) as GoldenRow);
 
   console.log(`eval: ${rows.length} rows, model ${model}`);
-  if (!apiKey) {
+  if (engine === 'claude' && !apiKey) {
     console.log('eval: SKIPPED (no ANTHROPIC_API_KEY, C22). Add a key and run `pnpm eval`.');
     process.exit(0);
   }
@@ -158,13 +179,13 @@ async function main(): Promise<void> {
   let passed = 0;
   const failures: string[] = [];
   // One model on this computer answers one request at a time; parallel rows only queue.
-  const CONCURRENCY = ollama ? 1 : 4;
+  const CONCURRENCY = engine === 'claude' ? 4 : 1;
   for (let i = 0; i < selected.length; i += CONCURRENCY) {
     const batch = selected.slice(i, i + CONCURRENCY);
     const results = await Promise.all(
       batch.map(async (row) => {
         try {
-          return { row, ...(await runRow(row, apiKey, model, ollamaUrl)) };
+          return { row, ...(await runRow(row, chosen.make())) };
         } catch (e) {
           return { row, pass: false, detail: `crashed: ${e instanceof Error ? e.message : String(e)}` };
         }
