@@ -53,6 +53,8 @@ describe('offline rules: questions', () => {
   it('does not take a weather or list question for the calendar', () => {
     expect(step("what's tomorrow's forecast")).toBeNull();
     expect(step("what's on my list?")).toBeNull();
+    expect(step('what reminders do I have')).toBeNull();
+    expect(step('rename my roadmap review meeting to product sync')).toBeNull();
   });
 });
 

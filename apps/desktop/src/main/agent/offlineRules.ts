@@ -16,7 +16,7 @@ const EVENT_WORD = /\b(meeting|lunch|dinner|breakfast|standup|call|appointment|d
 const CREATE_VERB = /\b(schedule|book|add|create|set up|put)\b/i;
 const QUESTION = /^\s*(what|what's|whats|show|when|do i|anything|how)\b|\?\s*$/i;
 /** Changing or removing an event needs to find it first; that is the model's job. */
-const CHANGE_VERB = /\b(cancel|delete|remove|move|reschedule|change|push|update)\b/i;
+const CHANGE_VERB = /\b(cancel|delete|remove|move|reschedule|change|push|update|rename)\b/i;
 const CALENDAR_ASK = /\b(calendar|schedule|agenda|plans?|busy|meetings?|events?|do i have)\b/i;
 
 /** Time words the resolver understands that chrono does not report as a phrase. */
@@ -153,7 +153,7 @@ export function ruleStep(req: LlmStreamRequest, now: DateTime): FakeStep | null 
     return { toolUses: [{ name: 'math.calculate', input: { expression: calc[1].trim() } }] };
   }
 
-  if (QUESTION.test(text) && CALENDAR_ASK.test(text) && !/\b(weather|forecast|rain|news|list|remember|said|say)\b/i.test(text)) {
+  if (QUESTION.test(text) && CALENDAR_ASK.test(text) && !/\b(weather|forecast|rain|news|list|remember|said|say|reminders?|timers?|alarms?|emails?|mail|notes?|to-?dos?)\b/i.test(text)) {
     const named = /\b(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(text) ? timeIn(text, now) : null;
     const day = named?.start ?? now;
     return { toolUses: [{ name: 'calendar.list', input: { startIso: iso(day.startOf('day')), endIso: iso(day.endOf('day')) } }] };
